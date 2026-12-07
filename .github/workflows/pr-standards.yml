@@ -1,0 +1,38 @@
+name: PR standards
+
+# Checks a pull request against CONTRIBUTING.md and the pull request template (conventional title, the template's
+# sections filled in, a linked issue for fix, chore and test), labels it needs-template or needs-issue and keeps one
+# comment up to date. It never closes a pull request and never fails. Authors in .github/TEAM_MEMBERS, repository
+# owners, organisation members, collaborators and bots are exempt; drafts are checked once marked ready for review.
+#
+# pull_request_target runs with a token that can label and comment on pull requests from forks. It is safe only
+# because nothing from the pull request runs: the checkout is the base branch (the default for pull_request_target,
+# never the pull request's head), and the script reads the title and description from the event payload.
+on:
+  pull_request_target:
+    types: [opened, edited, synchronize, reopened, ready_for_review]
+
+permissions: {}
+
+concurrency:
+  group: pr-standards-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write          # labels and comments go through the issues API
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: .github
+      - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        with:
+          script: |
+            const triage = require('./.github/scripts/triage.cjs');
+            await triage.pullRequest({ github, context, core });

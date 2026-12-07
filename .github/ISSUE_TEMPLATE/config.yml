@@ -1,0 +1,7 @@
+# Bug reports and feature requests only. GitHub adds a "Report a security vulnerability" link to this page from
+# SECURITY.md, so security problems never need a public issue.
+blank_issues_enabled: false
+contact_links:
+  - name: Questions and ideas
+    url: https://github.com/lighthold/openhomehub/discussions
+    about: Setup help, how-to questions and ideas you want to talk through go to GitHub Discussions, not issues.

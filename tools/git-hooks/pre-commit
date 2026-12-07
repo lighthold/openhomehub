@@ -1,0 +1,13 @@
+#!/bin/sh
+# Blocks a commit that adds a secret (API key, device/OTA/bot token, Home Assistant token, private key).
+# Install once per clone:  git config core.hooksPath tools/git-hooks
+# Needs gitleaks (https://github.com/gitleaks/gitleaks): brew install gitleaks, or a release binary.
+# A false positive: add a precise allowlist entry to .gitleaks.toml in the same commit, never --no-verify.
+set -e
+command -v gitleaks >/dev/null 2>&1 || {
+  echo "pre-commit: gitleaks is not installed (brew install gitleaks); the commit is blocked." >&2
+  echo "pre-commit: CI scans every pull request too, but install it so a secret never reaches a commit." >&2
+  exit 1
+}
+ROOT=$(git rev-parse --show-toplevel)
+exec gitleaks git --pre-commit --staged --redact --no-banner -c "$ROOT/.gitleaks.toml" "$ROOT"

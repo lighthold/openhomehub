@@ -1,0 +1,5 @@
+# The Qwen helper's Python packages. requirements.txt is the lock (every package pinned, with its SHA-256), made with
+#   MACOSX_DEPLOYMENT_TARGET=14.0 uv pip compile requirements.in --python-version 3.12 --python-platform aarch64-apple-darwin \
+#     --generate-hashes --no-header --no-annotate --exclude-newer <a date two weeks back> -o requirements.txt
+# mlx-audio (MIT) runs Qwen3-TTS on Apple Silicon with MLX (MIT); see ../README.md, Voice.
+mlx-audio==0.6.6

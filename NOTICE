@@ -1,0 +1,111 @@
+OpenHomeHub
+Copyright 2026 the OpenHomeHub contributors. Licensed under the Apache License, Version 2.0.
+
+Third-party code in this repository:
+- Waveshare ESP32-P4-WIFI6-Touch-LCD-XC (https://github.com/waveshareteam/ESP32-P4-WIFI6-Touch-LCD-XC, Apache-2.0):
+  the JD9365 panel init table (firmware/openhomehub/jd9365_init.h); display_p4.cpp and touch_gt911.cpp follow its BSP
+  esp32_p4_wifi6_touch_lcd_xc 3.0.1, the esp_lcd_jd9365 2.0.0 driver and its Arduino gt911 driver.
+- Waveshare ESP32-P4-WIFI6-Touch-LCD-4B (the Cube's board), Apache-2.0: the panel init tables in
+  firmware/openhomehub/panel_4b_init.h are the JD9365DA 720x720 table of waveshare_boards v0.3.1
+  (https://github.com/waveshareteam/waveshare_boards, boards/esp32_p4_wifi6_touch_lcd_4b/jd9365_720_720_init.h,
+  Copyright 2024-2026 Espressif Systems and 2026 Waveshare) and the ST7703 table of the esp_lcd_st7703 2.0.0 component
+  (https://components.espressif.com/components/waveshare/esp_lcd_st7703, Copyright 2024 Espressif Systems), identical
+  to the one in https://github.com/waveshareteam/ESP32-P4-WIFI6-Touch-LCD-4B (commit 642bb78). The panel probe, timings
+  and pins in display_p4.cpp and board_cube.h follow those sources; camera_p4.cpp follows that repository's Arduino
+  camera example (06_Camera_Preview) and waveshare_boards' camera settings.
+- Waveshare 1.28inch Touch LCD Arduino demo (https://files.waveshare.com/upload/5/52/1.28inch_Touch_LCD_Arduino.zip,
+  LCD_Driver.cpp, Copyright Waveshare team, MIT licence): the GC9A01 init sequence in
+  firmware/openhomehub/display_s3.cpp. touch_cst816.cpp follows the CST816 register use of that demo and of
+  https://github.com/waveshareteam/1.54inch-Touch-LCD-Module.
+- Espressif ES8311 and ES7210 codec drivers (firmware/openhomehub/third_party/espressif/), unmodified from the esp-bsp
+  components es8311 1.0.0 and es7210 1.0.1 (https://github.com/espressif/esp-bsp, commit 658b037), Copyright 2015-2026
+  and 2022 Espressif Systems (Shanghai) CO LTD, Apache-2.0; each directory carries its LICENSE. codec_i2c.cpp routes their I2C
+  calls to the Arduino Wire driver.
+- firmware/openhomehub/src/microfrontend: the audio frontend of TensorFlow Lite Micro, Copyright The TensorFlow
+  Authors, Apache-2.0, from https://github.com/tensorflow/tflite-micro-arduino-examples
+  (src/tensorflow/lite/experimental/microfrontend/lib), with small modifications: float maths in filterbank_util.c
+  and window_util.c, include paths in kiss_fft_common.h and kiss_fft_int16.h. Each modified file says so.
+- firmware/openhomehub/kissfft_inc: KISS FFT, Copyright Mark Borgerding, BSD-3-Clause, as shipped with the
+  TensorFlow Lite Micro copy above, with small modifications: include paths and a few macros commented out in
+  kiss_fft.c.
+
+Matter (docs/matter.md) uses, linked from the arduino-esp32 core's precompiled libraries and not copied into this
+repository:
+- esp-matter, Espressif's Matter SDK (https://github.com/espressif/esp-matter, Apache-2.0), version 1.5.1.
+- connectedhomeip, the Matter SDK (https://github.com/project-chip/connectedhomeip, Copyright Project CHIP Authors,
+  Apache-2.0), as shipped inside esp-matter 1.5.1.
+- The Arduino Matter library of arduino-esp32 (https://github.com/espressif/arduino-esp32, libraries/Matter,
+  Apache-2.0).
+- LVGL's QR code widget with Nayuki's QR Code generator library (MIT), part of the pinned lvgl library, for the
+  pairing card.
+firmware/build_p4_matter_libs.sh builds the ESP32-P4 libraries with esp32-arduino-lib-builder
+(https://github.com/espressif/esp32-arduino-lib-builder, Apache-2.0) and ESP-IDF (Apache-2.0).
+
+Firmware images embed glyphs of the OpenMono font 1.001 (https://github.com/anomalyco/openmono), Copyright 2015-2026
+Renzhi Li (Belleve Invis), 2025 Ahmed Hatem and 2026 Anomaly, licensed under the SIL Open Font License 1.1: the UI fonts
+(firmware/openhomehub/fonts/, made by tools/make_ui_fonts.sh). The TTFs used are vendored unmodified in
+tools/fonts/openmono/ with the licence text (tools/fonts/openmono/OFL.txt); anyone distributing a firmware image must
+include that text.
+Images built with AIRPLAY_ENABLED=1 (off by default) also link Espressif's esp_audio_codec 2.6.2 (its prebuilt AAC-LC
+decoder, installed by firmware/setup_toolchain.sh; left out with AIRPLAY_AAC=0 and on CHIP_VARIANT=prev3), Copyright 2025
+Espressif Systems (Shanghai) CO., LTD, under the Espressif Modified MIT License: for use with Espressif chips only; its
+copyright and permission notice must accompany copies. The AirPlay receiver, including its ALAC decoder
+(firmware/openhomehub/src/airplay/engine/alac_decoder.cpp), is this project's own code; no Apple ALAC code is in the
+firmware (docs/airplay2/THIRD_PARTY.md).
+
+The relay's default voice (relay/scripts/install-qwen.sh) installs, into the relay's data directory and not into this
+repository:
+- Qwen3-TTS models by the Qwen team, Alibaba Cloud (https://github.com/QwenLM/Qwen3-TTS, Apache-2.0): the 8-bit MLX
+  conversions by mlx-community of Qwen3-TTS-12Hz-0.6B-CustomVoice, -1.7B-CustomVoice, -0.6B-Base and -1.7B-Base
+  (https://huggingface.co/mlx-community, Apache-2.0 like the originals), at the revisions pinned in
+  relay/src/qwenmodels.ts.
+- mlx-audio 0.6.6 (https://github.com/Blaizzy/mlx-audio, MIT, Copyright (c) 2024 Prince Canuma) and MLX
+  (https://github.com/ml-explore/mlx, MIT, Copyright (c) 2023 Apple Inc.), with the Python packages pinned in
+  relay/qwend/requirements.txt, each under its own licence: MIT, MIT-0 (cffi), BSD, Apache-2.0, ISC or PSF (among them
+  transformers, huggingface_hub, tokenizers and safetensors, Apache-2.0; numpy and scipy, BSD-3-Clause, numpy with
+  Zlib and CC0 parts; regex, Apache-2.0 AND CNRI-Python), and MPL-2.0 for certifi and tqdm, installed unmodified. relay/qwend/qwend.py, the helper that runs them, is this project's own code.
+The optional cloud voices (ElevenLabs, Fish Audio) are reached over their public HTTP APIs with the owner's own key;
+no vendor code is included.
+
+The contribution process (CONTRIBUTING.md, AGENTS.md, .github/pull_request_template.md, the issue forms and the
+pull request and issue checks in .github/scripts/triage.cjs) follows the one of OpenCode
+(https://github.com/anomalyco/opencode, MIT licence, Copyright (c) 2025 opencode). The text and code are this
+project's own; no OpenCode code was copied.
+
+The relay's end-of-speech detection (relay/src/smartturn.ts) uses two models that relay/scripts/install.sh downloads
+into the relay's data directory; they are not in this repository and not redistributed by it:
+- Silero VAD v6.2.3 (https://github.com/snakers4/silero-vad, silero_vad.onnx), Copyright (c) 2020-present Silero Team,
+  MIT licence.
+- Smart Turn v3.2 (https://github.com/pipecat-ai/smart-turn, https://huggingface.co/pipecat-ai/smart-turn-v3,
+  smart-turn-v3.2-cpu.onnx), Copyright (c) 2024-2025 Daily, BSD 2-Clause licence. Its Whisper Tiny encoder comes from
+  OpenAI Whisper (https://github.com/openai/whisper, MIT licence).
+They run with onnxruntime-node (https://github.com/microsoft/onnxruntime, Copyright Microsoft Corporation, MIT licence),
+an npm dependency. relay/src/mel.ts computes the same log-mel features as Hugging Face transformers'
+WhisperFeatureExtractor (Apache-2.0); it is written from the published algorithm and copies no code.
+
+The relay ships one wake-word model, relay/models/okay_nabu.tflite and okay_nabu.json: the "Okay Nabu" model of the
+ESPHome micro_wake_word model collection (https://github.com/esphome/micro-wake-word-models, models/v2, commit
+40ff33f), unchanged, Copyright 2024-2026 Open Home Foundation, Apache License 2.0 (relay/models/LICENSE and
+relay/models/NOTICE, which anyone redistributing the model must keep).
+
+The wake-word trainer (tools/wakeword, run by the relay on the owner's Mac) downloads its tools, voices and speech at
+training time; none of it is in this repository or redistributed by it, and the models it trains belong to their
+owner:
+- microWakeWord (https://github.com/OHF-Voice/micro-wake-word, commit 4665173), Apache-2.0, Copyright Kevin Ahrendt
+  and the Open Home Foundation: the training code and model architecture.
+- piper-sample-generator (https://github.com/rhasspy/piper-sample-generator, commit 2971426), MIT, Copyright Michael
+  Hansen: its piper_train model classes and the en_US-libritts_r-medium generator (release v2.0.0). tools/wakeword/
+  synth.py follows its generation method.
+- Piper voices from https://huggingface.co/rhasspy/piper-voices (MIT, revision b911075): en_GB-vctk-medium (VCTK,
+  CC BY 4.0, University of Edinburgh), de_DE-thorsten-medium and de_DE-thorsten_emotional-medium (Thorsten-Voice,
+  CC0), de_DE-kerstin-medium (CC0). The generator's speakers come from LibriTTS-R (CC BY 4.0).
+- Negative speech: LibriSpeech dev-clean, dev-other and test-clean (https://www.openslr.org/12, CC BY 4.0, Vassil
+  Panayotov et al.) and Multilingual LibriSpeech German dev and test
+  (https://huggingface.co/datasets/facebook/multilingual_librispeech, CC BY 4.0, Meta AI).
+- Python packages installed by tools/wakeword/train.sh (requirements.txt): TensorFlow, ai-edge-litert, pymicro-features,
+  pyarrow, datasets and absl-py (Apache-2.0); PyTorch, NumPy, SciPy and soundfile (BSD); onnxruntime, audiomentations,
+  pyroomacoustics, mmap-ninja, webrtcvad-wheels, PyYAML, attrs and audio-metadata (MIT).
+- espeak-ng (https://github.com/espeak-ng/espeak-ng, GPL-3.0) turns names into phonemes; it runs as a separate program
+  installed by the owner (Homebrew) and is not linked or distributed.
+Noise, music and room echoes for the augmentation are generated by the trainer itself. The test of a trained model
+also uses the Mac's own voices (the say command) to speak the name; those recordings stay on the Mac.

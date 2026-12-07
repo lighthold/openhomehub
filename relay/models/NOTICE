@@ -1,0 +1,23 @@
+okay_nabu.tflite and okay_nabu.json: the "Okay Nabu" wake-word model of the
+ESPHome micro_wake_word model collection, unchanged, from
+https://github.com/esphome/micro-wake-word-models (models/v2, commit 40ff33f57f8fc6ad71a75ef085abbf742495b225).
+Its NOTICE file follows verbatim; LICENSE in this folder is the LICENSE it refers to.
+
+----
+ESPHome micro_wake_word Model Collection
+Copyright 2024-2026 Open Home Foundation
+
+This product includes software and model files developed by the
+Open Home Foundation (https://www.openhomefoundation.org/).
+
+Licensed under the Apache License, Version 2.0. See the LICENSE file for the
+full terms. The license covers the entire contents of this repository,
+including the trained model weights (.tflite) and their manifests (.json).
+
+Trademarks
+----------
+
+Wake word names may refer to products, services, or characters owned by third
+parties. Those names are used only to identify what each model detects. No
+affiliation with or endorsement by their owners is claimed, and the Apache
+License grants no rights to any third-party trademark.

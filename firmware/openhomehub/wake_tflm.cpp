@@ -1,0 +1,325 @@
+// Wake words on the device: microWakeWord streaming models (one per bot, relay/src/bots.ts), several at once, run by
+// TensorFlow Lite Micro (the ESP_TF library). wake_store.cpp loads the models from the "model" flash partition, or
+// takes new ones from the relay, and passes each to wake_engine_add() with its slot number.
+//
+// The pipeline: 16 kHz mono PCM arrives through a stream buffer from the audio task. One TFLM audio frontend turns it
+// into 40 log-mel features every 10 ms with the settings microWakeWord's training uses (pymicro-features: 30 ms
+// windows, 125-7500 Hz, noise reduction, PCAN, log scale), so the models see on the device what they saw in training.
+// Each model collects `stride` feature rows in its input tensor, runs once, and its uint8 output goes into a short
+// history; when the history's mean reaches the model's cutoff, that slot fires. Every model has its own interpreter,
+// tensor arena and resource variables (its streaming state) in PSRAM.
+// Not built with WAKE_ESPSR=1 (esp-sr's WakeNet in audio.cpp instead).
+#include "config.h"
+#if !WAKE_ESPSR
+#include "wake_engine.h"
+#include <Arduino.h>
+#include <ESP_TF.h>
+#include <atomic>
+#include <math.h>
+#include "esp_heap_caps.h"
+#include "freertos/semphr.h"
+#include "freertos/stream_buffer.h"
+#include "tensorflow/lite/experimental/microfrontend/lib/frontend.h"
+#include "tensorflow/lite/experimental/microfrontend/lib/frontend_util.h"
+#include "tensorflow/lite/micro/micro_allocator.h"
+#include "tensorflow/lite/micro/micro_interpreter.h"
+#include "tensorflow/lite/micro/micro_mutable_op_resolver.h"
+#include "tensorflow/lite/micro/micro_resource_variable.h"
+#include "tensorflow/lite/schema/schema_generated.h"
+
+namespace {
+
+constexpr int kRate = 16000;
+constexpr int kMel = 40;                          // features per 10 ms row
+constexpr float kMelToFloat = 0.0390625f;         // pymicro-features' scale from the frontend's uint16 to float
+constexpr int kHistoryMax = 20;                   // longest probability history a manifest may ask for
+constexpr uint32_t kQuietAfterFireMs = 2000;      // no model fires again this soon
+constexpr size_t kArenaSlack = 8 * 1024;          // on top of the manifest's arena size: the interpreter's own tables
+constexpr size_t kArenaUnknown = 64 * 1024;       // a manifest without an arena size
+constexpr size_t kStateArena = 2 * 1024;          // resource variables (the streaming layers' state)
+constexpr int kStateVariables = 20;
+constexpr size_t kPcmBufferBytes = kRate * sizeof(int16_t);   // 1 s
+
+uint8_t* psram(size_t bytes) { return (uint8_t*)heap_caps_aligned_alloc(16, bytes, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT); }
+
+// One wake word's model and its running state.
+class Detector {
+ public:
+  int slot;
+  uint8_t threshold;                              // fires when the mean of `history` (0..255) reaches it
+  float recent = 0, highest = 0;                  // last mean and highest since the last WAKE? (0..1), for tuning
+  uint32_t invokeUs = 0;
+
+  Detector(int slot_, uint8_t* flatbuffer, uint8_t threshold_, int history)
+      : slot(slot_), threshold(threshold_), model_(flatbuffer), historyLen_(constrain(history, 1, kHistoryMax)) {}
+  ~Detector() {
+    delete interpreter_;
+    heap_caps_free(arena_);
+    heap_caps_free(stateArena_);
+    heap_caps_free(model_);
+  }
+
+  // Builds the interpreter; nullptr on success, else the reason for wake_engine_add().
+  const char* start(const tflite::MicroOpResolver& ops, size_t arenaBytes) {
+    arenaBytes_ = arenaBytes;
+    arena_ = psram(arenaBytes);
+    stateArena_ = psram(kStateArena);
+    if (!arena_ || !stateArena_) return "no_memory";
+    auto* stateAlloc = tflite::MicroAllocator::Create(stateArena_, kStateArena);
+    auto* state = tflite::MicroResourceVariables::Create(stateAlloc, kStateVariables);
+    interpreter_ = new tflite::MicroInterpreter(tflite::GetModel(model_), ops, arena_, arenaBytes, state);
+    if (interpreter_->AllocateTensors() != kTfLiteOk) return "no_arena";
+    const TfLiteTensor* in = interpreter_->input(0);
+    const TfLiteTensor* out = interpreter_->output(0);
+    bool shapeOk = in->type == kTfLiteInt8 && in->dims->size == 3 && in->dims->data[2] == kMel;
+    if (!shapeOk || out->type != kTfLiteUInt8) return "bad_io";
+    rowsPerRun_ = in->dims->data[1];
+    inScale_ = in->params.scale;
+    inZeroPoint_ = in->params.zero_point;
+    settle();
+    return nullptr;
+  }
+
+  // After a pause (or a detection) the streaming state is stale: forget the history and skip a few runs.
+  void settle() {
+    memset(history_, 0, sizeof history_);
+    skipRuns_ = historyLen_ * 4;
+  }
+  void clear_history() { memset(history_, 0, sizeof history_); }
+
+  // Adds one feature row; true when the model ran and has a fresh mean in `recent`.
+  bool push(const uint16_t* mel) {
+    int8_t* row = interpreter_->input(0)->data.int8 + rowsFilled_ * kMel;
+    for (int i = 0; i < kMel; i++) {
+      long q = lroundf(mel[i] * kMelToFloat / inScale_) + inZeroPoint_;
+      row[i] = (int8_t)constrain(q, -128L, 127L);
+    }
+    if (++rowsFilled_ < rowsPerRun_) return false;
+    rowsFilled_ = 0;
+    uint32_t t = micros();
+    if (interpreter_->Invoke() != kTfLiteOk) return false;
+    invokeUs = micros() - t;
+    history_[next_] = interpreter_->output(0)->data.uint8[0];
+    next_ = (next_ + 1) % historyLen_;
+    if (skipRuns_ > 0) { skipRuns_--; return false; }
+    uint32_t total = 0;
+    for (int i = 0; i < historyLen_; i++) total += history_[i];
+    meanRaw_ = (float)total / historyLen_;
+    recent = meanRaw_ / 255.f;
+    highest = max(highest, recent);
+    return true;
+  }
+  bool over_threshold() const { return meanRaw_ >= threshold; }
+
+  void log_loaded(size_t bytes) const {
+    Serial.printf("[wake] slot %d: %u bytes, %d rows per run, arena %u of %u used, cutoff %u/255, window %d\n", slot,
+                  (unsigned)bytes, rowsPerRun_, (unsigned)interpreter_->arena_used_bytes(), (unsigned)arenaBytes_,
+                  threshold, historyLen_);
+  }
+
+ private:
+  uint8_t* model_;                                // TFLM reads the flatbuffer for as long as the model runs
+  uint8_t* arena_ = nullptr;
+  uint8_t* stateArena_ = nullptr;
+  size_t arenaBytes_ = 0;
+  tflite::MicroInterpreter* interpreter_ = nullptr;
+  int historyLen_;
+  uint8_t history_[kHistoryMax] = {0};
+  int next_ = 0, rowsPerRun_ = 3, rowsFilled_ = 0, skipRuns_ = 0;
+  float inScale_ = 1.f, meanRaw_ = 0;
+  int inZeroPoint_ = 0;
+};
+
+// The operators microWakeWord's streaming models use.
+const tflite::MicroOpResolver& op_resolver() {
+  static tflite::MicroMutableOpResolver<20> ops;
+  static bool filled = false;
+  if (!filled) {
+    ops.AddCallOnce(); ops.AddVarHandle(); ops.AddReadVariable(); ops.AddAssignVariable();
+    ops.AddReshape(); ops.AddStridedSlice(); ops.AddConcatenation(); ops.AddPack(); ops.AddSplitV(); ops.AddPad();
+    ops.AddConv2D(); ops.AddDepthwiseConv2D(); ops.AddFullyConnected(); ops.AddAveragePool2D(); ops.AddMaxPool2D();
+    ops.AddMul(); ops.AddAdd(); ops.AddMean(); ops.AddLogistic(); ops.AddQuantize();
+    filled = true;
+  }
+  return ops;
+}
+
+// Fill the frontend with pymicro-features' settings.
+bool make_frontend(FrontendState* fe) {
+  FrontendConfig cfg;
+  FrontendFillConfigWithDefaults(&cfg);
+  cfg.window.size_ms = 30;
+  cfg.window.step_size_ms = 10;
+  cfg.filterbank.num_channels = kMel;
+  cfg.filterbank.lower_band_limit = 125.0;
+  cfg.filterbank.upper_band_limit = 7500.0;
+  cfg.noise_reduction.smoothing_bits = 10;
+  cfg.noise_reduction.even_smoothing = 0.025;
+  cfg.noise_reduction.odd_smoothing = 0.06;
+  cfg.noise_reduction.min_signal_remaining = 0.05;
+  cfg.pcan_gain_control.enable_pcan = 1;
+  cfg.pcan_gain_control.strength = 0.95;
+  cfg.pcan_gain_control.offset = 80.0;
+  cfg.pcan_gain_control.gain_bits = 21;
+  cfg.log_scale.enable_log = 1;
+  cfg.log_scale.scale_shift = 6;
+  return FrontendPopulateState(&cfg, fe, kRate) != 0;
+}
+
+// Shared by the wake task and the loop task (which adds, removes and tunes models).
+struct {
+  void (*onFire)(int slot) = nullptr;
+  StreamBufferHandle_t pcm = nullptr;
+  SemaphoreHandle_t lock = nullptr;               // guards `slots`
+  Detector* slots[WAKE_MAX_MODELS] = {nullptr};
+  FrontendState frontend{};
+  std::atomic<bool> listening{false};             // off during a turn; the app turns it back on
+  std::atomic<bool> justResumed{false};
+  std::atomic<bool> tuning{false};                // WAKETEST: never fire, print each word's peak instead
+  uint32_t quietUntil = 0;
+} eng;
+
+struct Locked {
+  Locked() { xSemaphoreTake(eng.lock, portMAX_DELAY); }
+  ~Locked() { xSemaphoreGive(eng.lock); }
+};
+
+// WAKETEST: one line per utterance and model with the highest mean it reached (from 0.10 up, done when it halves).
+void tuning_report(const Detector& d) {
+  static float peak[WAKE_MAX_MODELS] = {0};
+  float& p = peak[d.slot];
+  p = max(p, d.recent);
+  if (p >= 0.10f && d.recent < p * 0.5f) {
+    Serial.printf("[wake] slot %d event peak %.3f\n", d.slot, p);
+    p = 0;
+  }
+}
+
+// Runs one feature row through every model; the slot that fires, or -1.
+int run_models(const uint16_t* mel) {
+  int fired = -1;
+  bool mayFire = eng.listening.load() && !eng.tuning.load() && (int32_t)(millis() - eng.quietUntil) >= 0;
+  for (Detector* d : eng.slots) {
+    if (!d || !d->push(mel)) continue;
+    if (eng.tuning.load()) tuning_report(*d);
+    else if (fired < 0 && mayFire && d->over_threshold()) fired = d->slot;
+  }
+  return fired;
+}
+
+void wake_task(void*) {
+  int16_t block[160];                             // 10 ms
+  for (;;) {
+    size_t n = xStreamBufferReceive(eng.pcm, block, sizeof block, portMAX_DELAY) / sizeof(int16_t);
+    int fired = -1;
+    {
+      Locked guard;
+      if (eng.justResumed.exchange(false))
+        for (Detector* d : eng.slots) if (d) d->settle();
+      for (size_t used = 0; used < n && fired < 0;) {
+        size_t took = 0;
+        FrontendOutput mel = FrontendProcessSamples(&eng.frontend, block + used, n - used, &took);
+        used += took;
+        if (mel.size) fired = run_models(mel.values);
+      }
+      if (fired >= 0) {
+        Serial.printf("[wake] slot %d detected\n", fired);
+        eng.quietUntil = millis() + kQuietAfterFireMs;
+        eng.listening = false;                    // until the turn is over
+        for (Detector* d : eng.slots) if (d) d->clear_history();
+      }
+    }
+    if (fired >= 0 && eng.onFire) eng.onFire(fired);
+  }
+}
+
+}  // namespace
+
+bool wake_engine_begin(void (*onFire)(int slot)) {
+  eng.onFire = onFire;
+  eng.lock = xSemaphoreCreateMutex();
+  if (!eng.lock || !make_frontend(&eng.frontend)) return false;
+  auto* storage = (uint8_t*)heap_caps_malloc(kPcmBufferBytes + 1, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
+  auto* control = (StaticStreamBuffer_t*)heap_caps_malloc(sizeof(StaticStreamBuffer_t), MALLOC_CAP_INTERNAL);
+  if (!storage || !control) return false;
+  eng.pcm = xStreamBufferCreateStatic(kPcmBufferBytes + 1, sizeof(int16_t), storage, control);
+  if (xTaskCreatePinnedToCore(wake_task, "wake", 8192, nullptr, 3, nullptr, 0) != pdPASS) return false;
+  eng.listening = true;
+  return true;
+}
+
+const char* wake_engine_add(int slot, uint8_t* data, size_t len, uint8_t cutoff, uint8_t window, uint32_t arenaBytes) {
+  if (slot < 0 || slot >= WAKE_MAX_MODELS) { heap_caps_free(data); return "bad_slot"; }
+  flatbuffers::Verifier check(data, len);
+  if (!tflite::VerifyModelBuffer(check)) { heap_caps_free(data); return "bad_model"; }
+  if (tflite::GetModel(data)->version() != TFLITE_SCHEMA_VERSION) { heap_caps_free(data); return "bad_schema"; }
+  auto* d = new Detector(slot, data, cutoff, window);   // owns `data` from here on
+  if (const char* why = d->start(op_resolver(), arenaBytes ? arenaBytes + kArenaSlack : kArenaUnknown)) {
+    delete d;
+    return why;
+  }
+  d->log_loaded(len);
+  Detector* replaced;
+  {
+    Locked guard;
+    replaced = eng.slots[slot];
+    eng.slots[slot] = d;
+  }
+  delete replaced;
+  return nullptr;
+}
+
+void wake_engine_remove(int slot) {
+  if (slot < 0 || slot >= WAKE_MAX_MODELS || !eng.lock) return;
+  Detector* d;
+  {
+    Locked guard;
+    d = eng.slots[slot];
+    eng.slots[slot] = nullptr;
+  }
+  if (d) Serial.printf("[wake] slot %d removed\n", slot);
+  delete d;
+}
+
+int wake_engine_count() {
+  int n = 0;
+  for (Detector* d : eng.slots) n += d != nullptr;
+  return n;
+}
+
+void wake_engine_feed(const int16_t* mono, size_t n) {
+  if (eng.pcm && eng.listening.load()) xStreamBufferSend(eng.pcm, mono, n * sizeof(int16_t), 0);
+}
+
+void wake_engine_set_enabled(bool on) {
+  if (!on) eng.listening = false;
+  else if (!eng.listening.exchange(true)) eng.justResumed = true;
+}
+
+void wake_engine_test_mode(bool on) {
+  eng.tuning = on;
+  eng.listening = true;
+  Serial.printf("[wake] test mode %d\n", on);
+}
+
+void wake_engine_set_cutoff(int slot, uint8_t cutoff) {
+  if (slot < 0 || slot >= WAKE_MAX_MODELS || !eng.lock) return;
+  Locked guard;
+  if (eng.slots[slot]) eng.slots[slot]->threshold = cutoff;
+}
+
+// WAKE?: per model the last and the highest mean since the last call, the cutoff and the last run's time.
+void wake_engine_print_stats() {
+  {
+    Locked guard;
+    for (Detector* d : eng.slots) {
+      if (!d) continue;
+      Serial.printf("[wake] slot %d last %.2f peak %.2f cutoff %.2f invoke %lu us\n", d->slot, d->recent, d->highest,
+                    d->threshold / 255.f, (unsigned long)d->invokeUs);
+      d->highest = 0;
+    }
+  }
+  Serial.printf("[wake] %d models, PSRAM free %u\n", wake_engine_count(),
+                (unsigned)heap_caps_get_free_size(MALLOC_CAP_SPIRAM));
+}
+#endif

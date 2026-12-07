@@ -1,0 +1,168 @@
+#pragma once
+// Speaker processing for the P4 boards (orb, cube): loudspeaker model, per-profile EQ, excursion and peak limiting.
+// Plain C++ (no Arduino, no ESP-IDF): the firmware (audio.cpp) and the host tests (dsp_host/) build the same code.
+// docs/sound.md explains the chain, the profiles, the serial commands and how to retune after measuring.
+//
+// Signal: mono float at 48 kHz, full scale = 1.0. Two sources come in per block, already at 48 kHz:
+//   speech (relay replies, chimes, alarms)  -> speech voicing (high-pass, presence shelf, gain)  --+
+//   music  (AirPlay, SPK TONE/SWEEP)        -> music voicing (box EQ fit, loudness, gain)       --+-> mix
+//   mix -> PEQ (measured corrections) -> protective high-pass -> volume -> bass split (LR4)
+//       -> excursion limiter (bass band gain from a driver + passive-radiator model, look-ahead)
+//       -> peak limiter (look-ahead, ceiling) -> out
+// Biquads: RBJ Audio EQ Cookbook (Bristow-Johnson), Direct Form I. Box model: Small, "Passive-Radiator Loudspeaker
+// Systems", JAES 22 (1974), lumped driver + box + radiator equations, mapped to z with the bilinear transform.
+#include <stdint.h>
+#include <stddef.h>
+
+namespace spk {
+
+// ---------------- biquad ----------------
+enum BandType : uint8_t { BAND_OFF = 0, BAND_PEAK, BAND_LOWSHELF, BAND_HIGHSHELF, BAND_LOWPASS, BAND_HIGHPASS, BAND_ALLPASS, BAND_BANDPASS };
+struct Band { BandType type; float hz, q, db; };   // shelves: q = 0.7071 is the cookbook's S = 1
+
+struct Biquad {
+  float b0 = 1, b1 = 0, b2 = 0, a1 = 0, a2 = 0;   // normalised (a0 = 1)
+  float x1 = 0, x2 = 0, y1 = 0, y2 = 0;           // Direct Form I state: good with float at low f/fs
+  inline float run(float x) {
+    float y = b0 * x + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2;
+    x2 = x1; x1 = x; y2 = y1; y1 = y;
+    return y;
+  }
+  void reset() { x1 = x2 = y1 = y2 = 0; }
+  void flush();                                   // tiny states to zero (no subnormals after silence)
+  void set_coeffs(const Biquad& c) { b0 = c.b0; b1 = c.b1; b2 = c.b2; a1 = c.a1; a2 = c.a2; }
+  double mag_db(double hz, double fs) const;      // |H(e^jw)| in dB (design checks, tests)
+};
+Biquad design(const Band& b, float fs);           // RBJ cookbook; BAND_OFF gives a pass-through
+// Analog section (n2 s^2 + n1 s + n0) / (d2 s^2 + d1 s + d0) -> digital, bilinear transform pre-warped at warpHz.
+Biquad bilinear(double n2, double n1, double n0, double d2, double d1, double d0, double fs, double warpHz);
+
+// ---------------- loudspeaker ----------------
+struct Driver {          // Thiele-Small, SI units (datasheet values; Cms and Rms follow from Fs, Mms and Qms)
+  const char* name;
+  float re, bl, mms, fs, qms, sd;          // ohm, T*m, kg, Hz, -, m^2
+  float xmax;                              // linear excursion, m (one way): the limiter's target (times xmaxUse)
+  float xlim;                              // mechanical limit, m (one way): never to be reached
+};
+struct Radiator {        // one passive radiator without added mass
+  const char* name;
+  float mmp, fs, qms, sd, xmax;           // kg, Hz (free air), -, m^2, m
+};
+struct Profile {
+  const char* id;                 // "frs5x", "nd65" (NVS key value and serial name)
+  const char* board;              // "orb", "cube"
+  const char* desc;
+  const Driver* drv;
+  const Radiator* pr;             // nullptr: closed box
+  int prCount;
+  float vbL;                      // net box volume, litres
+  float fbHz;                     // passive-radiator box tuning (ignored for a closed box)
+  // gain staging: speaker peak volts at digital full scale with the ES8311 DAC volume at dacGainDb
+  float vfsPeak, dacGainDb;
+  float ceilingDb;                // peak limiter ceiling, dBFS
+  float xmaxUse;                  // fraction of Xmax the limiter allows (driver and radiator)
+  // protection
+  float hpHz; int hpOrder;        // protective Butterworth high-pass (2 or 4)
+  float xoverHz;                  // bass band for the excursion limiter (Linkwitz-Riley 4)
+  // music voicing: box EQ fitted at design time so model x EQ x high-pass ~ 4th-order Butterworth at targetHz
+  float targetHz, maxBoostDb;
+  float hpPerFb, targetPerFb;     // > 0 (radiator boxes): hpHz and targetHz follow the tuning (fbHz times this)
+  float loudHz, loudSlope, loudMaxDb, loudKneeDb;   // loudness: band boost at loudHz, +slope dB per dB of attenuation
+                                                    // beyond kneeDb, capped at loudMaxDb
+  float musicGainDb;
+  Band speech[3]; float speechGainDb;
+  Band peq[6];                    // measured corrections for this board + driver (applied to both sources)
+};
+const Profile* find_profile(const char* board, const char* id);   // nullptr if unknown
+const Profile* default_profile(const char* board);                // "frs5x" for the board
+const char* profile_ids();                                         // "frs5x nd65"
+
+// Complex response of the model at hz (driver and radiator displacement per volt, SPL normalised to the
+// mass-controlled passband = 0 dB). Used by the design, the tests and SPK? .
+struct ModelPoint { double splDb, xdMmPerV, xpMmPerV; };
+ModelPoint model_at(const Profile& p, double hz);
+double pr_added_mass_g(const Profile& p);      // added mass per radiator for fbHz (negative: tuning not reachable)
+
+// ---------------- design (coefficients only; computed off the audio task) ----------------
+struct Design {
+  Profile prof = {};              // the profile with overrides and fb-derived frequencies applied
+  bool valid = false;
+  float fs = 48000;
+  Band musicEq[2];                // the fitted box EQ (low shelf + peak)
+  float fitErrDb = 0;             // rms deviation from the target over the fit band
+  Biquad speechBq[3]; int speechN = 0; float speechGain = 1;
+  Biquad musicBq[2]; float musicGain = 1;
+  Biquad peqBq[6]; int peqN = 0;
+  Biquad hpBq[2]; int hpN = 0;
+  Biquad xoLp, xoAp;              // LR4 low-pass = xoLp twice; high = allpass - low
+  // excursion model (mm per full-scale unit, i.e. already times vfsPeak)
+  Biquad exPole;                  // 1/den2(s) (closed box: the whole model)
+  Biquad exDrv;                   // Dp(s)/den1(s): driver displacement
+  Biquad exPr;                    // 1/den1(s): radiator displacement (times exPrK)
+  float exDrvK = 0, exPrK = 0;
+  bool hasPr = false;
+  float hiMmPerFs = 0;            // bound for the high band's driver excursion: |H_x| at xoverHz, mm per unit
+  float xLimD = 0, xLimP = 0;     // mm
+  float ceiling = 0.89f;
+  Biquad loudBp;                  // loudness: band around loudHz, added with a volume-dependent weight
+  int latency = 0;                // samples of look-ahead delay in the chain
+};
+struct Overrides {                // NVS-stored per profile (SPK FB/VB/DACGAIN/PEQ); 0 / BAND_OFF = use the profile
+  float fbHz = 0, vbL = 0, dacGainDb = -1000;
+  Band peq[6] = {};
+  bool peqSet[6] = {};
+};
+Profile apply_overrides(const Profile& base, const Overrides& o);
+void make_design(Design& d, const Profile& p, float fs);   // tens of ms (the box EQ fit): not on the audio task
+
+// Device volume levels 1..10 on the P4 boards, dB before the limiters (the DAC volume stays at dacGainDb).
+static const float VOLUME_DB[10] = { -50, -43, -36, -29, -23, -17, -12, -8, -4, 0 };
+
+// ---------------- the running chain ----------------
+enum Mode : uint8_t { MODE_FULL = 0, MODE_FLAT, MODE_RAW };   // flat: protection only; raw: peak limiter only
+static const int LA_BASS = 240, LA_PEAK = 64;                  // look-ahead samples (5 ms, 1.3 ms at 48 kHz)
+
+class LookaheadGain {   // gain <= every required gain in the next W samples, then slow release (no overshoot)
+ public:
+  void init(int window, float releaseCoef);
+  float push(float greq);   // greq in (0, 1]; returns the gain for the sample pushed W-1 calls ago
+  float min_seen = 1;       // lowest gain since the last read (SPK?)
+ private:
+  static const int MAXW = LA_BASS + 1;
+  int W = 1, head = 0, tail = 0, count = 0, ri = 0;
+  uint32_t t = 0;
+  float qv[MAXW]; uint32_t qi[MAXW];        // monotonic deque of (value, index) for the sliding minimum
+  uint32_t rq[MAXW]; uint32_t sum = 0; // boxcar of the released minimum, Q20
+  float r = 1, rel = 0;
+};
+
+class Chain {
+ public:
+  void apply(const Design& d);     // new coefficients; keeps the state where it can (no click on volume or PEQ edits)
+  void reset();
+  void set_volume_db(float db) { volTargetDb = db; }
+  void set_mode(Mode m) { mode = m; }
+  Mode get_mode() const { return mode; }
+  // n <= 960. speech / music may be nullptr (source silent). out gets n mono samples. Returns sum |voiced speech|.
+  float process(const float* speech, const float* music, float* out, int n);
+  // stats (read from another task; approximate is fine)
+  float bass_gain_min(), peak_gain_min();
+  float loud_db() const { return loudDb; }
+  float volume_db() const { return volDbNow; }
+  int latency() const { return d.latency; }
+  const Design& design() const { return d; }
+ private:
+  Design d;
+  Mode mode = MODE_FULL;
+  Biquad sp[3], mu[2], peq[6], hp[2], lp1, lp2, ap, exPole, exDrv, exPr;
+  Biquad loud;
+  float loudDb = 0, loudG = 1, loudGTarget = 1;
+  float volTargetDb = -20, volDbNow = -200, vol = 0, volTarget = 0;
+  bool speechOn = false, musicOn = false;
+  LookaheadGain bassLim, peakLim;
+  float loD[LA_BASS], hiD[LA_BASS]; int bdi = 0;
+  float pkD[LA_PEAK]; int pdi = 0;
+  void update_loudness();
+};
+
+}  // namespace spk

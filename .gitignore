@@ -1,0 +1,47 @@
+# Dependencies and build output
+node_modules/
+.wrangler/
+/relay/config.json
+build/
+out/
+.deps/
+.arduino/
+.lib-builder/
+*.bin
+*.elf
+*.map
+
+# Secrets: every one of these has a committed example with placeholders (see CONTRIBUTING.md)
+secrets.h
+secrets.yaml
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+*.der
+*.mobileprovision
+*.keychain
+*.keychain-db
+id_rsa*
+id_ed25519*
+
+# Generated locally
+wake_model.h
+ota_pubkey.h
+*.tflite
+# The shipped default wake word (Apache-2.0, relay/models/NOTICE); trained models stay in the relay's data folder
+!relay/models/okay_nabu.tflite
+
+# Editor and OS files
+.DS_Store
+.vscode/
+.idea/
+*.swp
+*~

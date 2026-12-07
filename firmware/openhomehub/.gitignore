@@ -1,0 +1,4 @@
+secrets.h
+wake_model.h
+build/
+partitions.csv

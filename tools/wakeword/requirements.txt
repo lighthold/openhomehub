@@ -1,0 +1,22 @@
+# The wake-word trainer's Python environment (train.sh installs it with uv into <home>/venv, Python 3.12).
+# Versions as tested on macOS 27 / Apple Silicon, 2026-12-07. Licences: mostly Apache-2.0, MIT or BSD; torch is
+# a mixed permissive licence expression and soundfile's macOS wheel bundles libsndfile (LGPL-2.1), installed unmodified.
+tensorflow==2.20.0
+ai-edge-litert==2.4.1
+torch==2.15.0
+onnxruntime==1.32.0
+numpy==2.5.5
+scipy==1.18.1
+pyyaml==6.0.4
+absl-py==2.5.1
+audiomentations==0.43.1
+mmap-ninja==0.9.0
+pymicro-features==2.0.2
+webrtcvad-wheels==2.0.14.post1
+soundfile==0.14.0
+pyarrow==26.0.1
+# microWakeWord imports these at load time (its own clip loader, which train.py does not use).
+datasets==5.2.0
+attrs==26.1.0
+audio-metadata @ git+https://github.com/whatsnowplaying/audio-metadata@d4ebb238e6a401bb1a5aaaac60c9e2b3cb30929f
+pyroomacoustics==0.10.1

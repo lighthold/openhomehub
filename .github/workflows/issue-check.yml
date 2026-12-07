@@ -1,0 +1,31 @@
+name: Issue check
+
+# A gentle check that a new or edited issue came from one of the issue forms and fills in what they ask for. It labels
+# needs-template, keeps one comment up to date and never closes the issue. Same exemptions as pr-standards.yml.
+on:
+  issues:
+    types: [opened, edited, reopened]
+
+permissions: {}
+
+concurrency:
+  group: issue-check-${{ github.event.issue.number }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: .github
+      - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        with:
+          script: |
+            const triage = require('./.github/scripts/triage.cjs');
+            await triage.issue({ github, context, core });

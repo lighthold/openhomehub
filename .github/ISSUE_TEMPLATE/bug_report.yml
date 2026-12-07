@@ -1,0 +1,71 @@
+name: Bug report
+description: Something in the firmware, relay, case or docs does not work as described.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Write it in your own words and keep it short: what you saw and how to reproduce it. Large pasted
+        AI-generated summaries may be ignored or closed.
+
+        Remove tokens, Wi-Fi names, IP addresses, your home location and anything else personal from logs and
+        screenshots before you post them. Security problems go through SECURITY.md, not here. Questions go to
+        GitHub Discussions.
+  - type: checkboxes
+    id: searched
+    attributes:
+      label: Not reported yet
+      options:
+        - label: I searched the open and closed issues and this bug is not reported yet.
+          required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options: [Firmware, Relay, Case / printing, Home Assistant, Matter, AirPlay, Docs, Other]
+    validations:
+      required: true
+  - type: dropdown
+    id: board
+    attributes:
+      label: Board
+      options: [Orb (ESP32-P4 3.4C), Cube (ESP32-P4 4B), Orb mini (XIAO ESP32-S3), Cube mini (XIAO ESP32-S3), Not board-specific]
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Firmware version or commit
+      description: FW_VERSION from firmware/openhomehub/config.h, or the commit you built
+  - type: input
+    id: host
+    attributes:
+      label: Relay host
+      description: For relay problems, the macOS, Node.js and OpenCode versions
+      placeholder: e.g. macOS 26.1, Node 24.11, OpenCode 1.2.3
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1.
+        2.
+        3.
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Serial log or relay log (redacted)
+      render: text
+  - type: textarea
+    id: media
+    attributes:
+      label: Screenshot, photo or recording
+      description: For screen, face or case problems. Strip metadata from photos first (exiftool -all= photo.jpg).

@@ -1,0 +1,11 @@
+# OpenHomeHub on the ESP32-P4 3.4C (32 MB flash). Picked up by the core's PartitionScheme=custom (arduino_env.sh).
+# Two 6 MB app slots for OTA with rollback, the wake-word models at the same offset as in the earlier 1.85" ESP32-S3 build
+# (0xC10000; build/wakewords.bin, or srmodels.bin in the WAKE_ESPSR=1 fallback build), and a core dump slot. The upper
+# 16 MB stays free.
+# Name,   Type, SubType, Offset,   Size,     Flags
+nvs,      data, nvs,      0x9000,   0x5000,
+otadata,  data, ota,      0xe000,   0x2000,
+app0,     app,  ota_0,    0x10000,  0x600000,
+app1,     app,  ota_1,    0x610000, 0x600000,
+model,    data, spiffs,   0xC10000, 0x3E0000,
+coredump, data, coredump, 0xFF0000, 0x10000,

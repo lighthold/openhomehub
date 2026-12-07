@@ -1,0 +1,191 @@
+# OpenHomeHub
+
+A voice assistant for the desk: a 139 mm ball with an animated face on a 3.4" round screen (the face tilted back 24°,
+the glass flush behind a narrow lip, a small camera dot above it, the speaker firing down into the base). You say the
+wake word (or tap the screen) and talk, and it answers out loud in German or English. The answers come from
+[OpenCode](https://opencode.ai) on your Mac, with the model of your choice (a ChatGPT plan, an OpenAI or Anthropic API
+key, and others); speech recognition and the voice run on the Mac too.
+
+![OpenHomeHub, front](case/orb/renders/front.png)
+
+It is built on a **Waveshare ESP32-P4-WIFI6-Touch-LCD-3.4C** (800 × 800 round touch screen, two microphones,
+speaker amplifier, Wi-Fi 6, USB-C) in a printed four-part case with a 5 cm Visaton speaker in its own sealed box,
+firing down through holes round the base, and a small camera above the screen looking straight out. The earlier, smaller version for the 1.85" ESP32-S3 board is the git tag `s3-1.85`.
+
+## The family
+
+One firmware, six devices that work the same way: a round one and a square one, each as a mini, a standard and a
+music version (bigger speaker with passive radiators), all with screen, microphones, speaker and camera. `BOARD=` picks the device when building.
+
+| Device | Board | Size | Camera | State |
+|---|---|---|---|---|
+| **Orb** (`BOARD=orb`) | Waveshare ESP32-P4-WIFI6-Touch-LCD-3.4C, 800 × 800 round | 139 mm ball, 123.5 mm tall | SC2336 (1080p) above the screen, looking straight out | case done ([`case/orb/`](case/orb/README.md)), firmware builds |
+| **Orb Music** (`BOARD=orb`, speaker profile `nd65`) | Waveshare ESP32-P4-WIFI6-Touch-LCD-3.4C, 800 × 800 round | 155 mm ball, 137.7 mm tall; Dayton ND65-4 firing down in a 0.59 l box with two ND65-PR passive radiators left and right, tuned to 74 Hz (F3 82 Hz) | SC2336 (1080p) above the screen, as on the Orb | case designed and checked in CAD, not yet printed ([`case/orb-music/`](case/orb-music/README.md)), the Orb's firmware |
+| **Cube** (`BOARD=cube`) | Waveshare ESP32-P4-WIFI6-Touch-LCD-4B, 4" 720 × 720 square | 91 × 123 × 132 mm: the screen on a friction hinge in front of a D76 domed speaker (Visaton FRS 5 X) on a solid plinth, tilting from upright to 30° back, powered through a USB-C socket in the back of the base | SC2336 (1080p) centred above the screen, looking straight out | case designed and checked in CAD, not yet printed ([`case/cube/`](case/cube/README.md)), firmware builds |
+| **Cube Music** (`BOARD=cube`, speaker profile nd65) | Waveshare ESP32-P4-WIFI6-Touch-LCD-4B, 4" 720 × 720 square | 142 × 187 × 134 mm (at 15°): the Cube's head and hinge on a bigger D142 dome, a sealed 0.70 l box with a Dayton ND65-4 firing down and two ND65-PR passive radiators behind flush grilles in its sides, tuned to 70 Hz (F3 78 Hz, 80 Hz with the firmware's high-pass) | SC2336 (1080p) centred above the screen, looking straight out | case designed and checked in CAD, not yet printed ([`case/cube-music/`](case/cube-music/README.md)); the Cube's firmware with speaker profile `nd65` (`SPK VB 0.70`, `SPK FB 70`) |
+| **Orb Mini** (`BOARD=orb-mini`) | Seeed XIAO ESP32-S3 Sense + 1.28" round touch screen | 72 mm ball, 66 mm tall on a solid puck; Visaton BF 32 firing down from a 25 cm³ sealed box | OV5640 (or OV3660) on a long flex above the screen, looking straight out | case designed and checked in CAD, not yet printed ([`case/orb-mini/`](case/orb-mini/README.md)); firmware in progress |
+| **Cube Mini** (`BOARD=cube-mini`) | Seeed XIAO ESP32-S3 Sense + 1.54" square touch screen | 58 × 90 × 84 mm: a 44 × 60 mm head leaning back 15° on a short neck in front of a D52 base on a solid plinth, a Visaton BF 32 firing down in a 25 ml closed box | OV5640 (the long-flex module) centred above the screen, on the XIAO | case designed and checked in CAD, not yet printed ([`case/cube-mini/`](case/cube-mini/README.md)) |
+
+The camera only takes a picture when you ask ("what am I holding?"); the screen shows a camera mark while it does,
+and nothing is streamed or stored. Video calls are possible on the two P4 devices later (hardware H.264 at 1080p30),
+not on the minis.
+
+## What it does
+
+- **Talk:** wake word or tap, then speak. The relay on your Mac turns your words into text with Hex, asks your agent
+  and speaks the answer sentence by sentence with Qwen3-TTS, an open voice model that runs on the Mac's GPU and streams
+  each sentence while it is being made. The first words come about 0.13 s after the agent has written its first
+  sentence, so the wait is mostly the agent's model. A macOS voice steps in when Qwen is not ready; ElevenLabs and Fish
+  Audio work with your own API key ("sprich mit der Qwen-Stimme", "use the ElevenLabs voice"). Tap while it talks to
+  stop it.
+- **Face** ([Crescent](docs/design/faces/README.md)): two smiling amber arcs that blink and wander when idle, open
+  into rings with pupils while listening (thicker as you speak louder), turn as two spinners while thinking, and add
+  a mouth that follows the voice while speaking.
+- **Time and weather** for your city (Open-Meteo, no key), metric units, 24-hour clock.
+- **Timers and alarms:** "set a timer for 12 minutes", "wake me at 6:30". Alarms survive a reboot.
+- **Volume:** 10 levels: swipe up or down on the screen, or say "louder".
+- **More screens:** swipe left or right for an analog clock, the timer, today's talk minutes, a digital clock and the
+  alarm screen, all in the face's amber.
+- **Your own agent:** questions go to OpenCode on your Mac over the Agent Client Protocol, with the model and provider
+  you choose there. It can look things up on the web, and with a long-lived session it remembers earlier conversations.
+  A device's agent gets only the device tools, not the MCP servers of your own OpenCode setup
+  ([`relay/README.md`](relay/README.md#the-agent)).
+- **Notifications from your agent:** it can put a card on the screen with a chime, or read it out when it matters.
+  Missed ones wait behind a badge; tap to page through them.
+- **Approvals on the device:** when the agent asks for permission to do something, the orb and the cube show Allow and
+  Deny, and every board asks "yes or no?" out loud. Only a plain "ja", "ja bitte", "yes", "erlauben", "allow" or
+  "genehmigen" counts as a spoken yes. No answer in 60 s, or no device connected, means no. Running commands,
+  changing files, web fetches, third-party tools and mode switches always need a tap, so the minis refuse them.
+- **Live status:** while the agent works, the screen shows what it is doing ("Fetch example.com", "2/5 Draft the
+  reply").
+- **Quick notes:** "note that the plumber comes on Tuesday" saves a markdown note on the Mac; ask your agent for them
+  later.
+- **Meeting mode:** "start the meeting" records and transcribes on the Mac, with a REC mark and the elapsed time on the
+  screen the whole time; "stop the meeting" (or a tap on the mark) ends it, and your agent writes a summary with the
+  action items.
+- **Make it yours by voice:** "call yourself Nova", "make your eyes blue", "accent colour orange", "speak slower",
+  "use the voice Daniel", "sprich mit der macOS-Stimme". It remembers.
+- **Several devices in one home:** one relay serves them all at once, a Cube in the kitchen and an Orb Mini in the
+  kids' room, each with its own conversation, alarms and settings. The agent knows which room a question came from,
+  "tell the kids' room dinner is ready" speaks on that device, and "neues Gespräch" starts a fresh conversation
+  ([`relay/README.md`](relay/README.md#several-devices)).
+- **Look (with a camera fitted):** "what do you see?" or "what does this say?" takes one picture, shows a camera mark on
+  the screen while it does, and hands it to your agent's model. Nothing is stored or logged (`relay/README.md`).
+- **AirPlay 2 speaker (experimental, own clean-room code, off by default, not certified by Apple):** an image built with
+  `EXTRA_FLAGS=-DAIRPLAY_ENABLED=1` announces itself as an AirPlay speaker and pairs with a Mac, but current Macs then
+  require a FairPlay step this firmware does not include, so they do not play to it yet
+  ([`docs/airplay2/STATUS.md`](docs/airplay2/STATUS.md)).
+- **Lights and plugs by voice (optional, untested on hardware):** "turn off the desk lamp", "is the kitchen light on?"
+  goes to your Home Assistant, which switches whatever it controls and is exposed to its voice assistant. The device
+  talks to Home Assistant on your own network, so it needs no internet access ([`docs/home_assistant.md`](docs/home_assistant.md)).
+- **Matter (untested on hardware):** add the device to Apple Home, Google Home, Alexa or Home Assistant with the QR
+  code on its screen (hold the screen 5 s, or say "show the Matter code"). Controllers can mute it and set the volume,
+  and holding the screen 1 to 5 s works as a button in automations. What each ecosystem shows: `docs/matter.md`.
+- **Updates over the air** through the relay. The P4 boards roll back to the previous image if a new one doesn't come
+  up; the minis fall back to their small updater, which keeps fetching the relay's image until a working one runs.
+  Each board gets only its own image.
+
+## Parts for the Orb (about €125 plus filament)
+
+| Part | Where | Price |
+|---|---|---|
+| Waveshare ESP32-P4-WIFI6-Touch-LCD-**3.4C** | [Waveshare](https://www.waveshare.com/esp32-p4-wifi6-touch-lcd-3.4c.htm), Amazon, The Pi Hut, Berrybase | €65–80 |
+| 90° USB-C cable, **left/right angled** (the cable leaves along the long side of the plug), plus a 5 V USB power supply | any shop, e.g. search "USB C Kabel 90 Grad links rechts" | €8 |
+| SC2336 camera module (10 mm head, 50 mm flex) with its adapter board and a 15-pin ribbon, as Espressif ships it with its ESP32-P4 kit | search "SC2336 camera ESP32-P4 adapter" (Amazon, AliExpress) | €15–25 |
+| Visaton FRS 5 X, 8 Ω, or the FRS 5 XTS / FRS 5 XWP (same driver and size; blade terminals and a gasket, or waterproof) (5 cm speaker, in a printed sealed box firing down; much louder and fuller than the small speaker that comes with the board) | [Reichelt](https://reichelt.com/de/en/visaton-full-range-speaker-5-cm-8-ohm-vis-frs-5x-8-p100238.html), Conrad, Thomann | €13–18 |
+| 3 × M3 × 16 and 6 × M3 × 10 screws with 2 nuts, 1 mm craft foam, 1 mm double-sided foam tape, glue for the box's lid | hardware store | €5 |
+| About 250 g PLA or PETG | | €5 |
+
+## Parts for the Orb Music (about €205 plus filament)
+
+Everything as for the Orb except the speaker, the screws and a little more filament:
+
+| Part | Where | Price |
+|---|---|---|
+| Waveshare ESP32-P4-WIFI6-Touch-LCD-**3.4C**, 90° USB-C cable with a 5 V supply, SC2336 camera with adapter and ribbon | as for the Orb | €88–113 |
+| Dayton Audio ND65-4 (2.5" full-range driver, 4 Ω, part 290-204) | [Variant-HiFi](https://variant-hifi.com/en/Dayton-Audio-ND65-4/290-204), [SoundImports](https://www.soundimports.eu/en/dayton-audio-nd65-4.html) | €40 |
+| 2 × Dayton Audio ND65-PR (2.5" passive radiator with a 4.3 g add-on weight, part 290-205) | [SoundImports](https://www.soundimports.eu/en/dayton-audio-nd65-pr.html), [Variant-HiFi](https://variant-hifi.com/en/Dayton-Audio-ND65-PR/290-205) | €50 (€24.95 each) |
+| 16 × M3 × 10 and 4 × M3 × 16 screws with 12 nuts, 1 mm craft foam, 1 mm double-sided foam tape, glue for the box's lid | hardware store | €6 |
+| About 340 g PLA or PETG | | €7 |
+
+## Parts for the Cube (about €110 plus filament)
+
+| Part | Where | Price |
+|---|---|---|
+| Waveshare ESP32-P4-WIFI6-Touch-LCD-**4B** | [Waveshare](https://www.waveshare.com/esp32-p4-wifi6-touch-lcd-4b.htm), Amazon | €45–60 |
+| SC2336 camera module with its adapter board and a 5 cm 15-pin ribbon, as for the Orb | search "SC2336 camera ESP32-P4 adapter" | €15–25 |
+| Visaton FRS 5 X, 8 Ω, or the FRS 5 XTS / FRS 5 XWP (same driver and size; blade terminals and a gasket, or waterproof) (fires down inside the domed base; it replaces the small speaker built into the module) | [Reichelt](https://reichelt.com/de/en/visaton-full-range-speaker-5-cm-8-ohm-vis-frs-5x-8-p100238.html), Conrad, Thomann | €13–18 |
+| Adafruit USB Type C Breakout Board, horizontal (product 4090): the power socket in the back of the base | [Adafruit](https://www.adafruit.com/product/4090), Berrybase, The Pi Hut | €4 |
+| USB-C cable (a plain straight one) and a 5 V USB power supply of 2 A or more | any shop | €10 |
+| 2 × M3 × 10 pan head, 4 × M3 × 8 countersunk, 2 × M3 × 12 countersunk, 4 × M3 × 20 and 2 × M3 × 10 screws with 2 nuts, 2 × M2 × 5 screws, about 1.5 m of thin stranded wire (silicone-insulated for the four that cross the hinge), heat-shrink tube, glue (for the speaker box only), 1 mm craft foam, 1 mm double-sided foam tape, a 1 mm self-adhesive soft silicone sheet (80 × 84 mm, cut to the plinth) | hardware store | €8 |
+| For the hinge: an M4 × 40 button-head screw (ISO 7380, black), an M4 nylock nut (DIN 985), 3 M4 washers 4.3 × 9 × 0.8 (DIN 125) and 2 disc springs 8 × 4.2 × 0.3 (DIN 2093 series B, "Tellerfeder") | hardware store; the disc springs from a spring or bearing shop (Misumi, Amazon) | €4 |
+| About 300 g black PETG (every part at 100% infill: the printed weight keeps it standing) | | €7 |
+
+## Parts for the Cube Music (about €190 plus filament)
+
+Everything in the Cube's list above except the Visaton FRS 5 X, the silicone sheet, the 2 × M3 × 10 driver screws and the 4 × M3 × 20 bottom screws, plus:
+
+| Part | Where | Price |
+|---|---|---|
+| Dayton Audio ND65-4, 2½" full-range driver, 4 Ω (fires down inside the base) | [Rumoh](https://www.rumoh.eu/speakers/dayton-audio/fullrange/2184/dayton-audio-nd65-4), [SoundImports](https://www.soundimports.eu/en/dayton-audio-nd65-4.html) | €31–40 |
+| 2 × Dayton Audio ND65-PR, 2½" passive radiator (one inside each side of the dome; use the weights that come with them) | [SoundImports](https://www.soundimports.eu/en/dayton-audio-nd65-pr.html), [Variant-HiFi](https://variant-hifi.com/en/Dayton-Audio-ND65-PR/290-205) | 2 × €25 |
+| 4 × M4 × 10 screws with nuts (driver), 8 × M4 × 10 button-head screws (ISO 7380, radiators), 4 × M3 × 25 socket-head screws (ISO 4762, closing the base) and a little non-hardening putty (plumber's putty or Blu Tack) | hardware store | €4 |
+| 8 small rubber feet (about 8 mm, self-adhesive) for its foot ring | hardware store | €2 |
+| About 400 g black PLA or PETG instead of the Cube's 300 g | | €10 |
+
+## Running costs
+
+- **Relay:** none. It runs on a Mac you already have, which must stay awake.
+- **Agent:** whatever the model you pick in OpenCode costs you now, through a ChatGPT plan or an API key. A new
+  conversation sends about 6,000 tokens of instructions and tool descriptions, and each question adds its
+  own words, the tool results and the answer.
+- **Weather:** [Open-Meteo](https://open-meteo.com/) is free for non-commercial use and needs no key.
+
+## Repository
+
+| Folder | What |
+|---|---|
+| `case/` | The printed cases, one folder per device: STLs ready to print, the SolidCraft timeline, STEP, renders. Print and assembly guides: [`case/orb/README.md`](case/orb/README.md), [`case/orb-music/README.md`](case/orb-music/README.md), [`case/cube/README.md`](case/cube/README.md), [`case/cube-music/README.md`](case/cube-music/README.md), [`case/orb-mini/README.md`](case/orb-mini/README.md) and [`case/cube-mini/README.md`](case/cube-mini/README.md). |
+| `firmware/` | Arduino-ESP32 sketch (`openhomehub/`), `setup_toolchain.sh` and `build.sh`. Build and flash notes in [`firmware/openhomehub/README_BUILD.md`](firmware/openhomehub/README_BUILD.md). |
+| `relay/` | Node service on your Mac between the device and OpenCode: speech to text with Hex, OpenCode over ACP, the device tools as an MCP server, the voice (Qwen3-TTS, macOS, optional cloud voices), firmware updates. Notes in [`relay/README.md`](relay/README.md). |
+| `tools/` | `screen_grab.py` (PNGs of the swipe screens over USB), `render_face_designs.py` (the face design sheets), `make_ui_fonts.sh` (the UI fonts), `fonts/` (OpenMono, SIL OFL 1.1), `wifi-setup.sh` (Wi-Fi setup over USB), `wake_speaker_test.py` (plays the wake word to test detection), `wakeword/` (trains a bot's wake word; the relay runs it). |
+
+## Setup
+
+1. **Print and assemble the case:** [`case/orb/README.md`](case/orb/README.md), [`case/orb-music/README.md`](case/orb-music/README.md), [`case/cube/README.md`](case/cube/README.md), [`case/cube-music/README.md`](case/cube-music/README.md), [`case/orb-mini/README.md`](case/orb-mini/README.md) or [`case/cube-mini/README.md`](case/cube-mini/README.md).
+   Print `fit_test.stl` first.
+2. **Install the relay on a Mac** with Node 24, Hex and OpenCode (with a model provider connected):
+   `relay/scripts/install.sh`, then put each
+   device's token, name and room and your home location into its `config.json`
+   ([`relay/README.md`](relay/README.md#several-devices)).
+3. **Build and flash the firmware:** `firmware/setup_toolchain.sh` once; then
+   `RELAY_URL=ws://<your-mac-ip>:8787/ws firmware/openhomehub/make_secrets.sh` (it takes the device token from the Keychain;
+   give the Mac a fixed address with a DHCP reservation, [`SECURITY.md`](SECURITY.md) says why not `<name>.local`)
+   and `BOARD=orb firmware/build.sh` (or `BOARD=cube`); then flash over USB as
+   [`README_BUILD.md`](firmware/openhomehub/README_BUILD.md) says.
+4. **Lights and plugs (optional):** a Home Assistant address and token on the device
+   ([`docs/home_assistant.md`](docs/home_assistant.md)).
+5. **Wi-Fi:** with no saved network the orb opens an `Orb-XXXX` hotspot and shows its password on the screen. Join it
+   on a phone, pick your Wi-Fi in the page that opens, and it restarts on your network.
+
+## Wake word
+
+Every device listens for **"Okay Nabu"**, which talks to the default assistant. Each of your OpenCode agents can be
+a bot of its own with its own wake word: put `#openhomehub` in the agent's description and the relay trains a wake word
+for its name on your Mac (10 to 20 minutes), sends it to the devices, and the device shows "Kira ist bereit" once it
+listens for it. Saying that name talks to that agent, in a conversation of its own. Delete the agent and the wake
+word is gone. A trained name is weaker than "Okay Nabu", which was trained on recordings of real people: in tests
+it catches about seven of ten calls by voices it never heard. The relay can store opt-in personal recordings (off by
+default, kept on your Mac) so a retrain learns your household's voices, but the firmware does not send any recordings
+yet, so for now there is nothing to store. Details, limits and licences:
+[Bots and wake words](relay/README.md#bots-and-wake-words).
+
+## Credits and licence
+
+Apache-2.0. Vendored third-party code (Espressif codec drivers, the TensorFlow Lite Micro audio frontend, KISS FFT),
+the Waveshare display setup, the OpenMono font and the Okay Nabu wake-word model keep their own licences; `NOTICE`
+names them all, together with what the installer downloads.
+
+OpenHomeHub is an independent project. It is not affiliated with, endorsed by or certified by the Open Home
+Foundation, Nabu Casa, Home Assistant, Apple, the Connectivity Standards Alliance (Matter), Waveshare, Espressif or any
+other company or project named here; their names are used only to say what works with what.

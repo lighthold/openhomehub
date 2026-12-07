@@ -1,0 +1,37 @@
+name: AirPlay host tests
+
+# The AirPlay receiver core and its ALAC decoder, built for macOS and tested against FFmpeg
+# (firmware/openhomehub/airplay_host/build.sh). Runs only when that code changes: a macOS runner and the
+# libsodium/FFmpeg install take a few minutes.
+on:
+  pull_request:
+    paths:
+      - firmware/openhomehub/src/airplay/**
+      - firmware/openhomehub/airplay_host/**
+      - .github/workflows/airplay-host.yml
+  push:
+    branches: [main]
+    paths:
+      - firmware/openhomehub/src/airplay/**
+      - firmware/openhomehub/airplay_host/**
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: airplay-host-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install libsodium and FFmpeg
+        run: brew install libsodium ffmpeg
+      - name: Unit, ALAC and loopback session tests
+        run: firmware/openhomehub/airplay_host/build.sh test

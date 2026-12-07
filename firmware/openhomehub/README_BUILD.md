@@ -1,0 +1,402 @@
+# Building the firmware
+
+Target: **Waveshare ESP32-P4-WIFI6-Touch-LCD-3.4C** (ESP32-P4NRW32 with 32 MB PSRAM and 32 MB flash, ESP32-C6 for
+Wi-Fi, 800×800 round MIPI-DSI panel, GT9271 touch, ES8311 + ES7210 audio). The 1.85" ESP32-S3 version is the git tag
+`s3-1.85`.
+
+Two scripts in `firmware/` do everything. They keep the whole toolchain in `firmware/.arduino` (git-ignored), so the
+pinned versions never mix with a global Arduino install. Versions are pinned in `firmware/arduino_env.sh`:
+arduino-esp32 core **3.3.13**, lvgl **9.3.0**, ArduinoJson **7.4.3**, WebSockets (links2004) **2.7.2**,
+ESP_TF **2.1.2** (TFLite Micro + ESP-NN). The core brings ESP-Hosted 2.13.1, esp-sr and the P4 drivers (MIPI-DSI,
+PPA) itself.
+
+```sh
+cd firmware
+./setup_toolchain.sh          # once (idempotent): arduino-cli, esp32 core, pinned libraries, ESP_TF patch,
+                              # esp_audio_codec 2.6.2 for AirPlay's AAC (~1.5 GB)
+RELAY_URL=ws://<your-mac-ip>:8787/ws ./openhomehub/make_secrets.sh   # git-ignored; token from DEVICE_TOKEN or the Keychain
+BOARD=orb ./build.sh          # -> firmware/build/orb/openhomehub.ino.bin (+ bootloader, partitions, wakewords.bin)
+```
+
+`RELAY_URL` is the relay on your Mac (`relay/README.md`) by its LAN address, `ws://192.0.2.10:8787/ws`:
+`relay/scripts/install.sh` prints it. Give the Mac a fixed address with a DHCP reservation in the router, so it does not
+change. A `ws://<name>.local:8787/ws` URL also works (the core's lwIP resolves `.local` names over multicast DNS,
+`CONFIG_LWIP_DNS_SUPPORT_MDNS_QUERIES`,
+[ESP-IDF](https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/kconfig-reference.html#config-lwip-dns-support-mdns-queries)),
+but is not recommended: any device on the LAN can answer that query, and the device would send its token to it
+([`SECURITY.md`](../../SECURITY.md)). A relay behind TLS (a reverse proxy) takes `wss://host/ws`.
+
+Without `secrets.h`, `build.sh` writes a placeholder (relay `ws://relay.invalid:8787/ws`) so a fresh clone builds; that
+image cannot reach a relay. It prints the image size against the 6 MB app partition at the end and fails if it does
+not fit.
+
+`EXTRA_FLAGS` adds compiler flags for a one-off image, e.g. `EXTRA_FLAGS=-DAIRPLAY_ENABLED=1 BOARD=orb ./build.sh` or
+`EXTRA_FLAGS="-DDISPLAY_ROTATION=180" BOARD=cube ./build.sh`. `build.sh` prints them and writes such an image to
+`firmware/build/<board>-custom/` instead of `firmware/build/<board>/`, so `ota_push.sh` (which uploads
+`build/<board>/` unless given a file) never ships it by accident.
+
+esp_audio_codec is Espressif's prebuilt codec library (component registry, Espressif Modified MIT licence: for
+Espressif chips only). `setup_toolchain.sh` repackages version 2.6.2 as a precompiled Arduino library in
+`firmware/.arduino/user/libraries/esp_audio_codec`; only images with `AIRPLAY_ENABLED=1` and `AIRPLAY_AAC=1` link it,
+for AAC-LC decoding (see Device settings below). ALAC is decoded by the receiver's own code
+(`src/airplay/engine/alac_decoder.cpp`).
+
+FQBN (in `arduino_env.sh`):
+`esp32:esp32:esp32p4:ChipVariant=postv3,PSRAM=enabled,FlashSize=32M,FlashMode=qio,FlashFreq=80,PartitionScheme=custom,USBMode=hwcdc,CDCOnBoot=cdc`.
+That is Waveshare's own CI configuration for this board apart from the partition table, which is
+`openhomehub/partitions_p4.csv` (build.sh copies it to `partitions.csv`, which the core picks up with `PartitionScheme=custom`):
+
+| Partition | Offset | Size |
+|---|---|---|
+| nvs | 0x9000 | 20 KB |
+| otadata | 0xE000 | 8 KB |
+| app0 / app1 (OTA with rollback) | 0x10000 / 0x610000 | 6 MB each |
+| model (wake-word models) | 0xC10000 | 3968 KB |
+| coredump | 0xFF0000 | 64 KB |
+
+The upper 16 MB is unused.
+
+**Chip revision.** `ChipVariant=postv3` is for ESP32-P4 silicon v3.1 and later (the core's libraries are built with
+`CONFIG_ESP32P4_REV_MIN_FULL 301`); the boot log prints the chip revision. For an older chip (v1.x, or v3.0) build
+with `CHIP_VARIANT=prev3 ./build.sh`. The two images are not interchangeable, and the image header carries no revision
+limits (min 0, max 65535), so a wrong image is not refused: check the boot log once.
+
+Build properties: `-DLV_CONF_INCLUDE_SIMPLE -I<sketch> -I<sketch>/src/microfrontend -I<sketch>/kissfft_inc` for C and C++.
+The UI text is OpenMono SemiCondensed Medium (SIL OFL 1.1, `tools/fonts/openmono/`), pre-rendered at 4 bpp into
+`openhomehub/fonts/` by `tools/make_ui_fonts.sh` (lv_font_conv 1.5.3): 40, 46 and 120 px on the P4 boards, 14, 16 and
+40 px on the minis, with printable ASCII, Latin-1 and typographic punctuation (the clock font holds only digits and
+`:`). `ui_fonts.c` links the board's set; the swipe screens (`faces.cpp`) draw with the same fonts.
+
+**ESP_TF must be linked as loose objects** (`dot_a_linkage=false` in its library.properties; `setup_toolchain.sh` sets
+it). Packed into one archive, its two `common.cc` and two `kernel_util.cc` overwrite each other and symbols such as
+`TfLiteTypeGetName` go missing at link time. `build_opt.h` selects ESP-NN's generic optimised C kernels (`-DESP_NN -DCONFIG_NN_OPTIMIZED`); its
+assembly kernels exist only for the S3.
+
+## The Cube: ESP32-P4-WIFI6-Touch-LCD-4B
+
+`BOARD=cube ./build.sh` builds for Waveshare's **ESP32-P4-WIFI6-Touch-LCD-4B**: the same P4, C6, ES8311/ES7210, GT911
+touch and the same pins as the 3.4C (I2C 7/8, LCD reset 27, backlight 26, touch reset 23, I2S 9-13, PA 53), with a
+square 4" **720×720** panel on 2-lane MIPI-DSI (`board_cube.h`). Same FQBN, partition table and flashing commands, with
+`build/cube/` in place of `build/orb/`.
+
+Waveshare ships this board with one of two panel controllers, so `display_p4.cpp` asks the panel at start-up:
+it reads DCS 0x04 (`38 21 1F` = **ST7703**), otherwise unlocks the JD9365 command pages and reads 0x8D/0x8E
+(`93 65` = **JD9365DA**). Anything else falls back to ST7703, as Waveshare's own driver does. The log prints
+`[lcd] 4B panel ID .. .. ..: ST7703|JD9365DA`. Each controller gets its own init table (`panel_4b_init.h`) and timing:
+ST7703 at 38 MHz pixel clock, JD9365DA at 34.3 MHz, both at 480 Mbit/s per lane. The 4B has no panel power IC (the
+3.4C's 0x45).
+
+The screen is square (`SCREEN_ROUND 0`): the swipe screens keep their round layout in the middle; the listening ring
+and the camera mark follow the screen edge with rounded corners. The PPA still turns the picture when
+`DISPLAY_ROTATION` is 180 (0 on the Cube: its case holds the module as Waveshare's drawing shows it, ports on the
+right; set 180 if the picture comes out upside down).
+
+## Speaker processing (orb, cube)
+
+Everything the P4 boards play goes through `speaker_dsp.cpp`: a per-speaker profile (`frs5x`, the default, for the
+Visaton FRS 5 X; `nd65` for the Orb Music / Cube Music with a Dayton ND65-4 and two ND65-PR radiators), a box EQ fitted
+from a model of driver and box, loudness, a protective high-pass, an excursion limiter and a peak limiter, with the
+volume as a digital gain and the ES8311 DAC volume fixed. The profile is stored in NVS and set over USB with
+`SPK PROFILE frs5x|nd65`; `SPK?` shows it. Chain, profiles, gain staging, serial commands, host tests
+(`dsp_host/build.sh`) and how to retune after measuring: [docs/sound.md](../../docs/sound.md).
+
+## Camera (look)
+
+Both P4 boards take a MIPI-CSI camera on their CSI connector: an **SC2336** (1080p, 1/3", SCCB 0x30; the Orb's sits
+upside down in its rim, so `CAMERA_ROTATE_180 1` turns the picture; the Cube's sits the same way above its screen, 1 too). An OV5647 (SCCB 0x36) is found and used too,
+with a log line saying so; `CAMERA_SCCB_ADDR` in `board_*.h` names the expected one. `HAS_CAMERA 1` is set for both. `camera_p4.cpp` uses the core's
+`esp_video` 2.6.0 / `esp_cam_sensor` 2.7.0 (V4L2 `/dev/video0`, the ISP turns RAW into RGB565), the PPA to scale to a
+longest side of about 1024 px, and the P4's hardware JPEG encoder (quality 80). The sensor shares I2C 7/8 with touch
+and audio: `esp_video` gets Wire's bus handle instead of opening the port, and it only starts after a plain probe has
+found a sensor, so with no camera fitted `camera_init()` returns false at once, hello says `"cam":false`, and the relay
+does not offer the look tool.
+
+A picture is only taken when the relay asks (`{"snap":{"id":..}}` during a conversation). The screen shows a white
+edge ring and a camera icon while it is taken. The JPEG goes back once as a binary frame `"SNAP"` + id (uint32 LE) +
+JPEG, so it is never mistaken for mic audio, and is freed; nothing is stored on the device. Failures go back as
+`{"t":"snap_error","id":..,"err":"no camera|capture failed|out of memory|send failed"}`. The camera libraries add
+about 0.68 MB to the image (esp_ipa 384 KB, esp_cam_sensor 137 KB, esp_video 86 KB, ISP/CSI/JPEG drivers); build with
+`HAS_CAMERA` 0 in `board_*.h` to leave them out.
+
+## The minis: orb-mini and cube-mini (XIAO ESP32-S3 Sense)
+
+Parts, case dimensions, pin map and wiring: [MINIS.md](MINIS.md). Build:
+
+```sh
+BOARD=orb-mini ./build.sh     # GC9A01 round 1.28" -> firmware/build/orb-mini/
+BOARD=cube-mini ./build.sh    # ST7789 square 1.54" -> firmware/build/cube-mini/
+```
+
+FQBN: `esp32:esp32:XIAO_ESP32S3:PSRAM=opi,FlashMode=qio,USBMode=hwcdc,CDCOnBoot=default` (on this board
+`CDCOnBoot=default` is "Enabled"; the board has no `PartitionScheme=custom`, and needs none: the core copies the
+sketch's `partitions.csv` over the menu's table). `build.sh` passes `upload.maximum_size` from the table, because the
+board's default menu entry would stop the build at 3.2 MB. Table `partitions_s3.csv` (8 MB flash):
+
+| Partition | Offset | Size |
+|---|---|---|
+| nvs | 0x9000 | 60 KB |
+| otadata | 0x18000 | 8 KB |
+| factory: the updater (`firmware/updater`) | 0x20000 | 1152 KB |
+| app0 (ota_0): the firmware | 0x140000 | 6336 KB |
+| model (wake-word models) | 0x770000 | 512 KB |
+| coredump | 0x7F0000 | 64 KB |
+
+With Matter the mini image is about 4.1 MB, and two such slots do not fit beside the wake-word partition in 8 MB, so
+the minis have one firmware slot plus a small updater app (`docs/matter.md`, "Flash and the minis"). nvs grew to 60 KB
+for Matter's fabrics (it keeps its start, so Wi-Fi, settings and alarms survive the change); otadata and the updater
+moved up behind it, model, app0 and coredump kept their offsets. `build.sh` builds the updater too
+(`build/<board>/updater.bin`) when the table has a factory slot.
+
+The 512 KB model partition holds five wake-word models ([Wake word](#wake-word)). For the `WAKE_ESPSR=1` fallback,
+the core's `esp32s3-libs/3.3.13/esp_sr/srmodels.bin` is 3.3 MB (fst, WakeNet9 "Hi ESP", VADNet, MultiNet7 English);
+only WakeNet is used, so `build.sh` repacks it with `firmware/trim_srmodels.py` (esp-sr's `pack_model.py` layout) to
+`wn9_hiesp` alone: 291 KB.
+
+What differs from the P4 boards: `display_s3.cpp` (esp_lcd SPI at 40 MHz, own init tables, byte swap and the 180 degree
+turn in software), `touch_cst816.cpp` (polled, no INT), the audio hardware ends in `audio.cpp` (PDM mic at 16 kHz on
+I2S0, I2S1 TX to the MAX98357A at 48 kHz, volume as a digital gain from -27 to 0 dB in 3 dB steps, WakeNet on one mic),
+`camera_s3.cpp` (esp32-camera, XGA JPEG, driver only running for a capture), two 240 × 20 LVGL strips in internal RAM,
+and fonts at 14/16/40 px. Everything on screen scales from the same 360-unit layout.
+`DISPLAY_ROTATION 180` works the same as on the orb.
+
+Flash over the XIAO's USB-C (hold BOOT while plugging in if the port does not appear). The S3 bootloader is at 0x0:
+
+```sh
+P=/dev/cu.usbmodemXXXX; B=build/orb-mini     # or build/cube-mini
+esptool --chip esp32s3 --port $P -b 921600 erase-flash            # once: Seeed's factory layout differs
+esptool --chip esp32s3 --port $P -b 921600 write-flash \
+  0x0 $B/openhomehub.ino.bootloader.bin \
+  0x8000 $B/openhomehub.ino.partitions.bin \
+  0x20000 $B/updater.bin \
+  0x140000 $B/openhomehub.ino.bin \
+  0x770000 $B/wakewords.bin
+```
+
+Flash these five files, never a `merged.bin` and never `arduino-cli upload`: both put the firmware at 0x10000, which
+on the minis is inside nvs and the updater slot, and the device would not boot. `build.sh` therefore deletes the
+minis' `merged.bin` and writes `build/<board>/FLASH.txt` with the offsets for every board.
+
+A mini flashed with an older table (two 3776 KB slots, or the first one-slot table with 20 KB nvs and the updater at
+0x10000) needs one USB flash with the new table: an OTA cannot change the partition table. Keep its settings by
+erasing only what the grown nvs and the moved otadata now cover, then write all five files as above (no
+`erase-flash`):
+
+```sh
+esptool --chip esp32s3 --port $P -b 921600 erase-region 0xe000 0xa000    # old otadata/app bytes now inside nvs
+esptool --chip esp32s3 --port $P -b 921600 erase-region 0x18000 0x2000    # the new otadata
+```
+
+Without the first erase nvs finds those old bytes in its new pages, treats them as corrupt and wipes itself (Wi-Fi
+and settings gone).
+
+Later USB updates: `erase-region 0x18000 0x2000`, then `write-flash 0x140000 $B/openhomehub.ino.bin`. With otadata
+blank the bootloader starts the updater, which sees no update request and boots the firmware.
+
+**OTA and the minis.** As on the P4 boards: hello names the board, the relay keeps one image per board and checks the
+image's chip id and its `OPENHOMEHUB-BOARD:<board>;` tag on upload, and the device ignores an offer for another board.
+`BOARD=orb-mini ./ota_push.sh` uploads a mini image. The download differs: with one firmware slot the firmware
+cannot write the new image while it runs, so it saves the offer (URL, size, MD5, version) in NVS `ota` and restarts into
+the updater, which joins the saved Wi-Fi, writes the image into app0, checks the owner's signature, the MD5 and the
+image hash and boots it. The new
+firmware marks itself good as on the P4 boards. If it never comes up, the bootloader falls back to the updater (the
+only other app), which fetches whatever image the relay holds, waiting from 2 minutes up to 6 hours between tries: push a
+fixed image and the mini repairs itself. Until then it shows the old frame and logs on USB serial.
+
+**Check on the first boot of a mini** (nothing has run on hardware yet):
+
+1. The I2C scan lists 0x15 (touch); `[touch] CST816 chip ...` follows.
+2. `[lcd] GC9A01` or `ST7789` and a picture with the right colours. If red and blue are swapped, flip the BGR bit in
+   `LCD_MADCTL` (board header); if the colours look like a negative, drop INVON (0x21) from the init table.
+3. Taps land under the finger. If not, set `TOUCH_SWAP_XY` / `TOUCH_MIRROR_X` / `TOUCH_MIRROR_Y` in the board header.
+4. `MIC` level: the PDM samples get `PDM_MIC_GAIN` (4) before the wake word and the relay; adjust it if the mean
+   level differs much from the orb's.
+5. `TONE`, and `VOL 1`..`VOL 10` for the loudness range.
+6. `[wake] slot 0 (orb): loaded` and `[wake] 1 of 5 slots in use`.
+
+## Wake word
+
+The wake words are microWakeWord models run by TFLite Micro (`wake_tflm.cpp`), several at once: the default bot's
+"Okay Nabu" and one per bot the relay trained (relay/README.md, "Bots and wake words"). None is compiled in. They live
+in the `model` partition (`wake_store.cpp`: a directory in two copies, then one 96 KB slot per model; 5 slots on the
+minis, 16 on the P4 boards). `build.sh` writes `wakewords.bin` with "Okay Nabu" for the first flash; after that the
+relay sends models over the WebSocket protocol (`relay_client.cpp`), and the device downloads each from `/ww/bin`,
+checks its SHA-256 and the relay's ed25519 signature (`WAKE_PUBKEY` in the generated `ota_pubkey.h`), loads it and
+only then reports it. A device updated over the air from an esp-sr build finds no store in that partition and gets
+"Okay Nabu" from the relay the same way.
+
+Each model runs every 30 ms with its own tensor arena in PSRAM (about 26 KB for "Okay Nabu"). The relay's per-board
+limit (`relay/src/bots.ts` `BOARD_WAKE_LIMIT`: 6 on the P4 boards, 3 on the minis, the default included) keeps the
+inference time per 30 ms step well inside one core; `WAKE?` prints each model's score and time per inference, so check
+it on the board before raising the limit.
+
+Fallback: `EXTRA_FLAGS=-DWAKE_ESPSR=1 BOARD=orb ./build.sh` builds esp-sr WakeNet "Hi ESP" instead (no bots; flash its
+`srmodels.bin` to the model partition). It stays only in case TFLite Micro will not run on a board.
+
+## Flashing over USB
+
+The board has two Type-C ports side by side:
+
+- **USB** goes to the P4's own USB Serial/JTAG. Flash through this one. It also carries `Serial` (the logs and the
+  serial commands below).
+- **USB TO UART** goes to a CH343 bridge on UART0. It can flash too, but it shows only the ROM and bootloader output,
+  not the sketch's `Serial`.
+
+First flash on a new board (it replaces Waveshare's factory demo and its partition table):
+
+```sh
+P=/dev/cu.usbmodemXXXX
+esptool --chip esp32p4 --port $P -b 921600 erase-flash          # once: the factory layout differs
+esptool --chip esp32p4 --port $P -b 921600 write-flash \
+  0x2000 build/orb/openhomehub.ino.bootloader.bin \
+  0x8000 build/orb/openhomehub.ino.partitions.bin \
+  0x10000 build/orb/openhomehub.ino.bin \
+  0xC10000 build/orb/wakewords.bin
+```
+
+Later updates over USB:
+
+```sh
+esptool --chip esp32p4 --port $P -b 921600 erase-region 0xe000 0x2000   # clear otadata so app0 boots, also after an OTA
+esptool --chip esp32p4 --port $P -b 921600 write-flash 0x10000 build/orb/openhomehub.ino.bin
+```
+
+The P4 bootloader sits at **0x2000**, not at 0x0 as on the S3. `esptool` is in
+`firmware/.arduino/data/packages/esp32/tools/esptool_py/*/esptool` if it is not on your PATH. If the port does not
+show up because a running image hangs, hold BOOT, press RESET, release BOOT, and flash again.
+
+## The ESP32-C6 (Wi-Fi) firmware
+
+The P4 has no radio. The ESP32-C6 module runs Espressif's ESP-Hosted co-processor firmware, and the P4 drives it over
+SDIO. Both ends must run the same ESP-Hosted major and minor version. The core 3.3.13 is built with **ESP-Hosted
+2.13.1**. Waveshare's factory demo for this board uses ESP-Hosted 1.4.7, so a new board's C6 almost certainly runs
+1.4.x and **has to be updated once before Wi-Fi works with this firmware**.
+
+The serial log shows where it stands on every boot:
+`[c6] ESP-Hosted host 2.13.1, esp32c6 firmware a.b.c`. The command `C6?` asks again.
+
+1. **Over the link** (if Wi-Fi comes up at all): join Wi-Fi, then send `C6-UPDATE` over USB. It downloads the
+   matching image from Espressif (`https://espressif.github.io/arduino-esp32/hosted/esp32c6-v2.13.1.bin`, 1.2 MB),
+   checks the server's certificate against the core's CA bundle, writes it into the C6's spare slot over SDIO and
+   restarts. A C6 on 1.4.x usually cannot answer the host at all, and then this route is closed.
+2. **Over the C6's own UART** (the route for a 1.4.x C6). The board has a 4-pin SH1.0 header **J4 "C6_UART"**:
+   1 = C6 TXD, 2 = C6 RXD, 3 = C6 IO9, 4 = GND. Connect a 3.3 V USB-UART adapter with GND to 4 and the data lines to
+   1 and 2. If nothing answers, swap the two data lines. Tie IO9 (pin 3) to GND, then power-cycle the board so the
+   C6 starts in its ROM download mode. Download the image above, then run:
+
+   ```sh
+   esptool --chip esp32c6 --port /dev/cu.usbserial-XXXX --before no-reset --after no-reset read-flash 0 0x400000 c6-backup.bin
+   esptool --chip esp32c6 --port /dev/cu.usbserial-XXXX --before no-reset --after no-reset write-flash 0x10000 esp32c6-v2.13.1.bin
+   ```
+
+   Then free IO9 and power-cycle the board. This is how owners of Waveshare's ESP32-P4-WIFI6-Touch-LCD-5 updated
+   theirs (waveshareteam/ESP32-P4-WIFI6-Touch-LCD-5 issue #13). The 3.4C's C6 partition layout is not documented, so
+   keep the backup.
+
+A later core update with a newer ESP-Hosted means one more `C6-UPDATE`. The boot line says when.
+
+## Matter
+
+The minis' images include Matter (Apple Home, Google Home, Alexa, Home Assistant); the P4 boards' only after
+`./firmware/build_p4_matter_libs.sh` has rebuilt the core's ESP32-P4 libraries with esp-matter. `build.sh` prints
+`matter: in this image` or `not in this image`. Pairing, what each ecosystem shows and the limits: `docs/matter.md`.
+
+## Over the air
+
+Bump `FW_VERSION` in `config.h`, then per board `BOARD=cube ./build.sh` and `BOARD=cube ./openhomehub/ota_push.sh`
+(uploads `firmware/build/$BOARD/openhomehub.ino.bin` to `/fw?board=$BOARD`; `BOARD` defaults to orb).
+It needs the OTA token: `OTA_TOKEN` in the environment or Keychain service `openhomehub-relay-ota` here, and the same
+value as `otaToken` in the relay's `config.json`. The
+relay keeps one image per board and offers a device only the image for the board it names in hello (firmware 0.6
+names none and counts as an orb). The device is offered the image on its next connect, downloads it while idle (banner
+under the eyes) from `/fw/bin?board=<its board>`, verifies signature and MD5, and restarts into it. The new image
+stays on probation until it reaches the relay or has run for 2 minutes; if it dies sooner, the bootloader goes back
+to the previous one. Once a device has updated over the air, flash it over USB only together with the
+`erase-region` line above.
+
+Every image carries the tag `OPENHOMEHUB-BOARD:<board>;` (`ota.cpp`). `ota_push.sh` refuses an image whose tag is not the
+`BOARD` it uploads for, the relay refuses one whose tag or header chip id (P4 for orb and cube, S3 for the minis) does
+not match, and the device ignores an offer for another board, so an Orb image never reaches a Cube. An image built
+before the tag existed, or before the project was renamed (tag `DESKORB-BOARD:`), cannot be uploaded any more; build
+it again.
+
+**Devices from before the rename.** Firmware 0.7 and older checks the image signature against the manifest's old first
+line (`desk-orb-ota-v1`). Bring such a device to 0.8 with `LEGACY_SIG=1 BOARD=<board> ./openhomehub/ota_push.sh`;
+0.8 and newer accept both forms, so later updates need no flag. 0.8 also takes wake-word models signed by either an
+old or a new relay; 0.7 takes only the old form and keeps its models until it is updated.
+
+With a `ws://` relay on the LAN the WebSocket and the OTA download are plain HTTP, as is Home Assistant's API: the device
+token and the image cross your home network unencrypted, and the MD5 from the relay's offer guards only against broken
+downloads. With a `wss://` relay both check the relay's TLS certificate against the CA bundle built into the core
+(`RELAY_TLS_VERIFY` in `config.h`).
+
+## Device settings
+
+`config.h`:
+
+- `DISPLAY_ROTATION` (`board_*.h`, override with `EXTRA_FLAGS=-DDISPLAY_ROTATION=…`): the Orb defaults to 180 (its
+  case holds the board with the USB-C ports pointing down; 0 when they point up); the Cube defaults to 0 (its case
+  holds the module in the panel's own orientation, ports on the right); the minis default to 0. The P4's PPA turns
+  the picture while copying it to the panel, and LVGL turns touch to match.
+- `CAMERA_ROTATE_180` (`board_orb.h`, `board_cube.h`): 1 on both P4 boards, because both cases hold the camera head
+  with its flex pointing up, which turns the picture upside down.
+- `AIRPLAY_ENABLED`: 0 (default) leaves the AirPlay 2 receiver (`src/airplay/`, `docs/airplay2/`) out. Build it in with
+  `EXTRA_FLAGS=-DAIRPLAY_ENABLED=1 BOARD=<board> ./build.sh`. ALAC is decoded by our own code; AAC-LC needs
+  Espressif's esp_audio_codec, which `setup_toolchain.sh` installs as a precompiled Arduino library. esp_audio_codec
+  2.6 supports ESP32-P4 silicon v3 only, so `CHIP_VARIANT=prev3` images get AirPlay without AAC (`AIRPLAY_AAC` 0,
+  ALAC streams only).
+- `BACKLIGHT_PERCENT`: default 80.
+- `ASSISTANT_NAME`: screen and setup hotspot, default "Orb". Keep it the same as the relay's `ASSISTANT_NAME`.
+- `UI_LANG_DE`: German screen text and dates, default on.
+- `CLOCK_24H`, `TEMP_CELSIUS` and `DEFAULT_TZ` (`CET-1CEST,M3.5.0,M10.5.0/3`, Europe/Berlin).
+
+All screen strings are in `i18n.h`.
+
+The setup hotspot `<name>-XXXX` is WPA2: its password is new on every boot and shown on the screen. The hotspot runs
+on the C6 alongside the station (AP+STA), as on the S3.
+
+Commands over the **USB** serial port, one per line:
+
+- turns and sound: `TALK` (as if the wake word was heard), `TAP`, `RING` (test alarm), `TONE`, `CHIME`, `VOL n`,
+  `MIC` (two seconds of levels), `MICDUMP` (three seconds as hex), `AUDIO?`, `SPK ...` (`docs/sound.md`);
+- wake word: `WAKE?` (per slot: bot, score, cutoff, inference time), `CUTOFF slot x` (until the next boot),
+  `WAKETEST ON` / `WAKETEST OFF` (report peaks instead of firing);
+- Wi-Fi and clock: `WIFI?`, `WIFI-FORGET`, `PORTAL-TEST`, `C6?`, `C6-UPDATE`, `TZ <POSIX TZ>`, `TZ default`, `TZ?`;
+- screens: `TIMER secs`, `FACE n` (0 face, 1 analog clock, 2 timer, 3 talk minutes, 4 digital clock, 5 alarm),
+  `TALKLEFT min`, `SHOT` (the canvas as `SHOT <w> <h>` and raw RGB565; `tools/screen_grab.py PORT OUTDIR` saves
+  every screen as a PNG);
+- Matter: `MATTER?`, `MATTER-PAIR`, `MATTER-RESET`, `MATTER-OFF`, `MATTER-ON` (`docs/matter.md`);
+- Home Assistant: `HA?`, `HA <url> <token>`, `HA off`, `HA default` (`docs/home_assistant.md`).
+Wake-word test through the Mac's speaker: `tools/wake_speaker_test.py "hey orb" --port /dev/cu.usbmodemXXXX`.
+
+## Next step after the first hardware test: talking over the answer
+
+The firmware is half-duplex today: the mic is off while the orb thinks and speaks, and a tap stops it. Interrupting by
+voice needs echo cancellation, and the board has what it needs: the ES7210's MIC3 input is wired to the ES8311
+output as the echo reference (Waveshare's factory firmware, `firmware/brookesia/components/board/include/board_audio.h`
+in waveshareteam/ESP32-P4-WIFI6-Touch-LCD-XC). In TDM mode the ES7210 sends [MIC1, MIC3 (reference), MIC2, MIC4];
+Waveshare feeds the esp-sr AFE as "MMR" with `aec_init = true` and keeps the reference input at line level, not mic
+gain. Doing the same here means switching the shared I2S bus to TDM, which changes the speaker path too, so it is
+done and tuned on the real board.
+
+## Verified so far by compiling only
+
+The board had not arrived when this port was written. `./build.sh` compiles and links both wake-word paths (the
+TFLM models and the `WAKE_ESPSR=1` esp-sr fallback), and the partition table and image headers were checked with `gen_esp32part.py`
+and `esptool image-info`. Nothing has run on hardware yet.
+
+Check these on the first boot, in the order the log prints them:
+
+1. The I2C scan should list 0x14 or 0x5D (touch), 0x18, 0x40 and 0x45.
+2. `[lcd] JD9365 ID ...` and a picture.
+3. The picture's orientation against the USB-C ports.
+4. The `[touch]` line, and whether taps land where the finger is.
+5. Backlight level.
+6. TONE and MIC; `SPK?` (speaker profile, DSP cycles per sample) and the voltmeter check in docs/sound.md.
+7. `[c6]` versions and Wi-Fi.
+8. `[wake] slot 0 (orb): loaded`.
+9. With a camera: `[cam] mode ...` lines and `[cam] SC2336|OV5647 ready`, then "what do you see?" and the
+   `[cam] picture .. sent=1` line. Without one: `[cam] no camera sensor ...` and no look tool.
+
+On the Cube also: the `[lcd] 4B panel ID` line (which controller this batch has), a stable picture with no shift or
+flicker (the DPI timings are Waveshare's, untested here), and the I2C scan without 0x45. The camera code, the Cube's
+panel and the per-board OTA on the device have only been compiled, not run.

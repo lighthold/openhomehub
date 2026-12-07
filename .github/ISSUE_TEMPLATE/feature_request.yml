@@ -1,0 +1,45 @@
+name: Feature request
+description: Suggest a change, a new board, a new relay tool or a user interface change.
+labels: [feature, needs-design]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        New features and user interface changes need design approval before anyone writes the code: a maintainer
+        discusses the approach here and removes the `needs-design` label once it is agreed. Please wait for that
+        before you open the implementation pull request.
+
+        Write it in your own words and keep it short; large pasted AI-generated proposals may be ignored or closed.
+        Open-ended ideas and questions go to GitHub Discussions.
+  - type: checkboxes
+    id: searched
+    attributes:
+      label: Not suggested yet
+      options:
+        - label: I searched the open and closed issues and this has not been suggested before.
+          required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What do you want to do that you can't today?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: How would you like it to work?
+      description: Your proposed approach, if you have one, and why it belongs in OpenHomeHub rather than in an OpenCode agent or tool.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Anything you tried or considered instead?
+  - type: dropdown
+    id: build
+    attributes:
+      label: Would you build it?
+      options:
+        - "Yes, once the design is approved"
+        - "I could help"
+        - "No"

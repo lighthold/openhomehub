@@ -1,0 +1,58 @@
+# Secret scanning for OpenHomeHub (https://github.com/gitleaks/gitleaks).
+# Used by tools/git-hooks/pre-commit and .github/workflows/ci.yml. Run locally:
+#   gitleaks git --redact .                          # every commit on the current branch
+#   gitleaks git --pre-commit --staged --redact .    # what you are about to commit
+#   gitleaks dir --redact .                          # the working tree, untracked files included
+
+title = "OpenHomeHub gitleaks config"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "home-assistant-token"
+description = "Home Assistant long-lived access token (a JWT)"
+regex = '''\beyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}'''
+keywords = ["eyj"]
+
+[[rules]]
+id = "device-token-assignment"
+description = "A relay device, OTA or bot token written out in a config or env file"
+regex = '''(?i)\b(DEVICE_TOKENS?|OTA_TOKEN|BOT_TOKEN|HA_TOKEN)\s*[=:]\s*["']?([A-Za-z0-9_\-]{16,})'''
+secretGroup = 2
+keywords = ["token"]
+[[rules.allowlists]]
+stopwords = ["placeholder", "replace", "example", "dev-token", "your-"]
+
+[[rules]]
+id = "relay-config-token"
+description = "A device, OTA or MCP token in the relay's config.json (deviceTokens, devices[].token) or a state.json"
+regex = '''"(deviceTokens|otaToken|mcpToken|token)"\s*:\s*\[?\s*"([A-Za-z0-9_\-]{16,})"'''
+secretGroup = 2
+keywords = ["devicetokens", "otatoken", "mcptoken", "\"token\""]
+[[rules.allowlists]]
+stopwords = ["replace_me", "placeholder", "example"]
+
+[[allowlists]]
+description = "Published test vectors in the AirPlay spec (RFC/HomeKit example keys built from repeated bytes)"
+condition = "AND"   # only these lines in this file; a real key elsewhere in SPEC.md is still reported
+paths = ['''(^|/)docs/airplay2/SPEC\.md$''']
+regexTarget = "line"
+regexes = [
+  # a history scan sees diff lines, which start with "+"
+  '''^\+?\s*(shared secret|Pair-Setup encrypt key|Pair-Verify encrypt key|session key|K)\s+=''',
+]
+
+[[allowlists]]
+description = "Git-ignored dependency and build folders (a dir scan of the repository root would otherwise report their test keys)"
+# Anchored to the folders the build scripts create, so a build/ or out/ folder anywhere else is still scanned.
+paths = [
+  '''^relay/node_modules/''',
+  '''^relay/\.wrangler/''',
+  '''^firmware/\.arduino/''',
+  '''^firmware/\.lib-builder/''',
+  '''^firmware/build/''',
+  '''^firmware/(openhomehub|updater)/build/''',
+  '''^firmware/openhomehub/(dsp_host|airplay_host|ota_sig_host)/(out|build)/''',
+  '''^firmware/openhomehub/airplay_host/\.deps/''',
+]

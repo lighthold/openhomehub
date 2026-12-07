@@ -1,0 +1,15 @@
+#pragma once
+// The wake-word engine (wake_tflm.cpp): several microWakeWord models at once, each in a numbered slot.
+#include <stddef.h>
+#include <stdint.h>
+bool wake_engine_begin(void (*cb)(int slot));          // cb runs in the wake task when a slot's model fires
+// Takes `data` (heap_caps memory; freed here on failure and when the slot is removed). nullptr when the model runs,
+// else why not: bad_model, bad_schema, no_memory, no_arena, bad_io.
+const char* wake_engine_add(int slot, uint8_t* data, size_t len, uint8_t cutoff, uint8_t window, uint32_t arenaBytes);
+void wake_engine_remove(int slot);
+int  wake_engine_count();
+void wake_engine_feed(const int16_t* mono, size_t n);
+void wake_engine_set_enabled(bool on);
+void wake_engine_test_mode(bool on);
+void wake_engine_set_cutoff(int slot, uint8_t cutoff);
+void wake_engine_print_stats();

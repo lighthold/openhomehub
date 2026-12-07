@@ -1,0 +1,63 @@
+{
+  "host": "0.0.0.0",
+  "port": 8787,
+  "devices": [
+    { "token": "REPLACE_ME_with_DEVICE_TOKEN_from_firmware_secrets_h", "name": "Küche", "room": "kitchen" }
+  ],
+  "deviceTokens": [],
+  "otaToken": "REPLACE_ME_or_leave_empty_to_turn_firmware_uploads_off",
+  "timezone": "",
+  "home": { "lat": null, "lon": null, "place": "" },
+  "assistantName": "Orb",
+  "ownerName": "",
+  "defaultLanguage": "de",
+  "conversationIdleSeconds": 300,
+  "agent": {
+    "command": [],
+    "env": {},
+    "cwd": "",
+    "session": "conversation",
+    "sessionId": "",
+    "closeSessions": "close",
+    "mcpScope": "device-only",
+    "extraMcpServers": [],
+    "options": {},
+    "allow": [],
+    "turnTimeoutSeconds": 90,
+    "persona": true,
+    "idleStopMinutes": 30
+  },
+  "stt": {
+    "command": ["/Applications/Hex.app/Contents/MacOS/hex", "service", "--embedded"],
+    "model": "parakeet_v3",
+    "language": "auto",
+    "timeoutSeconds": 20,
+    "pool": 0
+  },
+  "tts": {
+    "engine": "qwen",
+    "firstChunkMs": 1500,
+    "qwen": {
+      "model": "0.6B",
+      "speaker": { "de": "eric", "en": "eric" },
+      "pool": 0,
+      "chunkMs": 320,
+      "clone": { "audio": "", "text": "", "consent": false }
+    },
+    "voices": { "de": "Anna", "en": "Samantha" },
+    "rate": 0,
+    "pool": 0,
+    "elevenlabs": { "voiceId": "JBFqnCBsd6RMkjVDRZzb", "modelId": "eleven_flash_v2_5", "baseUrl": "https://api.elevenlabs.io" },
+    "fishaudio": { "referenceId": "", "model": "s3-pro", "latency": "balanced", "baseUrl": "https://api.fish.audio" }
+  },
+  "duplicateWake": { "windowMs": 1500 },
+  "look": { "eyeColor": "#FFFFFF", "accentColor": "#39FF14" },
+  "approvals": { "enabled": true, "timeoutSeconds": 60, "voice": true, "touchOnly": ["execute", "edit", "delete", "move", "other", "fetch", "switch_mode"] },
+  "notes": { "dir": "" },
+  "meeting": { "dir": "", "maxMinutes": 180, "chunkSeconds": 30, "summaryTimeoutSeconds": 300 },
+  "notifications": { "keep": 20, "speakHigh": true },
+  "vad": { "engine": "auto", "endSilenceMs": 700, "maxTurnSeconds": 15, "noSpeechSeconds": 8, "minSpeechMs": 200, "thresholdDb": -45, "marginDb": 12,
+           "speechThreshold": 0.5, "silenceThreshold": 0.35, "pauseMs": 200, "maxPauseMs": 2000, "turnThreshold": 0.5 },
+  "mcpPort": 8788,
+  "bots": { "enabled": true, "trainCommand": [], "quickTraining": false, "personalSamples": false, "personalRetrainAfter": 30 }
+}
