@@ -655,10 +655,11 @@ TEST(realtime_alac_with_retransmit) {
       }
     }
   });
-  // send in real time-ish: 4 packets per ~32 ms, ahead of the play time
+  // send ahead of the play time: 4 packets (32 ms of audio) every 10 ms. A shared CI runner can oversleep by tens of
+  // milliseconds; at 25 ms per 4 packets the sender fell behind the play position there and the test failed.
   for (size_t i = 0; i < pk.size(); i++) {
     if (i != 20) udp_send(dat, rDataPort, pk[i].data(), pk[i].size());
-    if (i % 4 == 3) sleep_ms(25);
+    if (i % 4 == 3) sleep_ms(10);
     if (i == 100) udp_send(ctl, rCtlPort, ann, sizeof ann);   // announces repeat about once a second
   }
   spk.join();

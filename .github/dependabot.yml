@@ -9,6 +9,10 @@ updates:
     groups:
       relay-dev-dependencies:
         dependency-type: development
+    ignore:
+      # The relay runs on Node 24 (package.json engines); its type definitions follow that major, not the newest Node.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: github-actions
     directory: /
     schedule:

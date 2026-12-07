@@ -83,7 +83,7 @@ class ModelWorker {
         for (const p of this.pending.values()) { clearTimeout(p.timer); p.reject(new Error(why)); }
         this.pending.clear();
       };
-      this.w.on("error", e => fail(e.message));
+      this.w.on("error", (e: unknown) => fail(e instanceof Error ? e.message : String(e)));
       this.w.on("exit", code => fail(`worker exited (${code})`));
     });
     this.ready.catch(() => {});
