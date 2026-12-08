@@ -168,7 +168,9 @@ ROOF_U = ROOF_T - 1.6
 Y_W0, Y_W1 = BK + 0.4, BK + 2.4   # the box's front wall leans with the screen: between these face planes
 HATCH_X, Y_H0, Y_H1 = 17.2, YS - 16.5, YS + 16.5
 COL_B = YI - 2.7               # the lid's three screw columns: at the back on the centre line, and one beside each
-COL_FX, COL_FY = 18.35, Y_H0 + 1.1   # front corner of the hatch, clear of the speaker's flange
+COL_FX, COL_FY = 17.7, Y_H0 - 0.8    # at the hatch's front corners, clear of the speaker's flange (0.24 mm from its
+                               # corner) and 0.1 mm more than a D5 shaft in from the side walls, so that a screwdriver
+                               # held straight up reaches the screws
 PAD_T = 0.6                    # grooves for 4 mm strips of 1 mm silicone sheet (they stand 0.4 proud): strips, not
                                # one sheet, because a 4.6 mm groove bridges on the bed and a 39 x 60 mm recess does not
 PAD_X, PAD_Y0, PAD_Y1, PAD_YS, PAD_XB = 19.0, 4.6, DEPTH - 1.6, 51.0, 9.0   # the strips' outer half width, front and
@@ -186,7 +188,17 @@ def z_roof(y, w=None):
 # the seam at the roof's inside: where the face plane y = BK meets it, board tau
 _zd = (W_IN - BK * math.sin(math.radians(PHI - TILT))) / math.cos(math.radians(PHI - TILT))
 TAU_S = dev2brd(BK, _zd)[0]
-X_HS, W_HS = 17.8, W_E - 2.9    # the two screws that join cap and bezel: through a tab on the cap into a block on the bezel
+# the two screws that join cap and bezel: from below, along the board's normal, through the foot of a tab on the cap
+# into a shelf on the bezel's block above it; a screwdriver reaches them through the hood's open underside, behind
+# the back plate
+# The foot and the shelf keep 1.6 mm of plastic beside the hole and the pilot, and the foot about 1.6 mm in front of
+# its hole (it reaches forward to the seam). Behind the hole only 1.0 mm: the board's parts start just behind
+# TAU_S + 4.4. The stem passes the board's edge (x 18.5) 0.1 mm off and the body's wall 0.15 mm off: 1.55 mm thick.
+X_HS, T_HS = 16.0, TAU_S + 2.3
+X_STEM = 18.6                               # the stem's inner face; the shelf stops 0.2 mm short of it
+X_FOOT, T_FOOT = X_HS - 2.7, TAU_S + 4.4    # the foot's inner edge and back, which the shelf follows
+W_FOOT0, W_FOOT1 = W_E - 6.55, W_E - 4.15   # the cap's foot
+W_SH0 = W_FOOT1 + 0.1                       # the shelf's underside; its top is the block's
 
 # ---------------------------------------------------------------- face frame
 # tools: the seam's front half space, the half spaces in front of the box wall's two faces
@@ -288,18 +300,24 @@ for s, n in ((1, "R"), (-1, "L")):
     nm = f"CapTab{n}"
     box(nm, [min(s * 18.9, s * (XI + 0.4)), TAU_S + 0.2, W_SEAM], [max(s * 18.9, s * (XI + 0.4)), TAU_S + 2.2, W_SEAM + 2.5],
         "new_body", new=nm)
-    box(nm + "Stem", [min(s * 18.9, s * (XI - 0.15)), TAU_S + 0.2, W_E - 0.6], [max(s * 18.9, s * (XI - 0.15)), TAU_S + 2.2, W_SEAM + 0.01],
+    # the stem and the foot start in front of the seam and are cut back to it at the end: the cap prints standing on
+    # the seam, so their front faces lie on the bed
+    box(nm + "Stem", [min(s * X_STEM, s * (XI - 0.15)), TAU_S - 1.0, W_FOOT0], [max(s * X_STEM, s * (XI - 0.15)), TAU_S + 2.2, W_SEAM + 0.01],
         "join", nm)
-    box(nm + "Foot", [min(s * 14.8, s * (XI - 0.15)), TAU_S + 0.2, W_E - 5.5], [max(s * 14.8, s * (XI - 0.15)), TAU_S + 2.2, W_E - 0.5],
+    box(nm + "Foot", [min(s * X_FOOT, s * (XI - 0.15)), TAU_S - 1.0, W_FOOT0], [max(s * X_FOOT, s * (XI - 0.15)), T_FOOT, W_FOOT1],
         "join", nm)
-    cyl(nm + "Hole", [s * X_HS, TAU_S - 0.1, W_HS], 1.1, 2.6, "Y", "cut", nm)
+    cyl(nm + "Hole", [s * X_HS, T_HS, W_FOOT0 - 0.1], 1.1, W_FOOT1 - W_FOOT0 + 0.2, "Z", "cut", nm)
     CAP_ADD.append(nm)
     box(f"Rest{n}", [min(s * 14.6, s * (XI + 0.3)), TAU_S - 10.4, W_E - 5.5], [max(s * 14.6, s * (XI + 0.3)), TAU_S + 0.5, W_E - 0.1],
         "new_body", new=f"Rest{n}")
     c("solid.chamfer", name=f"RestGusset{n}", body=f"Rest{n}", distance=5.8, edges=[[s * 14.6, TAU_S - 10.4, W_E - 3.0]])
-    cyl(f"RestPilot{n}", [s * X_HS, TAU_S + 0.5, W_HS], 0.8, 5.7, [0, -1, 0], "cut", f"Rest{n}")
-    cyl(f"HoodScrewHead{n}", [s * X_HS, TAU_S + 2.2, W_HS], 1.9, 1.3, "Y", "new_body", new=f"HoodScrew{n}")
-    cyl(f"HoodScrewShank{n}", [s * X_HS, TAU_S + 2.21, W_HS], 0.8, 6.0, [0, -1, 0], "join", f"HoodScrew{n}")
+    # the shelf: the block carried on back over the cap's foot, beside the cap's stem and under the board (it prints
+    # straight up from the block's back), with the pilot
+    box(f"Shelf{n}", [min(s * X_FOOT, s * (X_STEM - 0.2)), TAU_S - 2.0, W_SH0], [max(s * X_FOOT, s * (X_STEM - 0.2)), T_FOOT, W_E - 0.1],
+        "new_body", new=f"Shelf{n}")
+    cyl(f"ShelfPilot{n}", [s * X_HS, T_HS, W_SH0 - 0.05], 0.8, 3.8, "Z", "cut", f"Shelf{n}")
+    cyl(f"HoodScrewHead{n}", [s * X_HS, T_HS, W_FOOT0 - 1.3], 1.9, 1.3, "Z", "new_body", new=f"HoodScrew{n}")
+    cyl(f"HoodScrewShank{n}", [s * X_HS, T_HS, W_FOOT0 - 0.01], 0.8, 6.0, "Z", "join", f"HoodScrew{n}")
 # the board's two bosses under the roof, at its USB side: square in section and turned 45 degrees, so that they print
 # as they stand (the cap prints on its front end); two M2 x 6 from below
 BOARD_SCREWS = []
@@ -376,7 +394,7 @@ box("CableForward", [-4.75, T_CF, W_CA - 0.1], [4.75, T_CC + 4.75, W_CA + 0.1], 
 CABLE_BRD = 4.4 + 2.0 + (19.9 + 4.75) + (T_CC + 4.75 - T_CF)
 
 BOARD = ["AboveRoof", "AboveRoofIn", "AboveSeam", "UsbCut", "Board", "SpkPlug", "UsbPlug", "Flex", "FlexMid", "FlexLow",
-         "CableIn", "CableAcross", "MicFoamR", "MicFoamL", "RestR", "RestL", "HoodScrewR", "HoodScrewL"] + \
+         "CableIn", "CableAcross", "MicFoamR", "MicFoamL", "RestR", "RestL", "HoodScrewR", "HoodScrewL", "ShelfR", "ShelfL"] + \
     CAP_ADD + CAP_CUT + BOARD_SCREWS
 move("BoardTilt", BOARD, -PHI, [1, 0, 0], [0, 0, 0])
 
@@ -421,8 +439,11 @@ box("TongueClear", [-XI, 3.4, -1], [XI, 60, Z_FLOOR + 0.2], "cut", "Shell")
 for n in "RL":
     comb(f"RestInShell{n}", f"Rest{n}", ["SeamFront"], "intersect", keep=True)
 comb("ShellRests", "Shell", ["RestR", "RestL"], "join", keep=False)
+comb("ShellShelves", "Shell", ["ShelfR", "ShelfL"], "join", keep=False)
 # the back plate: cut level under it
 box("PlateUnder", [-60, -60, -60], [60, 60, Z_FLOOR + 0.3], "cut", "Plate")
+for s, n in ((1, "R"), (-1, "L")):   # 0.5 mm of room round the front lid screws' heads, which sit under the plate's back
+    cyl(f"PlateHeadRelief{n}", [s * COL_FX, COL_FY, LID_T - 0.1], 1.9 + 0.5, 1.3 + 0.6, "Z", "cut", "Plate")
 
 # ---- the body
 # box wall, baffle and roof as one block behind the wall's outer face, then the chamber and the box cut out of it
@@ -496,7 +517,6 @@ for s, n in ((1, "R"), (-1, "L")):                # two M2 x 8 pan heads at the 
     cyl(f"LidScrewShank{n}", [s * COL_FX, COL_FY, LID_T + 0.01], 0.8, 8.0, [0, 0, -1], "join", f"LidScrew{n}")
 cone("LidScrewHead", [0, COL_B, LID_T], 1.9, 1.0, 0.9, [0, 0, -1], "new_body", new="LidScrew")   # countersunk M2 x 8
 cyl("LidScrewShank", [0, COL_B, LID_T - 0.89], 0.8, 7.1, [0, 0, -1], "join", "LidScrew")
-box("WireNotch", [-15.0, Y_H1 - 0.1, ROOF_T - 1.0], [-13.0, YI - 0.3, ROOF_T + 0.1], "cut", "Base")
 # the floor reaches forward under the bezel (a tongue inside its walls, a crush rib on each side)
 box("TongueBox", [-XI + 0.3, 3.6, 0], [XI - 0.3, 40, Z_FLOOR], "new_body", new="Tongue")
 comb("TongueFront", "Tongue", ["SeamFront"], "intersect", keep=True)
@@ -529,6 +549,8 @@ for x in SLOT_X:
 comb("SoundSlots", "Base", slot_names, "cut", keep=False)
 
 # ---- the cap
+for n in "RL":
+    comb(f"CapTabSeam{n}", f"CapTab{n}", ["SeamFront"], "cut", keep=True)
 comb("CapAdd", "Cap", CAP_ADD, "join", keep=False)
 comb("CapCut", "Cap", CAP_CUT, "cut", keep=False)
 comb("UsbSlotBase", "Base", ["UsbCut"], "cut", keep=False)
@@ -542,6 +564,10 @@ cyl("LidHole", [0, COL_B, LID_B - 0.1], 1.2, 2.2, "Z", "cut", "Lid")
 cone("LidSink", [0, COL_B, LID_T + 0.01], 2.1, 1.1, 1.01, [0, 0, -1], "cut", "Lid")
 for s, n in ((1, "R"), (-1, "L")):
     cyl(f"LidHole{n}", [s * COL_FX, COL_FY, LID_B - 0.1], 1.2, 2.2, "Z", "cut", "Lid")
+# the speaker's lead goes down through a hole in the lid, close round it
+X_HOLE, Y_HOLE = -12.5, 36.0
+LEAD_R = 0.8                   # two wires, D1.6 together
+cyl("LeadHole", [X_HOLE, Y_HOLE, LID_B - 0.1], LEAD_R + 0.1, LID_T - LID_B + 0.2, "Z", "cut", "Lid")
 
 # Stand-ins (world): Visaton BF 32 on a 1 mm gasket (0.6 squeezed): flange 32 x 32 x 1.7, body 11 behind the flange,
 # lugs to 15
@@ -562,13 +588,41 @@ box("CablePack", [-4.75, YS - 9.0, LID_T + 0.3], [4.75, YS - 9.0 + PACK_L, LID_T
 CABLE_LEN = CABLE_BRD + CABLE_MID + (Z_CD - GZ - 14.85) + PACK_N * PACK_L
 FLEX_MID = bar("FlexLink", dev2world(GF + 5.0, FLEX_Z - 0.4), brd2world(T_H, W_L3), 6.0, 0.2, "FlexLink")
 
+# the speaker's lead (D1.6): out of the plug, down onto the lid, a loop of spare length on the lid beside the flat
+# cable's stack, down through the lid's hole and over the magnet to the lugs. LEAD_LEN is the wire from the plug to
+# the lugs; LEAD_MIN the shortest way it could take: the rest lets the hood be held up while the lead is plugged
+X_LEAD, T_LEAD, W_PLUG = -16.05, TAU_U - 25.5, W_E - 9.18
+_p1 = brd2world(T_LEAD, W_PLUG)
+Z_LOOP = LID_T + LEAD_R + 0.15
+LEAD_PTS = [[X_LEAD, *_p1], [X_LEAD, _p1[0] - 0.6, Z_LOOP], [X_LEAD, 52.0, Z_LOOP], [-9.0, 52.0, Z_LOOP],
+            [-9.0, Y_HOLE, Z_LOOP], [X_HOLE, Y_HOLE, Z_LOOP], [X_HOLE, Y_HOLE, LID_B - 3.0],
+            [-6.0 - LEAD_R - 0.05, YS, FL_B + 13.8]]
+for i in range(len(LEAD_PTS) - 1):
+    a, b = LEAD_PTS[i], LEAD_PTS[i + 1]
+    d = [b[k] - a[k] for k in range(3)]
+    n = math.sqrt(sum(v * v for v in d))
+    cyl(f"SpkLeadRun{i + 1}", a, LEAD_R, n, [round(v / n, 6) for v in d], "new_body", new="SpkLead" if i == 0 else f"SpkLead{i + 1}")
+    if i:
+        c("solid.sphere", name=f"SpkLeadBend{i}", center=r4(a), radius=LEAD_R + 0.03, operation="new_body", body_name=f"SpkLeadB{i}")
+        comb(f"SpkLeadBendJoin{i}", "SpkLead", [f"SpkLeadB{i}"], "join", keep=False)
+        comb(f"SpkLeadJoin{i}", "SpkLead", [f"SpkLead{i + 1}"], "join", keep=False)
+
+
+def _dist(a, b):
+    return math.sqrt(sum((a[k] - b[k]) ** 2 for k in range(3)))
+
+
+LEAD_LEN = 3.0 + sum(_dist(LEAD_PTS[i], LEAD_PTS[i + 1]) for i in range(len(LEAD_PTS) - 1))   # + 3 mm in the plug
+LEAD_MIN = 3.0 + _dist(LEAD_PTS[0], LEAD_PTS[1]) + _dist(LEAD_PTS[1], LEAD_PTS[5]) + (Z_LOOP - LID_B) + \
+    _dist([X_HOLE, Y_HOLE, LID_B], LEAD_PTS[-1])
+
 PRINTED = ["Shell", "Plate", "Base", "Cap", "Lid"]
 DISPLAY = ["Glass", "LCM", "PCB", "PcbBack", "Standoff1", "Standoff2", "Standoff3", "Standoff4", "Header", "FpcSocket"]
 PLATE_SCREWS = [f"PlateScrew{i + 1}" for i in range(4)]
 SPK_SCREWS = [f"SpkScrew{i + 1}" for i in range(4)]
 SCREWS = PLATE_SCREWS + SPK_SCREWS + BOARD_SCREWS + ["LidScrew", "LidScrewR", "LidScrewL", "HoodScrewR", "HoodScrewL"]
 CABLES = ["CableIn", "CableAcross", "CableLink", "CableDown", "CablePack", "FlexRise", "FlexLink", "Flex", "FlexMid",
-          "FlexLow"]
+          "FlexLow", "SpkLead"]
 BOUGHT = DISPLAY + ["Camera", "Board", "SpkPlug", "MicFoamR", "MicFoamL", "UsbPlug", "Speaker"] + SCREWS
 
 if __name__ == "__main__":
@@ -576,4 +630,5 @@ if __name__ == "__main__":
         json.dump({"commands": cmds}, f, indent=1)
     print(f"{len(cmds)} commands; face {HEAD_H:.1f} long, top edge at y {TOP[0]:.2f}, z {TOP[1]:.2f}; back top z "
           f"{z_roof(DEPTH):.2f}; D_B = {D_B:.2f}, TAU_U = {TAU_U:.2f}, TAU_S = {TAU_S:.2f}, USB axis at the back wall z "
-          f"{brd2world(TAU_F, W_USB)[1]:.1f}; cable {CABLE_LEN:.0f} mm, flex {FLEX_LEN:.0f} mm")
+          f"{brd2world(TAU_F, W_USB)[1]:.1f}; cable {CABLE_LEN:.0f} mm, flex {FLEX_LEN:.0f} mm, speaker lead {LEAD_LEN:.1f} mm "
+          f"(shortest {LEAD_MIN:.1f}); flat cable spare {PACK_N * PACK_L + 200.0 - CABLE_LEN:.1f} mm")
