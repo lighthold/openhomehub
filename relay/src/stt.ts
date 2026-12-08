@@ -1,10 +1,10 @@
 // Speech to text with Hex (https://github.com/anomalyco/hex, MIT) through its TypeScript SDK @kitlangton/hex. One
 // helper process ("hex service --embedded") stays up with the model loaded; the Hex app itself need not run.
 //
-// Model: parakeet_v3 with language "auto" by default. It is Hex's multilingual Parakeet (25 European languages,
-// German and English included, with language detection) and transcribes a short question in well under 100 ms on
-// Apple Silicon. The SDK 0.3.1 cannot list Hex 3.5's catalog (it rejects model ids it does not know), but loading and
-// transcribing a known id works; `hex model list --json` shows the catalog.
+// Model: cohere_transcribe_2 (Cohere Transcribe 2, Apache-2.0) with language "auto" by default: 14 languages, German
+// and English included, with language detection, and a short question in about 100 to 200 ms on Apple Silicon. The
+// SDK 0.3.1 cannot list Hex 3.7's catalog and its ModelId type predates this model (it rejects ids it does not know
+// when listing), but loading and transcribing any id Hex knows works; `hex model list --json` shows the catalog.
 import * as Hex from "@kitlangton/hex";
 import { Lanes } from "./pool.ts";
 

@@ -38,8 +38,9 @@ as a companion to the agent, through ACP and the relay's MCP tools:
 ## Requirements
 
 - macOS on Apple Silicon, Node 24 or newer (`node --version`).
-- [Hex](https://github.com/anomalyco/hex) in `/Applications`, with the `parakeet_v3` model downloaded
-  (`/Applications/Hex.app/Contents/MacOS/hex model list --json` shows what is installed). The Hex app need not run:
+- [Hex](https://github.com/anomalyco/hex) 3.7 or newer in `/Applications`, with the `cohere_transcribe_2` model
+  downloaded (`/Applications/Hex.app/Contents/MacOS/hex model list --json` shows what is installed; the relay downloads
+  it on first start otherwise, 2.4 GB). The Hex app need not run:
   the relay starts Hex's helper (`hex service --embedded`) itself and keeps it loaded.
 - [OpenCode](https://opencode.ai) 2.x (`opencode --version`) with a model provider connected ([Model and
   provider](#model-and-provider)).
@@ -124,7 +125,7 @@ OPENHOMEHUB_DATA=/path/to/data node src/main.ts      # reads /path/to/data/confi
 | `defaultLanguage` | `de` | `de` or `en`: the language of turns the relay starts and of error phrases when it could not tell. |
 | `conversationIdleSeconds` | `300` | A device's conversation (its agent session) ends this long after its last turn; the next question starts a fresh one. "Neues Gespräch" starts one at once. |
 | `agent.*` | | The agent: see the next sections. |
-| `stt.command`, `stt.model`, `stt.language`, `stt.timeoutSeconds` | Hex helper, `parakeet_v3`, `auto`, `20` | Speech to text. |
+| `stt.command`, `stt.model`, `stt.language`, `stt.timeoutSeconds` | Hex helper, `cohere_transcribe_2`, `auto`, `20` | Speech to text. |
 | `stt.pool`, `tts.pool` | `0`, `0` | How many Hex helpers and macOS speech helpers run: `0` is one per device, at most 4. |
 | `agent.idleStopMinutes` | `30` | A device's agent process stops after this long without a question and starts again with the next one (`0`: keep it running). |
 | `duplicateWake.windowMs` | `1500` | Two devices that hear the same question within this time: only the one that heard it louder answers (`0`: off). |
@@ -154,15 +155,20 @@ same token or id, an unknown time zone or half a home location, and says why in 
 
 ### Speech to text
 
-Hex runs `parakeet_v3`, NVIDIA's Parakeet TDT 0.6B v3: 25 European languages including German and English, and it
-detects the language by itself ([model card](https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3)). On an M4 Pro a
-short question takes 70 to 200 ms. The relay talks to Hex through its TypeScript SDK `@kitlangton/hex`. SDK 0.3.1
-cannot list Hex 3.5's model catalog, but loading a model by id works, so `stt.model` must name a model Hex knows
-(`hex model list --json`). `whisper_large_v3_turbo` is the alternative for languages Parakeet lacks.
+Hex runs `cohere_transcribe_2`, Cohere Transcribe 2 (about 2B parameters, Apache-2.0): 14 languages including German
+and English, and it detects the language by itself ([announcement](https://cohere.com/blog/transcribe-2),
+[model card](https://huggingface.co/CohereLabs/cohere-transcribe-2.0)). On an M4 Pro a 3 s question takes about
+105 ms (120 to 190 ms for a longer German one) and 47 s of meeting audio 1.1 s. It writes numbers as digits ("12
+minutes") and often writes a spoken colon as a comma or a full stop; the voice commands accept both. The relay talks
+to Hex through its TypeScript SDK `@kitlangton/hex`. SDK 0.3.1 predates Hex 3.7's catalog, but loading a model by id
+works, so `stt.model` must name a model Hex knows (`hex model list --json`). `cohere_transcribe_2_nano` (450M, 527 MB)
+is the lighter choice for a Mac with little memory; `parakeet_v3` and `whisper_large_v3_turbo` cover languages Cohere
+lacks (Parakeet: 25 European languages).
 
 A Hex helper takes one transcription at a time and refuses a second one at the same time (HTTP 429 `queue-full`), so
-the relay runs one helper per device (`stt.pool`), each with the model loaded (about 265 MB each). A question takes a
-free helper and waits only when all are busy.
+the relay runs one helper per device (`stt.pool`), each with the model loaded. Each helper's own memory is about
+240 MB; the 2.3 GB of weights are a memory-mapped file that all helpers share through the page cache. A question takes
+a free helper and waits only when all are busy.
 
 ### Voice
 
@@ -216,8 +222,9 @@ would wait longer than `tts.firstChunkMs`.
 **Speakers.** The CustomVoice models have nine preset speakers: `eric`, `ryan`, `aiden`, `dylan`, `uncle_fu` (male),
 `serena`, `vivian`, `sohee`, `ono_anna` (female). None is a native German speaker; Qwen lists Ryan and Aiden as
 English, Eric and Dylan as Chinese (Sichuan and Beijing dialect) speakers. `eric` is the default for both languages: with the
-same voice in German and English, it was among the clearest to Hex in both (the word error rate of Hex on 20 German
-and 20 English sentences, 0.6B, as a stand-in for listening; one wrong word is 1 to 2 %):
+same voice in German and English, it was among the clearest to Hex in both (the word error rate of Hex with
+`parakeet_v3`, the default before Cohere Transcribe 2, on 20 German and 20 English sentences, 0.6B, as a stand-in for
+listening; one wrong word is 1 to 2 %):
 
 | Speaker | German | English |
 | --- | --- | --- |
@@ -242,7 +249,7 @@ sentence / its length; memory = the helper's physical footprint, GPU buffers inc
 | First piece, German, median / p90 | 30 / 36 ms | 111 / 117 ms | 135 / 144 ms |
 | First piece, English, median / p90 | 10 / 14 ms | 98 / 113 ms | 142 / 157 ms |
 | Real-time factor, German / English | 0.020 / 0.015 | 0.28 / 0.28 | 0.35 / 0.36 |
-| Hex word error rate, German / English | 5.4 % / 3.7 % | 3.6 % / 1.9 % | 5.7 % / 2.4 % |
+| Hex word error rate (`parakeet_v3`), German / English | 5.4 % / 3.7 % | 3.6 % / 1.9 % | 5.7 % / 2.4 % |
 | Memory per helper | 11 MB | 2.3 to 2.7 GB | 3.6 GB |
 | Start (load and warm up) | about 2 s | 3.6 to 5.4 s | 3.6 s |
 
@@ -767,12 +774,12 @@ device costs:
 | An `opencode acp` process (OpenCode 2.4.5), started with a session, no question yet, `agent.mcpScope` `device-only` (the default) | 0.4 to 0.7 GB, 2 processes |
 | The same with `inherit`: OpenCode also starts the 23 MCP servers of the test Mac's own configuration | 1.3 to 1.6 GB, 15 processes |
 | While a question runs with the Claude Agent provider: its `claude` process | about 250 MB |
-| A Hex helper with `parakeet_v3` loaded | about 265 MB |
+| A Hex helper with `cohere_transcribe_2` loaded | about 240 MB, plus the 2.3 GB of weights shared by all helpers |
 | A Qwen3-TTS helper (0.6B; at most two by default) | 2.3 to 2.7 GB |
 | A macOS speech helper | about 45 MB |
 
 With little memory, set `tts.qwen.pool` to 1 (a second device then waits for the first one's sentence, about 0.9 s, or
-gets the macOS voice), `stt.pool` or `tts.pool` to 1 (devices wait for each other's speech, about 50 ms per sentence),
+gets the macOS voice), `stt.pool` or `tts.pool` to 1 (devices wait for each other's speech, about 80 ms per question and 35 ms per sentence),
 lower `agent.idleStopMinutes`, put devices in one conversation group, or use `tts.engine` `macos`.
 
 **Conversation groups (opt-in).** Devices with the same `"conversationGroup": "wohnbereich"` in `devices` share one
@@ -784,11 +791,11 @@ medians, M4 Pro):
 
 | Step | One device | Two at once, one helper each | Two at once, one shared helper |
 | --- | --- | --- | --- |
-| Hex, a 3 s question | 62 ms | 73 ms | 103 ms |
+| Hex (`cohere_transcribe_2`), a 3 s question | 104 ms | 126 ms | 185 ms |
 | macOS speech helper, one sentence | 70 ms | 73 ms | 105 ms |
 
-The extra 11 ms of Hex come from the two models sharing the GPU; against a whole turn (2 to 4 s to the first audio) it
-is under 1 %. `SMOKE_TWO=1 npm run smoke` runs two devices with the real Hex, voices and agent.
+The extra 22 ms of Hex come from the two models sharing the GPU; against a whole turn (2 to 4 s to the first audio) it
+is about 1 %. `SMOKE_TWO=1 npm run smoke` runs two devices with the real Hex, voices and agent.
 
 ## Firmware over the air
 

@@ -27,6 +27,7 @@ describe("voice commands", () => {
     expect(c("Schreib auf, Zahnarzt am Dienstag")).toEqual({ kind: "note", text: "Zahnarzt am Dienstag" });
     expect(c("Note that the plumber comes at nine.")).toEqual({ kind: "note", text: "the plumber comes at nine." });
     expect(c("Hey Orb, take a note: call the bank")).toEqual({ kind: "note", text: "call the bank" });
+    expect(c("Take a note. Buy milk.")).toEqual({ kind: "note", text: "Buy milk." });       // Cohere Transcribe 2 writes the colon as a full stop
     expect(c("Notiere")).toBeNull();
   });
   it("meeting mode on and off", () => {
@@ -129,6 +130,7 @@ describe("voice engine commands", () => {
       ["Sprich mit der Qwen-Stimme.", "qwen"], ["Orb, sprich wieder mit der Quen Stimme", "qwen"], ["Nimm die Kwen-Stimme", "qwen"],
       ["Nimm wieder die macOS-Stimme.", "macos"], ["Sprich mit der Mac-Stimme", "macos"], ["Benutze die Apple Stimme", "macos"],
       ["Nimm die ElevenLabs-Stimme", "elevenlabs"], ["Wechsle zu der Fish Audio Stimme", "fishaudio"], ["Nimm die Stimme Qwen", "qwen"],
+      ["Nimm die Quäinstimme.", "qwen"], ["Sprich mit der Zweenstimme.", "qwen"], ["Use the Quinn voice.", "qwen"],   // Cohere Transcribe 2
       ["Use the Qwen voice.", "qwen"], ["Switch back to the macOS voice", "macos"], ["Use ElevenLabs", "elevenlabs"], ["Speak with the Fish Audio voice", "fishaudio"],
     ] as const) expect(c(said), said).toEqual({ kind: "engine", engine });
   });

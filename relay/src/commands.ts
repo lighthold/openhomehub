@@ -37,8 +37,9 @@ export function parseCommand(text: string, assistant: string): Command | null {
   const t = strip(text, assistant);
   if (!t) return null;
   let m: RegExpExecArray | null;
-  // Quick notes: "Notiere, dass ...", "Merk dir: ...", "Note that ...", "Take a note: ..."
-  m = /^(?:bitte\s+)?(?:notiere?|notiz|merke? dir|schreib(?:e)?(?: dir)? auf|note that|note down|note|make a note(?: that)?|take a note(?: that)?|write down|remember that)\b(?:\s+bitte)?[\s,:;-]*(?:(?:dass|that)\s+)?(.+)$/isu.exec(t);
+  // Quick notes: "Notiere, dass ...", "Merk dir: ...", "Note that ...", "Take a note: ..." (Hex may write the colon as a
+  // comma or a full stop: "Take a note. Buy milk.")
+  m = /^(?:bitte\s+)?(?:notiere?|notiz|merke? dir|schreib(?:e)?(?: dir)? auf|note that|note down|note|make a note(?: that)?|take a note(?: that)?|write down|remember that)\b(?:\s+bitte)?[\s,.:;-]*(?:(?:dass|that)\s+)?(.+)$/isu.exec(t);
   if (m && unpunct(m[1]).length >= 2) return { kind: "note", text: m[1].trim() };
   const low = unpunct(t.toLowerCase());
   if (isMeetingStop(low)) return { kind: "meeting_stop" };
@@ -79,11 +80,11 @@ export function parseCommand(text: string, assistant: string): Command | null {
   return null;
 }
 
-// An engine as Hex may write it: "Qwen", "Quen", "Kwen", "Queen"; "macOS", "Mac", "Apple"; "ElevenLabs", "11 Labs";
-// "Fish Audio", "Fisch".
+// An engine as Hex may write it: "Qwen", "Quen", "Kwen", "Queen" (and Cohere Transcribe 2's "Quäin", "Zween", "Quinn");
+// "macOS", "Mac", "Apple"; "ElevenLabs", "11 Labs"; "Fish Audio", "Fisch".
 export function engineWord(w: string): Engine | null {
   const x = w.toLowerCase().replace(/[\s-]+/g, " ").trim();
-  if (/^(?:q ?wen|quen|kwen+|queen|qwen ?3|qwen ?tts)$/.test(x)) return "qwen";
+  if (/^(?:q ?wen|quen|kwen+|queen|qu[äa]e?in|zween|quinn|qwen ?3|qwen ?tts)$/.test(x)) return "qwen";
   if (/^(?:mac ?os|mac|apple|macintosh|mac os x)$/.test(x)) return "macos";
   if (/^(?:eleven ?labs|11 ?labs|eleven)$/.test(x)) return "elevenlabs";
   if (/^(?:fish|fisch)(?: ?audio)?$/.test(x)) return "fishaudio";
