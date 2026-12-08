@@ -1,7 +1,7 @@
 #pragma once
 // Still camera for "look at this" (HAS_CAMERA in board_*.h). One JPEG on request, nothing streamed or stored.
 //   P4 boards (orb, cube): MIPI-CSI sensor (OV5647 / SC2336) through esp_video, JPEG from the P4's encoder (camera_p4.cpp).
-//   XIAO ESP32-S3 Sense (orb-mini, cube-mini): OV5640 / OV3660 on the DVP port through esp32-camera (camera_s3.cpp).
+//   Waveshare ESP32-S3-CAM (orb-mini, cube-mini): OV5640 on the DVP socket through esp32-camera (camera_s3.cpp).
 // The screen shows a camera mark while a picture is taken (ui_camera_mark), so a capture is never silent.
 #include <stddef.h>
 #include <stdint.h>

@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
-# Generates the LVGL UI fonts, firmware/openhomehub/fonts/{large,mini}/ui_font_{small,medium,clock}.c, from the vendored
+# Generates the LVGL UI fonts, firmware/openhomehub/fonts/{large,mid,mini}/ui_font_{small,medium,clock}.c, from the vendored
 # OpenMono SemiCondensed Medium (tools/fonts/openmono, SIL OFL 1.1) with lv_font_conv (pinned, run through npx).
 # 4 bpp, no kerning (OpenMono is monospaced), and only the glyphs the UI can draw: printable ASCII, Latin-1 (umlauts,
 # ß, the degree sign) and typographic dashes, quotes, ellipsis and euro for the text fonts; digits and ':' for the clock.
-# large: the P4 boards (orb, cube; 720-800 px). mini: the XIAO minis (240 px). ui_fonts.c picks the set per board.
+# large: the P4 boards (orb, cube; 720-800 px). mid: the orb mini (360 px). mini: the cube mini (240 px). ui_fonts.c
+# picks the set per board.
 # Usage: tools/make_ui_fonts.sh   (needs Node; rerun after changing a size or a range)
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -26,6 +27,9 @@ gen() {   # set name px glyph-args...
 gen large ui_font_small 40 -r "$TEXT"      # date, weather, Matter card
 gen large ui_font_medium 46 -r "$TEXT"     # status line, Wi-Fi setup, Matter code
 gen large ui_font_clock 120 --symbols "$CLOCK"
+gen mid ui_font_small 18 -r "$TEXT"
+gen mid ui_font_medium 21 -r "$TEXT"
+gen mid ui_font_clock 54 --symbols "$CLOCK"
 gen mini ui_font_small 14 -r "$TEXT"
 gen mini ui_font_medium 16 -r "$TEXT"
 gen mini ui_font_clock 40 --symbols "$CLOCK"

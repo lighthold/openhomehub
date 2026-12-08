@@ -13,8 +13,8 @@
 
 // Screen layouts are written for a 360-unit-wide screen; this turns design units into panel pixels.
 #define UI_SCALE (SCREEN_W / 360.0f)
-// Allow / Deny buttons on the approval card (ui_approval). The 240 px minis answer approvals by voice only: their
-// screens are too small for two buttons a finger hits reliably. hello reports it as "touch" (relay/src/device.ts).
+// Allow / Deny buttons on the approval card (ui_approval). The minis answer approvals by voice only: their
+// screens (1.85 and 1.54 inch) are too small for two buttons a finger hits reliably. hello reports it as "touch" (relay/src/device.ts).
 #ifndef APPROVE_BUTTONS
 #if defined(CHIP_S3)
 #define APPROVE_BUTTONS 0

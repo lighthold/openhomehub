@@ -2,8 +2,8 @@
 // them in internal RAM instead: faster to render into, but that RAM is what Wi-Fi, TLS and esp-sr need later); each strip goes to the panel's frame buffer through display_blit() (PPA 2D DMA, rotated there for
 // DISPLAY_ROTATION 90, 180 or 270, so the CPU never rotates pixels). LVGL maps touch points for the rotation itself
 // (lv_indev.c indev_pointer_proc). The handler task runs on core 0 every 10 ms under a recursive mutex.
-// The minis (XIAO ESP32-S3, 240 px SPI panel) set LVGL_STRIP_LINES 20 and LVGL_STRIPS_INTERNAL 1 in board_xiao_s3.h:
-// SPI DMA reads internal RAM directly, and two 240 x 20 strips cost 19 KB. display_s3.cpp swaps (and turns) the strip.
+// The minis (ESP32-S3, 360 or 240 px SPI panel) set LVGL_STRIP_LINES 20 and LVGL_STRIPS_INTERNAL 1 in board_s3_cam.h:
+// SPI DMA reads internal RAM directly, and two strips cost 29 KB at 360 px. display_s3.cpp swaps (and turns) the strip.
 #include "lvgl_port.h"
 #include "display.h"
 #include "touch.h"

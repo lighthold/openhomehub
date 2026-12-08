@@ -30,9 +30,8 @@ volatile bool haveOffer = false;
 String failedThisBoot;                    // a version that failed since boot: not tried again before a restart
 
 // --- versions that failed -------------------------------------------------------------------------------------------
-// NVS "ota": "failed" (the version) and "failedAt" (Unix time, 0 when no clock was known; the minis' updater writes
-// it without one). Such a version is skipped for a day, so an image that cannot install does not restart the device
-// into a download after every hello.
+// NVS "ota": "failed" (the version) and "failedAt" (Unix time, 0 when no clock was known). Such a version is skipped
+// for a day, so an image that cannot install does not restart the device into a download after every hello.
 constexpr uint32_t kSkipSeconds = 24 * 3600;
 
 uint32_t unix_now() {
@@ -57,42 +56,13 @@ bool skip_version(const char* version) {
   if (nvs.isKey("failed") && nvs.getString("failed", "") == version) {
     uint32_t now = unix_now(), when = nvs.getULong("failedAt", 0);
     if (now == 0) skip = true;                      // no clock: skip until one is known
-    else if (when == 0) { nvs.putULong("failedAt", now); skip = true; }   // the updater's mark: start the day now
+    else if (when == 0) { nvs.putULong("failedAt", now); skip = true; }   // marked without a clock: start the day now
     else if (now - when < kSkipSeconds) skip = true;
     else { nvs.remove("failed"); nvs.remove("failedAt"); }
   }
   nvs.end();
   if (skip) Serial.printf("[ota] %s failed before: skipped for 24 h\n", version);
   return skip;
-}
-
-// --- the minis' single app slot -------------------------------------------------------------------------------------
-// With Matter the S3 minis have one app slot (partitions_s3.csv), so the running image cannot replace itself: it
-// leaves the offer in NVS for the updater in the factory slot (firmware/updater) and restarts into it.
-bool one_app_slot() { return esp_ota_get_next_update_partition(nullptr) == esp_ota_get_running_partition(); }
-
-void restart_into_updater(const String& url) {
-  const esp_partition_t* updater =
-      esp_partition_find_first(ESP_PARTITION_TYPE_APP, ESP_PARTITION_SUBTYPE_APP_FACTORY, nullptr);
-  if (!updater) {
-    Serial.println("[ota] ERR one app slot and no updater");
-    remember_failure(offer.version);
-    return;
-  }
-  Preferences nvs;
-  nvs.begin("ota", false);
-  nvs.putString("url", url);
-  nvs.putULong("size", offer.size);
-  nvs.putString("md5", offer.md5);
-  nvs.putString("ver", offer.version);
-  nvs.end();
-  Serial.printf("[ota] %s: restarting into the updater\n", offer.version.c_str());
-  if (esp_ota_set_boot_partition(updater) == ESP_OK) {
-    delay(300);
-    ESP.restart();
-  }
-  Serial.println("[ota] ERR cannot boot the updater");
-  remember_failure(offer.version);
 }
 
 // --- download -------------------------------------------------------------------------------------------------------
@@ -200,20 +170,11 @@ void ota_mark_good_if_due(bool relayConnected) {
     esp_ota_mark_app_valid_cancel_rollback();
     Serial.printf("[ota] %s on %s marked good\n", FW_VERSION, running->label);
   }
-  Preferences nvs;                                  // the updater's back-off counter is done with
-  if (nvs.begin("ota", false)) {
-    if (nvs.isKey("rb")) nvs.remove("rb");
-    nvs.end();
-  }
 }
 
 void ota_run(const String& relayWsUrl, const String& token) {
   haveOffer = false;
   String url = relay_http_base(relayWsUrl) + "/fw/bin?board=" BOARD_NAME;   // the token travels in a header
-  if (one_app_slot()) {
-    restart_into_updater(url);
-    return;
-  }
   Serial.printf("[ota] downloading %s (internal free %u)\n", offer.version.c_str(),
                 heap_caps_get_free_size(MALLOC_CAP_INTERNAL));
   if (download(url, token)) {

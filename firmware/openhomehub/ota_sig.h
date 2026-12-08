@@ -1,14 +1,14 @@
 #pragma once
 // Checks a firmware image's ed25519 signature (relay/src/otasign.ts has the scheme) while it streams into flash, so
-// ota.cpp and the minis' updater can refuse it before Update.end() makes it bootable. The signature covers a manifest
+// ota.cpp can refuse it before Update.end() makes it bootable. The signature covers a manifest
 // naming the board, the version, the size and the SHA-256 of the whole image:
 //   openhomehub-ota-v1\nboard=<board>\nversion=<version>\nsize=<bytes>\nsha256=<hex>\n
 // The same manifest under its first line from before the project was renamed (desk-orb-ota-v1) passes too: firmware
 // 0.7 and older checks only that one, so the image that updates such a device is signed that way (ota_push.sh
 // LEGACY_SIG=1), and a device on this firmware must still take it.
 // libsodium (ESP-IDF's espressif__libsodium, which the esp32 core links into every image) hashes and verifies; the
-// host test (ota_sig_host/build.sh) runs this same header against Homebrew's libsodium. Header-only, so the updater
-// sketch (another folder) uses it too.
+// host test (ota_sig_host/build.sh) runs this same header against Homebrew's libsodium. Header-only, so that test
+// compiles the very code the firmware runs.
 //   ota_sig_ctx c; ota_sig_begin(&c); ota_sig_update(&c, buf, n) for every chunk ...;
 //   int r = ota_sig_finish(&c, sigHex, OTA_PUBKEY, board, version);   // OTA_SIG_OK or why not (ota_sig_error)
 #include <stddef.h>
@@ -31,7 +31,7 @@ static inline const char* ota_sig_error(int r) {
 }
 // No sodium_init(): SHA-256 and Ed25519 verification have no runtime-selected implementations and need no random
 // numbers, and sodium_init() would link every other libsodium primitive (Argon2, BLAKE2b, ChaCha20, ...) into the
-// image, about 100 KB, which the minis' 1.1 MB updater slot cannot spare.
+// image, about 100 KB.
 static inline void ota_sig_begin(ota_sig_ctx* c) {
   c->size = 0;
   c->ready = crypto_hash_sha256_init(&c->sha) == 0;

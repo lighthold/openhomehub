@@ -1,4 +1,4 @@
-// Host test of ../ota_sig.h, the check the firmware and the updater run: an image signed by relay/scripts/ota-sign.ts
+// Host test of ../ota_sig.h, the check the firmware runs: an image signed by relay/scripts/ota-sign.ts
 // must pass, and every change (image, board, version, signature, key) must fail. build.sh makes the key, the image and
 // the signatures and passes them in:
 //   test_ota_sig <image.bin> <sig> <sig by another key> <board> <version> <sig in the form from before the rename>
