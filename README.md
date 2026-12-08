@@ -93,7 +93,7 @@ not on the minis.
 | 90° USB-C cable, **left/right angled** (the cable leaves along the long side of the plug), plus a 5 V USB power supply | any shop, e.g. search "USB C Kabel 90 Grad links rechts" | €8 |
 | SC2336 camera module (10 mm head, 50 mm flex) with its adapter board and a 15-pin ribbon, as Espressif ships it with its ESP32-P4 kit | search "SC2336 camera ESP32-P4 adapter" (Amazon, AliExpress) | €15–25 |
 | Visaton FRS 5 X, 8 Ω, or the FRS 5 XTS / FRS 5 XWP (same driver and size; blade terminals and a gasket, or waterproof) (5 cm speaker, in a printed sealed box firing down; much louder and fuller than the small speaker that comes with the board) | [Reichelt](https://reichelt.com/de/en/visaton-full-range-speaker-5-cm-8-ohm-vis-frs-5x-8-p100238.html), Conrad, Thomann | €13–18 |
-| 3 × M3 × 16 and 6 × M3 × 10 screws with 2 nuts, 1 mm craft foam, 1 mm double-sided foam tape, glue for the box's lid | hardware store | €5 |
+| 3 × M3 × 16, 4 × M3 × 12 and 2 × M3 × 10 screws with 2 nuts, 1 mm craft foam, 1 mm double-sided foam tape, glue for the box's lid | hardware store | €5 |
 | About 250 g PLA or PETG | | €5 |
 
 ## Parts for the Orb Music (about €205 plus filament)
