@@ -3145,6 +3145,68 @@
       "command": "timeline.add",
       "params": {
         "feature": {
+          "axis": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "base": [
+            7.0,
+            33.41,
+            0.0
+          ],
+          "height": "4",
+          "id": 208,
+          "name": "YokeRecessR",
+          "operation": "cut",
+          "param_names": [
+            "d449",
+            "d450"
+          ],
+          "participants": [
+            "Yoke"
+          ],
+          "radius": "3.6",
+          "suppressed": false,
+          "type": "cylinder"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "base": [
+            -7.0,
+            33.41,
+            0.0
+          ],
+          "height": "4",
+          "id": 209,
+          "name": "YokeRecessL",
+          "operation": "cut",
+          "param_names": [
+            "d451",
+            "d452"
+          ],
+          "participants": [
+            "Yoke"
+          ],
+          "radius": "3.6",
+          "suppressed": false,
+          "type": "cylinder"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
           "id": 82,
           "name": "NutPocketSketch",
           "param_names": [
@@ -5549,7 +5611,7 @@
           "participants": [
             "Lower"
           ],
-          "radius": "3.3",
+          "radius": "3.6",
           "suppressed": false,
           "type": "cylinder"
         }
@@ -5611,7 +5673,7 @@
           "participants": [
             "Lower"
           ],
-          "radius": "3.3",
+          "radius": "3.6",
           "suppressed": false,
           "type": "cylinder"
         }
@@ -5673,7 +5735,7 @@
           "participants": [
             "Lower"
           ],
-          "radius": "3.3",
+          "radius": "3.6",
           "suppressed": false,
           "type": "cylinder"
         }
@@ -5735,7 +5797,7 @@
           "participants": [
             "Lower"
           ],
-          "radius": "3.3",
+          "radius": "3.6",
           "suppressed": false,
           "type": "cylinder"
         }

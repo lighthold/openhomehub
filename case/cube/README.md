@@ -69,9 +69,10 @@ Only the dome, the baffle, the bottom and the driver differ.
   0.4 mm nozzle, 0.2 mm layers, 3 walls, **100% infill for every part**: the printed weight is what keeps the Cube
   standing (see Stability). Bambu Studio refuses 100% sparse infill; set 99%. Give the baffle 4 walls so it stays
   stiff and quiet, and the boss and the yoke 4 walls: the hinge's clamp presses on them.
-- Solid, the seven parts are 234.8 cm³ (shell 19.9, cover 21.3, boss 3.9, yoke 4.1, dome 130.5, baffle 3.2, bottom
-  51.9), 298 g of PETG at 1.27 g/cm³. Bambu Studio (P2S, 0.20 mm Standard, Bambu PETG HF, 3 walls, 99% infill)
-  slices all seven on one plate to 281 g and 7 h 38 min.
+- Solid, the seven parts are 234.5 cm³ (shell 19.9, cover 21.3, boss 3.9, yoke 4.1, dome 130.5, baffle 3.2, bottom
+  51.6), 298 g of PETG at 1.27 g/cm³. Bambu Studio (P2S, 0.20 mm Standard, Bambu PETG HF, 3 walls, 99% infill)
+  slices all seven on one plate to 281 g and 7 h 38 min (sliced before the bottom's counterbores and the yoke's
+  recesses took 0.2 cm³ out).
 - No supports anywhere:
   - The shell stands on its face. The camera pocket and the screw bosses grow straight up, and the USB-C hole is a
     14 mm bridge.
@@ -104,12 +105,12 @@ Only the dome, the baffle, the bottom and the driver differ.
 | 2 × M3 × 10 pan-head screws | Hold the head to the cover at the top, from behind; they cut their own thread in the two bosses in the band. |
 | 4 × M3 × 8 countersunk screws | Hold the cover to the boss, from the front (inside the head); they cut their own thread in the boss. |
 | 2 × M3 × 12 countersunk screws | Hold the yoke to the dome, from the yoke's trough; they cut their own thread in the dome's seat block. |
-| M4 × 40 button-head screw (ISO 7380), black | The hinge's axis, through the yoke's cheeks and the boss's tongue. A 2.5 mm hex key turns it. |
+| M4 × 40 button-head screw (ISO 7380), black | The hinge's axis, through the yoke's cheeks and the boss's tongue. A 2.5 mm hex screwdriver turns it. |
 | M4 nylock nut (DIN 985) | Sits in the hexagonal pocket in the yoke's left cheek, so only the bolt is turned; its nylon ring keeps the friction setting. |
 | 3 × M4 washers, 4.3 × 9 × 0.8 mm (DIN 125) | One on each side of the tongue (the two faces that slip when you tilt the head) and one under the disc springs. |
 | 2 × disc springs 8 × 4.2 × 0.3 mm (DIN 2093 series B) | Under the bolt's head, stacked with their outer edges together. Each gives 119 N at 0.19 mm of its 0.25 mm travel ([Schnorr's handbook](https://www.schnorr.com/_files/ugd/c85325_bc9df82fc7144a1086b8d691a7d8401c.pdf?index=true), [table](http://www.discspringsource.com/DIN-2093-disc-spring.html)), so the clamp stays near its setting as the plastic settles. A DIN 6796 conical washer is far too stiff here (about 3.7 kN flat). |
-| 4 × M3 × 20 screws | Hold the bottom to the dome, from below, through the plinth; their heads sit in 8.4 mm deep counterbores. |
-| 2 × M3 × 10 screws with nuts | Hold the driver's lugs to the baffle. |
+| 4 × M3 × 20 screws | Hold the bottom to the dome, from below, through the plinth; their heads sit in D7.2 counterbores 8.4 mm deep, wide enough for a 6 mm screwdriver. |
+| 2 × M3 × 10 screws with nuts | Hold the driver's lugs to the baffle; flat pliers hold each nut from the side. |
 | Glue for PLA or PETG | Seals the baffle into the dome and the wire holes. |
 | 1 mm craft foam (EVA) | A ring D53 / D46 under the driver and four 6 mm pads on the cover's four pads. |
 | 1 mm double-sided foam tape | Holds the camera adapter board to the back of the module. |
@@ -124,7 +125,8 @@ Only the dome, the baffle, the bottom and the driver differ.
    board on the bottom part's two standoffs at the back, socket out through the mouth in the grille band, and screw it
    down with the two M2 × 5 screws.
 3. **Speaker:** lay the foam ring round the big hole on the baffle's top, set the driver on it face down with its lugs
-   over the two small holes, and screw it down with the two M3 × 10 screws from below, nuts on top; put a drop of glue
+   over the two small holes, and screw it down with the two M3 × 10 screws from below, holding each nut on top of its lug with flat pliers from
+   the side; put a drop of glue
    on each screw hole so the box stays airtight there. Solder 40 cm of red and black wire to the driver's tabs (red to
    +) and twist the pair.
 4. **Close the box:** from below, pass the two power wires up through the small hole at the front left of the baffle.
@@ -137,7 +139,8 @@ Only the dome, the baffle, the bottom and the driver differ.
    M3 × 20 screws through the plinth. Stick the silicone sheet on the plinth, its holes over the screw heads.
 6. **Yoke:** pass the four wires through the slot in the yoke's floor (below the bolt hole), set the yoke into the
    dome's round seat with its cheeks level (the nut pocket on the left, seen from the front) and screw it down with the
-   two M3 × 12 countersunk screws through the countersinks in its trough.
+   two M3 × 12 countersunk screws through the countersinks in its trough (the recesses over them take a 6 mm
+   screwdriver).
    **Boss and cover:** pass the wires through the cover's lower middle hole and through the boss's window, and screw
    the cover onto the boss with the four M3 × 8 countersunk screws from the cover's front, its hook at the bottom and
    the boss's tongue at the back, crosswise.
@@ -156,11 +159,14 @@ Only the dome, the baffle, the bottom and the driver differ.
    of the head, and push it into the pocket in the band from behind, lens first, until the lens ring stops behind the
    lens hole. Two small ribs hold it at the sides. Lay the flex up through the slot and back along the groove under
    the top.
-9. **Module:** drop it into the shell from behind, glass first, with its USB-C ports and buttons on the **right** (seen
-    from the front): the buttons slide down the two grooves. Plug the camera flex into the adapter board, stick the
+9. **Module:** lay it glass down on the cloth and plug one end of the 5 cm ribbon into its camera port, in the camera
+    slot, and close the latch (in the shell, the adapter and the camera flex would lie over the port). Drop the module
+    into the shell from behind, glass first, with its USB-C ports and buttons on the **right** (seen from the front):
+    the buttons slide down the two grooves. Hold the adapter board about 3 cm behind the module, plug the camera flex
+    into its 24-pin socket and the ribbon's free end into its 15-pin socket, and close both latches. Then stick the
     adapter with foam tape flat on the back of the module just below the camera slot, its left edge 15 mm from the
-    module's left edge (seen from the front; seen from behind, the right edge), and connect it to the camera port
-    with the 5 cm ribbon. Stick a foam pad on each of the cover's four round pads.
+    module's left edge (seen from the front; seen from behind, the right edge). Stick a foam pad on each of the
+    cover's four round pads.
 10. **Wire up:** splice the speaker pair to the module's speaker lead (solder and heat-shrink, red to the lead's +).
     Connect the power pair to the **5V** and **GND** pins at the end of the module's pin header nearest its USB ports
     (check the labels on the module's back): solder them on, or, if the header is a socket, solder them to two cut-off
@@ -208,8 +214,8 @@ boss and the dome (in the standing pose at 15°, 27.4 mm behind the screen's cen
   the hinge needs 112 N·mm, or 168 N·mm with a margin of 1.5, which is a clamp of 80 N. (The designed tap is 2 N: touch-screen taps
   average 0.5 N, and the hardest gesture measured, a two-finger stretch, 2.05 N; [Asakawa et al. 2017](https://www.sciencedirect.com/science/article/abs/pii/S1050641116301225).)
   At 0° the lower stop takes the head's weight as well.
-- **Setting the friction:** turn the bolt with a 2.5 mm hex key from the right, between the head and the dome, until
-  the disc springs are flat (the key suddenly gets much stiffer), then back it off a quarter turn (0.18 mm). That
+- **Setting the friction:** turn the bolt with a 2.5 mm hex screwdriver from the right, between the head and the dome, until
+  the disc springs are flat (the screwdriver suddenly gets much stiffer), then back it off a quarter turn (0.18 mm). That
   leaves the springs about 0.32 mm compressed, about 100 N of clamp and about 200 N·mm of friction: the head holds at
   any angle, and tilting it takes about 4 N at its top edge. Tilt it with a hand on the dome too (the top edge alone
   pushed that hard would tip the device back). Test at 30° by tapping the top of the picture firmly: if the head
@@ -237,8 +243,8 @@ screen with a margin of 1.5, so every case must hold 3 N:
 | Before (654 g, the previous version on its D74 foot ring): tips forward | 4.43 N | 3.59 N | 3.25 N |
 | tips backward | 3.24 N | 4.13 N | 5.98 N |
 | slides on rubber feet (μ 0.6) | 3.9 N | 4.8 N | 6.8 N |
-| **Now (612 g, solid PETG on the plinth): tips forward** | **5.32 N** | **4.10 N** | **3.63 N** |
-| **tips backward** | **3.40 N** | **4.29 N** | **5.96 N** |
+| **Now (611 g, solid PETG on the plinth): tips forward** | **5.32 N** | **4.10 N** | **3.63 N** |
+| **tips backward** | **3.40 N** | **4.28 N** | **5.96 N** |
 | slides on soft silicone (μ 0.95) | 5.7 N | 7.9 N | 14.6 N |
 | slides on harder rubber (μ 0.6) | 3.6 N | 4.4 N | 6.4 N |
 
@@ -246,8 +252,8 @@ Every case holds 3 N; the thinnest are backward at 0° (3.40 N) and forward at 3
 ahead of the dome's front, toward the head, which moves the forward tipping edge out and holds the forward cases; the
 dome's solid back and the plinth's weight hold the backward ones. A push square to the glass never tips it forward at
 any angle (it presses the head down and back). Printed in PLA at 95% of solid
-(`RHO=1.24 INFILL=0.95 python3 tools/stability.py`) it is 590 g and still holds 3 N everywhere: 3.45 N forward at 30°
-and 3.31 N backward at 0°. A silicone sheet, not felt, stops the sliding.
+(`RHO=1.24 INFILL=0.95 python3 tools/stability.py`) it is 590 g and still holds 3 N everywhere: 3.44 N forward at 30°
+and 3.30 N backward at 0°. A silicone sheet, not felt, stops the sliding.
 
 The solid back takes the same room from the box as in the previous version: SolidCraft measures the air inside the
 dome above the baffle, less the dome's own plastic, as 152.9 cm³, unchanged (188.3 cm³ with the whole back hollow).
@@ -272,7 +278,7 @@ axis).
 | Cover | 2.4 mm plate, 0.2 mm play in the back opening, 5 mm behind the module (room for the camera adapter and the wires); an 80 mm lip along its lower edge sits in a 1.1 mm groove in the head's floor that is closed behind it, so the head's lower edge cannot move away from the cover; the cover's lower back edge is raised 1.2 mm (0.9 mm above the groove's back wall) so the head swings shut; two M3 screws into D6.5 bosses in the band, 38 mm either side of the middle; four D6 pads at (±29, ±31) press the module's back through 1 mm foam (0.4 mm squeeze), clear of the module's own screws, its camera slot and its pin header |
 | Camera adapter | 32 × 24 × 4 mm on the module's back from x = −28 to 4 and z = 3.5 to 27.5 mm: below the camera slot (x −13.5 to 14.5, z 27.5 to 32.5) and left of the pin header; the camera flex uses about 40 of its 50 mm to reach its top edge |
 | Boss | D30 cut to 24 mm wide, on the head's axis: 6.5 mm from the cover's back to the hinge's axis, then a R5 tongue round the axis; four countersunk M3 screws from the cover into it at (±8, ±10); a 6 × 22 mm window through its middle for the wires, bridged by a R4.5 sleeve round the D4.4 bolt hole |
-| Yoke | D30, sunk 3.5 mm in the dome's seat, 8.5 mm from its floor to the axis; stop faces 15° either side of the boss's back; a R5.5 trough for the tongue and two 5 mm cheeks (R5.5) with D4.4 bolt holes, 0.9 mm from the tongue each side for a 0.8 mm washer; a 7.1 mm hexagonal pocket 3 mm deep for the nut in the left cheek and a D10 recess 1 mm deep for the washer and disc springs in the right; two countersunk M3 screws through its floor into the dome's pilots at (±7, 0); a 6 × 8 mm wire slot 3 to 11 mm below the axis |
+| Yoke | D30, sunk 3.5 mm in the dome's seat, 8.5 mm from its floor to the axis; stop faces 15° either side of the boss's back; a R5.5 trough for the tongue and two 5 mm cheeks (R5.5) with D4.4 bolt holes, 0.9 mm from the tongue each side for a 0.8 mm washer; a 7.1 mm hexagonal pocket 3 mm deep for the nut in the left cheek and a D10 recess 1 mm deep for the washer and disc springs in the right; two countersunk M3 screws through its floor into the dome's pilots at (±7, 0), with D7.2 recesses 4 mm deep over the countersinks through the trough's curved floor, so a D6 screwdriver reaches the heads with 0.6 mm all round; a 6 × 8 mm wire slot 3 to 11 mm below the axis |
 | Hinge | M4 bolt along x; 11.5 mm between the head's back and the dome's seat; range 0° to 30° about the 15° middle, stops face to face |
 | Dome | D76, a cylinder with a half sphere on top, its top 93.1 mm above z = 0; 2.4 mm walls; the boss's axis meets the sphere square, 15° above its middle; a solid block inside behind the seat gives the yoke's two pilots 10 mm of plastic; a D5 wire hole through the seat, 7 mm below its centre |
 | Solid back | everything inside the dome behind a plane 4.4 mm behind its axis (1.4 mm behind the driver's lugs), from the dome's rim at z = 16 up, is printed solid, except a D56 space round the driver (1.75 mm round its basket, so its back can breathe) up to just over the magnet with a 45° roof above it. It rests on the bottom part's ledge beside the baffle. The dome is 130.5 cm³, its centre of mass 5.2 mm behind its axis and 57.1 mm up (SolidCraft) |
@@ -281,8 +287,25 @@ axis).
 | Sound chamber | 13.6 mm tall between the 2.4 mm floor and the baffle; a deflector cone D22 × 12 under the driver; 250 holes D2 in four staggered rows round the base, 785 mm² open (about 63% of the driver's cone); the lower three rows leave out 14 holes round the power socket |
 | Power | the socket board's underside 4.4 mm above z = 0 on two D4.6 standoffs, its socket face 32.4 mm behind the base's centre; a 14 × 8 mm mouth with R2.5 corners in the back of the grille band takes plugs up to the USB-C maximum of 12.35 × 6.5 mm; the wires go up through a D3.5 hole at the front left of the baffle, clear of the solid back |
 | Foot | the bottom 2 mm is 0.8 mm smaller in radius, as a slim foot ring on the plinth |
-| Plinth | part of the bottom: 5 mm thick under the foot ring, round at the back (R41 about the dome's axis), straight at the front 45 mm ahead of the axis (7 mm ahead of the dome), 82 mm wide with R12 corners; R1.5 round its top edge, R0.6 at the bed. The four screw holes and their counterbores go through it |
+| Plinth | part of the bottom: 5 mm thick under the foot ring, round at the back (R41 about the dome's axis), straight at the front 45 mm ahead of the axis (7 mm ahead of the dome), 82 mm wide with R12 corners; R1.5 round its top edge, R0.6 at the bed. The four screw holes and their D7.2 counterbores, 8.4 mm deep, go through it |
 | Fasteners into the base | the bottom's four screws go through its spacers into pads that stand on the dome's walls, two at the front (45° either side) and two at the sides, 31 mm out and 8 mm ahead of the axis, in front of the driver's lugs and clear of the solid back; the baffle and the solid back rest on a 1 mm ledge of the bottom, and only the baffle is glued into the dome |
+
+The module's features are where Waveshare's 2D drawing puts them (`ESP32-P4-WIFI6-Touch-LCD-4B-2D.zip`, DXF and PDF,
+from the [module's repository](https://github.com/waveshareteam/ESP32-P4-WIFI6-Touch-LCD-4B/tree/main/hardware/mechanical);
+Waveshare publishes no 3D model of the 4B). Dimensions printed on the drawing, positions read from its exact DXF
+geometry:
+
+| Feature | Drawing | Model |
+|---|---|---|
+| Module | 86.5 × 86.5 × 14.5 mm, picture 72.53 mm square and centred (6.985 mm border) | the same |
+| USB-C (UART), right side | centre 15.04 mm below the middle, 8.27 mm behind the glass's front, 9.5 × 3.72 mm | hole 9.5 × 14 mm at 15 below, 8.3 behind |
+| Second USB-C (OTG), right side | at the middle | covered |
+| BOOT and RESET, right side | 23.0 and 13.5 mm above the middle, caps 5.3 × 3.3 mm, 5.55 to 8.85 mm behind the front | D2.2 holes at 23 and 13.5; stand-ins 5.0 mm long in 6 mm grooves (0.3 mm shorter than the caps, which still clear the grooves by 0.35 mm a side) |
+| Microphones and LED, right side | D1.0 holes 29.75 above, 30.75 below and 8.0 above the middle, 7.2 behind the front | D1.5 holes at the same places |
+| Speaker grille, left side | 11 D1.0 holes, 10 mm either side of the middle | inside the head (the case replaces the speaker) |
+| Back | four screws at (±35, ±37); camera slot x −13.5 to 14.5, z 27.5 to 32.5; pin header x 6.2 to 35.7, z 18 to 22.8 | the cover's pads clear all three; the adapter stays below the slot and left of the header |
+
+Every stand-in and opening is within 0.05 mm of the drawing except the buttons (0.3 mm), so the head needed no change.
 
 Checked in SolidCraft, each as an empty intersection:
 
@@ -299,6 +322,8 @@ Checked in SolidCraft, each as an empty intersection:
   on the dome, as before; on the bottom part, sampled densely, the same share of readings under 1.55 mm as before,
   17%, all on the sound holes' rims; the plinth on its own has none, thinnest 1.92 mm, the floor over the sound
   chamber)
+- the yoke, with its two screw recesses, has no new thin places (SolidCraft's thickness analysis at 1.55 mm: 136 of
+  2017 readings under, before the recesses 183 of 1885, the thinnest at the same edge of the trough)
 - the bottom's four screw paths through the plinth are open: a probe the screw's size and one the head's size in each
   counterbore stay whole (168.1 and 263.8 mm³ each)
 - the power socket board and a 12.35 × 6.5 mm plug in its socket clear the bottom
@@ -327,11 +352,66 @@ Assumptions to confirm on the real parts:
   with the four corner screws; the 5V and GND pins of its header are free and stand out no more than 4 mm.
 - **Speaker lead:** the built-in speaker's lead reaches out of the camera slot beside the ribbon.
 - **Camera:** its picture is upside down with its flex pointing up (as on the Orb).
-- **Weight:** the stability numbers assume a 150 g module and every part printed at 100% infill in PETG (612 g in
+- **Weight:** the stability numbers assume a 150 g module and every part printed at 100% infill in PETG (611 g in
   all): weigh it, and tilt-test the silicone sheet on your desk (μ 0.95 assumed).
 - **Hinge:** the friction setting (a quarter turn back from flat) gives a clamp near 100 N only if the springs are
   DIN 2093 series B 8 × 4.2 × 0.3 and μ is near 0.3; with other springs, set it by the tap test alone. Check that the
   wires do not rub on the boss's sleeve after a few dozen tilts.
+
+## Tool access
+
+`tools/tool_access.py` checks that every screw, nut and plug can be reached at its step of the assembly above, with
+only the parts fitted by then in place (and, for the last step, at the hinge's three positions): a screwdriver (a
+shaft 60 mm long from the head, D4 for M2 and D6 for M3, never thinner than the head, then a D25 handle 80 mm long,
+swept over the screw's whole way in) must keep 0.5 mm from the walls of any hole its shaft goes down and must not
+touch anything with its handle; the screw itself (head and shank) is swept over its length plus 10 mm before it meets
+its thread; flat pliers are a 10.5 × 6 mm nose 35 mm long on a 25 × 15 mm grip; a finger is a D16 probe with a round
+end, 60 mm long, and a socket's flip lock is reached with a D5 probe. A countersunk head flush with an open face has
+no hole round the driver, so there the shaft need only not cut into the part; where a countersunk head sits at the
+bottom of a recess, the shaft's first 0.5 mm stands in the countersink and is held to that rule, and the rest to the
+0.5 mm. Every screw is turned with a straight screwdriver; none needs an L-shaped hex key. Smallest clearance of each,
+from the latest run (84 checks, none failed):
+
+| Screw, nut or plug | Step | Tool | Smallest clearance |
+|---|---|---|---|
+| 2 × M2 × 5, socket board to its standoffs | 2 | D4 screwdriver from above | 1.15 mm (shaft to the board); handle and screw clear |
+| 2 × M3 × 10, driver's lugs to the baffle | 3 | screwdriver from below the baffle | 2.40 mm (shaft); handle clear; screw 0.20 mm in its hole |
+| 2 × M3 nuts on the driver's lugs | 3 | flat pliers from the side | 0.10 mm to the driver |
+| 4 × M3 × 20, bottom to the dome | 5 | screwdriver from below through the plinth | 0.60 mm (shaft in the D7.2 counterbore); handle clear; screw 0.20 mm |
+| 2 × M3 × 12 countersunk, yoke to the dome | 6 | screwdriver from the front, into the trough | 0.60 mm (shaft in the D7.2 recess); its tip 0.42 mm from the countersink's rim; handle clear; screw 0.20 mm |
+| 4 × M3 × 8 countersunk, cover to the boss | 6 | screwdriver on the cover's front (cover and boss in your hands) | heads flush with the face: the shaft meets the face round the head without cutting in; handle clear; screw 0.20 mm |
+| M4 nylock into the yoke's pocket | 6 | finger from the left | 4.20 mm to the dome |
+| M4 × 40 hinge bolt | 6 | 2.5 mm hex screwdriver from the right (shaft D7.6, the head's size) | 2.20 mm (shaft to the disc springs); handle 37.4 mm from the cover; bolt 0.10 mm on its way in |
+| speaker lead's plug into the module's AUDIO socket | 7 | finger, the module's back off, on the bench | not checked: the module's inside is not modelled |
+| ribbon into the module's camera port, and its latch | 9 | finger and D5 probe from behind, module on the bench | nothing within 40 mm |
+| camera flex into the adapter's 24-pin socket, and its latch | 9 | finger and D5 probe from behind, adapter held 30 mm behind the module | 34.5 mm to the module |
+| ribbon into the adapter's 15-pin socket, and its latch | 9 | as above | 34.5 mm to the module |
+| power pair onto the header's 5V and GND pins | 10 | finger from behind | 2.97 mm to the shell |
+| 2 × M3 × 10, head to the cover at the top | 11 | screwdriver from behind, at 0°, 15° and 30° | 2.40 mm (shaft); handle 22.1, 12.9 and 5.35 mm from the dome; screw 0.20 mm |
+| M4 hinge bolt, friction set with the head on | 11 | 2.5 mm hex screwdriver from the right, at 0°, 15° and 30° | 2.20 mm (shaft); handle 35.2 mm from the shell; bolt 0.10 mm |
+
+What the check changed:
+
+- **Bottom screws:** the D6.6 counterbores in the plinth left a D6 shaft 0.3 mm all round; they are D7.2.
+- **Yoke screws:** the trough's curved floor stood over the countersinks' edges, and a D6 shaft cut into the yoke
+  (0.55 mm³). Each countersink now has a D7.2 recess, 4 mm deep, through the trough's floor above it (6 mm³ less
+  plastic).
+- **Assembly order (step 9):** the ribbon went into the module's camera port after the adapter was on the module's
+  back in the shell, where a finger met the adapter (85.7 mm³) and the latch probe the camera flex (8.05 mm³). The
+  ribbon now goes into the port on the bench, before the module goes into the shell, and the flex and the ribbon into
+  the adapter while it is held behind the module.
+- **Driver's nuts:** they sit on the lugs outside the box; step 3 now says to hold them with flat pliers from the
+  side (0.10 mm from the driver).
+
+The adapter's two sockets are assumed centred on its back face (the 24-pin at the top edge, the 15-pin at the bottom
+edge), and the module's camera port under the middle of its camera slot.
+
+Checks: `solidcraft-cli run case/cube/cube.solidcraft.json --save cube.sc`, then
+`python3 case/cube/tools/gen_cube.py verify <dir>/` and `solidcraft-cli run <dir>/verify.json --in cube.sc --results`
+(the interference at the hinge's three positions, the base's clearances, the screw paths, the air, the thickness and
+the overhangs); tool access: `python3 case/cube/tools/tool_access.py write tools.json`,
+`solidcraft-cli run tools.json --in cube.sc --results --json-out tools_out.json` and
+`python3 case/cube/tools/tool_access.py report tools_out.json`.
 
 Renders: `/Applications/Blender.app/Contents/MacOS/Blender -b -P case/cube/tools/render.py -- <mesh_dir> case/cube/renders 45 -5`,
 where `<mesh_dir>` holds STLs exported from SolidCraft with `hinge` at −15, 0 and 15 deg (tagged 0, 15 and 30): the

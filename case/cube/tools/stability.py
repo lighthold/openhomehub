@@ -118,9 +118,9 @@ CUBE_HEAD = {
     "module": HEAD["module"], "camera adapter": HEAD["camera adapter"], "camera": HEAD["camera"],
 }
 CUBE_BASE = {
-    "yoke":   (solid_g(4098.18), (32.230, 65.447)),
+    "yoke":   (solid_g(4092.16), (32.230, 65.448)),
     "dome, solid at the back": (solid_g(130485.78), (74.130, 57.125)),
-    "bottom with the plinth": (solid_g(51856.66), (65.356, 0.657)),
+    "bottom with the plinth": (solid_g(51640.84), (65.404, 0.663)),
     "baffle": (solid_g(3214.04), (60.211, 17.2)),
     "driver FRS 5 X": (140.0, (68.967, 36.704)),   # Visaton: 0.14 kg
     "socket board": (2.0, (95.446, 5.946)),

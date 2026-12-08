@@ -17,8 +17,10 @@ argv = sys.argv[sys.argv.index("--") + 1:]
 stl, out_dir = argv[0], argv[1]
 TILT = math.radians(24)
 # Waveshare ESP32-P4-WIFI6-Touch-LCD-3.4C: glass D115 x 6 mm whose front sits at GLASS_Y, centred GLASS_Z below the
-# ball's centre, 87.6 mm picture, PCB 85.5 x 65 mm in the 9.5 mm behind it.
+# ball's centre, 87.6 mm picture, PCB 85.5 x 65 mm in the 9.5 mm behind it, its centre 4.5 mm above the glass's
+# (Waveshare's 3D model: 28 mm below the glass's centre to 37 mm above, with the board turned USB-C down).
 GLASS_Y, GLASS_Z, GLASS_R, GLASS_T, ACTIVE_R = -20.8, -6.0, 57.5, 6.0, 43.8
+PCB_DZ = 4.5
 LENS = (0.0, -20.5, 58.0)   # front of the camera lens, device coordinates
 FLOOR = -54.0
 SCALE = 69.5 / 52           # camera distances were set for the 104 mm ball
@@ -134,7 +136,7 @@ if len(argv) > 3:
         o.hide_render = True
     import_stl(argv[2], pla)
     import_stl(argv[3], material("Driver", (0.35, 0.35, 0.37), 0.4))
-    bpy.ops.mesh.primitive_cube_add(size=1, location=(0, GLASS_Y + GLASS_T + 4.75, GLASS_Z))
+    bpy.ops.mesh.primitive_cube_add(size=1, location=(0, GLASS_Y + GLASS_T + 4.75, GLASS_Z + PCB_DZ))
     pcb = bpy.context.object
     pcb.scale = (85.5, 9.5, 65)
     pcb.data.materials.append(material("Board", (0.12, 0.35, 0.75), 0.5))
