@@ -92,8 +92,10 @@ Prices and shops are in [MINIS.md](../../firmware/openhomehub/MINIS.md#parts-per
 
 1. **Check the fit** with `fit_test.stl`: the glass should drop into the pocket from behind and lie flat on the
    1.6 mm skin.
-2. **Camera first:** before anything is powered, measure between contacts 23 and 2 of the camera's flex. There must
-   be no connection ([MINIS.md, The camera](../../firmware/openhomehub/MINIS.md#the-camera)).
+2. **Camera first:** before anything is powered, do the two multimeter measurements on the camera's flex that
+   [MINIS.md, The camera](../../firmware/openhomehub/MINIS.md#the-camera) describes: contact 23 against contacts 2,
+   4, 10, 11, 15 and 24, and contact 24 against contacts 4, 10 and 11. There must be no connection in either; if
+   there is, MINIS.md says which 0 Ω resistor on the board to remove.
 3. **Bezel:** lay the display into the pocket from behind, connector at the camera's end, and plug the flat cable
    into its connector (the cable's other end stays free). Put the plate on the four standoffs and fasten it with the
    four countersunk M2 × 5; two crush ribs on each side hold it in the bezel.

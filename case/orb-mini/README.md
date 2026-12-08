@@ -85,8 +85,10 @@ Prices and shops are in [MINIS.md](../../firmware/openhomehub/MINIS.md#parts-per
 ## Assembly
 
 1. **Check the fit** with `fit_test.stl`: the glass should drop into the seat from behind and sit flat on the lip.
-2. **Camera first:** before anything is powered, measure between contacts 23 and 2 of the camera's flex. There must
-   be no connection ([MINIS.md, The camera](../../firmware/openhomehub/MINIS.md#the-camera)).
+2. **Camera first:** before anything is powered, do the two multimeter measurements on the camera's flex that
+   [MINIS.md, The camera](../../firmware/openhomehub/MINIS.md#the-camera) describes: contact 23 against contacts 2,
+   4, 10, 11, 15 and 24, and contact 24 against contacts 4, 10 and 11. There must be no connection in either; if
+   there is, MINIS.md says which 0 Ω resistor on the board to remove.
 3. **Speaker:** push the speaker's lead, plug first, up through the D1.8 hole in the lid (left of the middle, seen from
    the front) and draw it through until about 50 mm hangs under the lid; seal the hole round it with a dab of
    silicone. Solder the two wires to the BF 32's lugs
