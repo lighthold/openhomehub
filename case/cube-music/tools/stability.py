@@ -1,7 +1,9 @@
 # Tipping, sliding and hinge-friction estimates for the Cube Music at the hinge's 0, 15 and 30 degree positions.
 # The head, its hinge and the method are the Cube's (../../cube/tools/stability.py, imported here); only the base
 # changes. Volumes and centres of mass are SolidCraft's measurements of cube-music.solidcraft.json; masses of bought
-# parts: ND65-4 181 g (Audiophonics' listing), ND65-PR 45 g (Amazon's listing) plus its 4.3 g disc and about 1 g nut.
+# parts: ND65-4 181 g (Audiophonics' listing), DMA58-PR 68 g each (Dayton's page, 0.15 lb; it does not say whether that
+# is the part or the parcel, and the heavier figure is used), the amplifier kit (trigger, amplifier, buck and their
+# wires) about 20 g.
 # Run: python3 stability.py   (prints a table; no arguments)
 import importlib.util
 import os
@@ -14,20 +16,20 @@ printed = cube.printed
 
 cube.YC, cube.R_FOOT = 103.2619, 70.2      # base axis (y) and the foot ring's outer radius (front and back)
 YD, YR = cube.YC - 26.0, cube.YC + 5.0     # the driver's axis and the radiators' axis (y)
-# The dome prints with its corners, the radiators' seat blocks and everything above the box's roof as closed solid
-# regions, which the slicer fills with infill, so its 512.5 cm3 are far from 85 % plastic: its 110 700 mm2 of surface
-# at about 1.2 mm of walls and skins is 133 cm3, and the other 380 cm3 at 15 % gyroid add 57 cm3 (190 cm3, 235 g).
-DOME_V, DOME_A = 512478.74, 110699.81      # mm3, mm2 (SolidCraft)
+# The dome prints with its corners, the radiators' seat blocks, its back round the bay and everything above the box's
+# roof as closed solid regions, which the slicer fills with infill, so its volume is far from 85 % plastic: its surface
+# at about 1.2 mm of walls and skins, and the rest at 15 % gyroid.
+DOME_V, DOME_A = 541454.2, 117238.8        # mm3, mm2 (SolidCraft)
 SKIN = DOME_A * 1.2
 DOME_G = (SKIN + (DOME_V - SKIN) * 0.15) / 1000 * cube.RHO
 cube.BASE = {
     "yoke":   (printed(4098.18), (32.230, 65.447)),
-    "dome":   (DOME_G, (104.915, 83.299)),           # the solid's centre of mass, higher than the printed part's
-    "bottom": (printed(57290.19), (101.930, 3.874)),
-    "baffle": (printed(32655.10), (107.394, 17.2)),
+    "dome":   (DOME_G, (106.368, 82.042)),           # the solid's centre of mass, higher than the printed part's
+    "bottom": (printed(57371.4), (102.000, 3.875)),
+    "baffle": (printed(32127.1), (106.536, 17.2)),
     "driver ND65-4": (181.0, (YD, 45.0)),             # face down on the baffle; most of it is the magnet above the frame
-    "2 x ND65-PR with weights": (2 * (45.0 + 5.3), (YR, 54.0)),
-    "socket board": (2.0, (162.741, 5.946)),
+    "2 x DMA58-PR": (2 * 68.0, (YR, 54.0)),
+    "amplifier kit": (20.0, (cube.YC + 56.0, 25.0)),  # trigger in the bottom part, amplifier and buck in the bay
     "hinge hardware": (7.5, cube.AXIS),
     "screws, nuts and gaskets": (25.0, (cube.YC, 30.0)),
 }
@@ -37,3 +39,13 @@ cube.BALLAST = (100.0, (cube.YC + 45.0, 4.0))
 if __name__ == "__main__":
     print(f"dome {DOME_G:.0f} g as printed")
     cube.report()
+    # the same with the dome printed lighter, and with the radiators at 30 g each (if Dayton's 68 g is the parcel)
+    base = cube.BASE
+    for label, dome_g, pr_g in (("dome 150 g", 150.0, 68.0), ("radiators 30 g each", DOME_G, 30.0)):
+        cube.BASE = dict(base, dome=(dome_g, base["dome"][1]), **{"2 x DMA58-PR": (2 * pr_g, (YR, 54.0))})
+        low = []
+        for h in (-15, 0, 15):
+            m, _, out = cube.tip_forces(h, False)
+            low += [out["down"], out["lower"][1], out["upper"][1]]
+        print(f"{label}: {m:.0f} g, tips at {min(low):.2f} N or more")
+    cube.BASE = base

@@ -2,22 +2,30 @@
 
 The Cube with a bigger speaker: the same head, camera and friction hinge, on a larger round dome built for music. A
 **Dayton Audio ND65-4** (2½" aluminium cone, 4 Ω) fires down into a sound chamber, as the Cube's driver does, with the
-sound leaving through the perforated band round the foot. Two **Dayton Audio ND65-PR** passive radiators sit inside the
-dome's left and right walls, facing away from each other behind round grilles that follow the dome's curve, so nothing
-sticks out. They give it about an octave more bass than a sealed box of the same size: the response is 3 dB down at
-about 80 Hz against the Cube's 5 cm driver.
+sound leaving through the perforated band round the foot. Two **Dayton Audio DMA58-PR** passive radiators sit inside
+the dome's left and right walls, facing away from each other behind round grilles that follow the dome's curve, so
+nothing sticks out. They give it about an octave more bass than a sealed box of the same size: the computed response
+is 3 dB down at about 79 Hz against the Cube's 5 cm driver.
+
+An **amplifier kit** in the base drives it. A USB-C PD trigger board behind the power socket asks the charger for
+9 V; an I2S amplifier module (TI TAS2780) on that rail drives the ND65-4 with up to 8 W; a small buck converter makes
+the head's 5 V from the same rail. All three sit outside the sealed box. The same printed parts also build without
+the kit: see [Without the amplifier kit](#without-the-amplifier-kit).
 
 The base is the Cube's dome, scaled up: a D142 cylinder rising into a half sphere, 134 mm tall, on a perforated foot
 band. The head tilts from upright (0°) to 30° back (15° in the middle), as on the Cube. Power comes in through a USB-C
 socket in the back of the foot band, as on the Cube.
 
 The whole thing is 142 mm wide and 134 mm tall (the dome; the head's top is at 127.3 mm). At 15° it is 187.0 mm deep
-(176.7 mm upright, 194.7 mm at 30°), and it weighs about 855 g.
+(176.7 mm upright, 194.7 mm at 30°), and it weighs about 920 g.
 
 The firmware is the Cube's: build it with `BOARD=cube`. **Speaker profile: nd65.** Set it once over USB serial with
-`SPK PROFILE nd65`, `SPK VB 0.70` and `SPK FB 70` (see [`docs/sound.md`](../../docs/sound.md)). The profile puts a
-56 Hz high-pass (0.8 × fb, 4th order) and a bass excursion limiter ahead of the amplifier; without them, deep bass at
-full volume drives the cone past its 3.5 mm limit (see Speaker below).
+`SPK PROFILE nd65` (see [`docs/sound.md`](../../docs/sound.md)); the profile has this box built in (0.70 l, tuned to
+69.3 Hz). `SPK AMP auto`, the default, finds the amplifier module by itself and falls back to the module's own
+amplifier without it. The profile puts a 55 Hz high-pass (0.8 × fb, 4th order) and a bass excursion limiter ahead of
+the amplifier; without them, deep bass at full volume drives the cone past its 3.5 mm limit (see Speaker below).
+
+Nothing here has been printed or built yet: the fits are checked in CAD and the sound figures are computed.
 
 ![Front](renders/front.png)
 
@@ -38,17 +46,21 @@ full volume drives the cone past its 3.5 mm limit (see Speaker below).
 The brief was a dome of about D110 to D125. The two radiators set the size instead:
 
 - **Opposed on one axis.** They face left and right on one axis, so their reaction forces cancel and the base does
-  not rock on the desk. Each ND65-PR is 48 mm deep with its rod, and the two rods meet in the middle. With the rods'
-  tips 2 mm apart at full inward stroke (5 mm each), the frames' backs sit at x = ±49.
-- **Outward stroke.** The cones also move 5 mm outward, through a 3 mm seat plate, and a grille needs a few
-  millimetres in front of them. That puts the wall's inside at 68.6 mm from the axis, so the dome is D142.
-- **A smaller base fails.** A D125 dome has 60 mm inside the wall. The radiators would have to sit on separate axes,
-  so their forces would rock the device, or stick out of the wall.
+  not rock on the desk.
+- **Inward.** Each DMA58-PR has a D50 body 21 mm deep behind its flange, and the two bodies must pass the driver's
+  basket. With the flanges' front faces 51 mm from the middle they clear it by 2.5 mm.
+- **Outward.** The cones also move 7 mm outward, which carries the surround's crest to 9.5 mm in front of the flange,
+  through a 3 mm seat plate. With 1.5 mm left to the wall, the wall's inside is 68.6 mm from the axis: D142.
+- **A smaller base fails.** A D125 dome has 60 mm inside the wall. The radiators would have to sit 9 mm further in,
+  inside the driver's basket, or on separate axes, so their forces would rock the device, or stick out of the wall.
 
 The dome is still as low as the head allows. The driver sits 26 mm forward of the dome's axis and the radiators 5 mm
-back, so the radiators' rods and weights pass 2 mm behind the driver's magnet. That lets the radiators sit low (axis
-54 mm above the desk) and the half sphere start at 63 mm. A centred layout would need the radiators above the magnet:
-a dome about 20 mm taller, with a neck under the head.
+back, so the radiators' bodies pass behind the driver's basket and their rods 10.6 mm behind its magnet. That lets the
+radiators sit low (axis 54 mm above the desk) and the half sphere start at 63 mm. A centred layout would need the
+radiators above the magnet: a dome about 20 mm taller, with a neck under the head.
+
+The first version of this base carried two ND65-PR with their weights. Their deeper frames gave the same D142, so the
+outside has not changed: only the seats, the box's back wall and the bay behind it are new.
 
 ## Shared with the Cube
 
@@ -58,9 +70,10 @@ Everything above the base is the Cube's, unchanged, and is printed from the Cube
 |---|---|---|
 | shell, cover (the head) | yes | [`../cube/stl/shell.stl`](../cube/stl/shell.stl), [`../cube/stl/cover.stl`](../cube/stl/cover.stl), and [`fit_test.stl`](../cube/stl/fit_test.stl) |
 | boss and yoke (the hinge) | yes | [`../cube/stl/boss.stl`](../cube/stl/boss.stl), [`../cube/stl/yoke.stl`](../cube/stl/yoke.stl) |
-| hinge hardware, camera, camera adapter, module, power socket board | yes | as in the [Cube's parts list](../cube/README.md#parts-besides-the-print) |
+| hinge hardware, camera, camera adapter, module | yes | as in the [Cube's parts list](../cube/README.md#parts-besides-the-print) |
+| power socket board | only without the amplifier kit | the kit's PD trigger takes its place on the same two standoffs |
 | dome (the sealed box), baffle, bottom | no: this folder | `stl/base_dome.stl`, `stl/base_baffle.stl`, `stl/base_bottom.stl` |
-| driver | no | ND65-4 instead of the FRS 5 X, plus two ND65-PR |
+| driver | no | ND65-4 instead of the FRS 5 X, plus two DMA58-PR |
 
 The timeline is a fork of the Cube's:
 
@@ -68,7 +81,8 @@ The timeline is a fork of the Cube's:
   the head, the checks' stand-ins, the placement and the hinge, and adds only its own base.
 - In the exported `cube-music.solidcraft.json`, the first 122 steps (the head, the boss, the yoke, the hardware and
   their placement) match `../cube/cube.solidcraft.json` step for step.
-- The Hinge step also matches, apart from its internal id and parameter names.
+- The Hinge step also matches, apart from its internal id and parameter names. One step follows it: the head's half
+  of this device's eight-wire stand-in turns with the head.
 
 Change the head or the hinge in `gen_cube.py`, and both devices follow.
 
@@ -84,13 +98,17 @@ Change the head or the hinge in `gen_cube.py`, and both devices follow.
 The source is `cube-music.solidcraft.json`, the full SolidCraft timeline, with `cube-music.step` for other CAD tools.
 In `tools/`:
 
-- `gen_music.py` writes the batch files the timeline was built from;
+- `gen_music.py` writes the batch files the timeline was built from, the checks, and the export batches for the STEP
+  file, the STLs and the render meshes (its first lines list the `solidcraft-cli` commands);
 - `pr_box.py` is the speaker model;
-- `stability.py` holds the tipping numbers.
+- `stability.py` holds the tipping numbers;
+- `render_kit.py` renders the view of the amplifier kit.
 
 The renders come from the Cube's Blender script, run as
-`Blender -b -P case/cube/tools/render.py -- <meshes> case/cube-music/renders 80`. The meshes are exported from the
-timeline as the Cube's README describes, plus `extra_<t>.stl` with the two radiators. The response plot comes from
+`Blender -b -P case/cube/tools/render.py -- <meshes> case/cube-music/renders 80`, and the view of the kit from
+`Blender -b -P case/cube-music/tools/render_kit.py -- <meshes> case/cube-music/renders`. The meshes are the ones the
+Cube's README describes, plus `extra_<t>.stl` with the two radiators and the socket board, and `kit_case.stl` and
+`kit_boards.stl` for the kit's view. The response plot comes from
 `uv run --with numpy --with matplotlib python case/cube-music/tools/pr_box.py case/cube-music/renders/response.png`.
 
 ## Print settings
@@ -102,23 +120,26 @@ The dome is a hollow box inside a closed solid. Three regions are closed off and
 
 - everything above the box's roof;
 - the two blocks that carry the radiators' seats;
-- the back behind the box's back wall.
+- the back behind the box's back wall, round the bay for the amplifier.
 
-So the dome is 512.5 cm³ in CAD but about 190 cm³ of plastic: its 110,700 mm² of surface at about 1.2 mm of walls and
-skins, plus 15% of the rest. The baffle is 32.7 cm³ and the bottom 57.3 cm³. With the Cube's head and hinge parts
-(49.2 cm³ solid), the device takes about 310 cm³, or about 400 g of filament.
+So the dome is 541.5 cm³ in CAD but about 200 cm³ of plastic: its 117,200 mm² of surface at about 1.2 mm of walls and
+skins, plus 15% of the rest. The baffle is 32.1 cm³ and the bottom 57.4 cm³. With the Cube's head and hinge parts
+(49.2 cm³ solid), the device takes about 320 cm³, or about 400 g of filament.
 
 No supports anywhere:
 
-- **Box roof:** two 45° slopes meeting in a ridge 119.5 mm above the desk, along the radiators' axis.
+- **Box roof:** two 45° slopes meeting in a ridge 119.5 mm above the desk, along the radiators' axis. At the ridge's
+  two ends the roof runs into the dome's inner sphere, which is up to 55° from vertical there on about 100 mm².
 - **Radiator chambers:** the chambers between the seats and the grilles are round with a 45° point on top. The seat
-  plates' D59 holes bridge only the plates' 3 mm.
+  plates' D51 holes bridge only the plates' 3 mm.
+- **Bay:** a shaft with straight walls and a 45° roof, open to the dome's underside. The two ledges the amplifier
+  seats on are the only flat overhangs in it: 7 mm wide and 2.3 mm deep, over a 4 mm round groove.
 - **Box foot:** the box's foot widens at 45°. Where the floor is notched for the driver's frame, the overhang is
   under 2 mm.
 - **Pads:** the two front screw pads taper 45° at their tips.
 - **Yoke seat:** the seat has two shallow reliefs, for the cheeks and for the boss's swing, which bridge at most 28 mm.
-- **Grilles and band:** the grilles' 2 × 173 holes and the foot band's 435 holes are D2. The power socket's mouth
-  bridges 9 mm, as on the Cube.
+- **Grilles and band:** the grilles' 2 × 173 holes and the foot band's 431 holes are D2. The power socket's mouth
+  bridges 9.4 mm.
 
 ## Parts besides the print
 
@@ -128,59 +149,163 @@ Everything in the [Cube's list](../cube/README.md#parts-besides-the-print) excep
 - the two M3 × 10 driver screws;
 - the four M3 × 20 bottom screws;
 - the glue;
-- the silicone sheet cut to the Cube's plinth (the Music has no plinth).
+- the silicone sheet cut to the Cube's plinth (the Music has no plinth);
+- the power socket board, when you build with the amplifier kit.
 
 Instead, add:
 
 | Part | Note |
 |---|---|
 | Dayton Audio ND65-4 | 2½" aluminium-cone full-range driver, 4 Ω, Xmax 3.5 mm, 64 mm square frame, four D4.2 holes on a D66 circle, 52 mm cut-out, 48 mm deep, about 181 g ([Dayton](https://www.daytonaudio.com/product/63/nd65-4-2-1-2-aluminum-cone-full-range-driver-4-ohm), [Parts Express](https://www.parts-express.com/Dayton-Audio-ND65-4-2-1-2-Aluminum-Cone-Full-Range-Driver-290-204)). |
-| 2 × Dayton Audio ND65-PR | 2½" passive radiator, Fs 73 Hz, Mms 3.2 g, Xmax 5 mm. The same frame as the ND65-4, 48 mm deep with its rod. Each comes with a 4.3 g disc weight and a wing nut for the rod on its back ([Dayton](https://www.daytonaudio.com/product/1552/nd65-pr-2-1-2-aluminum-cone-passive-radiator), [Parts Express](https://www.parts-express.com/Dayton-Audio-ND65-PR-2-1-2-Aluminum-Cone-Passive-Radiator-290-205)). Use the weights: the tuning below assumes them. |
+| 2 × Dayton Audio DMA58-PR | 2" passive radiator, Fs 39.8 Hz, Mms 6.7 g, Xmax 7 mm. A 56 mm square flange with four D3.3 holes on a 45.5 mm square, a D50 body, 38 mm deep with its rod ([Dayton](https://www.daytonaudio.com/product/1625/dma58-pr-2-dma-series-passive-radiator), [spec sheet](https://www.daytonaudio.com/images/resources/295-593--dayton-audio-dma58-pr-specification-sheet.pdf)). Used bare: take the wing nut off the rod and add no mass. |
 | 4 × M4 × 10 screws with nuts | Hold the driver to the baffle, from below. |
-| 8 × M4 × 10 button-head screws (ISO 7380) | Hold the radiators to their seats from inside the dome; they cut their own thread in the 8 mm deep D3.4 pilots. A 2.5 mm hex key reaches them. |
+| 8 × M3 × 12 socket-head screws (ISO 4762) and 8 M3 washers | Hold the radiators to their seats from inside the dome; they cut their own thread in the 9 mm deep D2.5 pilots. The washers keep the heads from sinking into the gasket on the flange's rear. A 2.5 mm hex key reaches them. |
 | 4 × M3 × 25 socket-head screws (ISO 4762) | Clamp the bottom, the baffle and the dome together, from below. They cut their own thread in the dome's 10 mm deep D2.5 pilots. |
-| 1 mm craft foam (EVA) | Three gaskets. One D142 disc on the baffle seals the dome and is the driver's gasket too; cut a D52 hole at the driver's centre and holes at the baffle's nine small holes. One 64 mm square with a D59 hole and four D4.2 corner holes goes on each radiator seat. |
-| Non-hardening putty (plumber's putty or Blu Tack) | Seals the two wire holes and the four driver nuts. |
+| 1 mm craft foam (EVA) | Three gaskets. One D142 disc on the baffle seals the dome and is the driver's gasket too; cut a D52 hole at the driver's centre and holes at the baffle's eight screw holes, and a slit for the two supply wires at its round hole at the back. One 56 mm square with a D51 hole and four D3.5 corner holes on a 45.5 mm square goes on each radiator seat. |
+| Non-hardening putty (plumber's putty or Blu Tack) | Seals the three wire holes and the four driver nuts. |
 | 8 small rubber feet (about 8 mm, self-adhesive) | Evenly round the foot ring. Rubber, not felt: felt lets it slide when you touch the screen. |
 
-The module's own amplifier drives it, as on the Cube: an NS4150B, rated 2.8 W into 4 Ω at 5 V (10% distortion)
-([LCSC, with the datasheet](https://www.lcsc.com/product-detail/C189961.html)), so the 4 Ω driver suits it.
+The amplifier kit:
+
+| Part | Note |
+|---|---|
+| Adafruit HUSB238 USB Type C Power Delivery Dummy Breakout ([product 5807](https://www.adafruit.com/product/5807), [guide](https://learn.adafruit.com/adafruit-husb238-usb-type-c-power-delivery-breakout)) | The power socket and PD trigger: 20.3 × 23.5 mm, two D2.5 holes 15.24 mm apart beside the socket, as on the Cube's socket board. It comes with a loose 3.5 mm two-pole terminal block, which goes on top at the end away from the socket. Set to 9 V with its solder jumpers. |
+| Pimoroni Audio Amp Module for Yukon ([PIM689](https://shop.pimoroni.com/products/audio-amp-module-for-yukon), [schematic](https://cdn.shopify.com/s/files/1/0174/1800/files/PIM689_schematic.pdf)) | The amplifier: TI TAS2780 ([datasheet](https://www.ti.com/lit/ds/symlink/tas2780.pdf)), mono, I2S in, 24 × 20 × 15.3 mm, with a screw terminal for the speaker on one side and a 2 × 9 pin header (2.0 mm pitch) on the other. |
+| Waveshare DC-DC Buck Mini Module ([Berrybase WS-29036](https://www.berrybase.de/waveshare-dc-dc-buck-mini-module-bis-zu-4a-500khz-5-36v-eingang-3-3v-oder-5v-ausgang)) | 33 × 16 × 5.7 mm, 5 V out as shipped, solder pads. Feeds the head. |
+| 2 × M2 × 6 pan-head screws | Hold the amplifier module at its two edge notches; they cut their own thread in the bay's two ledges. |
+| 2 × M2 × 5 screws | Hold the trigger board on its two standoffs (the Cube's two). |
+| Wire | Flexible stranded wire with silicone insulation. 0.25 mm² red and black: 2 × 40 cm for 5 V and GND to the head, 6 × 10 cm for the 9 V wiring in the base, 2 × 15 cm for the driver. AWG 30 in six colours, 40 cm each, for 3V3, SDA, SCL, BCLK, FSYNC and DIN. Heat-shrink tube. |
+| 8 single pins, 2.0 mm pitch (cut from a pin strip) | For the module's header P3; see Wiring. |
+| 1 mm double-sided foam tape | Holds the buck in the bay. |
+| USB-C PD charger with a 9 V offer, 20 W or more, and a USB-C cable | 9 V at 2.2 A. Every PD charger from 18 W up offers 9 V. |
+
+## Wiring
+
+| From | To |
+|---|---|
+| Trigger + (9 V) | amplifier V+ (one of its V+ pins), buck VIN |
+| Trigger − | amplifier GND, buck GND |
+| Buck 5 V out | module header P3, pin 2 (5V) |
+| Buck GND | P3 pin 4 (GND) |
+| P3 pin 1 (3V3) | amplifier 3V3 (bridged to ENABLE on the amplifier module) |
+| P3 pin 3 (GPIO7, SDA) and pin 5 (GPIO8, SCL) | amplifier SDA and SCL |
+| P3 pin 7 (GPIO2) | amplifier BCLK |
+| P3 pin 9 (GPIO3) | amplifier FSYNC (LRCK) |
+| P3 pin 11 (GPIO4) | amplifier DIN |
+| Amplifier screw terminal + and − | ND65-4 + and − |
+
+Eight wires run up to the head: 5V, GND, 3V3, SDA, SCL, BCLK, FSYNC and DIN. The driver's pair stays in the base.
+
+**The module's header P3.** The 4B's back has a socket strip of 2 × 14 contacts at 2.0 mm pitch: two 2 × 7 headers
+end to end. In Waveshare's drawing it lies 20.4 mm above the module's centre and runs from 6.9 to 34.9 mm from the
+centre toward the side with the USB-C ports. P3 is the half nearer the ports. Its labels read `3V3 7 8 2 3 4 5` along
+the upper row (pins 1, 3, 5 … 13, pin 1 at the ports' end) and `5V GND 37 38 20 21 22` along the lower (pins 2 to
+14). Go by the labels, not by counting. The 5V pin is the board's 5 V rail behind its USB-C inputs' ideal diodes, so
+the buck does not feed back into a computer on the module's own port. Never put more than 5.25 V on it.
+
+The cover leaves 5 mm behind the module, which is too little for a plug: a straight 2 × 7 pin header is 2.0 mm of body
+and 2.8 mm of tails before any wire. Solder each wire to the side of a single 2.0 mm pin so that it leaves along the
+module's back, sleeve it, and push the eight pins into their contacts. Keep everything within 4 mm of the module's
+back, as the model's stand-in does.
+
+**The amplifier module's header** (from Pimoroni's Yukon pinout and the module's schematic; not measured). Hold the
+module with the header along one edge. The row at the board's edge and the row toward its middle have nine pins each:
+
+| Position | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 |
+|---|---|---|---|---|---|---|---|---|---|
+| Edge row | GND | V+ | SDA | ENABLE | 3V3 | THERM | INT | V+ | GND |
+| Middle row | GND | V+ | SCL | DIN | BCLK | FSYNC | DOUT | V+ | GND |
+
+- Both ends are GND, then V+. To find the end where position 1 is, use a multimeter: ENABLE (edge row, position 4)
+  measures 5.1 kΩ to GND. Do this before any soldering.
+- Bridge ENABLE to the 3V3 pin beside it (edge row, positions 4 and 5) with solder, so the amplifier is switched
+  over I2C alone.
+- THERM, INT and DOUT stay open. The I2C address is 0x38, and the module has no pull-ups: the 4B has them.
+
+**The trigger's jumpers** (on its back). 5 V is closed as shipped: cut that jumper and close the 9 V one. Leave the
+current jumper as shipped ("1A"). The chip only takes a 9 V offer whose current is at least the current set, and with
+the "2A" jumper it would turn down a 20 W charger's 9 V at 2.22 A and stay at 5 V. Its I2C pins are not used.
+
+**Supply.** With a charger that has no PD, or no 9 V offer, the trigger passes 5 V. The buck then gives the head a
+little less than 5 V (its drop-out, not measured) and the amplifier runs from 5 V. Nothing is damaged. If the module
+starts, the firmware reads the amplifier's supply voltage and lowers its ceiling and gain to fit; full level needs
+9 V.
 
 ## Assembly
 
 The box is sealed with gaskets, screws and putty, not glue, so it can be opened again. As the
 [Cube's assembly](../cube/README.md#assembly), with these changes:
 
-1. **Fit test, power socket** (Cube steps 1 and 2): unchanged.
-2. **Radiators:**
-   1. Screw a disc weight onto each radiator's rod with its wing nut, finger tight.
-   2. Turn the dome upside down. Lay a foam square on the inside of one side seat, round its D59 hole.
+1. **Fit test** (Cube step 1): unchanged.
+2. **Trigger** (in place of Cube step 2):
+   1. Set the trigger to 9 V with its jumpers (see Wiring).
+   2. Solder the terminal block onto its top, at the end away from the socket, with the wire openings toward that
+      end.
+   3. Set the board on the bottom part's two standoffs at the back, socket out through the mouth in the foot band,
+      and screw it down with the two M2 × 5 screws. Its far end rests on the low rib.
+3. **Amplifier and buck:**
+   1. Find position 1 on the amplifier module's header and bridge ENABLE to 3V3 (see Wiring).
+   2. Solder the wires to the header's pins, each leaving sideways, flat over the board: red to a V+ pin and black
+      to a GND pin (10 cm each), and the six thin wires to 3V3, SDA, SCL, BCLK, FSYNC and DIN (40 cm).
+   3. Solder two wires to the buck's input (10 cm) and the 40 cm red and black pair to its 5 V output.
+   4. Join three red wires for 9 V with solder and heat-shrink: the amplifier's V+ wire, the buck's input wire and a
+      free 10 cm one that will go down to the trigger. Join the three black ones the same way.
+4. **Radiators:**
+   1. Unscrew the wing nut from each radiator's rod.
+   2. Turn the dome upside down. Lay a foam square on the inside of one side seat, round its D51 hole.
    3. Lower a radiator in through the open bottom, cone first towards that seat. Lift it to the seat's height and
       slide it out against the gasket, so its surround sits in the hole.
-   4. Screw it down with four M4 × 10 button-head screws from inside, evenly, until the foam is about half compressed.
-   5. Do the other side the same way. The first radiator's rod leaves room for a hex key along the second one's
-      screw lines.
-3. **Speaker** (Cube step 3):
-   1. Lay the D142 foam disc on the baffle's top, holes over holes.
+   4. Screw it down with four M3 × 12 screws and washers from inside, evenly, until the foam is about half
+      compressed.
+   5. Do the other side the same way. There are about 90 mm between the two radiators' flanges for a short hex key.
+5. **Bay** (the dome still upside down; the bay is the shaft at its back):
+   1. Stick the buck with foam tape to the outer side wall of the wider wing, the one with the larger hole in the
+      box's wall.
+   2. Lower the amplifier module into the pocket in the middle, header first and toward the buck, until its board
+      rests on the two ledges. Its speaker terminal now faces you, with its wire openings toward the narrow wing.
+   3. Fix it with the two M2 × 6 screws, one down each round groove. Each screw passes in the board's edge notch
+      and its head holds the board's edge.
+   4. Pass the eight wires for the head (two from the buck, six from the amplifier) through the larger hole into
+      the box.
+6. **Speaker** (Cube step 3):
+   1. Lay the D142 foam disc on the baffle's top, holes over holes. Leave it whole over the baffle's window at the
+      back.
    2. Set the ND65-4 on it face down over the big hole, and screw it down with the four M4 × 10 screws from below,
       nuts on top.
    3. Press a pea of putty over each nut, so the screw holes stay airtight.
-   4. Solder 40 cm of red and black wire to its tabs (red to +) and twist the pair.
-4. **Close the box** (Cube steps 4 and 5):
-   1. From below, pass the two power wires up through the small hole at the back of the baffle.
-   2. Lead all four wires out of the dome through the hole 7 mm below the centre of the yoke's seat. Fill both wire
-      holes with putty.
-   3. Set the dome on the baffle, its floor's notch over the driver's frame, and the baffle on the bottom part, the
+   4. Solder 15 cm of red and black wire to its tabs (red to +) and twist the pair.
+7. **Close the box** (Cube steps 4 and 5):
+   1. Hold the baffle beside the dome. Pass the driver's pair from inside the box through the smaller hole in its
+      back wall into the bay, and clamp it in the amplifier's terminal (red to +).
+   2. Lead the eight wires across the box and out of the dome through the hole 7 mm below the centre of the yoke's
+      seat. Their way is low along the baffle, under the radiators' rods, then up beside the driver's magnet. Tape
+      them to the magnet so that they cannot touch a cone or a rod, and leave no loose slack in the box.
+   3. Fill all three wire holes with putty, from both sides where you can reach.
+   4. Pass the free red and black 9 V wires down through the slit in the foam and the baffle's round hole at the
+      back, and set the dome on the baffle, its floor's notch over the driver's frame.
+   5. Clamp the two wires in the trigger's terminal block (red to +) and set the baffle on the bottom part, the
       holes lined up.
-   4. Screw the stack together with the four M3 × 25 screws from below, crosswise and evenly, until the gap between
+   6. Screw the stack together with the four M3 × 25 screws from below, crosswise and evenly, until the gap between
       the dome and the baffle is about 0.5 mm all round.
-   5. Check for leaks: push a toothpick gently through a grille's centre hole onto the radiator's cone. It should come
+   7. Check for leaks: push a toothpick gently through a grille's centre hole onto the radiator's cone. It should come
       back slowly, not spring straight back.
-   6. Stick the eight rubber feet evenly round the foot ring.
-5. **Yoke, boss, hinge, head** (Cube steps 6 to 11): unchanged. Set the hinge's friction as in the
-   [Cube's Hinge section](../cube/README.md#hinge): tighten until the disc springs are flat, then back off ¼ turn.
+   8. Stick the eight rubber feet evenly round the foot ring.
+8. **Yoke, boss, hinge** (Cube step 6): as on the Cube, with eight wires where the Cube has four. Thread them through
+   the yoke's slot, the boss's window and the cover's hole one after another, not as a bundle. Set the hinge's
+   friction as in the [Cube's Hinge section](../cube/README.md#hinge): tighten until the disc springs are flat, then
+   back off ¼ turn.
+9. **Head** (Cube steps 7 to 11): leave Cube step 7 out. The module stays closed, and its built-in speaker stays
+   silent, because the firmware keeps the module's own amplifier off while the kit's amplifier plays. In Cube
+   step 10, push the eight pins into P3 (see Wiring) instead of splicing a speaker lead and soldering two power
+   wires.
 
-![Cutaway through the middle: the driver firing down into the sound chamber, the left radiator on its seat, the gable roof, the wires through the hinge](renders/cutaway.png)
+To open it later, take out the four screws and lower the bottom part: it hangs on the two 9 V wires, which come out
+of the trigger's terminal block. The amplifier's terminal screws are then within reach of a small screwdriver through
+the baffle's window and the foam.
+
+![Cutaway through the middle: the driver firing down into the sound chamber, the right radiator on its seat, the gable roof, the bay with the amplifier and the buck behind the box, the trigger in the bottom part, the wires through the box and the hinge](renders/cutaway.png)
+
+![The amplifier kit, the base cut open across the bay and seen from behind: the buck on the wing's wall, the amplifier hanging from its ledge with its terminal down, the trigger on its standoffs below the baffle](renders/electronics.png)
 
 ![The hinge at 0°](renders/hinge_0.png)
 
@@ -188,76 +313,136 @@ The box is sealed with gaskets, screws and putty, not glue, so it can be opened 
 
 ![At 30°](renders/hinge_30.png)
 
+## Without the amplifier kit
+
+The same printed parts build the device as it was before the kit, on a plain 5 V supply:
+
+- The Cube's socket board (Adafruit 4090) goes on the same two standoffs, as in Cube step 2, with 40 cm of red and
+  black wire on its VBUS and GND pads.
+- Its two wires go up through the baffle's round hole into the bay and through the larger hole in the box's back
+  wall. Close the smaller hole with putty.
+- The driver's pair is 40 cm long and joins them: four wires cross the box and the hinge, as on the Cube.
+- In the head, follow Cube steps 7 and 10: 5 V and GND to P3's pins 2 and 4, the driver's pair to the module's
+  speaker lead.
+
+The firmware needs no change: `SPK AMP auto` finds no amplifier module and uses the module's own NS4150B, which
+gives 2.57 V rms at the firmware's ceiling, 1.9 W into the ND65-4. The bay stays empty.
+
 ## Speaker
 
 A lumped Thiele-Small model of the driver, the two radiators (moving together) and the box's air spring with
-leakage (QL 15), solved at each frequency (`tools/pr_box.py`).
+leakage (QL 15), solved at each frequency (`tools/pr_box.py`). Every figure in this section is computed, none measured.
 
 - **Driver and radiator data** are Dayton's:
   - ND65-4: Re 3.5 Ω, Le 0.44 mH, Fs 89.5 Hz, Qms 5.56, Qes 0.68, Mms 2.5 g, Cms 1.26 mm/N, BL 2.68 T·m,
     Sd 15.6 cm², Xmax 3.5 mm.
-  - ND65-PR: Fs 73 Hz, Qms 2.69, Mms 3.2 g, Cms 1.45 mm/N, Sd 15.6 cm², Xmax 5 mm.
-- **Drive:** 2.8 W into 4 Ω (3.35 V rms).
+  - DMA58-PR: Fs 39.8 Hz, Qms 3.93, Mms 6.7 g, Cms 2.4 mm/N, Rms 0.43 kg/s, Sd 14.5 cm², Xmax 7 mm, bare.
+- **Drive:** the firmware's ceiling. With the kit that is 5.31 V rms (7.51 V peak, 8.1 W into the driver's 3.5 Ω);
+  with the module's own amplifier 2.57 V rms (1.9 W).
 - **Level:** at 1 m, with the device on a desk (half space).
-- **Weights:** each is taken as 4.3 g for the disc plus about 1 g for the wing nut, whose mass is not published.
-- **High-pass:** the firmware's nd65 profile, at 56 Hz, 4th-order Butterworth.
+- **High-pass:** the firmware's nd65 profile, at 55 Hz, 4th-order Butterworth.
 
 ![Modelled response and excursion, 0.70 l net](renders/response.png)
 
-**Net volume.** SolidCraft measures 649.6 cm³ of air in the box, counting the driver and the radiators' baskets as
-solid. Their real baskets are open, which adds about 60 to 100 cm³. The model uses 0.70 l, as before the redesign.
-Over the range 0.65 to 0.75 l, F3 changes by less than 2 Hz.
+**Net volume.** SolidCraft measures 604.4 cm³ of air in the box, counting the driver and the radiators as solid
+stand-ins. Their real baskets are open, which adds about 96 cm³:
 
-| Net volume | Radiators bare: F3 / tuning / bass peak | With the weights: F3 / tuning / bass peak | Peak excursion above 50 Hz, driver / each radiator |
-|---|---|---|---|
-| 0.50 l | 113.9 Hz / 127.1 Hz / +4.5 dB | 85.2 Hz / 78.0 Hz / +1.8 dB | 3.72 / 2.44 mm |
-| 0.60 l | 108.5 Hz / 119.9 Hz / +4.0 dB | 81.0 Hz / 73.6 Hz / +1.4 dB | 3.70 / 2.55 mm |
-| 0.65 l | 106.3 Hz / 117.0 Hz / +3.7 dB | 79.5 Hz / 71.8 Hz / +1.3 dB | 3.69 / 2.59 mm |
-| **0.70 l** | **104.6 Hz / 114.5 Hz / +3.5 dB** | **78.4 Hz / 70.2 Hz / +1.2 dB** | **3.68 / 2.62 mm** |
-| 0.80 l | 101.5 Hz / 110.2 Hz / +3.1 dB | 77.0 Hz / 67.6 Hz / +1.1 dB | 3.66 / 2.67 mm |
+- each radiator's stand-in fills 54.7 cm³ of the box, and Dayton's own model of the part holds 21.8 cm³ of material:
+  32.9 cm³ more air each, 66 cm³ for the two;
+- the driver's stand-in fills 72.5 cm³, and the real driver is taken as about 43 cm³ (its motor and frame from its
+  181 g, and the air in front of its cone): about 30 cm³. This one is an estimate, good to about 10 cm³.
 
-- **With the weights** (as built): tuned to 70 Hz, F3 78 Hz, a flat bass with a 1.2 dB rise. Without the radiators,
-  a sealed box of 0.70 l would be 3 dB down at 107 Hz.
-- **Without the weights**: tuned to 114 Hz, F3 105 Hz, with a 3.5 dB hump around 140 Hz.
-- **Level**: about 84 dB at 1 m from 200 Hz to 1 kHz at full power.
-- **Excursion**: at 2.8 W without a filter, the driver stays within its 3.5 mm Xmax above 54 Hz. Below that it
-  reaches 3.78 mm peak at 42 Hz, where the radiators no longer load it. With the firmware's 56 Hz 4th-order
-  high-pass, the peaks are 2.37 mm for the driver and 2.22 mm for each radiator, at every frequency. F3 becomes
-  80.2 Hz. The firmware's excursion limiter adds margin on top.
+That makes 0.70 l net, the figure the firmware's profile has built in. Over the range 0.65 to 0.75 l, F3 changes by
+less than 2 Hz and the tuning by less than 2 Hz either way.
+
+| Net volume | Tuning | F3 | Bass peak | F3 with the high-pass | Peak excursion with the high-pass and the kit: driver / each radiator | The same with the module's own amplifier |
+|---|---|---|---|---|---|---|
+| 0.50 l | 77.4 Hz | 84.2 Hz | +1.9 dB | 85.0 Hz | 4.01 / 3.85 mm | 1.94 / 1.87 mm |
+| 0.60 l | 72.5 Hz | 79.9 Hz | +1.5 dB | 81.3 Hz | 3.83 / 3.97 mm | 1.86 / 1.92 mm |
+| 0.65 l | 70.5 Hz | 78.4 Hz | +1.4 dB | 80.0 Hz | 3.75 / 4.00 mm | 1.81 / 1.93 mm |
+| **0.70 l** | **68.8 Hz** | **77.3 Hz** | **+1.3 dB** | **79.1 Hz** | **3.67 / 4.01 mm** | **1.78 / 1.94 mm** |
+| 0.75 l | 67.2 Hz | 76.4 Hz | +1.2 dB | 78.8 Hz | 3.59 / 4.01 mm | 1.74 / 1.94 mm |
+| 0.80 l | 65.8 Hz | 76.1 Hz | +1.1 dB | 78.6 Hz | 3.57 / 4.00 mm | 1.73 / 1.93 mm |
+
+- **Tuning**: 68.8 Hz in this script. The firmware's model gives 69.3 Hz for the same box, because it takes the
+  air's stiffness as 141.65 kPa where the script takes 138.8 kPa. The real figure has to be measured and set with
+  `SPK FB` (see To confirm).
+- **Response**: F3 77 Hz, a flat bass with a 1.3 dB rise; 79 Hz with the high-pass. Without the radiators, a sealed
+  box of 0.70 l would be 3 dB down at 107 Hz.
+- **Level**: about 88 dB at 1 m from 300 Hz to 1 kHz at the kit's ceiling, 6 dB more than the 81 dB of the module's
+  own amplifier.
+- **Excursion with the kit**: without a filter the driver would reach 6.3 mm at 39 Hz, where the radiators no longer
+  load it, and pass its 3.5 mm Xmax everywhere below 62 Hz. With the 55 Hz high-pass it peaks at 3.67 mm, just over
+  Xmax between 52 and 58 Hz: that is what the firmware's excursion limiter takes off. Each radiator peaks at 4.0 mm
+  at 62 Hz, of the 7 mm it has. [`docs/sound.md`](../../docs/sound.md) has the firmware's own figures, which include
+  its bass equaliser.
+- **Excursion with the module's own amplifier**: 1.78 mm for the driver and 1.94 mm for each radiator with the
+  high-pass.
 - **Forces**: the two radiators face opposite directions on one axis and move together, so their reaction forces
   cancel and the base does not rock on the desk. The driver's force is vertical, into the desk.
-- **Air speed**:
-  - each grille has 173 holes, 543 mm² open, a third of the radiator's cone area; at the radiators' 2.2 mm peak it
-    carries their air at about 2.5 m/s;
-  - the foot band's 435 holes (1,367 mm²) carry the driver's air at under 2 m/s.
+- **Air speed** at the kit's ceiling, with the high-pass and the limiter:
+  - each grille has 173 holes, 543 mm² open, 37% of the radiator's cone area, and carries its air at 4.3 m/s peak;
+  - the foot band's 431 holes (1,354 mm²) carry the driver's air at 2.8 m/s peak.
 
-  Both are well below the speed at which holes start to chuff.
-- **Not in the model**: the sound chamber and its holes form a small resonator, estimated near 2 kHz.
+  Both are well below the speed at which holes start to chuff. With the module's own amplifier they are 2.1 and
+  1.4 m/s.
+- **Not in the model**: the sound chamber and its holes form a small resonator, estimated near 2 kHz. The bay is
+  closed off from the chamber by the foam disc, apart from the slit for two wires.
 
 ## Radiators and sealing
 
-- **Seats:** each radiator is screwed from inside onto a flat seat, a 3 mm plate at x = ±52 with a D59 hole. Its 1 mm
-  foam gasket compresses to about half. The plate is the face of a solid block that fills the dome's side from the
-  floor to 45 mm above the radiator's axis, so the round wall needs no flat.
-- **Chambers and grilles:** in front of each plate a round chamber, D59 with a 45° top, runs out to the wall. The wall
+- **Seats:** each radiator is screwed from inside onto a flat seat, a 3 mm plate 52 mm from the middle with a D51
+  hole. Its 1 mm foam gasket compresses to about half; 2.5 mm of gasket is left between the hole and the middle of
+  each flange edge, much more at the corners where the screws are. The plate is the face of a solid block that fills
+  the dome's side from the floor to 42 mm above the radiator's axis and back to the box's back wall, so the round
+  wall needs no flat.
+- **Chambers and grilles:** in front of each plate a round chamber, D55 with a 45° top, runs out to the wall. The wall
   in front of the cone is the grille: a centre hole and seven rings of D2 holes at 3.6 mm, inside a D54 circle,
   drilled straight through the curved wall. The grille is flush with the dome, and nothing sticks out.
-- **Cone travel:** at full outward stroke the cone stays at least 4 mm behind the grille, and the surround 1.5 mm
-  inside the plate's hole.
+- **Stroke:** the radiators have their full 7 mm both ways.
+  - Inward, at 7 mm: the rods' tips are 11.0 mm apart, the rods 10.6 mm from the driver's magnet, and the radiators'
+    bodies 2.5 mm from the driver's basket.
+  - Outward, at 7 mm: the cone and surround, taken as a D48 envelope reaching 9.5 mm in front of the flange, stay
+    1.5 mm behind the grille wall and 1.5 mm inside the plate's hole.
 - **Screws:** each radiator's four screws go into blind pilots in the solid block, so they are no leak path.
 - **Box joint:** the dome's floor rests on the baffle through a D142 foam disc pressed to 0.5 mm, and the four M3
   screws clamp the stack.
-  - The disc's seal is 6.4 mm wide, and 2.7 mm at the corners of the notch the floor needs round the driver's frame.
+  - The disc's seal is 6.4 mm wide, 2.7 mm at the corners of the notch the floor needs round the driver's frame, and
+    4.7 mm along the back wall, between the box and the bay (2.5 mm at the groove for the amplifier's front screw).
   - The two front screws pass through pads inside the box. The pads press the same foam round their holes, and their
     pilots are blind.
-  - The two back screws are under the solid back.
-- **Remaining leak paths** are sealed with putty: the driver's four screw holes (under their nuts), the power wires'
-  hole in the baffle and the head wires' hole in the yoke's seat.
+  - The two back screws are under the solid back, beside the bay.
+- **Electronics outside the box:** the trigger sits in the bottom part, the amplifier and the buck in the bay. The
+  bay is cut into the solid back behind the box's back wall and opens only downward, onto the baffle.
+- **Remaining leak paths** are sealed with putty: the driver's four screw holes (under their nuts), the two holes in
+  the box's back wall (D5.5 for the head's eight wires, D3.5 for the driver's pair) and the head wires' hole in the
+  yoke's seat.
+
+## Amplifier kit in the base
+
+- **Trigger:** on the Cube's two standoffs, D2.5 holes 15.24 mm apart. The board file puts its socket's face 3.68 mm
+  in front of the holes where the Cube's board has 2.64 mm, so the socket ends 4.6 mm inside the foot band instead of
+  5.6 mm, and it sits 0.13 mm off the middle of the two holes. The mouth is 14.4 × 8 mm (the Cube's is 14 × 8) to
+  keep room for the largest plug. The board reaches 9.5 mm further in than the Cube's, and a low rib carries that
+  end. Its terminal block's top is 1.4 mm under the baffle.
+- **Sound chamber:** the chamber is 13.6 mm tall and the amplifier 15.3 mm, so the amplifier is not in it. Only the
+  trigger is, where the Cube's board was: its near edge is 68 mm behind the driver's axis. The wider mouth costs
+  four of the band's holes, the two nearest it on each side: 431 holes and 1,354 mm² open, against 435 and 1,367 mm²
+  before, 0.9% less. No other hole is covered.
+- **Bay:** 48.5 mm wide and 20.6 mm deep in the middle (17.7 mm in the wings), from the dome's underside up to a 45°
+  roof at 65 mm. The box's back wall moved 10.4 mm forward to make room for it, and is 4.7 mm thick there.
+- **Amplifier:** upside down in the middle pocket, its board's header side 32 mm above the desk on two ledges. An M2
+  screw stands 0.5 mm outside each long edge, its shank in the board's notch and its head on the board's edge. The
+  speaker terminal hangs down to 2 mm above the baffle, its screws facing down over a 15 × 14 mm window in the
+  baffle; the header and its soldered wires have the shaft above the board.
+- **Buck:** on foam tape on the side wall of the wider wing, 8.8 mm from the amplifier.
+- **Wires:** the 9 V pair comes up through a D5 hole in the baffle under that wing. The head's eight wires and the
+  driver's pair pass the box's back wall through their two holes.
 
 ## Hinge
 
 The Cube's hinge, unchanged: see the [Cube's Hinge section](../cube/README.md#hinge) for the axis, the stops, the
-friction clamp and its setting, and the wires.
+friction clamp and its setting.
 
 The dome's front is a cylinder of R71 where the Cube's is a sphere of R38, so it curves away less beside the seat. The
 seat for the yoke therefore has two extra reliefs, moved with the head:
@@ -267,30 +452,50 @@ seat for the yoke therefore has two extra reliefs, moved with the head:
 
 The seat stays 4.6 mm from the air in the box.
 
+**Eight wires through the Cube's openings.** The openings are the Cube's and cannot grow: the cover's D5 hole, the
+boss's 6 × 22 mm window, the yoke's 6 × 8 mm slot and the dome's D5 hole, with 5 mm between the module and the cover.
+The model's stand-in is a round bundle of D4.4: two wires of D1.6 (0.25 mm²) and six of D1.2 (AWG 28 with silicone
+insulation) pack into that. It passes all of them at every angle:
+
+| | D4.4 (six AWG 28) | D3.5 (six AWG 30) | The Cube's four wires, D3 |
+|---|---|---|---|
+| cover's hole and dome's hole, all round | 0.3 mm | 0.75 mm | 1.0 mm |
+| boss, at the sleeve round the bolt | 0.3 mm | 0.75 mm | 1.0 mm |
+| yoke's slot, each side | 0.8 mm | 1.25 mm | 1.5 mm |
+| yoke's stop faces at 0 / 7.5 / 15 / 22.5 / 30° | 0.8 / 1.2 / 1.9 / 2.5 / 3.2 mm | 1.25 / 1.65 / 2.3 / 2.95 / 3.6 mm | 1.5 / 1.75 / 2.3 / 2.9 / 3.55 mm |
+| behind the module (5 mm) | 0.3 mm each side | 0.75 mm | 1.0 mm |
+
+The D4.4 and D3 columns are measured in SolidCraft; the D3.5 column is the D4.4 one with the smaller radius. AWG 28
+passes, but with 0.3 mm in the two round holes it leaves no room for the putty in the dome's hole to flow round the
+wires. So the parts list has AWG 30 for the six signal wires (D0.8, six of them with the two power wires pack into
+about D3.5).
+
 ## Stability
 
 The method is the Cube's (`tools/stability.py`, which imports the Cube's and swaps in this base).
 
 - **Head and hinge hardware:** the Cube's.
 - **Bottom and baffle:** SolidCraft's volumes at 85% density (PLA 1.24 g/cm³).
-- **Dome:** 235 g as printed (see Print settings), taken at its solid's centre of mass. That point is higher than the
+- **Dome:** 249 g as printed (see Print settings), taken at its solid's centre of mass. That point is higher than the
   printed part's, so the estimate errs on the safe side.
 - **Bought parts:** the ND65-4 is 181 g
   ([Audiophonics](https://www.audiophonics.fr/en/midrange-midbass-full-range/dayton-audio-nd65-4-speaker-driver-full-range-aluminium-15w-4-ohm-83db-85hz-20khz-o63cm-p-12827.html)),
-  each ND65-PR 45 g ([Amazon](https://www.amazon.de/-/en/Dayton-ND65-PR-Aluminum-Passive-Radiator/dp/B07BFKDF9T))
-  plus its weight, the module 150 g, and the screws, nuts and gaskets about 25 g.
+  each DMA58-PR 68 g (Dayton's page gives 0.15 lb and does not say whether that is the part or the parcel), the
+  amplifier kit with its wires about 20 g, low at the back, the module 150 g, and the screws, nuts and gaskets about
+  25 g.
 - **Desk contact:** the base stands on its 140.4 mm foot ring, and the rubber feet have μ 0.6.
 - **Design tap:** 2 N, which with a 1.5× margin means every case must hold 3 N.
 
 | Screen at | Mass | Centre of mass behind the front edge | Tips forward (pressing down on the picture's lower edge) | Tips backward (pushing square to the glass at the upper edge) | Slides |
 |---|---|---|---|---|---|
-| 0° | 855 g | 42.2 mm | 10.4 N | 8.0 N | 5.0 N |
-| 15° | 855 g | 42.6 mm | 8.4 N | 13.1 N | 6.2 N |
-| 30° | 855 g | 43.2 mm | 7.5 N | 39.5 N | 8.9 N |
+| 0° | 922 g | 45.9 mm | 12.2 N | 8.3 N | 5.4 N |
+| 15° | 922 g | 46.2 mm | 9.8 N | 13.6 N | 6.7 N |
+| 30° | 922 g | 46.8 mm | 8.7 N | 41.0 N | 9.6 N |
 
-- **No ballast:** every case holds at least 7.5 N, 2.5 times the 3 N target, and it slides only above 5.0 N, against
+- **No ballast:** every case holds at least 8.3 N, 2.8 times the 3 N target, and it slides only above 5.4 N, against
   the 2 N target.
-- **Lighter dome:** printed lighter (150 g, not 235 g), it still tips only at 6.2 N or more.
+- **Lighter parts:** with the dome printed lighter (150 g, not 249 g) it still tips only at 7.3 N or more, and with
+  radiators of 30 g each at 7.6 N or more.
 - **Square tap:** a tap square to the glass never tips it forward.
 - **Hinge torque:** the budget is the Cube's: 103 to 111 N·mm, a clamp of 49 to 53 N (74 to 80 N with the 1.5×
   margin).
@@ -300,28 +505,36 @@ The method is the Cube's (`tools/stability.py`, which imports the Cube's and swa
 | | |
 |---|---|
 | Dome | D142 (R71), a cylinder to 63 mm with a half sphere on top, 134 mm tall; axis at y = 103.26 (its front, y = 32.26, meets the boss's axis 11.5 mm behind the head, as on the Cube); 2.4 mm walls |
-| Box | inside the dome from 18.9 mm, below a 45° gable roof (ridge at 119.5 mm, along x) and in front of a back wall at y = axis + 52; solid seat blocks at x beyond ±52; 649.6 cm³ of air with solid stand-ins, 0.70 l net |
-| Radiators | axis 54 mm up, 5 mm behind the dome's axis; frames' backs at x = ±49, seat faces at ±52 (3 mm plates, D59 holes); four M4 pilots on a D66 circle at 45°; chambers D59 with a 45° top; grilles of 173 D2 holes |
+| Box | inside the dome from 18.9 mm, below a 45° gable roof (ridge at 119.5 mm, along x) and in front of a back wall at y = axis + 41.6; solid seat blocks at x beyond ±52; 604.4 cm³ of air with solid stand-ins, 0.70 l net |
+| Radiators | axis 54 mm up, 5 mm behind the dome's axis; flanges' front faces at x = ±51, seat faces at ±52 (3 mm plates, D51 holes); four M3 pilots on a 45.5 mm square; chambers D55 with a 45° top; grilles of 173 D2 holes |
 | Driver | 26 mm in front of the dome's axis, face down on the 2.4 mm baffle (16 to 18.4 mm) and the 1 mm foam disc, four M4 on a D66 circle at 45° |
 | Joint | baffle D142 between the bottom (to 16 mm) and the dome (from 18.9 mm), 1 mm foam pressed to 0.5 mm; four M3 at (±46, axis − 42) and (±30, axis + 58) |
-| Sound chamber | 13.6 mm, deflector cone D32 × 9 under the driver, 435 holes D2 in four rows (none behind the socket) |
-| Power socket | the Cube's board and mouth, 5.6 mm inside the foot band at the back |
+| Sound chamber | 13.6 mm, deflector cone D32 × 9 under the driver, 431 holes D2 in four rows (the lower three rows leave out 17 round the socket) |
+| Power socket | the trigger board on the Cube's two standoffs, its socket 4.6 mm inside the foot band at the back, in a 14.4 × 8 mm mouth; the Cube's board fits the same standoffs, 5.6 mm inside |
+| Bay | behind the box's back wall, from y = axis + 46.3: the amplifier's pocket x −15.3 to 9.3, 20.6 mm deep, and two wings out to x −24 and 24.5, 17.7 mm deep; 45° roof with its ridge at 65 mm; two ledges at 32 mm with D1.7 pilots for M2, over D4 grooves for the screws |
+| Wire holes | through the back wall: D5.5 at x 13.5, 27 mm up (the head's wires) and D3.5 at x −19.7, 25 mm up (the driver's pair); in the baffle under the bay: D5 at x 13.5 (the 9 V pair) and a 15 × 14 mm window under the amplifier's terminal |
 | Hinge | the Cube's: axis at y 27.43, z 66.22; the head's parameter `hinge` from -15° (upright) to +15° (30° back) |
 
 ## Checks
 
-All in SolidCraft on `cube-music.solidcraft.json`, with stand-ins for:
+All in SolidCraft on `cube-music.solidcraft.json` (`tools/gen_music.py` writes the check batches), with stand-ins for:
 
 - the module, the camera and the plug in the module's port;
 - the driver: frame, basket D52 × 20, and magnet D38 to 43 mm behind the frame;
-- the radiators at full inward stroke: frame, surround D56 and cone D44 at full outward stroke, basket D52, and rod
-  with its weight taken as D20.
+- the radiators at both ends of their stroke: the flange (3.5 mm, with the 2 mm gasket on its rear), the body
+  D50 × 21, the rod D3.9 to 42 mm behind the flange, and the cone and surround as a D48 envelope to 9.5 mm in front;
+- the trigger with its socket and terminal block, a plug in it, the amplifier module (board, terminal, header to
+  3.7 mm, chip) and the buck;
+- the head's eight wires as a D4.4 bundle: from P3 behind the module through the hinge, and on through the box and
+  its back wall up to the amplifier's header;
+- for the build without the kit, the Cube's socket board, a plug in it and the Cube's D3 bundle of four wires.
 
 The checks:
 
-- **Collisions** at 0, 7.5, 15, 22.5 and 30°, between all 25 real parts and stand-ins: none. Two overlaps remain, both
-  as on the Cube: the camera lens ring in its pocket (0.81 mm³), and the two halves of the wire stand-in under the axis
-  at 0° and 7.5°. The yoke touches the dome only in its seat.
+- **Collisions** at 0, 7.5, 15, 22.5 and 30°, between all 28 real parts and stand-ins of the build with the kit, and
+  between the 25 of the build without it: none. The overlaps that remain are as on the Cube: the camera lens ring in
+  its pocket (0.81 mm³), and the two halves of a wire stand-in under the axis at 0° and 7.5°. The wires in the box
+  are drawn as a continuation of the dome's half and overlap its end. The yoke touches the dome only in its seat.
 - **Closest gaps** at 0 / 7.5 / 15 / 22.5 / 30°:
   - boss to dome: 3.50 / 3.50 / 3.50 / 3.50 / 3.20 mm;
   - head shell to dome: 11.3 / 16.9 / 17.7 / 11.5 / 5.1 mm;
@@ -330,29 +543,74 @@ The checks:
 - **Clearances at every angle:**
   - bolt head, washer and nut to the dome: 3.6 / 3.0 / 3.5 mm;
   - the yoke's seat to the air in the box: 4.6 mm;
-  - the radiators' rods to each other at full inward stroke: 2.0 mm, and to the driver's magnet: 2.0 mm;
-  - the driver's frame to the dome's floor notch: 1.4 mm.
+  - the radiators at full inward stroke: rods' tips 11.0 mm apart, rod to the driver's magnet 10.6 mm, body to the
+    driver's basket 2.5 mm;
+  - the radiators at full outward stroke: envelope to the grille wall 1.5 mm, and to the plate's hole 1.5 mm;
+  - the driver's frame to the dome's floor notch: 1.4 mm;
+  - the trigger's terminal block to the baffle: 1.4 mm; the largest plug USB-C allows (12.35 × 6.5 mm, square
+    corners) in the trigger to the mouth: 0.11 mm, and in the Cube's board 0.21 mm;
+  - the amplifier to the baffle 2.0 mm, to the buck 8.8 mm, to the trigger 7.3 mm; the buck to the bay's wall 0.7 mm
+    and to the baffle 3.1 mm;
+  - the eight wires in the box: 2.25 mm from the driver, 2.7 mm from a radiator, 0.55 mm all round in the back
+    wall's hole, 2.3 mm from the amplifier and 1.95 mm from the buck. Through the hinge: see Hinge.
 - **Wall thickness** (SolidCraft's thickness analysis, 1.6 mm minimum):
-  - the bottom part's thinnest wall is 1.61 mm and the baffle's 2.2 mm;
-  - the dome's walls are 2.4 mm, its seat plates 3 mm, and its grille and band webs 1.6 mm;
-  - the analysis also flags single sample points under 1.6 mm at hole edges and sharp edges, as it does on the Cube's
-    unchanged yoke (0.001 mm).
+  - the baffle is 2.4 mm everywhere (2,258 points measured);
+  - the dome's walls are 2.4 mm, its seat plates 3 mm and its grille webs 1.6 mm. Round the bay, measured between
+    the voids: 2.5 mm to the air in the box at the groove for the amplifier's front screw (4.7 mm elsewhere), and
+    1.8 mm to the outside at the groove for the back screw (2.4 mm or more elsewhere). The pilots in the two ledges
+    have 1.65 mm of plastic round them;
+  - the analysis flags 3,581 of the dome's 70,554 sample points as under 1.6 mm and leaves 9,693 unmeasured. The dome
+    before this change gave 3,533 of 69,647. They are points at hole edges and sharp edges: the thinnest, 0.002 mm, is
+    on the rim of a grille hole in both. On the dome's back alone, cut out with the bay and without the grilles, it
+    flags 59 of 1,527 points, the thinnest 0.4 mm on the rim of a screw groove;
+  - the bottom part's thinnest measured wall is 1.61 mm, but the analysis measures only 600 of its points and leaves
+    74,241 out. By its dimensions two places are thinner, both as before and as on the Cube: the webs between the
+    band's holes are 1.60 mm at the outside of the wall and 1.55 mm at its inside, because the holes are radial, and
+    the three holes of the top row over the socket's mouth leave 1.0 mm of plastic under them.
+- **Overhangs** (SolidCraft's overhang report, 45°): new in the dome are only the two ledges' undersides (21 mm² each)
+  and the tops of the two wire holes; in the bottom part the mouth's top, which bridges 9.4 mm. As before, the dome's
+  inner sphere is up to 55° from vertical on about 100 mm² at the two ends of the roof's ridge.
+- **Box volume**: 604.4 cm³ of air with solid stand-ins (see Speaker).
 - **Desk**: the head's lower edge is the Cube's, 24 mm above the desk at 15°.
-- **Timeline**: `cube-music.solidcraft.json` rebuilds to 28 bodies. Its first 122 steps match the Cube's timeline
+- **Timeline**: `cube-music.solidcraft.json` rebuilds to 35 bodies. Its first 122 steps match the Cube's timeline
   step for step.
 
 ## To confirm on the real parts
 
-- **The ND65-PR's front flange.**
-  - The seat assumes the surround's edge clears a D59 hole and the flange is flat outside it, with 2.5 mm of gasket
-    between the hole and the frame's edge.
-  - If the flange is thicker than 3 mm, use M4 × 12 screws; the pilots are 8 mm deep.
-- **The disc weight's diameter and the wing nut's mass.** The model assumes D20 and about 1 g; the weight clears the
-  driver's magnet by 2 mm.
+- **The DMA58-PR's flange.** Dayton's drawing gives it 3.0 mm and Dayton's 3D model 3.5 mm; the model here uses
+  3.5 mm. The drawing gives the holes D3.3, the 3D model D3.5. With a 3.0 mm flange the bodies sit 0.5 mm further
+  from the driver; the M3 × 12 screws reach 6 to 7 mm into the plastic either way.
+- **The flange's front.** The seat assumes the surround's edge clears a D51 hole and the flange is flat outside it.
+  Dayton's model has D6.5 counterbores round the holes on that face; the gasket bridges them.
+- **The side tab.** One tab on the body reaches 25.5 mm from the axis, 7.5 to 12 mm behind the flange. It is inside
+  the box here and touches nothing, but check that it passes the dome's open bottom at the angle you slide the
+  radiator in.
+- **The rod.** 35 mm behind the flange's rear at rest, by the drawing, and that the wing nut comes off. The drawing
+  also shows a D16 × 6 mm block under the wing nut that Dayton's 3D model does not have; on Dayton's product photos
+  it looks like a stack of washers, which come off with the nut. If a block of that size stays fixed to the cone,
+  it still clears here (about 4.6 mm to the driver's magnet at full inward stroke, by the rod's 10.6 mm less the
+  block's radius; not modelled).
 - **Fit when sliding the radiators onto their seats.** The path through the open bottom has room in CAD for the
-  stand-ins, not for the real cables and tabs.
-- **The seal:** the foam disc at the narrow corners of the floor's notch (2.7 mm), and the putty on the driver's nuts.
-  Do the slow-return test in the assembly. A leak shifts the tuning and adds noise at the radiators.
-- **The dome's printed mass**, which the stability numbers estimate at 235 g.
-- **The response.** Measure it on the desk at 1 m, with the weights fitted and the nd65 profile on, and compare it
-  with the plot.
+  stand-ins.
+- **The amplifier module.** Its pin order (see Wiring), its 15.3 mm height and where its terminal and header sit:
+  read from Pimoroni's photos, not measured. The pocket gives the terminal 2 mm to the baffle and the header 20 mm of
+  shaft.
+- **The amplifier's seat.** The two ledges are 2.3 mm flat overhangs with an M2 pilot 1.65 mm from their inner edge,
+  and the screws stand 0.5 mm outside the board's edges, where the notches are assumed 1.5 mm deep. If the ledges
+  print badly, a drop of glue on the board's edges does the same job.
+- **The trigger.** That its terminal block fits on top with the wire openings toward the board's end, and that its
+  top is no more than 10 mm above the board (8.6 mm assumed).
+- **The buck's output on a 5 V input**, for a charger without a 9 V offer.
+- **Eight wires through the hinge**, with putty round them in the dome's hole, and that they move freely from stop to
+  stop with 2 cm of slack in the head.
+- **The I2S signals over about 40 cm of plain wire**: a 1.5 MHz bit clock with one ground wire for all three. If
+  the sound crackles, 33 Ω in series with each signal at the module's end is the usual cure.
+- **The header P3**: that its contacts end at or below the module's back, and that eight pins with their wires stay
+  within 4 mm of it.
+- **The tuning.** Measure fb (the dip between the two impedance peaks, where the driver's cone moves least) and set
+  it with `SPK FB`; the profile's 69.3 Hz is computed.
+- **The seal:** the foam disc at the narrow corners of the floor's notch (2.7 mm), the putty in the three wire holes
+  and on the driver's nuts. Do the slow-return test in the assembly. A leak shifts the tuning and adds noise at the
+  radiators.
+- **The masses**: the dome's printed mass, which the stability numbers estimate at 249 g, and the radiators' 68 g.
+- **The response.** Measure it on the desk at 1 m with the nd65 profile on, and compare it with the plot.
