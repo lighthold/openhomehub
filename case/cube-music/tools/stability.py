@@ -23,7 +23,7 @@ DOME_V, DOME_A = 541454.2, 117238.8        # mm3, mm2 (SolidCraft)
 SKIN = DOME_A * 1.2
 DOME_G = (SKIN + (DOME_V - SKIN) * 0.15) / 1000 * cube.RHO
 cube.BASE = {
-    "yoke":   (printed(4098.18), (32.230, 65.447)),
+    "yoke":   (printed(4092.16), (32.230, 65.448)),
     "dome":   (DOME_G, (106.368, 82.042)),           # the solid's centre of mass, higher than the printed part's
     "bottom": (printed(57371.4), (102.000, 3.875)),
     "baffle": (printed(32127.1), (106.536, 17.2)),

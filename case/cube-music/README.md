@@ -575,8 +575,9 @@ The checks:
   inner sphere is up to 55° from vertical on about 100 mm² at the two ends of the roof's ridge.
 - **Box volume**: 604.4 cm³ of air with solid stand-ins (see Speaker).
 - **Desk**: the head's lower edge is the Cube's, 24 mm above the desk at 15°.
-- **Timeline**: `cube-music.solidcraft.json` rebuilds to 35 bodies. Its first 122 steps match the Cube's timeline
-  step for step.
+- **Timeline**: `cube-music.solidcraft.json` rebuilds to 35 bodies. Its first 124 steps are the Cube's timeline
+  feature for feature (with other feature ids from step 83 on, where the Cube's timeline got the yoke's recesses
+  later).
 
 ## To confirm on the real parts
 
