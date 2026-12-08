@@ -8,6 +8,12 @@
 // Each model collects `stride` feature rows in its input tensor, runs once, and its uint8 output goes into a short
 // history; when the history's mean reaches the model's cutoff, that slot fires. Every model has its own interpreter,
 // tensor arena and resource variables (its streaming state) in PSRAM.
+// Echo guard: on the minis the engine also listens while the device speaks (the echo canceller takes the device's
+// own voice out first, audio.cpp), and what the canceller leaves can sound enough like a wake word to cut a reply
+// off. While the device hears itself (audio.cpp calls wake_engine_set_echo), no model fires during the first
+// WAKE_ECHO_HOLD_MS (the canceller is still adapting at the start of a sound, so most echo is left then), and after
+// that a model needs its cutoff plus WAKE_ECHO_GAP_PCT of the way from its cutoff to 1.0 (a cutoff of 0.97 becomes
+// 0.985 at 50 %). Tune both on the board: README_BUILD.md, "Wake word".
 // Not built with WAKE_ESPSR=1 (esp-sr's WakeNet in audio.cpp instead).
 #include "config.h"
 #if !WAKE_ESPSR
@@ -39,6 +45,12 @@ constexpr size_t kArenaUnknown = 64 * 1024;       // a manifest without an arena
 constexpr size_t kStateArena = 2 * 1024;          // resource variables (the streaming layers' state)
 constexpr int kStateVariables = 20;
 constexpr size_t kPcmBufferBytes = kRate * sizeof(int16_t);   // 1 s
+#ifndef WAKE_ECHO_HOLD_MS
+#define WAKE_ECHO_HOLD_MS 700
+#endif
+#ifndef WAKE_ECHO_GAP_PCT
+#define WAKE_ECHO_GAP_PCT 50
+#endif
 
 uint8_t* psram(size_t bytes) { return (uint8_t*)heap_caps_aligned_alloc(16, bytes, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT); }
 
@@ -109,7 +121,8 @@ class Detector {
     highest = max(highest, recent);
     return true;
   }
-  bool over_threshold() const { return meanRaw_ >= threshold; }
+  // gapPct: how far the cutoff moves towards 255 (the echo guard); 0 normally.
+  bool over_threshold(int gapPct) const { return meanRaw_ >= threshold + (255 - threshold) * gapPct / 100.f; }
 
   void log_loaded(size_t bytes) const {
     Serial.printf("[wake] slot %d: %u bytes, %d rows per run, arena %u of %u used, cutoff %u/255, window %d\n", slot,
@@ -177,6 +190,10 @@ struct {
   std::atomic<bool> justResumed{false};
   std::atomic<bool> tuning{false};                // WAKETEST: never fire, print each word's peak instead
   uint32_t quietUntil = 0;
+  std::atomic<bool> echo{false};                  // the device hears itself (audio.cpp)
+  std::atomic<uint32_t> echoSince{0};             // millis() when it started
+  std::atomic<uint32_t> echoHoldMs{WAKE_ECHO_HOLD_MS};
+  std::atomic<int> echoGapPct{WAKE_ECHO_GAP_PCT};
 } eng;
 
 struct Locked {
@@ -190,7 +207,7 @@ void tuning_report(const Detector& d) {
   float& p = peak[d.slot];
   p = max(p, d.recent);
   if (p >= 0.10f && d.recent < p * 0.5f) {
-    Serial.printf("[wake] slot %d event peak %.3f\n", d.slot, p);
+    Serial.printf("[wake] slot %d event peak %.3f%s\n", d.slot, p, eng.echo.load() ? " (while it speaks)" : "");
     p = 0;
   }
 }
@@ -199,10 +216,13 @@ void tuning_report(const Detector& d) {
 int run_models(const uint16_t* mel) {
   int fired = -1;
   bool mayFire = eng.listening.load() && !eng.tuning.load() && (int32_t)(millis() - eng.quietUntil) >= 0;
+  bool echo = eng.echo.load();
+  if (echo && millis() - eng.echoSince.load() < eng.echoHoldMs.load()) mayFire = false;
+  int gap = echo ? eng.echoGapPct.load() : 0;
   for (Detector* d : eng.slots) {
     if (!d || !d->push(mel)) continue;
     if (eng.tuning.load()) tuning_report(*d);
-    else if (fired < 0 && mayFire && d->over_threshold()) fired = d->slot;
+    else if (fired < 0 && mayFire && d->over_threshold(gap)) fired = d->slot;
   }
   return fired;
 }
@@ -296,6 +316,19 @@ void wake_engine_set_enabled(bool on) {
   else if (!eng.listening.exchange(true)) eng.justResumed = true;
 }
 
+void wake_engine_set_echo(bool on) {
+  if (!on) eng.echo = false;
+  else if (!eng.echo.load()) {
+    eng.echoSince = millis();
+    eng.echo = true;
+  }
+}
+
+void wake_engine_set_echo_guard(uint32_t holdMs, int gapPct) {
+  eng.echoHoldMs = holdMs;
+  eng.echoGapPct = constrain(gapPct, 0, 100);
+}
+
 void wake_engine_test_mode(bool on) {
   eng.tuning = on;
   eng.listening = true;
@@ -319,7 +352,8 @@ void wake_engine_print_stats() {
       d->highest = 0;
     }
   }
-  Serial.printf("[wake] %d models, PSRAM free %u\n", wake_engine_count(),
-                (unsigned)heap_caps_get_free_size(MALLOC_CAP_SPIRAM));
+  Serial.printf("[wake] %d models, PSRAM free %u, echo guard %lu ms then %d %% of the way to 1.0 (ECHOGUARD)\n",
+                wake_engine_count(), (unsigned)heap_caps_get_free_size(MALLOC_CAP_SPIRAM),
+                (unsigned long)eng.echoHoldMs.load(), eng.echoGapPct.load());
 }
 #endif

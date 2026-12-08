@@ -150,10 +150,11 @@ takes the core's whole `esp32s3-libs/3.3.13/esp_sr/srmodels.bin` (3.3 MB).
 What differs from the P4 boards: `io_expander.cpp` (the board's CH32V003: display and touch reset, backlight PWM,
 amplifier enable), `display_s3.cpp` (esp_lcd SPI at 40 MHz, on four data lines for the ST77916, own init tables, byte
 swap and the 180 degree turn in software), `touch_cst816.cpp` (polled), the audio port in `audio.cpp` (the same ES8311
-and ES7210 as the P4 boards, but in TDM mode with four slots so the ES7210 also delivers the amplifier's output;
-esp-sr's echo canceller takes that out of the first microphone while something plays, and the wake word then
-interrupts a reply; volume as a digital gain from -27 to 0 dB in 3 dB steps), `camera_s3.cpp` (esp32-camera, XGA JPEG,
-the driver only running for a capture, the sensor on the shared I2C bus), two LVGL strips of 20 lines in internal RAM,
+and ES7210 as the P4 boards, but in TDM mode with four slots so the ES7210 also delivers the DAC's output, which is
+what the amplifier is given; esp-sr's echo canceller takes that out of the first microphone while something plays,
+and the wake word then interrupts a reply, behind the echo guard in [Wake word](#wake-word); volume as a digital gain from -27 to 0 dB in 3 dB steps), `camera_s3.cpp` (esp32-camera, XGA JPEG,
+the driver only running for a capture and the sensor powered down through the expander otherwise, the sensor on the
+shared I2C bus), two LVGL strips of 20 lines in internal RAM,
 and fonts at 18/21/54 px (orb-mini) or 14/16/40 px (cube-mini). Everything on screen scales from the same 360-unit
 layout. The cube-mini's module sits upside down in its case, so its `DISPLAY_ROTATION` defaults to 180.
 
@@ -178,23 +179,40 @@ Later USB updates: `erase-region 0x18000 0x2000` (otadata, so the bootloader sta
 
 **OTA and the minis.** As on the P4 boards: hello names the board, the relay keeps one image per board and checks the
 image's chip id and its `OPENHOMEHUB-BOARD:<board>;` tag on upload, the device ignores an offer for another board,
-writes the image into the other slot, checks the owner's signature and restarts; a new image that never reaches the
-relay is rolled back. `BOARD=orb-mini ./ota_push.sh` uploads a mini image.
+writes the image into the other slot, checks the owner's signature and restarts. The new image is confirmed only once
+it has connected to the relay (`[ota] ... marked good`, `ota.cpp`): one that never does is rolled back at its next
+restart, because updates only come from the relay and an image that cannot reach it could never be replaced over the
+air. An update that boots while the relay is away therefore goes back to the previous image if the device restarts
+before the relay returns, and the relay offers it again. `BOARD=orb-mini ./ota_push.sh` uploads a mini image.
 
-**Check on the first boot of a mini** (nothing has run on hardware yet):
+**Check on the first boot of a mini** (nothing has run on hardware yet; the firmware compiles):
 
+0. Before the camera is plugged in, measure its contacts 23 and 24 ([MINIS.md](MINIS.md#the-camera)) and note the
+   board's version (V1 or V1.1, same section).
 1. The I2C scan lists 0x15 (touch), 0x18 (ES8311), 0x24 (the I/O expander) and 0x40 (ES7210); `[touch] CST816 chip
    ...` follows.
 2. `[lcd] ST77916 ID ... init table A` or `B` (orb-mini) or `[lcd] ST7789` (cube-mini) and a picture with the right
    colours, the right way up. If red and blue are swapped on the cube-mini, flip the BGR bit in `LCD_MADCTL` (board
    header); if the colours look like a negative, drop INVON (0x21) from the init table. Upside down: `DISPLAY_ROTATION`.
 3. Taps land under the finger. If not, set `TOUCH_SWAP_XY` / `TOUCH_MIRROR_X` / `TOUCH_MIRROR_Y` in the board header.
-4. `MIC` level, then `TONE` and `AUDIO?` right after it: the reference's level must be the high one while the tone
+4. No pop from the speaker at boot: the amplifier is switched on last, 50 ms after the DAC (`audio_init`).
+5. `MIC` level, then `TONE` and `AUDIO?` right after it: the reference's level must be the high one while the tone
    plays, and "chunks cancelled" must count up. If the microphone is the high one, the ES7210's slots come in another
    order: swap `TDM_SLOT_MIC` and `TDM_SLOT_REF` in `board_s3_cam.h`.
-5. `VOL 1`..`VOL 10` for the loudness range; `MINI_DAC_GAIN_DB` moves the whole range.
-6. `[wake] slot 0 (orb): loaded`; then say the wake word while a reply plays: `[wake] interrupt`.
-7. `[camera] sensor PID 0x5640`, and a picture the right way up (`CAMERA_ROTATE_180`).
+6. The echo reference must not clip (`ECHO_REF_GAIN_DB`, arithmetic in `audio.cpp`). `VOL 10`, `AUDIO?` (clears the
+   peak), `TONE`, `AUDIO?`: the "reference peak" must be below 4600 and should be below 2300. `TONE` reaches the DAC
+   at -17 dBFS after the speech EQ (8000 x 0.57 = 4590 of 32767), and the loudest reply puts 17 dB more on the
+   reference, so 4600 is the clipping point and 2300 leaves 6 dB. Expected: V1.1 at 0 dB 2100 to 4100; V1 at 0 dB
+   130 to 260, so set `ECHO_REF_GAIN_DB` 18 there (1000 to 2100). Above 4600 at 0 dB, lower `MINI_DAC_GAIN_DB` by
+   the excess (3 dB costs 3 dB of loudness). Then a long reply at `VOL 10` and `AUDIO?`: the peak stays below 32767.
+7. `[audio] mic task: N of 8192 stack bytes never used` appears once the canceller has run (and in `AUDIO?`): N
+   should be at least 1024; otherwise raise `kMicStackBytes` in `audio.cpp`.
+8. `VOL 1`..`VOL 10` for the loudness range; `MINI_DAC_GAIN_DB` moves the whole range.
+9. `[wake] slot 0 (orb): loaded`; then say the wake word while a reply plays: `[wake] interrupt`, `[relay] cancel N
+   sent=1`, the relay's `{"cancelled":N}`, and the new question is heard and answered (the old reply's end does not
+   cut it off). Then tune the echo guard ([Wake word](#wake-word)).
+10. `[camera] sensor PID 0x5640`, and a picture the right way up (`CAMERA_ROTATE_180`). Between pictures the sensor is
+    powered down: the camera head stays cool, and pressing RESET (or `esp_restart` after a crash) always boots.
 
 ## Wake word
 
@@ -211,6 +229,17 @@ Each model runs every 30 ms with its own tensor arena in PSRAM (about 26 KB for 
 limit (`relay/src/bots.ts` `BOARD_WAKE_LIMIT`: 6 on the P4 boards, 3 on the minis, the default included) keeps the
 inference time per 30 ms step well inside one core; `WAKE?` prints each model's score and time per inference, so check
 it on the board before raising the limit.
+
+**Echo guard (minis).** The minis listen while they speak, so what the echo canceller leaves of the device's own voice
+can sound like a wake word and cut a reply off. While the device hears itself, no model fires for the first 700 ms
+of a sound (the canceller is still adapting then), and after that a model needs its cutoff plus half of the way from
+the cutoff to 1.0 (0.97 becomes 0.985). Tune on the board: `WAKETEST ON`, ask for a long answer and stay quiet; the
+peaks marked "(while it speaks)" are the echo. Then say the wake word over a reply and note its peak. The raised
+cutoff must lie between the two: `ECHOGUARD <ms> <percent>` tries values until the next boot (`WAKE?` shows them),
+and `WAKE_ECHO_HOLD_MS` / `WAKE_ECHO_GAP_PCT` (`EXTRA_FLAGS`, `wake_tflm.cpp`) keep them. A larger percentage cuts
+replies off less often and makes interrupting harder. `WAKETEST OFF` ends the test. The wake word over a reply cancels the
+reply and opens a new turn at once; `cancel_gate.h` keeps the cancelled reply's late messages and speech from ending
+or drowning that turn, and `cancel_gate_host/build.sh` tests it on the Mac (every board uses it, for taps too).
 
 Fallback: `EXTRA_FLAGS=-DWAKE_ESPSR=1 BOARD=orb ./build.sh` builds esp-sr WakeNet "Hi ESP" instead (no bots; flash its
 `srmodels.bin` to the model partition). It stays only in case TFLite Micro will not run on a board.
@@ -342,7 +371,8 @@ Commands over the **USB** serial port, one per line:
 - turns and sound: `TALK` (as if the wake word was heard), `TAP`, `RING` (test alarm), `TONE`, `CHIME`, `VOL n`,
   `MIC` (two seconds of levels), `MICDUMP` (three seconds as hex), `AUDIO?`, `SPK ...` (`docs/sound.md`);
 - wake word: `WAKE?` (per slot: bot, score, cutoff, inference time), `CUTOFF slot x` (until the next boot),
-  `WAKETEST ON` / `WAKETEST OFF` (report peaks instead of firing);
+  `ECHOGUARD ms percent` (the minis' echo guard, until the next boot), `WAKETEST ON` / `WAKETEST OFF` (report peaks
+  instead of firing);
 - Wi-Fi and clock: `WIFI?`, `WIFI-FORGET`, `PORTAL-TEST`, `C6?`, `C6-UPDATE`, `TZ <POSIX TZ>`, `TZ default`, `TZ?`;
 - screens: `TIMER secs`, `FACE n` (0 face, 1 analog clock, 2 timer, 3 talk minutes, 4 digital clock, 5 alarm),
   `TALKLEFT min`, `SHOT` (the canvas as `SHOT <w> <h>` and raw RGB565; `tools/screen_grab.py PORT OUTDIR` saves

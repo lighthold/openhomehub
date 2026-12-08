@@ -2,8 +2,8 @@
 
 Two small OpenHomeHub devices on one ready-made board, the **Waveshare ESP32-S3-CAM**. The display, the camera and
 the speaker plug into it; nothing is wired by hand except two solder joints on the speaker. The board carries the
-same audio chips as the big devices (ES8311, ES7210, NS4150B) with two microphones and an echo reference, so the wake
-word can be heard while the device speaks. Only the display differs:
+same audio chips as the big devices (ES8311, ES7210, NS4150B) with two microphones and an echo reference (the DAC's
+output on the ES7210's third input), so the wake word can be heard while the device speaks. Only the display differs:
 
 | | orb-mini | cube-mini |
 |---|---|---|
@@ -50,13 +50,34 @@ The battery socket, the card slot, the two 4-pin sockets and the display modules
 ### The camera
 
 Contacts 1 to 22 of Seeed's camera and of the board's socket carry the same signals in the same order (the usual
-24-pin DVP order: [S-OV] page 3 against the board's schematic [W-CAM-sch]). Contacts 23 and 24 are the autofocus
-supply, and the two disagree on them: the board puts 3.3 V on contact 23 through a 0 Ω resistor (R2) and leaves 24
-open; Seeed's sheet calls 23 "AF-GND" and 24 "AFVDD 2.8V". The same sheet lists no focus motor and no driver for
-this module, so both contacts should end nowhere. **Before the first power-up, measure with a multimeter between
-contact 23 and contact 2 or 15 (ground) on the camera's flex: there must be no connection.** If there is one, do not
-plug it in as it is: the board would short its 3.3 V rail. Cover contact 23 with a sliver of polyimide tape or remove
-R2 beside the socket.
+24-pin DVP order: [S-OV] page 3 against the board's schematics [W-CAM-sch]). Contacts 23 and 24 are the autofocus
+supply, and the two disagree on them:
+
+| Contact | Seeed's module [S-OV] | The board, V1 schematic | The board, V1.1 schematic |
+|---|---|---|---|
+| 23 | AF-GND | "(AF_VDD)Y1": 3.3 V through R2, 0 Ω | the same |
+| 24 | AFVDD 2.8 V | "(AF_GND)Y0": ground through R1, 0 Ω | R1 not fitted: open |
+
+Waveshare sells both under the same name. On the bare board (no camera plugged in) a continuity test from the
+socket's contact 24 to ground tells them apart: a beep is V1. Seeed's sheet lists no focus motor and no driver for this
+module, so both contacts should end nowhere on it, but it does not say so. If the module ties contact 23 to its
+ground, R2 shorts the board's 3.3 V rail; if it ties contact 24 to one of its supplies, R1 (V1 boards) shorts the
+board's 2.8 V rail. **Before the first power-up, measure with a multimeter on the camera's flex:**
+
+- contact 23 against contacts 2 and 15 (AGND, GND), 4 (AVDD), 10 (DVDD), 11 (DOVDD) and 24: no connection (to a
+  supply contact, R2 would put 3.3 V on the sensor's 2.8 V and 1.5 V supplies);
+- contact 24 against contacts 4 (AVDD), 10 (DVDD) and 11 (DOVDD): no connection.
+
+If the first shows a connection, remove R2; if the second does and the board is a V1, remove R1 (on V1.1 it is not
+fitted, so nothing needs doing). Both are 0 Ω parts next to the camera socket: find the right one by continuity
+from one of its ends to the socket's contact 23 (R2) or 24 (R1). With neither resistor contacts 23 and 24 end
+nowhere, which is all an OV5640 without focus motor needs. Do not plug the camera in until the measurements are clean.
+
+The supplies have different names on the two sides but match: Seeed calls contact 11 "DOVDD 1.8V", and the board
+gives it 2.8 V (its 2V8 regulator, which also feeds AVDD on contact 4, on V1.1 through 5.1 Ω); the OV5640's I/O supply may be
+1.8 V or 2.8 V (Seeed's sheet: "I/O: 1.8V / 2.8V"), so 2.8 V is inside its range and the data lines then swing to
+2.8 V, which the ESP32-S3 reads as high. Contact 10 (DVDD) gets 1.5 V from the board's own regulator; Seeed marks it
+as made inside the module. Both are 1.5 V.
 
 ## Pin map
 
@@ -67,7 +88,7 @@ numbers.
 |---|---|---|
 | I2C SCL / SDA | 7 / 8 | one bus: touch 0x15, ES8311 0x18, I/O expander 0x24, ES7210 0x40, the camera's SCCB |
 | I2S MCLK / BCLK / WS | 10 / 11 / 12 | 48 kHz, four 16-bit slots (TDM) |
-| I2S DIN (from the ES7210) | 13 | slot 0 MIC1, slot 1 MIC3 (the amplifier's output), slot 2 MIC2, slot 3 MIC4 (not connected) |
+| I2S DIN (from the ES7210) | 13 | slot 0 MIC1, slot 1 MIC3 (the DAC's output, see below), slot 2 MIC2, slot 3 MIC4 (not connected) |
 | I2S DOUT (to the ES8311) | 14 | |
 | Display SCK / CS | 5 / 6 | port pins 4 and 9 |
 | Display D0 (MOSI) / D1 / D2 (DC) / D3 | 1 / 2 / 3 / 4 | port pins 5, 6, 7 and 11. The 1.85" uses all four as data lines; the 1.54" uses D0 as MOSI and D2 as DC |
@@ -78,8 +99,16 @@ numbers.
 | USB D− / D+ | 19 / 20 | the chip's own USB (serial and JTAG) |
 
 The board's CH32V003 I/O expander (I2C 0x24) drives what has no GPIO: EXIO0 touch reset, EXIO1 display reset, EXIO3
-camera power-down (low: on), EXIO4 amplifier enable, and its PWM output the backlight, inverted (0 is full
-brightness). `io_expander.cpp` is this project's own driver for it; the register use is Waveshare's [W-IO].
+camera power-down (high: off; the firmware keeps the camera off except while it takes a picture, because a powered
+sensor drives GPIO45 and GPIO46, two of the S3's strapping pins), EXIO4 amplifier enable, and its PWM output the
+backlight, inverted (0 is full brightness). `io_expander.cpp` is this project's own driver for it; the register use
+is Waveshare's [W-IO].
+
+The echo reference on the ES7210's MIC3 is the ES8311's output (its OUTP and OUTN, which also feed the NS4150B), not
+the amplifier's output. On V1 boards it passes a divider of about -24 dB (R50 to R57), on V1.1 boards 0 Ω links.
+`ECHO_REF_GAIN_DB` in `board_s3_cam.h` sets MIC3's gain: 0 dB by default (needed on V1.1, safe on V1), 18 dB for a V1
+board; `audio.cpp` has the arithmetic and [README_BUILD.md](README_BUILD.md#the-minis-orb-mini-and-cube-mini-waveshare-esp32-s3-cam)
+the check.
 
 ## Outline dimensions for the cases
 
@@ -93,13 +122,16 @@ brightness). `io_expander.cpp` is this project's own driver for it; the register
 
 ## Confirm on the real parts
 
-- The camera's contacts 23 and 24 ([above](#the-camera)), then the picture's orientation (`CAMERA_ROTATE_180`).
+- The camera's contacts 23 and 24 against the supplies and ground ([above](#the-camera)), before it is plugged in;
+  then the picture's orientation (`CAMERA_ROTATE_180`).
+- The board's version (V1 or V1.1, [above](#the-camera)) and with it `ECHO_REF_GAIN_DB`.
 - Which side the contacts of the two display connectors and of the board's port face: the flat cable has its
   contacts on the same side at both ends, and the cases' cable paths assume no particular side; a fold more or less
   turns it over.
 - The order of the ES7210's TDM slots (`TDM_SLOT_MIC`, `TDM_SLOT_REF` in `board_s3_cam.h`): `AUDIO?` on the serial
   port prints the level of the microphone and of the reference; while something plays, the reference must be the loud
-  one.
+  one. On a V1 board at `ECHO_REF_GAIN_DB` 0 it is quiet in absolute terms; compare the two while a reply plays and
+  the room is silent.
 - The display: `[lcd] ST77916 ID ...` names the init table taken; colours, orientation and touch as in
   [README_BUILD.md](README_BUILD.md#the-minis-orb-mini-and-cube-mini-waveshare-esp32-s3-cam).
 
@@ -107,7 +139,11 @@ brightness). `io_expander.cpp` is this project's own driver for it; the register
 
 - [W-CAM] Waveshare ESP32-S3-CAM documentation, 3D model and package content: https://docs.waveshare.com/ESP32-S3-CAM-OVxxxx,
   https://www.waveshare.com/esp32-s3-cam-ov5640.htm
-- [W-CAM-sch] Its schematic, V1.1 (linked from the documentation's Resources page)
+- [W-CAM-sch] Its two schematics, linked from the documentation's Resources page
+  (https://docs.waveshare.com/ESP32-S3-CAM-OVxxxx/Resources-And-Documents): "V1"
+  https://files.waveshare.com/wiki/ESP32-S3-CAM-OVxxxx/ESP32-S3-CAM-XXXX-schematic.pdf and "V1.1"
+  https://files.waveshare.com/wiki/ESP32-S3-CAM-OVxxxx/ESP32-S3-CAM-OVxxxx_Rev1.1.pdf (read on 2026-12-08); the
+  ES8311 and ES7210 data sheets linked from the same page give the full-scale levels
 - [W-IO] Waveshare's I/O expander code: the component waveshare/custom_io_expander_ch32v003 2.0.0
   (https://components.espressif.com/components/waveshare/custom_io_expander_ch32v003) and `io_extension.cpp` in
   https://github.com/waveshareteam/ESP32-S3-CAM-OVxxxx

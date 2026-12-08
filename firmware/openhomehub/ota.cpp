@@ -15,8 +15,12 @@
 // for another board. ota_offer() prints it, which keeps it in the image.
 extern "C" const char OPENHOMEHUB_BOARD_TAG[] = "OPENHOMEHUB-BOARD:" BOARD_NAME ";";
 
-// The bootloader keeps an updated image on probation until ota_mark_good_if_due() accepts it; a crash before that
-// rolls back to the previous slot.
+// The bootloader keeps an updated image on probation until ota_mark_good_if_due() accepts it, and a restart before
+// that (a crash, a watchdog, a power cut) rolls back to the previous slot. An image is accepted only once it has
+// reached the relay: updates come only from the relay, so an image that cannot reach it (a broken Wi-Fi or TLS path)
+// could never be replaced over the air if a timer accepted it. The price: an update that boots while the relay is
+// away stays on probation, and if the device restarts before the relay is back it returns to the previous image,
+// which the relay then offers the update to again.
 extern "C" bool verifyRollbackLater() { return true; }
 
 namespace {
@@ -162,7 +166,7 @@ bool ota_pending() { return haveOffer; }
 
 void ota_mark_good_if_due(bool relayConnected) {
   static bool settled = false;
-  if (settled || !(relayConnected || millis() > 120000)) return;
+  if (settled || !relayConnected) return;
   settled = true;
   const esp_partition_t* running = esp_ota_get_running_partition();
   esp_ota_img_states_t state;

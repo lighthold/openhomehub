@@ -249,6 +249,10 @@ void wake_store_debug(const String& c) {
   else if (c.startsWith("CUTOFF ")) {                // CUTOFF <slot> <0..1>, until the next boot
     int sp = c.indexOf(' ', 7);
     if (sp > 0) wake_engine_set_cutoff(c.substring(7, sp).toInt(), (uint8_t)constrain(lroundf(c.substring(sp + 1).toFloat() * 255), 0, 255));
+  } else if (c.startsWith("ECHOGUARD ")) {           // ECHOGUARD <hold ms> <percent>, until the next boot
+    int sp = c.indexOf(' ', 10);
+    if (sp > 0) wake_engine_set_echo_guard((uint32_t)max(0L, c.substring(10, sp).toInt()), (int)c.substring(sp + 1).toInt());
+    wake_engine_print_stats();
   }
 }
 #endif

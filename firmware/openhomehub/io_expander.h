@@ -5,7 +5,9 @@
 #include <stdint.h>
 #include <stdbool.h>
 
-bool expander_init();                          // finds the chip and makes the pins the firmware drives outputs, all low
+bool expander_init();                          // finds the chip; the driven pins become outputs: resets held, amplifier
+                                               // off, camera powered down
+bool expander_reassert();                      // writes direction, outputs and PWM again from the firmware's copy
 bool expander_write(uint8_t pin, bool high);   // one of EXIO0..EXIO7
-bool expander_pwm(uint8_t duty);               // 0..255 on the PWM output
+bool expander_pwm(uint8_t value);              // 0..255 on the PWM output
 bool expander_found();

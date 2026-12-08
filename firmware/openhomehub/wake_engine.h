@@ -11,5 +11,8 @@ int  wake_engine_count();
 void wake_engine_feed(const int16_t* mono, size_t n);
 void wake_engine_set_enabled(bool on);
 void wake_engine_test_mode(bool on);
+// The device hears its own sound (audio.cpp, minis): stricter detection while on (the echo guard in wake_tflm.cpp).
+void wake_engine_set_echo(bool on);
+void wake_engine_set_echo_guard(uint32_t holdMs, int gapPct);   // ECHOGUARD, until the next boot
 void wake_engine_set_cutoff(int slot, uint8_t cutoff);
 void wake_engine_print_stats();

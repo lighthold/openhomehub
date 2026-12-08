@@ -7,8 +7,9 @@
 // digital gain inside that chain while the DAC keeps a fixed level per profile (docs/sound.md). The ES7210's third
 // input (the speaker loopback) only comes out in TDM mode and is not used there.
 // Minis (Waveshare ESP32-S3-CAM, AUDIO_ECHO_REF): the port runs in TDM mode with four 16-bit slots, so the ES7210 also
-// delivers its third input, the amplifier's output. Espressif's echo canceller (esp-sr's esp_aec, in the core's
-// libraries) takes that reference out of the first microphone while something plays, so the wake word can be heard
+// delivers its third input, the DAC's output (the ES8311's OUTP/OUTN, which also feed the amplifier). Espressif's echo
+// canceller (esp-sr's esp_aec, in the core's libraries) takes that reference out of the first microphone while
+// something plays, so the wake word can be heard
 // over the device's own voice; the whole esp-sr front end (beamforming, noise suppression, its own wake net) is not
 // used: the bots' wake-word engine wants one clean channel, and the canceller alone costs far less of the S3.
 // Speech gets a small fixed EQ for the 25 ml sealed box and a soft clipper; the volume is a gain after the clipper
@@ -28,7 +29,11 @@
 #include <math.h>
 #include <new>
 #include "src/airplay/airplay.h"
+#if !WAKE_ESPSR
+#include "wake_engine.h"
+#endif
 #if AUDIO_ECHO_REF
+#include <Wire.h>
 #include "io_expander.h"
 extern "C" {
 #include "esp_aec.h"
@@ -92,8 +97,35 @@ static bool start_dac() {
          es8311_microphone_config(dac, false) == ESP_OK;
 }
 
-// The ADC at I2C address 0x40, plain I2S or (AUDIO_ECHO_REF) TDM with all four inputs, 2.87 V mic bias. The 30 dB analogue gain is what the board maker's
-// own firmware sets for these capsules; the digital volume stays at 0 dB (its valid range is -95..+32).
+// The ADC at I2C address 0x40, plain I2S or (AUDIO_ECHO_REF) TDM with all four inputs, 2.87 V mic bias. The 30 dB
+// analogue gain is what the board maker's own firmware sets for these capsules; the digital volume stays at 0 dB (its
+// valid range is -95..+32).
+#if AUDIO_ECHO_REF
+// The echo reference on MIC3 gets its own gain (register 0x45, written after the driver set all four to 30 dB). It is
+// the DAC's output, and at 30 dB it would clip. The board comes in two versions [Waveshare's V1 and V1.1 schematics]:
+//   ES8311 full scale: 0.9 x AVDD/3.3 Vrms = 0.9 Vrms at AVDD 3.3 V; the data sheet does not say whether per pin or
+//     between OUTP and OUTN, so assume the worse, 1.8 Vrms differential = 2.55 V peak (volume 10, MINI_DAC_GAIN_DB 0).
+//   ES7210 full scale: 2 x AVDD/3.3 Vrms differential = 2 Vrms = 2.83 V peak at 0 dB, divided by the gain.
+//   V1: OUTP/OUTN reach MIC3 through 2.2k + 10k + 20k per leg and 4.3k across (R50-R57; R54 not fitted):
+//     4.3 / (2 x 32.2 + 4.3) = 0.0626 = -24.1 dB, so 0.160 V peak. At 30 dB full scale is 0.089 V: 5 dB over.
+//     At 18 dB full scale is 0.355 V: 6.9 dB to spare (12.9 dB if 0.9 Vrms is differential; with R54's 3.3k fitted,
+//     -31.0 dB, 7 dB more). The ES7210's input impedance (6 kOhm from 15 dB) only lowers the level further.
+//   V1.1: OUTP/OUTN reach MIC3 through 0 Ohm (R52, R57). Only 0 dB fits: 2.55 V against 2.83 V, 0.9 dB to spare
+//     (6.9 dB if 0.9 Vrms is differential). On a V1 board 0 dB leaves the reference about 25 dB below full scale,
+//     which the canceller still uses.
+// The firmware cannot tell the versions apart, so 0 dB is the default; ECHO_REF_GAIN_DB 18 suits a V1 board.
+// README_BUILD.md's first-boot checks measure the peak (AUDIO? after TONE and a reply at VOL 10).
+#ifndef ECHO_REF_GAIN_DB
+#define ECHO_REF_GAIN_DB 0
+#endif
+static_assert(ECHO_REF_GAIN_DB >= 0 && ECHO_REF_GAIN_DB <= 30 && ECHO_REF_GAIN_DB % 3 == 0, "ES7210 gain steps: 0..30 dB in 3 dB");
+static bool set_echo_ref_gain() {
+  Wire.beginTransmission(0x40);
+  Wire.write(0x45);                                  // MIC3 gain
+  Wire.write((uint8_t)(0x10 | (ECHO_REF_GAIN_DB / 3)));   // as es7210.c writes it: gain code | 0x10
+  return Wire.endTransmission() == 0;
+}
+#endif
 static bool start_adc() {
   es7210_i2c_config_t bus = {};
   bus.i2c_addr = 0x40;
@@ -106,7 +138,11 @@ static bool start_adc() {
   cfg.mic_bias = ES7210_MIC_BIAS_2V87;
   cfg.mic_gain = ES7210_MIC_GAIN_30DB;
   cfg.flags.tdm_enable = kSlots == 4;
-  return es7210_config_codec(adc, &cfg) == ESP_OK && es7210_config_volume(adc, 0) == ESP_OK;
+  bool ok = es7210_config_codec(adc, &cfg) == ESP_OK && es7210_config_volume(adc, 0) == ESP_OK;
+#if AUDIO_ECHO_REF
+  ok = ok && set_echo_ref_gain();
+#endif
+  return ok;
 }
 
 // ==== state shared by the tasks =======================================================================================
@@ -709,12 +745,19 @@ static void mic_task(void*) {
   }
 }
 #else
-// The minis: 20 ms of four TDM slots at CODEC_RATE in. The first microphone and the reference (what the amplifier
-// plays) are brought to MIC_RATE together, collected into the echo canceller's chunks and, while something plays or
+// The minis: 20 ms of four TDM slots at CODEC_RATE in. The first microphone and the reference (the DAC's output, what
+// the amplifier is given) are brought to MIC_RATE together, collected into the echo canceller's chunks and, while something plays or
 // has just played, cancelled; the result goes to the wake engine and, during a turn, to the relay.
 static aec_handle_t* aec = nullptr;
 static volatile uint32_t aecChunks = 0;            // chunks the canceller has processed, for AUDIO?
 static volatile uint16_t micLevel = 0, refLevel = 0;   // mean |x| of the last chunk, for AUDIO?
+static volatile uint16_t refPeak = 0;              // highest |x| of the reference since the last AUDIO? (clipping check)
+static volatile uint32_t micStackFree = 0;         // bytes of mic_task's stack never used, once measured
+// mic_task's stack: the decimator, the chunk loop and the wake feed need little (their buffers are static), but
+// aec_process() runs Espressif's canceller on this stack and its use is not documented; esp-sr's own examples give
+// the task that feeds its front end 8 KB. 8 KB in internal RAM, and the unused part is logged once the canceller has
+// run (and shown by AUDIO?), so the first hardware run shows the margin.
+static constexpr uint32_t kMicStackBytes = 8192;
 static bool echo_expected() {
   static uint32_t lastPlayed = 0;
   bool playing = playBusy || queuedBytes.load() > 0;
@@ -730,9 +773,11 @@ static void mic_task(void*) {
   static int16_t pair[MIC_RATE / 50 * 2];
   static int16_t feed[MIC_RATE / 50 * 2];
   int chunk = aec ? aec_get_chunksize(aec) : MIC_RATE / 50;
-  int16_t* micIn = (int16_t*)heap_caps_malloc(chunk * sizeof(int16_t), MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
-  int16_t* refIn = (int16_t*)heap_caps_malloc(chunk * sizeof(int16_t), MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
-  int16_t* clean = (int16_t*)heap_caps_aligned_alloc(16, chunk * sizeof(int16_t), MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
+  // esp_aec.h asks for input, reference and output from heap_caps_aligned_alloc() with 16-byte alignment.
+  const uint32_t caps = MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT;
+  int16_t* micIn = (int16_t*)heap_caps_aligned_alloc(16, chunk * sizeof(int16_t), caps);
+  int16_t* refIn = (int16_t*)heap_caps_aligned_alloc(16, chunk * sizeof(int16_t), caps);
+  int16_t* clean = (int16_t*)heap_caps_aligned_alloc(16, chunk * sizeof(int16_t), caps);
   if (!micIn || !refIn || !clean) {
     Serial.println("[audio] no memory for the microphone buffers");
     vTaskDelete(nullptr);
@@ -741,10 +786,13 @@ static void mic_task(void*) {
   for (;;) {
     size_t frames = i2s.readBytes((char*)raw, sizeof raw) / (kSlots * sizeof(int16_t));
     if (!frames) continue;
+    int peak = refPeak;                              // on the ADC's own samples, before the decimator's filter
     for (size_t f = 0; f < frames; f++) {
       two[2 * f] = raw[kSlots * f + TDM_SLOT_MIC];
       two[2 * f + 1] = raw[kSlots * f + TDM_SLOT_REF];
+      peak = max(peak, abs((int)two[2 * f + 1]));
     }
+    refPeak = (uint16_t)min(peak, 65535);
     size_t n = decimator.run(two, frames, pair, MIC_RATE / 50);
     if (!n) {
       vTaskDelay(1);
@@ -759,9 +807,17 @@ static void mic_task(void*) {
       for (int k = 0; k < chunk; k++) { m += abs(micIn[k]); r += abs(refIn[k]); }
       micLevel = (uint16_t)min<int64_t>(65535, m / chunk);
       refLevel = (uint16_t)min<int64_t>(65535, r / chunk);
-      if (aec && echo_expected()) {
+      bool echo = echo_expected();
+#if !WAKE_ESPSR
+      wake_engine_set_echo(echo);                    // the wake engine is stricter while the device hears itself
+#endif
+      if (aec && echo) {
         aec_process(aec, micIn, refIn, clean);
-        aecChunks++;
+        if (++aecChunks == 100) {                    // the canceller has run: its stack use is in the high-water mark
+          micStackFree = uxTaskGetStackHighWaterMark(nullptr) * sizeof(StackType_t);
+          Serial.printf("[audio] mic task: %lu of %lu stack bytes never used\n", (unsigned long)micStackFree,
+                        (unsigned long)kMicStackBytes);
+        }
       } else {
         memcpy(clean, micIn, chunk * sizeof(int16_t));
       }
@@ -865,10 +921,9 @@ void audio_init() {
   // esp-sr's own front end.
   aec = aec_create(MIC_RATE, 4, 1, AEC_MODE_SR_LOW_COST);
   if (!aec) Serial.println("[audio] echo canceller not created: the wake word will not be heard while it speaks");
-  expander_write(EXIO_PA_EN, true);
 #else
   pinMode(PIN_PA_EN, OUTPUT);
-  digitalWrite(PIN_PA_EN, HIGH);
+  digitalWrite(PIN_PA_EN, LOW);                      // off until the DAC is running (below)
 #endif
   i2s.setPins(PIN_I2S_BCK, PIN_I2S_LRCK, PIN_I2S_DOUT, PIN_I2S_DIN, PIN_I2S_MCLK);
   bool port = kSlots == 4
@@ -877,10 +932,22 @@ void audio_init() {
   if (!port) Serial.println("[audio] I2S did not start");
   if (!start_adc()) Serial.println("[audio] ES7210 microphone ADC did not start");
   if (!start_dac()) Serial.println("[audio] ES8311 speaker DAC did not start");
+  // The amplifier comes on last: with the clocks running and the DAC set up and settled, so the DAC's start-up (its
+  // reference and output stage charging) is not played as a pop.
+  delay(50);
+#if AUDIO_ECHO_REF
+  expander_write(EXIO_PA_EN, true);
+#else
+  digitalWrite(PIN_PA_EN, HIGH);
+#endif
   speechRing = xRingbufferCreateWithCaps(kSpeechRingBytes, RINGBUF_TYPE_BYTEBUF, MALLOC_CAP_SPIRAM);
   micRing = xRingbufferCreateWithCaps(64 * 1024, RINGBUF_TYPE_BYTEBUF, MALLOC_CAP_SPIRAM);   // ~2 s
   xTaskCreatePinnedToCore(play_task, "play", 6144, nullptr, 5, nullptr, 0);
-  xTaskCreatePinnedToCore(mic_task, "mic", 6144, nullptr, 4, nullptr, 1);
+#if AUDIO_ECHO_REF
+  xTaskCreatePinnedToCore(mic_task, "mic", kMicStackBytes, nullptr, 4, nullptr, 1);
+#else
+  xTaskCreatePinnedToCore(mic_task, "mic", 6144, nullptr, 4, nullptr, 1);   // decimator and wake feed only
+#endif
 }
 
 // ==== streams =========================================================================================================
@@ -1149,7 +1216,7 @@ void audio_debug_command(const String& c) {
   else if (c.startsWith("VOL ")) audio_set_volume_level(c.substring(4).toInt() - 1, true);
   else if (c == "CHIME") audio_chime(0);
 #if !WAKE_ESPSR
-  else if (c.startsWith("CUTOFF ") || c == "WAKE?" || c == "WAKETEST OFF") wake_store_debug(c);
+  else if (c.startsWith("CUTOFF ") || c.startsWith("ECHOGUARD ") || c == "WAKE?" || c == "WAKETEST OFF") wake_store_debug(c);
   else if (c == "WAKETEST ON") {
     wake_store_debug(c);
     wakePaused = false;
@@ -1165,8 +1232,11 @@ void audio_debug_command(const String& c) {
     Serial.printf(", amplifier enable %d, speaker profile %s", digitalRead(PIN_PA_EN), spkProfile);
 #endif
 #if AUDIO_ECHO_REF
-    Serial.printf(", echo canceller %s, %lu chunks cancelled, last chunk mean |x| microphone %u, reference %u",
-                  aec ? "on" : "missing", (unsigned long)aecChunks, (unsigned)micLevel, (unsigned)refLevel);
+    Serial.printf(", echo canceller %s, %lu chunks cancelled, last chunk mean |x| microphone %u, reference %u, "
+                  "reference peak %u since the last AUDIO? (MIC3 gain %d dB), mic task stack unused %lu bytes",
+                  aec ? "on" : "missing", (unsigned long)aecChunks, (unsigned)micLevel, (unsigned)refLevel,
+                  (unsigned)refPeak, ECHO_REF_GAIN_DB, (unsigned long)micStackFree);
+    refPeak = 0;
 #endif
     Serial.println();
   }
