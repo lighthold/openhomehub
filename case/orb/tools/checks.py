@@ -19,8 +19,8 @@ def c(cmd, **p):
     cmds.append({"command": cmd, "params": p})
 
 
-CASE = ["Bezel", "Orb", "Box", "BoxLid"]
-STAND_INS = ["Glass", "PCB", "Plug", "Adapter", "Head", "FOV", "Driver", "Ribbon", "SpkPlug"]
+CASE = ["Bezel", "Orb", "Box", "BoxLid", "Clamp"]
+STAND_INS = ["Glass", "PCB", "Plug", "Adapter", "Head", "FOV", "Driver", "Ribbon", "SpkPlug", "LugNutR", "LugNutL"]
 c("inspect.interference", bodies=CASE + STAND_INS)
 
 # the box slides in through the open front, back first: copies 10, 25 and 45 mm further forward along the screen's axis
@@ -38,7 +38,7 @@ if len(sys.argv) > 2:
          [0, -co, si, round(17.05 * si - 6 * co, 4)]]
     # leave only the case and the stand-ins, so every other body after the insert is one of the board's
     c("solid.remove", name="OnlyAssembly", bodies=["BoxFront", "BackHalf", "BossClear", "FitTest", "BezelPrint",
-      "DomePrint", "BoxPrint", "LidPrint", "FitTestPrint", "HBz", "HDm", "HBx", "HLd", "HDr", "Glass", "PCB", "FOV"]
+      "DomePrint", "BoxPrint", "LidPrint", "FitTestPrint", "ClampPrint", "HBz", "HDm", "HBx", "HLd", "HDr", "Glass", "PCB", "FOV"]
       + [f"{b}At{d}" for d in (10, 25, 45) for b in ("Box", "Lid")])
     c("file.insert_step", path=sys.argv[2], flatten=True, matrix=m)
     # the glass lies on the lip, face to face, which the exact intersection cannot decide: check a copy of the
@@ -48,6 +48,7 @@ if len(sys.argv) > 2:
     c("solid.remove", name="DisplayOn", bodies=["3_4INCH-DSI-LCD-C_CASE"])
     c("inspect.clearance", pairs=[["Bezel", "DisplayOff"]], clearance=0.5)
     # every board body against the case and the stand-ins
-    c("inspect.interference", against=CASE + ["Plug", "Adapter", "Head", "Driver", "Ribbon", "SpkPlug"])
+    c("inspect.interference", against=CASE + ["Plug", "Adapter", "Head", "Driver", "Ribbon", "SpkPlug", "LugNutR",
+                                          "LugNutL"])
 
 json.dump({"commands": cmds}, open(sys.argv[1], "w"), indent=0)
