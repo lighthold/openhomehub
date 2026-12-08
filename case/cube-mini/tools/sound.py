@@ -8,7 +8,7 @@
 #
 # Closed box (sealed, second-order high-pass): alpha = Vas / Vb, fc = fs * sqrt(1 + alpha), Qtc = Qts * sqrt(1 + alpha).
 # Response relative to the driver's passband: |H| = (f/fc)^2 / sqrt((1 - (f/fc)^2)^2 + ((f/fc)/Qtc)^2).
-# Leaks, the 5 mm chamber under the baffle and the slots in the sides and the back are not modelled; they shape the top end
+# Leaks, the 4 mm chamber under the baffle and the holes in the sides and the back are not modelled; they shape the top end
 # (above about 5 kHz) more than the bass.
 #
 # Usage: python3 sound.py [checks.json]   (the box's net air volume comes from checks.py's SolidCraft measurement)
