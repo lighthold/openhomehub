@@ -226,7 +226,8 @@ item("Ribbon into the board's camera port", 10, "connector", "finger",
 item("The camera port's latch", 10, "connector", "latch",
      finger("TaPortL", W((-4.0, -10.5, -34.0)), DOWN, r=2.5), BEZELSIDE, own=["PCB"])
 # without the kit: the 90-degree USB-C plug into the "USB" port (12.4 mm right, bottom edge) and the speaker lead's
-# plug into the SPK header (left edge, 10.7 to 18.6 mm above the glass's centre), from below and from the left
+# plug into the SPK header (left edge, 16.7 to 24.6 mm above the glass's centre, which is at device z = -6), from
+# below and from the left
 item("Without the kit: USB-C plug into the board", 10, "connector", "finger",
      finger("TaUsbB", W((12.4, -6.0, -46.65)), DOWN), BEZELSIDE, own=["PCB"])
 item("Without the kit: speaker plug into the SPK header", 10, "connector", "finger",
