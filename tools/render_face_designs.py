@@ -9,7 +9,7 @@ firmware draws. Geometry is in the 360 px design space of ui.cpp (centre 180,180
 UI_SCALE does.
 
 Outputs (in --out, default docs/design/faces):
-  crescent/<state>_<screen>.png   9 states x 4 screens (orb 800 round, cube 720 square, orb-mini and cube-mini 240)
+  crescent/<state>_<screen>.png   9 states x 4 screens (orb 800 round, cube 720 square, orb-mini 360 round, cube-mini 240 square)
   crescent_overview.png           all states on the four screens
   crescent.gif                    idle (blink) -> listening -> thinking -> speaking -> idle
 
@@ -21,8 +21,8 @@ from PIL import Image, ImageDraw, ImageFont
 FONT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fonts", "openmono", "OpenMono-SemiCondensedMedium.ttf")
 FONT_BOLD = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fonts", "openmono", "OpenMono-SemiCondensedBold.ttf")
 
-# Screens: name, size, round, the board's UI font sizes in panel px (tools/make_ui_fonts.sh: large set / mini set).
-SCREENS = [("orb", 800, True, 40, 46), ("cube", 720, False, 40, 46), ("orb-mini", 240, True, 14, 16), ("cube-mini", 240, False, 14, 16)]
+# Screens: name, size, round, the board's UI font sizes in panel px (tools/make_ui_fonts.sh: large, mid and mini set).
+SCREENS = [("orb", 800, True, 40, 46), ("cube", 720, False, 40, 46), ("orb-mini", 360, True, 18, 21), ("cube-mini", 240, False, 14, 16)]
 STATES = ["idle", "blink", "listening", "thinking", "speaking", "setup", "approval", "notification", "recording"]
 NAME = "ORB"                       # ASSISTANT_NAME default, shown while speaking
 RED = (255, 59, 48)
@@ -304,7 +304,7 @@ def overview(D, tiles, out):
             im = tiles[(st, sname)]
             if im.width != T: im = im.resize((T, T), Image.LANCZOS)
             sheet.alpha_composite(im, (lab + c * (T + pad), y))
-    d.text((pad, H - 32), "orb and cube scaled down to 240 px; orb-mini and cube-mini at their real 240 px size",
+    d.text((pad, H - 32), "orb, cube and orb-mini scaled down to 240 px; cube-mini at its real 240 px size",
            font=ImageFont.truetype(FONT, 16), fill=(140, 140, 140))
     save_png(sheet, out)
 

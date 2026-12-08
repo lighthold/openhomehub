@@ -1147,7 +1147,7 @@ actually leaves the DAC:
 - Use a fixed I2S DMA buffer size and record `esp_timer_get_time()` (or the cycle counter) in the
   I2S "sent" callback/event for each DMA buffer. That gives, for each buffer, the local time its first
   sample started playing.
-- Add the codec/amplifier latency (ES8311 DAC path on P4; MAX98357A on minis — both are sub-ms,
+- Add the codec/amplifier latency (the ES8311 DAC path on every board, sub-ms;
   measure once with a scope or a microphone, phase 5) as a per-board constant.
 - Result: for the next buffer to be filled, we know the local time T at which its first sample will be
   heard.

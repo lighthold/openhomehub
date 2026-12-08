@@ -13,14 +13,13 @@ The firmware draws it in `firmware/openhomehub/ui.cpp` (`Face::render()` draws a
 [`tools/render_face_designs.py`](../../../tools/render_face_designs.py)
 (`uv run --with pillow python3 tools/render_face_designs.py`), which draws the same model in the 360 px design space
 of `ui.cpp` (centre 180,180, scaled by `UI_SCALE`) with the boards' real UI fonts (OpenMono SemiCondensed Medium,
-40/46 px on the P4 boards and 14/16 px on the minis, as `tools/make_ui_fonts.sh` builds them). The face follows the
+40/46 px on the P4 boards, 18/21 px on the Orb Mini and 14/16 px on the Cube Mini, as `tools/make_ui_fonts.sh` builds them). The face follows the
 same continuous parameters the firmware eases every 30 ms: eye openness, gaze, the listen/think/speak blend, speech
 level, mic level and time. The animated preview comes from that model, eased at the firmware's rate.
 
-Screens: Orb 800×800 round, Cube 720×720 square, Orb Mini 240×240 round (GC9A01), Cube Mini 240×240 square (ST7789).
+Screens: Orb 800×800 round, Cube 720×720 square, Orb Mini 360×360 round (ST77916), Cube Mini 240×240 square (ST7789).
 Every state is in `crescent/` as `<state>_<screen>.png`, for example `crescent/listening_orb-mini.png`. The overview
-sheet shows all 9 states on the 4 screens. The minis are at their real 240 px size there; the Orb and the Cube are
-scaled down.
+sheet shows all 9 states on the 4 screens. The Cube Mini is at its real 240 px size there; the others are scaled down.
 
 ## States
 

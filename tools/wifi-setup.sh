@@ -3,7 +3,7 @@
 # The device takes them with its serial command WIFI {"ssid":..,"pass":..} (firmware/openhomehub/net.cpp), stores them
 # in its flash and restarts to connect. The password is read hidden and passed to Python through the environment (not
 # the command line), then over the cable. Nothing is written to disk or logged.
-# The port is found by its USB product name ("USB JTAG/serial debug unit": the ESP32-P4 port labelled "USB", the XIAO's
+# The port is found by its USB product name ("USB JTAG/serial debug unit": the ESP32-P4 port labelled "USB", the minis'
 # USB-C); set DEVICE_PORT=/dev/cu.usbmodemXXXX when more than one device is plugged in. Needs uv (pyserial) or python3
 # with pyserial.
 set -eu

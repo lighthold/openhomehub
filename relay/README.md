@@ -533,7 +533,7 @@ offers the agent no file system and no terminal in `initialize`.
 ### On-device approvals
 
 The relay pauses the turn, shows the request on the device and asks out loud: "Ich brauche deine Erlaubnis: <what>.
-Ja oder nein?". The orb and the cube show Allow and Deny buttons and the seconds left; the minis (240 px) only listen.
+Ja oder nein?". The orb and the cube show Allow and Deny buttons and the seconds left; the minis (small screens) only listen.
 After the question the device opens its mic, Hex transcribes what is said, and a yes allows once, a no (or
 anything with "nicht", "cancel" ...) denies. A yes is the whole utterance, at most three words, and one of "ja",
 "ja bitte", "yes", "yes please", "erlauben", "allow" or "genehmigen" (case and punctuation do not matter). Anything
@@ -816,8 +816,7 @@ device refuses the download. The key is yours alone: `firmware/build.sh` creates
 `~/.config/openhomehub/ota-signing.key` (mode 600, outside the repository; `OPENHOMEHUB_OTA_KEY` points elsewhere) and
 writes its public half into `firmware/openhomehub/ota_pubkey.h` (generated and git-ignored, like `secrets.h`), which
 goes into the firmware. `ota_push.sh` signs the image (`relay/scripts/ota-sign.ts`) and sends the signature as
-`x-fw-sig`; the relay stores it next to the image and passes it on with the download; the firmware (and the minis'
-updater) checks it over the whole image before the image can boot. What is signed is a manifest with the board, the
+`x-fw-sig`; the relay stores it next to the image and passes it on with the download; the firmware checks it over the whole image before the image can boot. What is signed is a manifest with the board, the
 version, the size and the SHA-256 of the image (`relay/src/otasign.ts`), so a signed image cannot be passed off for
 another board or version. The relay never holds the private key: whoever controls the relay, or answers for it on
 the LAN, can withhold updates but cannot make a device run an image you did not sign. Keep the key (back it up): a

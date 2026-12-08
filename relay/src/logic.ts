@@ -57,7 +57,7 @@ export function sayDuration(secs: number): string {
 
 // ---- boards and firmware images ----
 // Each board's chip as the ESP image header names it (esp_image_header_t.chip_id, bytes 12-13 LE): ESP32-P4 for the
-// Waveshare boards, ESP32-S3 for the XIAO boards. A device that sends no board in hello (firmware 0.6) is an orb.
+// orb and the cube, ESP32-S3 for the minis. A device that sends no board in hello (firmware 0.6) is an orb.
 export const BOARD_CHIP: Record<string, number> = { orb: 0x0012, cube: 0x0012, "orb-mini": 0x0009, "cube-mini": 0x0009 };
 export const DEFAULT_BOARD = "orb";
 export function deviceBoard(b: unknown): string {
