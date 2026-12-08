@@ -52,7 +52,7 @@ paths = [
   '''^firmware/\.arduino/''',
   '''^firmware/\.lib-builder/''',
   '''^firmware/build/''',
-  '''^firmware/(openhomehub|updater)/build/''',
-  '''^firmware/openhomehub/(dsp_host|airplay_host|ota_sig_host)/(out|build)/''',
+  '''^firmware/openhomehub/build/''',
+  '''^firmware/openhomehub/(dsp_host|airplay_host|ota_sig_host|cancel_gate_host)/(out|build)/''',
   '''^firmware/openhomehub/airplay_host/\.deps/''',
 ]
