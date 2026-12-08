@@ -3,8 +3,8 @@
 # (checks.py writes them to checks.json); the bought parts' masses are data-sheet values or estimates (see README).
 # Nothing loose: the weight is the printed plastic (100% infill) and the parts.
 #
-# The ball stands on its puck, whose underside is covered by a soft silicone disc; it tips about the edge of that disc
-# (taken 1 mm in from the puck's edge). For every load the script tries every edge of that outline and reports the
+# The ball stands on its own flat foot, in which a soft silicone ring is recessed (open at the front, where the
+# bezel's rim is); the ring stands 0.4 mm proud, so the ball tips about the ring's outer edge. For every load the script tries every edge of that outline and reports the
 # smallest force that tips it: a tap pushes square to the glass (into the screen), a finger pressing straight down on
 # the bezel's lower front edge pushes down. It slides when the tap's level part beats the friction (which the tap's
 # downward part helps).
@@ -22,9 +22,10 @@ RHO = float(os.environ.get("RHO", 1.27))       # PETG g/cm3 (the owner's value; 
 FILL = float(os.environ.get("INFILL", 1.0))    # 100% infill, counted as solid
 MU = (("bare PETG", 0.35), ("harder rubber", 0.6), ("soft silicone", 0.95))   # on a wooden desk; soft rubber on dry
                                                 # wood is 0.95 (engineerlaboratory.com friction table)
-DISC_IN = 1.0                                   # the silicone disc's contact edge, in from the puck's edge
-# before (main a9cfb01): 95% of solid PLA, 12.7 g of steel balls at 4.2 g/cm3 and two M4 plugs, on the D47 foot
-BEFORE = {"mass": 132, "centre": 3.58, "top": 1.22, "bottom": math.inf, "down": 3.08, "slide": 2.34}
+PROUD = 1.0 - g.PAD_T                           # the 1 mm silicone ring stands this far out of its groove
+PIC_R = 22.84                                   # the picture (D45.68)
+# before (main 26d8629): the D72 ball on its D60 puck, with the previous electronics, 141 g
+BEFORE = {"mass": 141, "centre": 5.32, "top": 1.71, "anywhere": 1.71, "bottom": math.inf, "down": 3.95, "slide": 2.49}
 
 with open(sys.argv[1] if len(sys.argv) > 1 else "work/checks.json") as f:
     report = json.load(f)
@@ -43,18 +44,17 @@ def at(*names):
 
 
 parts += [
-    ("Waveshare 1.28in Touch LCD", 12.0, at("Glass", "LCM", "PCB")),     # estimate: glass, LCM, PCB, standoffs
-    ("XIAO ESP32-S3 Sense", 6.0, at("XiaoBoard", "XiaoSense")),          # estimate with the Sense board, no camera
-    ("camera with long flex", 2.0, at("Camera")),
-    ("MAX98357A breakout", 1.2, at("Amp")),                              # Adafruit 3006: 1.2 g
-    ("Visaton BF 32", 28.0, at("Speaker")),                              # Visaton data sheet: 28 g
-    ("screws, wires, foam, silicone disc", 6.5, (0.0, -12.0)),
+    ("Waveshare 1.85in Touch LCD Module", 20.0, at("Glass", "LCM", "PCB")),   # estimate: glass, display, PCB, standoffs
+    ("Waveshare ESP32-S3-CAM board", 9.0, at("Board")),                       # estimate, without its camera
+    ("camera with long flex", 2.0, at("Camera")),                             # estimate
+    ("Visaton BF 32", 28.0, at("Speaker")),                                   # Visaton data sheet: 28 g
+    ("screws, cables, foam, silicone ring", 7.0, (0.0, -10.0)),
 ]
 m = sum(p[1] for p in parts)
 yc = sum(p[1] * p[2][0] for p in parts) / m
 zc = sum(p[1] * p[2][1] for p in parts) / m
 W = m / 1000 * G
-Z_DESK = -g.ZF - g.T_PK
+Z_DESK = -g.ZF - PROUD
 com = (0.0, yc, zc - Z_DESK)
 
 
@@ -88,15 +88,16 @@ def tip_force(poly, P, d):
     return best
 
 
-r_disc = g.R_PK - DISC_IN
-poly = hull([(r_disc * math.cos(2 * math.pi * k / 180), g.Y_PK + r_disc * math.sin(2 * math.pi * k / 180))
-             for k in range(180)])
+r_disc = g.R_PAD
+ring = [(r_disc * math.cos(2 * math.pi * k / 360), r_disc * math.sin(2 * math.pi * k / 360)) for k in range(360)]
+poly = hull([(x, y) for x, y in ring if not (abs(x) < g.GAP_X and y < 0)])      # the ring is open at the front
 
 print("mass:")
 for name, grams, (y, z) in parts:
-    print(f"  {name:34s} {grams:5.1f} g  at y {y:6.1f}, z {z:6.1f}")
+    print(f"  {name:36s} {grams:5.1f} g  at y {y:6.1f}, z {z:6.1f}")
 print(f"  total {m:.0f} g at {RHO} g/cm3 x {FILL}, centre of mass y {yc:.1f}, z {zc:.1f} (ball's centre 0, 0); "
-      f"{com[2]:.1f} mm above the desk; puck D{2 * g.R_PK:.0f} x {g.T_PK:.0f}, its centre y {g.Y_PK}")
+      f"{com[2]:.1f} mm above the desk; foot D{2 * g.R_FOOT:.1f}, silicone ring D{2 * g.R_PAD:.1f}, open "
+      f"{2 * g.GAP_X:.0f} mm wide at the front; the face leans {g.TILT:.0f} degrees")
 
 push = (0.0, g.C_, -g.S_)                       # (x, y, z) of a unit push into the screen
 
@@ -108,16 +109,21 @@ def glass_point(x, zd):
 
 print("tap square to the glass, into the screen:")
 res = {}
-for label, zd in (("centre", 0.0), ("top", g.OPEN), ("bottom", -g.OPEN)):
+for label, zd in (("centre", 0.0), ("top", PIC_R), ("bottom", -PIC_R)):
     res[label] = tip_force(poly, glass_point(0.0, zd), push)
-# anywhere in the opening: its rim and a grid inside
-pts = [(g.OPEN * math.cos(math.radians(a)), g.OPEN * math.sin(math.radians(a))) for a in range(0, 360, 10)]
-pts += [(x, z) for x in range(-16, 17, 4) for z in range(-16, 17, 4) if x * x + z * z <= g.OPEN ** 2]
+# anywhere on the picture: its rim and a grid inside
+pts = [(PIC_R * math.cos(math.radians(a)), PIC_R * math.sin(math.radians(a))) for a in range(0, 360, 10)]
+pts += [(x, z) for x in range(-20, 21, 4) for z in range(-20, 21, 4) if x * x + z * z <= PIC_R ** 2]
 res["anywhere"] = min(tip_force(poly, glass_point(x, z), push) for x, z in pts)
-for k in ("centre", "top", "bottom", "anywhere"):
+# and anywhere on the glass the opening shows (D52), which is more than the picture
+pts = [(g.OPEN * math.cos(math.radians(a)), g.OPEN * math.sin(math.radians(a))) for a in range(0, 360, 10)]
+res["opening"] = min(tip_force(poly, glass_point(x, z), push) for x, z in pts)
+for k in ("centre", "top", "bottom", "anywhere", "opening"):
     print(f"  {k:9s}: tips at {res[k]:.2f} N (before {BEFORE.get(k, '-')})")
 # a finger pressing straight down on the bezel's lowest front point and along its lower rim
 y_lip, z_lip = g.dev2world(-g.F, -g.RF)
+
+
 def rim_point(a):
     """The face circle's edge, a degrees round from its lowest point, as (x, y, z above the desk)."""
     y, z = g.dev2world(-g.F, -g.RF * math.cos(math.radians(a)))
@@ -125,8 +131,8 @@ def rim_point(a):
 
 
 res["down"] = min(tip_force(poly, rim_point(a), (0, 0, -1)) for a in range(-60, 61, 5))
-print(f"press straight down on the bezel's lower front edge (y {y_lip:.1f}): tips forward at {res['down']:.2f} N "
-      f"(before {BEFORE['down']})")
+print(f"press straight down on the bezel's lower front edge (y {y_lip:.1f}, {z_lip - Z_DESK:.1f} mm above the desk): "
+      f"tips forward at {res['down']:.2f} N (before {BEFORE['down']})")
 
 
 def slide(mu):
@@ -135,6 +141,6 @@ def slide(mu):
 
 print("  slides at " + ", ".join(f"{slide(mu):.2f} N on {n} (mu {mu})" for n, mu in MU) +
       f" (before {BEFORE['slide']} N on soft silicone)")
-# Past the puck's edge the ball rests on its sphere: it comes back by itself when its centre of mass lies below the
+# Past the foot's edge the ball rests on its sphere: it comes back by itself when its centre of mass lies below the
 # ball's centre
-print(f"rocking: the centre of mass is {-zc:.1f} mm below the ball's centre, so a ball tipped past its puck rolls back")
+print(f"rocking: the centre of mass is {-zc:.1f} mm below the ball's centre, so a ball tipped past its foot rolls back")

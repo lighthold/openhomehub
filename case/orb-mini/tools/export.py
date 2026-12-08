@@ -1,5 +1,6 @@
 # Exports the Orb Mini from the SolidCraft model: the STEP of the printed parts (standing pose), one STL per printed
-# part laid on its print face, the fit test, and the meshes render.py needs (the assembly and the x >= 0 halves).
+# part laid on its print face, the fit test, and the meshes render.py needs (the assembly and the x >= 0 halves of
+# the case, of the bought parts and of the cables).
 #
 # Usage: python3 export.py <work_dir> <case_dir> [solidcraft-cli]
 #   needs work_dir/mini.sc (checks.py builds it); writes case_dir/orb-mini.step, case_dir/stl/*.stl and
@@ -31,8 +32,8 @@ def world(yd, zd, x=0.0):
     return [x, round(y, 4), round(z, 4)]
 
 
-STAND_INS = ["PCB", "PcbBack", "LCM", "Standoff1", "Standoff2", "Standoff3", "Standoff4", "Header", "Camera",
-             "XiaoBoard", "XiaoUnder", "XiaoUsb", "XiaoSense", "Amp", "Speaker"]
+STAND_INS = ["PCB", "PcbBack", "LCM", "Standoff1", "Standoff2", "Standoff3", "Header", "FpcSocket", "Camera", "Board",
+             "SpkPlug", "MicFoamR", "MicFoamL", "Speaker"] + g.SCREWS
 
 # the assembly and the bought parts for the renders (standing pose)
 c("file.export_stl", path=os.path.join(RENDER, "assembly.stl"), bodies=g.PRINTED)
@@ -41,26 +42,35 @@ c("file.export_step", path=os.path.join(CASE, "orb-mini.step"), bodies=g.PRINTED
 
 # fit test: the bezel's front 4.5 mm (the lip, the glass seat and the start of the PCB cavity), cut from a copy
 c("solid.move", name="FitCopy", bodies=["Bezel"], copy=True, translate=[0, 0, 0], body_name="FitTest")
-c("solid.box", name="FitSlabBox", corner=[-40, -g.F - 1, -40], length=80, width=g.F + 1 + g.GF + 3.3, height=80,
+c("solid.box", name="FitSlabBox", corner=[-45, -g.F - 1, -45], length=90, width=g.F + 1 + g.GF + 3.3, height=90,
   operation="new_body", body_name="FitSlab")
 c("solid.move", name="FitSlabTilt", bodies=["FitSlab"], angle=f"{-g.TILT} deg", axis=[1, 0, 0], origin=[0, 0, 0])
 c("solid.combine", name="FitCut", target="FitTest", tools=["FitSlab"], operation="intersect", keep_tools=False)
 
-# print faces: bezel and fit test on the face, dome on its foot, ring on its front, lid on its underside
-face_pt = world(-g.F, -g.DZ, x=22.0)           # on the face, beside the opening
+# print faces: bezel and fit test on the face, ring on its back
+face_pt = world(-g.F, -g.DZ, x=(g.OPEN + g.RF) / 2)   # on the face, beside the opening
 c("body.print_face", body="Bezel", point=face_pt)
 c("body.print_face", body="FitTest", point=face_pt)
-c("body.print_face", body="Dome", point=[8.0, 8.0, -g.ZF - g.T_PK])
-c("body.print_face", body="Ring", point=world(g.S, -g.DZ - (g.RING_IN + g.RING_OUT) / 2))
-c("body.print_face", body="Lid", point=[0.0, -8.0, g.LID_B])
-c("body.print_faces", bodies=g.PRINTED + ["FitTest"])
-for name in g.PRINTED + ["FitTest"]:
+# (the dome stands on its foot already: its foot is one face of several features, which print_face cannot name, so a
+# copy is lifted onto z = 0 and exported as it stands)
+c("solid.move", name="DomePlaced", bodies=["Dome"], copy=True, translate=[0, 0, round(g.ZF, 4)], body_name="DomeOnBed")
+c("body.print_face", body="Ring", point=world(g.S + g.RING_T - 0.01, -g.DZ + 10.0))         # its back, the rim up
+# (the lid's front is one plane of the panel and the block, which print_face cannot name either: a copy is turned so
+# that this plane lies on z = 0)
+c("solid.move", name="LidTurned", bodies=["Lid"], copy=True, angle=f"{90 + g.TILT} deg", axis=[1, 0, 0], origin=[0, 0, 0],
+  body_name="LidOnBed")
+c("solid.move", name="LidLifted", bodies=["LidOnBed"], translate=[0, 0, round(g.N_P1, 4)])
+LAID = [b for b in g.PRINTED if b not in ("Dome", "Lid")] + ["FitTest"]
+c("body.print_faces", bodies=LAID)
+for name in LAID:
     fn = "fit_test" if name == "FitTest" else name.lower()
     c("file.export_stl", path=os.path.join(CASE, "stl", fn + ".stl"), bodies=[name], lay_on_print_faces=True)
+c("file.export_stl", path=os.path.join(CASE, "stl", "dome.stl"), bodies=["DomeOnBed"])
+c("file.export_stl", path=os.path.join(CASE, "stl", "lid.stl"), bodies=["LidOnBed"])
 
 # halves for the cutaway (x >= 0), cut from copies
-HALF_STL = {"CaseHalf": "half", "PartsHalf": "parts_half"}
-for src, dst in ((g.PRINTED, "CaseHalf"), (STAND_INS, "PartsHalf")):
+HALF_STL = {"CaseHalf": "half", "PartsHalf": "parts_half", "CablesHalf": "cables_half"}
+for src, dst in ((g.PRINTED, "CaseHalf"), (STAND_INS, "PartsHalf"), (g.CABLES, "CablesHalf")):
     names = []
     for b in src:
         lo, hi = BBOX[b]
@@ -71,7 +81,7 @@ for src, dst in ((g.PRINTED, "CaseHalf"), (STAND_INS, "PartsHalf")):
     for n in names:
         if BBOX[n[:-len(dst)]][0][0] >= 0:
             continue                    # wholly on the kept side
-        c("solid.box", name=f"Keep{n}", corner=[0, -60, -60], length=60, width=120, height=120, operation="new_body",
+        c("solid.box", name=f"Keep{n}", corner=[0, -80, -80], length=80, width=160, height=160, operation="new_body",
           body_name=f"Keep{n}")
         c("solid.combine", name=f"Half{n}", target=n, tools=[f"Keep{n}"], operation="intersect", keep_tools=False)
     c("file.export_stl", path=os.path.join(RENDER, HALF_STL[dst] + ".stl"), bodies=names)

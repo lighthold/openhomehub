@@ -1,122 +1,130 @@
 # Orb Mini case
 
-A 72 mm black ball round the **Waveshare 1.28inch Touch LCD** and a **Seeed XIAO ESP32-S3 Sense**: the Orb scaled
-down. It stands 66 mm tall on a D60 × 3 mm puck under its flat D47 foot, with the face tilted back 24°. The round
-glass sits flush behind a 1.2 mm lip; above it a 15.5 mm band holds the camera dot, looking straight out along the screen's axis. A 32 mm
-**Visaton BF 32** sits face down in its own sealed box and fires **down** into a 5 mm chamber with a deflector cone;
-the sound leaves through 20 slots round the back of the base. A straight USB-C cable plugs into the XIAO through a
-slot in the back.
+An 80 mm black ball round the **Waveshare 1.85inch Touch LCD Module** (360 × 360, round) and a **Waveshare
+ESP32-S3-CAM** board: the Orb scaled down. It is cut flat at the bottom and stands on that flat, 60.6 mm across and
+66.1 mm tall: no puck, no plate, nothing under it. The face leans back 20°. The round glass sits behind a 1.2 mm lip;
+above it, in the narrowest band that holds it, is the camera, Seeed's OV5640 on a long flex, looking straight out
+along the screen's axis. The board lies at 45° under the upper back with two straight holes through the shell to its
+microphones. A 32 mm **Visaton BF 32** sits face down in its own sealed box and fires **down** into a 3.65 mm chamber
+with a deflector cone; the sound leaves through 18 holes round the back and the sides of the base. A straight USB-C
+cable plugs into the board's own socket through a tunnel in the back.
 
-It prints as four parts: the **bezel** (the face, the glass seat, the camera pocket and a screw tab), the **ring**
-that clamps the display, the **dome** (the rest of the ball, with the floor, the sound chamber and the speaker box)
-and the **lid** that closes the box and carries the XIAO and the amplifier. Five screws hold it together, nothing is
-glued and nothing is loose: the dome is printed solid low in its front and stands on the puck, and that printed weight
-keeps the ball standing when the screen is tapped. Modelled in SolidCraft: `orb-mini.solidcraft.json` is the full timeline
-(`tools/gen_mini.py` writes it as a command script), `orb-mini.step` the printed parts for other CAD tools.
+It prints as four parts: the **bezel** (the face, the glass seat, the camera pocket), the **ring** that clamps the
+display (a disc with a rim), the **dome** (the rest of the ball, with the foot, the sound chamber and the speaker
+box) and the **lid** that closes the box and carries the board. Eleven M2 screws hold it together, nothing is glued
+and nothing is loose. What keeps it standing when the screen is tapped is printed plastic placed low and in front:
+the base under the display's back, the ring, the bezel's back, a block on the lid and two on the box's roof are all
+printed solid. Parts, connections and pins are in [`firmware/openhomehub/MINIS.md`](../../firmware/openhomehub/MINIS.md).
+
+Modelled in SolidCraft: `orb-mini.solidcraft.json` is the full timeline (`tools/gen_mini.py` writes it as a command
+script), `orb-mini.step` the printed parts for other CAD tools.
 
 ![Front](renders/front.png)
 
 ![Three-quarter view](renders/three_quarter.png)
 
-![Back](renders/back.png)
+![Side: the face at 20°](renders/side.png)
 
-![Base with the sound slots](renders/base.png)
+![Back, with the USB-C tunnel and the microphone holes](renders/back.png)
+
+![Low from behind: the sound holes](renders/base.png)
+
+![Cut through the middle: display, camera, board, speaker box, the two cables in orange](renders/cutaway.png)
+
+**Why 20° and not 15°.** The face is the smallest circle that holds the glass and, above it, the camera (68.5 mm).
+On an 80 mm ball leaning back 15° that circle reaches 27.7 mm below the ball's centre, and the flat the ball stands
+on is 26.1 mm below it: the face would run 1.6 mm into the foot, and the glass's lower edge would be at the desk. At
+20° the face ends 1.0 mm above the foot's plane and the glass 2.5 mm above it. Keeping 15° would take a foot of
+55 mm or less, on which the ball would tip at about 1.1 to 1.2 N (an estimate with the same printed weight).
 
 | File | Print | Count |
 |---|---|---|
-| `stl/fit_test.stl` | the front 4.5 mm of the bezel (the lip, the glass seat and the start of the PCB cavity), to check the glass. Print this first. | 1 |
+| `stl/fit_test.stl` | the front 4.5 mm of the bezel (the lip, the glass seat and the start of the cavity), to check the glass. Print this first. | 1 |
 | `stl/bezel.stl` | face down on the bed (already placed), no supports | 1 |
-| `stl/ring.stl` | flat (already placed), no supports | 1 |
-| `stl/dome.stl` | on its puck (already placed), tree supports under the top of the ball only | 1 |
-| `stl/lid.stl` | plate down (already placed), no supports | 1 |
+| `stl/ring.stl` | on its back, the rim up (already placed), no supports | 1 |
+| `stl/dome.stl` | on its foot (already placed), tree supports from the bed under the top of the ball only | 1 |
+| `stl/lid.stl` | lying on the front of its panel (already placed), no supports | 1 |
 
 ## Print settings
 
-- PETG, 0.4 mm nozzle, 0.2 mm layers, 3 walls, **100% infill** (the printed weight is what keeps it standing; see
-  Stability). Bambu Studio refuses 100% sparse infill; set 99%. The parts are 67.0 cm³ in all (bezel 14.8, ring 1.2,
-  dome 46.9, lid 4.1), 85 g of PETG at 1.27 g/cm³ if solid. Bambu Studio (P2S, 0.20 mm Standard, Bambu PETG HF,
-  3 walls, 99% infill) slices all four on one plate to 80.5 g and 2 h 43 min. PLA works too and comes out about 4%
-  lighter (see Stability).
-- **Bezel:** on its flat face; the camera pocket, the lens hole and the ring's pilot holes print upright. The only
-  overhangs are the hook's 1.1 mm lip at the top and a 20 mm bridge over the notch for the display's PCB tab
-  (SolidCraft's overhang report: 145 mm² past 45°, 105 of them the round face edge on the bed).
-- **Dome:** on its foot as it stands. The top of the ball closes like a bowl turned over: give it tree supports
-  ("everywhere"), standing on the box's roof and the floor inside; they come out through the open front. Everything
-  else prints without them: the box's roof falls at 45° from the hatch, the USB collar's underside follows the roof,
-  the baffle bridges between five fins and the deflector (the largest flat overhang, 985 mm², all bridges under 26 mm),
-  the slot tops are 2.4 mm arches. The solid block low in the front stands on the floor, and the channel for the
-  bezel's tab through it is a 17 mm bridge (overhang report: 1417 mm² past 45°; 1584 mm² in the previous
-  version). The puck is a plain disc on the bed. Keep supports out of the hatch, the mic holes and the screw holes.
-- **Ring and lid:** flat; the lid's tray stubs and amplifier posts print upright.
-- A smooth PEI or glass bed gives the face a glossy finish.
+- Black PETG, 0.4 mm nozzle, 0.2 mm layers, 3 walls, **100% infill** (the printed weight is what keeps it standing;
+  see Stability). Bambu Studio refuses 100% sparse infill; set 99%. Solid, the four parts are 94.9 cm³: bezel 18.7, ring 8.8, dome 51.8 and lid 15.6. That is 121 g of PETG at 1.27 g/cm³.
+- On a Bambu P2S (256 × 256 mm bed) all four fit one plate; the tallest is the dome at 66 mm.
+- **Bezel:** stands on its face. Everything on its back grows up from it: the thicker rim round the display, the
+  spigot, the hook at the top, two struts for the board and two tabs for the screws under the foot (their inner
+  sides start at 45°, because they reach in over the display's cavity). SolidCraft's overhang report: 155 mm² past 45°, 132 of them the rounding of the face's edge on the bed, 10 the hook's lip.
+- **Ring:** the disc lies on the bed, the rim stands up. Overhang report: 0 mm².
+- **Dome:** stands on its foot. The 0.6 mm groove for the silicone ring is a 4.6 mm bridge on the bed, the baffle
+  bridges between five fins, the solid front and the deflector, the box's roof falls at 45° at the sides and the
+  back, and the USB-C tunnel and the microphone bosses run down along the board's 45° slope. Only the top of the
+  ball closes over the hollow and needs supports. Overhang report: 3478 mm² past 45° on flat faces: 1264 under the top (the part the supports are for), 1449 the baffle's bridges, 646 the groove on the bed; 42 curved faces, among them the ball's inside, are not in the report.
+- **Lid:** lies on the front of its panel and of the block beside it, so the plate stands at 70°. The two wedges
+  under the board start far forward and rise at 20°, which prints without supports in that position.
+  Overhang report: 20 mm² (the rims of the two screw holes and of the two pilots).
 
-## Parts besides the print
+## Parts
 
-| Part | Note |
+Prices and shops are in [MINIS.md](../../firmware/openhomehub/MINIS.md#parts-per-mini).
+
+| Part | In the case |
 |---|---|
-| Waveshare **1.28inch Touch LCD** (SKU 24155) | Glass D38.51 × 1.85 mm, PCB 1 mm, 5.0 mm from the glass front to the PCB back; four M2 standoffs (D3.5 × 2.5) on 26.50 × 18.65 mm; GH1.25 13-pin cable with jumper ends. |
-| Seeed **XIAO ESP32-S3 Sense** | 21 × 17.8 mm, 15 mm tall with the Sense board. Leave the microSD slot empty. |
-| **Camera with a long flex**: Seeed OV5640 for the XIAO Sense (114993115, about 70 mm flex) or an OV3660 with a 75 mm flex | The stock short flex (about 21 mm) cannot reach the front. The pocket takes an 8.5 × 8.5 mm head, up to 5.4 mm deep. |
-| Adafruit **MAX98357A** breakout (3006) | 17.8 × 19.4 × 3 mm; stands in two slotted posts with its header edge up. Solder the speaker wires, no terminal block. |
-| Visaton **BF 32, 8 Ω** (art. 2242) | 32 × 32 mm basket, 15 mm deep to the lugs, 28 g ([data sheet](https://www.visaton.de/sites/default/files/dd_product/BF%2032_2242_2243_0924_0.pdf)). |
-| USB-C cable with a **straight** plug, overmould up to 12 × 6.5 mm | The slot is 13.2 × 7.6 mm. |
-| 2 × M2 × 8 screws (pan head) | Lid to the box's columns; they cut their own thread. |
-| 2 × M2 × 6 screws (pan head) | Ring to the bezel. |
-| 1 × M2.5 × 6 screw (pan or cylinder head) | Bezel tab to the floor, from below. |
-| 1 mm craft foam (EVA), 6 mm soft foam | A 32 × 32 mm square of 1 mm foam with a D30 hole under the speaker's flange, a 1 mm frame (38 × 38 mm outside, 2 mm wide) round the hatch under the lid, two 6 × 16 mm strips of 6 mm foam on the speaker's magnet either side of its lugs. |
-| A D58 disc of 1 mm self-adhesive **soft silicone** sheet | Under the puck, with a D6 hole over the bezel screw. Soft silicone (μ about 0.95 on dry wood) holds it to 2.5 N of tap; harder rubber (μ 0.6) to 1.2 N, bare PETG to 0.6 N (see Stability). |
-| Thin stranded wire, heat-shrink | Hand wiring as in `firmware/openhomehub/MINIS.md`. |
+| Waveshare **ESP32-S3-CAM** board | On the lid, at 45° under the upper back, microphone side to the shell, USB-C down and back. 37 × 37 mm, 10.4 mm thick with its parts. |
+| Waveshare **1.85inch Touch LCD Module** (SKU 35079) | Glass D55 × 0.7 mm, picture D45.68, PCB D48.5, three M2 standoffs; the 18-pin connector on the right seen from the front. |
+| Seeed **OV5640 camera** with the long flex (114993115) | Head 8.5 × 8.5 × 5.4 mm in a pocket above the glass, held by four crush ribs; lens axis 32.9 mm above the glass's centre. |
+| Visaton **BF 32**, 8 Ω | Face down on the baffle, two M2 × 6 screws through its back holes. |
+| 7 × M2 × 6 pan head | Ring to the bezel (3), board to the lid (2), speaker (2). They cut their own thread in D1.6 pilots. |
+| 2 × M2 × 6 countersunk | From under the foot into the bezel's two tabs. |
+| 2 × M2 × 8 pan head | Lid to the box's two columns. |
+| 1 mm craft foam (EVA) | A 32 × 32 mm square with a D30 hole under the speaker's flange; a frame round the hatch under the lid and down the front wall under the lid's panel, 2 mm wide. |
+| 2 mm soft foam | Two rings D8 with a D4.8 hole, round the microphones. |
+| 3 mm soft foam | A 15 × 15 mm piece on the speaker's magnet; the lid presses it to half. |
+| 1 mm self-adhesive **soft silicone** sheet | A ring D58.8 / D50.8 with 30 mm cut out of it, in the groove under the foot, the gap at the front. It stands 0.4 mm proud. Soft silicone (μ about 0.95 on dry wood) holds the ball to 2.8 N of tap before it slides; harder rubber (μ 0.6) to 1.5 N, bare PETG to 0.8 N. |
 
 ## Assembly
 
-1. **Check the fit** with `fit_test.stl`: the glass should drop into the seat from behind and sit flat on the lip,
-   with the picture fully inside the opening.
-2. **Wire it first** (`firmware/openhomehub/MINIS.md`): display cable, amplifier and camera to the XIAO, the speaker
-   leads (about 8 cm) to the amplifier. Flash and test it on the bench.
-3. **Speaker:** lay the 1 mm foam square round the hole in the box's floor (the baffle), reach in through the front and
-   the hatch, and set the BF 32 face down on it between the three stops, lugs at the top. Stick the two 6 mm foam
-   strips on its magnet. Lead the speaker wires up through the notch at the top left of the box's front wall.
-4. **Lid:** press the amplifier into its two posts (header edge up, parts facing the back) and the XIAO into its tray
-   (USB-C toward the back, the board between the two ribbed stubs). Stick the foam frame round the hatch. Slide the
-   lid in through the front, level, until the XIAO's USB-C lines up with the slot in the back, and drive the two
-   M2 × 8 screws into the columns. The lid presses the foam on the magnet, which holds the speaker down.
-5. **Camera:** push the head into its pocket above the glass seat from behind, lens first, flex pointing up. Four
-   small ribs hold it. Lay the flex up through the slot behind it.
-6. **Display:** drop it into the bezel from behind, glass first, with its PCB tab at the bottom (6 o'clock). Put the
-   ring on its four standoffs and screw it down with the two M2 × 6 screws: it presses the glass onto the lip.
-7. **Close:** with the bezel's bottom swung about 25° forward, hook the lip at its top behind the ridge inside the
-   top of the dome's opening, swing the bottom closed (the tab slides onto the pad above the floor) and drive the
-   M2.5 × 6 screw in from below, through the puck. Stick the silicone disc under the puck, its hole over the screw.
-
-The camera head sits with its flex up; check its picture's orientation in the firmware (`camera_s3.cpp` flips the
-OV3660 vertically) and turn it if needed. The display's PCB tab at 6 o'clock matches `DISPLAY_ROTATION 0`.
-
-![Cutaway](renders/cutaway.png)
+1. **Check the fit** with `fit_test.stl`: the glass should drop into the seat from behind and sit flat on the lip.
+2. **Camera first:** before anything is powered, measure between contacts 23 and 2 of the camera's flex. There must
+   be no connection ([MINIS.md, The camera](../../firmware/openhomehub/MINIS.md#the-camera)).
+3. **Speaker:** solder its lead ([MINIS.md, Connections](../../firmware/openhomehub/MINIS.md#connections)). Lay the
+   1 mm foam square round the hole in the box's floor and lower the BF 32 straight down through the hatch, face
+   down, lugs up, until it sits between its stops. Two M2 × 6 through its two back holes. Stick the 3 mm foam on the
+   magnet and lead the wire out through the notch at the hatch's back edge.
+4. **Board on the lid:** stick the two foam rings round the microphones. Lay the board on the lid's two wedges,
+   microphone side up, USB-C at the lid's back, and fasten it with two M2 × 6 through the two holes beside the USB-C
+   socket. Plug the camera's flex into the camera socket and fold the spare length once back and once forth over the
+   card slot; plug the speaker's lead and the flat cable into the board.
+5. **Lid:** stick the foam frame round the hatch and on the front wall. Slide the lid in level from the front until
+   its panel lies on the front wall and the USB-C socket sits at the tunnel; the foam rings now press on the two
+   bosses under the microphone holes. Two M2 × 8 into the columns. Fold the flat cable's spare length into a flat
+   stack (four layers of 17 mm) on the lid's block, under the board.
+6. **Bezel:** lay the display into the seat from behind, connector on the right. Plug the flat cable into the
+   display's connector, lay it round the ring's open side, and put the ring over the display, its rim round the PCB;
+   three M2 × 6 through its ears. The cable runs across the ring's back to the middle and up. Press the camera's head
+   into its pocket, lens forward, flex up.
+7. **Close:** hook the tongue at the bezel's top behind the ridge inside the dome and swing the bezel shut. Its two
+   struts come up under the board's upper corners, its two tabs slide into their channels on the floor. Two
+   countersunk M2 × 6 from under the foot.
+8. Stick the silicone ring into its groove, the gap at the front. Plug the USB-C cable in through the back.
 
 ## Design numbers
 
-Coordinates: the ball's centre is the origin. "Device" numbers have y going back from the screen (the face is the
-plane y = −23.5) and z up the screen; the standing pose is the device tilted back by 24° about x, with the ball's flat foot
-at z = −27 and the puck under it, so the desk is z = −30.
-
-| What | Value |
+| | |
 |---|---|
-| Ball | D72, 1.8 mm wall; 63 mm tall, 66 mm on its puck; the face is the plane 23.5 mm in front of the centre (a D54.5 circle with a 0.8 mm round edge) |
-| Glass | centre 6 mm below the face's centre; opening D35.5 with a 0.4 mm chamfer (the lip covers 1.5 mm of the glass all round; the D32.4 picture sits inside), seat D39.0 × 2.0 behind a 1.2 mm lip (0.25 mm round the glass), PCB cavity D39.8 with a 20 mm notch for the PCB's tab; plastic round the opening: 3.5 mm at the bottom, 9.5 mm at the sides, a 15.5 mm band at the top |
-| Camera | lens axis 26 mm above the glass's centre, its front at the glass's front, looking straight out; lens hole D3.4 widening to D4.9 at the face; pocket 8.8 × 8.8 with four 0.35 mm crush ribs; an 8.4 × 1.2 mm slot above it for the flex |
-| Display clamp | ring D27.2 / D37.2 × 2 mm with two ears, 2 × M2 × 6 into D1.6 × 5 pilots in the bezel; it presses the four standoffs 0.2 mm |
-| Seam | the plane 15.0 mm in front of the centre (0.2 mm in front of the standoffs' backs): the bezel in front, the dome behind. A spigot ring (D57.6 / D60.8, 1.5 mm) on the bezel locates it in the dome |
-| Bezel hold | at the top a 12 mm tongue with a lip that catches behind a 14 mm ridge inside the dome (0.9 mm catch); the lip's front and the ridge's back are arcs round the seam's top edge, so the bezel swings off about that edge but cannot be pulled straight out. At the bottom a tab on a pad above the floor, one M2.5 × 6 from below (D2.1 pilot, D2.9 hole, D5.2 counterbore 5.7 mm deep through the puck and into the foot) |
-| Speaker box | part of the dome: the floor of the box is the baffle (1.6 mm), 2.4 mm front wall, the ball's wall at the sides and back, a roof falling at 45° from a 34.4 × 34.2 mm hatch; the lid closes the hatch on 1 mm foam, 2 × M2 × 8 into two D5.4 columns. Air inside: 32.2 cm³, **24.7 cm³** with the speaker, the columns and the stops taken out (SolidCraft) |
-| Speaker | BF 32 face down on the baffle over a D29.5 hole, axis 6.8 mm behind the centre, three locating stops; the lid holds it down through foam on the magnet |
-| Sound chamber | 5.0 mm tall between the 1.8 mm floor and the baffle, closed at the front by the pad; a deflector cone D10 × 3.3; five fins under the baffle (they carry its bridges); 20 slots 2.4 × 4.4 mm round the back 216° of the base, 186 mm² open (40% of the cone's 470 mm²) |
-| Floor | flat at 27 mm below the centre, D47.6 |
-| Puck | part of the dome: a D60 × 3 mm disc under the foot, its centre 3 mm behind the ball's (so it reaches 27 mm forward and 33 mm back, inside the ball's outline seen from above); R1 round its top edge, R0.6 at the bed. A D58 silicone disc under it |
-| Front block | printed solid, in the dome in front of the speaker box, beside and above the bezel's tab: from the floor up to 3 mm below the centre, its front face parallel to the seam 2.5 mm behind it, a 17 × 7.5 mm channel for the tab, the speaker box's 2.4 mm front wall behind it. Kept out of the sealed speaker box |
-| USB-C | a collar from the back wall to the XIAO's back edge with a 13.2 × 7.6 mm slot (2 mm corners), its axis 32.7 mm above the floor |
-| XIAO | on the lid, board 5.4 mm above it (room for the USB-C receptacle and the parts underneath), front corners on two ledges, held at the sides by two stubs with 0.26 mm crush ribs; its top is 0.1 mm under the shell at the back corner with Seeed's full 15 mm height |
-| Microphone | five D1.2 holes in the top, above the middle of the Sense board |
-| Amplifier | in two posts with 1.8 mm slots, 0.5 mm deep, in front of the XIAO |
+| Ball | R40, shell 1.8 mm, cut flat 26.1 mm below its centre: a D60.6 foot, 66.1 mm tall, 71.1 mm from the face's lower edge to the back |
+| Face | a flat circle D68.5 leaning back 20°, its lowest point 1.0 mm above the foot's plane; R0.8 round its edge |
+| Glass seat | D55.5, a 1.2 mm lip in front with a D52 opening (it covers 1.5 mm of the glass's black border; the picture is D45.68); the glass's centre is 4.7 mm below the face's; 1.75 mm of plastic below the seat, 11.5 mm of face above the glass |
+| Camera | pocket 8.8 mm square, 1 mm above the seat and 1.4 mm below the face's edge; a cone-shaped hole through the lip, D3.4 at the lens; the flex leaves the head's top edge and runs back through a 12 mm wide cut in the bezel's back |
+| Seam | a plane parallel to the face, 8.9 mm behind the glass's front; a 1.6 mm spigot ring on the bezel centres it in the dome. Below 2.6 mm above the foot's plane the seam turns forward: the dome's floor reaches forward under the bezel, to 1 mm behind the glass's lower edge; in front of that the bezel's own rim comes down to the foot's plane (1.6 mm of plastic under the display's cavity at its thinnest) |
+| Display clamp | the ring: a disc D55 × 2.6 mm on the three standoffs, pressing them 0.2 mm, with a rim D55 / D50.6 that reaches forward round the PCB to 0.6 mm behind the glass. Inside the rim the disc is 1 mm thicker toward the PCB, leaving 2.8 mm above the PCB's back, with pockets round the standoffs and the unused GH1.25 header. Cut off straight 18.3 mm below the centre and open on the right for the cable; three ears with M2 × 6 into D1.6 × 5 pilots |
+| Bezel hold | at the top a 12 mm tongue with a lip that catches behind a 14 mm ridge inside the dome; the lip's front and the ridge's back are arcs round the seam's top edge, so the bezel swings off about that edge but cannot be pulled straight out. At the bottom two tabs, 8.2 mm wide and 4.1 mm thick, lie on the floor 17.5 mm either side of the middle; a countersunk M2 × 6 through the 2.4 mm floor into each |
+| Board | at 45°, its microphone side 25.4 mm from the ball's centre: its lower corners are then 0.8 mm inside the shell, which is what fixes the ball at 80 mm. Two screws at its USB side into two wedges on the lid; its upper corners rest on two struts on the bezel's back |
+| Microphones | two D2 holes through the shell, 33.4 mm apart, each through a D8 boss that ends 1.8 mm above the board (the foam ring fills that). From the microphone's top to the outside: 10.0 mm |
+| USB-C | a tunnel 13.2 × 7.6 mm with R2 corners through the back wall, pointing 45° down, in a collar that reaches in to the board's edge. A plug with the largest overmould the standard allows (12.35 × 6.5 mm) fits; 30 mm of plug and strain relief end 3.0 mm above the desk, so the cable has to bend there |
+| Speaker box | part of the dome: the baffle (1.6 mm) is its floor, the shell its sides and back, a 1.6 mm front wall leans with the screen, the roof falls at 45° at the sides and the back. The hatch (34.4 mm wide) runs on down the front wall to 2.5 mm above the speaker's flange, so the speaker goes straight down; the lid closes the roof and its panel the wall, both on 1 mm foam. Air inside: 30.1 cm³, **22.7 cm³** with the speaker, the columns, the stops and the screws out |
+| Sound path | the speaker fires down through a D29.5 hole into a 3.65 mm chamber with a deflector cone; 18 holes 3.0 × 3.05 mm round the back and the sides, 9° apart, 130 mm² in all. The chamber's front is solid |
+| Printed weight | solid from the desk to the baffle's top between the plane 0.4 mm behind the flat cable on the display's back and the chamber; the wall beside the lid's panel solid out to that plane; a block on each side of the box's roof, beside the lid, up to 20 mm above the ball's centre; a block on the lid under the board, up to the flat cable and its stack; the ring; the bezel's back 3.3 mm thicker round the ring |
+| Foot | a groove 4.6 mm wide and 0.6 mm deep for the silicone ring, open over 30 mm at the front, where the bezel's rim and the thin floor under the display's flex tail are |
+| Cables | the 200 mm flat cable's path is 198.6 mm with the stack; the camera flex's path is 59.0 mm of the 62 mm between its head and its end. Both are modelled as bodies and checked against everything else |
 
 ## Checks (SolidCraft)
 
@@ -125,91 +133,115 @@ at z = −27 and the puck under it, so the desk is z = −30.
 | Check | Result |
 |---|---|
 | Collisions, printed parts with each other | none |
-| Collisions, printed parts with the bought parts | only the intended contacts: the camera's crush ribs (3.1 mm³), the ring's 0.2 mm press on each standoff (1.9 mm³ each), the XIAO's crush ribs (0.5 mm³); the amplifier rests on its post feet (touching) |
-| Display seat | the glass clears the seat by 0.245 mm all round and sits on the lip; the LCM step 1.67, the PCB 0.38, the parts behind it 1.56 from the ring, the GH header 0.46 from the ring, the plugged cable 0.60 from the lid |
-| USB-C plug (12 × 6.5 mm overmould, 28 mm long) | no collision; 0.55 mm from the slot's walls; the XIAO's receptacle is 2.13 mm from the dome |
-| Camera | the head (8.5 × 8.5 × 5.4 mm) clears the dome by 6.3 mm, the flex by 5.7 mm; a 75° (diagonal) view cone from the lens out to 12 mm in front of the face clears the bezel, the ring and the dome |
-| Speaker | 0.25 mm from the stops and the box, 2.9 mm under the lid (the foam strips fill it) |
-| Assembly, taken apart backwards in steps with a collision check at each | the bezel with the display, the ring and the camera swings open about the seam's top edge by 2, 4, 6, 8, 10, 15, 20 and 25° and comes out 5 to 60 mm along the face's normal: clear at every step; the lid with the XIAO and the amplifier slides out level 5 to 60 mm: clear; the speaker lifts 5 to 20 mm through the hatch and comes out 10 to 60 mm through the front: clear (32 steps, all clear) |
-| Hook | pulled straight out 0.5 mm, the bezel's lip runs into the dome's ridge (0.7 mm³): it holds |
-| Bezel screw | its path through the puck, the foot and the pad stays open (a probe the shank's size: 45.6 of 45.6 mm³; one the head's size in the counterbore: 108.0 of 108.0 mm³); the speaker box's air is unchanged (32.2 / 24.7 cm³) |
-| Wall thickness (SolidCraft's sampler, min 1.6 mm) | every wall is drawn at 1.6 mm or more (shell 1.8, baffle and roof 1.6, front wall 2.4, lid 2.0, ring 2.0) except the 1.2 mm lip in front of the glass, as on the Orb (bezel: thinnest 1.13 mm where its chamfer meets the lip). The sampler's other minima sit on edges, not walls: hole rims (mic holes, 0.07 mm at the rim), the crush ribs (0.26 mm by design), the ridge's step and the lid's post feet (0.4 mm where a 1 mm step meets the post). Ring: 1.8 mm, nothing under 1.6. The dome has 42 of 583 sample points under 1.6 mm (45 of 585 in the previous version), all on edges; the solid front block and the puck add no thin wall |
+| Collisions, printed parts with the bought parts | only the intended contacts: the camera's four crush ribs (3.1 mm³) and the ring's 0.2 mm press on each of the three standoffs (2.5 mm³ each) |
+| Camera's view | a 69° (diagonal) cone from the lens out to 12 mm in front of the face touches neither the bezel nor the dome nor the ring; a 110° cone hits the bezel (6.9 mm³), which shows the test can fail |
+| USB-C plug (12.35 × 6.5 mm overmould, 30 mm long) | no collision; 0.42 mm from the tunnel's walls, 3.0 mm above the lid; its lowest point is 3.0 mm above the desk |
+| Cables | the flat cable and the camera's flex, as bodies along their whole paths, touch no printed part and not the speaker. The flex is 0.59 mm from the bezel and 2.45 mm above the board; the flat cable 0.5 mm behind the ring, 0.4 mm in front of the solid base and of the lid's block, 0.5 mm above the block where it is stacked |
+| Display | the glass clears the seat by 0.2 mm all round and lies on the lip; the display 0.55 mm and its PCB 3.45 mm from the bezel; the parts on the PCB's back 1.7 mm, the connector 0.8 mm and the GH1.25 header 0.45 mm from the ring. Over the dome's floor: the glass 0.86 mm, the display's flex tail 0.37 mm (in its pocket), the PCB 1.58 mm |
+| Board and camera | the board is 0.82 mm from the dome (its screw heads 0.91 mm), lies on the lid's wedges and 0.1 mm above the bezel's struts; the camera's head is 8.7 mm from the board and 5.3 mm from the dome |
+| Speaker | 0.25 mm from the stops and the box, 1.5 mm under the lid (the foam fills it); its plug on the board is 1.6 mm above the lid's block |
+| Lid, ring and bezel | the lid is 0.3 mm from the dome (the foam's gap) and 0.4 mm from the bezel; the ring 1.1 mm from the dome and the lid; the lowest ring screw's head 0.5 mm from its pocket |
+| Assembly, taken apart backwards in steps with a collision check at each | with the two screws under the foot out, the bezel (with the display, the ring and the camera) swings open about the seam's top edge by 2, 4, 6, 8, 10, 15, 20 and 25° and comes out 5 to 60 mm along the face's normal: clear at every step; the lid with the board slides out level 1 to 70 mm: clear; the speaker lifts 5 to 20 mm out of the box and comes out 10 to 60 mm through the front: clear (34 steps, all clear) |
+| Hook | pulled straight out 0.5 mm, the bezel's lip runs into the dome's ridge (0.57 mm³): it holds |
+| Tab screws | their paths through the foot stay open: a probe the shank's size keeps all of its 6.52 mm³ and one the countersunk head's size all of its 6.14 mm³, on both sides |
+| Speaker box | 30.1 cm³ of air behind the wall, under the roof and in the hatch; 22.7 cm³ less the speaker, the columns, the stops and the screws |
+| Wall thickness (SolidCraft's sampler, min 1.6 mm) | every wall is drawn at 1.6 mm or more (shell 1.8, baffle, roof and front wall 1.6, lid 2.8, ring 2.6) except the 1.2 mm lip in front of the glass, as on the Orb. The sampler measures from points on every face, so edges, ribs and hole rims read thin; it names only each part's thinnest point. Bezel: 182 of 575 points under 1.6 mm, thinnest 1.13 mm where the opening's chamfer meets the lip. Ring: 158 of 1431, thinnest 0.17 mm, a step where a standoff's slot meets the rim. Dome: 1031 of 8296, thinnest 0.02 mm at the edge of the hook's ridge, whose back is an arc that runs out to nothing. Lid: 78 of 898, thinnest 0.81 mm under the end of a pilot hole. A 1 mm cube round each of those points is filled 19 to 80% by its part, as an edge or a corner of solid plastic is; none is a free-standing sliver. Not every one of the dome's 1031 points was located |
+| Overhangs past 45° in the print orientation | bezel 155 mm², ring 0, dome 3478, lid 20 (see Print settings) |
+| Lengths | flat cable 198.6 of 200 mm; camera flex 59.0 of 62 mm |
 
 ## Stability
 
 `tools/stability.py`, with SolidCraft's volumes and centres of mass, every printed part solid (100% infill, PETG at
-1.27 g/cm³), nothing loose, and the bought parts' masses (BF 32 28 g and MAX98357A 1.2 g from their data sheets; the
-display 12 g, the XIAO 6 g and the camera 2 g estimated; screws, wires, foam and the silicone disc 6.5 g): **141 g**,
-centre of mass 0.3 mm in front of and 5.3 mm below the ball's centre, 24.7 mm above the desk. It tips about the
-silicone disc's edge, taken 1 mm in from the puck's. The target is 1.5 N at every point of the screen and 1.5 N before
-it slides on soft silicone:
+1.27 g/cm³), nothing loose, and the bought parts' masses (BF 32 28 g from its data sheet; the display 20 g, the board
+9 g and the camera 2 g estimated; screws, cables, foam and silicone 7 g): **187 g**, centre of mass 1.8 mm behind
+and 0.4 mm below the ball's centre, 26.1 mm above the desk. It stands on the silicone ring and tips about its outer
+edge (D58.8, open over 30 mm at the front). The targets: 1.5 N for a push square to the glass anywhere on the
+picture, 3 N for a finger pressing straight down on the bezel's lower front edge, and 1.5 N before it slides on soft
+silicone.
 
-| Load | Before (132 g, the previous version on its D47 foot) | Now (141 g: solid PETG, D60 puck) |
+| Load | Before (141 g: the 72 mm ball on its D60 puck, face at 24°) | Now (187 g: the 80 mm ball on its own D60.6 foot, face at 20°) |
 |---|---|---|
-| Tap square to the glass at the glass's centre: tips backward at | 3.58 N | **5.32 N** |
-| Tap square to the glass at the top of the opening: tips backward at | 1.22 N | **1.71 N** |
-| Tap square to the glass anywhere in the opening (its rim and a 4 mm grid inside) | 1.22 N (the top) | **1.71 N** (the top) |
-| Tap square to the glass at the bottom of the opening | never tips | never tips |
-| Press straight down on the bezel's lower front edge (anywhere 60° either side of its lowest point): tips forward at | 3.08 N | **3.95 N** |
-| Slides on soft silicone (μ 0.95) at | 2.34 N | **2.49 N** |
-| Slides on harder rubber (μ 0.6) at | 1.16 N | 1.24 N |
-| Slides on bare plastic (μ 0.35) at | 0.59 N | 0.63 N |
+| Push square to the glass at the glass's centre: tips backward at | 5.32 N | **4.99 N** |
+| At the top of the picture | 1.71 N (the top of the opening) | **1.53 N** |
+| Anywhere on the picture (its rim and a 4 mm grid inside) | 1.71 N (the top) | **1.53 N** (the top) |
+| Anywhere in the opening, which shows 3.2 mm more glass above the picture | 1.71 N | 1.40 N (the top) |
+| At the bottom of the picture | never tips | never tips |
+| Press straight down on the bezel's lower front edge (anywhere 60° either side of its lowest point): tips forward at | 3.95 N | **5.85 N** |
+| Slides on soft silicone (μ 0.95) at | 2.49 N | **2.83 N** |
+| Slides on harder rubber (μ 0.6) at | 1.24 N | 1.50 N |
+| Slides on bare plastic (μ 0.35) at | 0.63 N | 0.78 N |
 
 μ 0.95 is the table value for soft rubber on dry wood
 ([engineerlaboratory.com](https://www.engineerlaboratory.com/tables/friction-coefficients-of-common-materials));
-check yours: the disc on a board tilted until it slides, μ = tan of that angle. Printed in PLA at 95% of solid
-(`RHO=1.24 INFILL=0.95`) it is 135 g, 1.63 N at the top and 3.78 N on the lower edge.
+check yours: the ring on a board tilted until it slides, μ = tan of that angle. Printed in PLA at 95% of solid
+(`RHO=1.24 INFILL=0.95`) it is 178 g and tips at 1.46 N at the top of the picture: print it solid, in PETG.
 
-**What it reaches and what limits it:** every point of the glass holds 1.5 N, the centre and the lower edge hold more
-than 3 N, and it slides only above 2.4 N on soft silicone. The top of the opening is the weakest point at 1.71 N: it
-sits 50 mm above the desk. 3 N there would need a puck about D74 reaching 47 mm behind the ball's centre, wider than
-the ball itself; the D60 puck stays inside the ball's outline seen from above. Taps average 0.5 N and reach about
-2.6 N (Asakawa et al. 2017), so a firm tap high on the glass can still rock it back. It does not fall: the centre of
-mass is below the ball's centre, so once off its puck it rolls back onto it.
+**What it reaches and what limits it:** all three targets hold. The top of the picture is the limit, at 1.53 N
+against 1.5 N: it is 50 mm above the desk, and a push on a face at 20° is nearly level. The ball weighs 46 g more than
+before for that, all of it printed: the ring and the bezel's back in front, the blocks on the lid and beside it
+near the middle. The black border above the picture, inside the opening, tips at 1.40 N; nothing is shown or tapped
+there. A finger tap on a touch screen averages 0.50 N, and a two-finger stretch 2.05 N (Asakawa et al. 2017,
+[PubMed 28314216](https://pubmed.ncbi.nlm.nih.gov/28314216/)): taps are held three times over, a hard two-finger
+gesture high on the picture can rock it back. It does not fall: the centre of mass is 0.4 mm below the ball's
+centre, so once off its foot it rolls back onto it, if weakly.
 
 ## Sound
 
 `tools/sound.py`: a closed box with the BF 32's Thiele/Small values (fs 280 Hz, Qts 1.2, Vas 0.026 l, Sd 4.7 cm²;
 fs from [Visaton's data sheet](https://www.visaton.de/sites/default/files/dd_product/BF%2032_2242_2243_0924_0.pdf),
 the rest from [hifisound.de](https://www.hifisound.de/Do-it-yourself-Products/Speaker-Drivers/Fullrange-Speakers/Visaton-BF-32-Mini-full-range.html))
-and the box's 24.7 cm³ of air:
+and the box's 22.7 cm³ of air (24.7 cm³ in the case before: the upright display takes the room in front of the
+speaker):
 
 | | fs 280 Hz (data sheet) | fs 220 Hz (some shops) |
 |---|---|---|
-| Box resonance fc | 401 Hz | 315 Hz |
-| Qtc | 1.72 | 1.72 |
-| F3 | 275 Hz | 216 Hz |
-| Peak | +5.1 dB near 450 Hz | +5.1 dB |
+| Box resonance fc | 410 Hz | 322 Hz |
+| Qtc | 1.76 | 1.76 |
+| F3 | 280 Hz | 220 Hz |
+| Peak | +5.3 dB near 450 Hz | +5.3 dB |
 
-Relative to the passband: −16 dB at 150 Hz, −10 at 200, −5 at 250, +4.7 at 400, +2.5 at 700, +1.2 at 1 kHz. The
-driver's own Qts of 1.2 makes any box this size peaky; the high Qtc is a hump of about 5 dB round 400–500 Hz that a
-firmware EQ cut of about 5 dB round 450 Hz would flatten in this model. Loudness is set by the amplifier: 1.8 W into 8 Ω at 5 V
-([Adafruit](https://www.adafruit.com/product/3006)) gives at most about 81 dB at 1 m. Not modelled: leaks, the 5 mm
-chamber and the slots (they shape the top end more than the bass).
+Relative to the passband: -16.5 dB at 150 Hz, -10.7 at 200, -5.7 at 250, -1.3 at 300, +4.6 at 400, +4.9 at 500,
++2.7 at 700, +1.3 at 1 kHz. The driver's own Qts of 1.2 makes any box this size peaky: a hump of about 5 dB
+round 400 to 500 Hz that a firmware EQ cut there would flatten in this model. Loudness is set by the board's
+amplifier: 1.7 W into 8 Ω at 5 V and 10% distortion
+([NS4150B data sheet](https://m5stack.oss-cn-shenzhen.aliyuncs.com/resource/docs/products/atom/Atomic%20Echo%20Base/NS4150B.pdf))
+gives at most about 80 dB at 1 m. Not modelled: leaks, the 3.65 mm chamber and the 18 holes (they shape the top end
+more than the bass).
 
 ## Confirm on the real parts
 
-- XIAO: the height with the Sense board (the model uses Seeed's 15 mm and has 0.1 mm to spare at the back corner),
-  how far the USB-C receptacle sticks out past the board's edge (0.9 mm in the model), what hangs under the board
-  (2 mm kept clear), and where the PDM mic sits on the Sense board (the mic holes are over its middle).
-- Camera: the head's size (8.5 × 8.5 × 5.4 mm), where its pupil sits (0.8 mm behind its front in the model), its view
-  (75° diagonal assumed), the flex's length and where it leaves the head; then the picture's orientation in firmware.
-- Display: the GH1.25 plug's height on the PCB's back (6.5 mm assumed) and the PCB tab's outline (Waveshare's
-  drawing: 14.2 mm wide, down to 20.7 mm below the centre).
-- BF 32: where its solder lugs sit (on top of the magnet in the model) and its real fs (280 Hz on the data sheet,
-  220 Hz in some shops).
-- MAX98357A: no parts within 0.6 mm of its long edges, where the posts hold it.
+Nothing has been printed or assembled yet.
+
+- Camera: contacts 23 and 24 (step 2), the head's size (8.5 × 8.5 × 5.4 mm in the model), where its pupil sits
+  (0.8 mm behind its front), its view (69° diagonal from the data sheet), where the flex leaves the head, and the
+  picture's orientation in the firmware (`CAMERA_ROTATE_180`).
+- Display: the height of the unused GH1.25 header (0.25 mm above the standoffs in the model), what else stands on
+  the PCB's back under the ring's disc (the model has parts up to 1.1 mm high within 12.5 mm of the centre, the
+  standoffs are 4 mm), the flex tail at the PCB's lower edge (the floor under it is pocketed for a tail that reaches
+  26 mm below the centre), and whether the flat cable's contacts face the right way at both ends with the folds as
+  modelled; one fold more or less turns it over.
+- Board: Waveshare's STEP model was measured, not a board: the heights on both sides, how far the USB-C socket
+  stands out (1.24 mm), and where the microphones sit under the two holes.
+- USB-C: the cable leaves 45° downward and has to bend within 3.0 mm of the desk behind a 30 mm plug; a plug
+  with a short or angled grip suits it best.
+- BF 32: where its solder lugs sit (on top of the magnet in the model) and its real fs.
 - The 1.2 mm lip and the 0.25 mm seat clearance on your printer: that is what `fit_test.stl` is for.
-- Stability: weigh the finished ball (141 g assumed in PETG at 100% infill), and tilt-test the silicone disc on your
-  desk (μ 0.95 assumed for soft silicone). The bought parts'
-  masses besides the BF 32 and the amplifier are estimates.
+- The lid's print lying on its panel, and the seal under that panel.
+- Stability: weigh the finished ball (187 g assumed in PETG at 100% infill) and the display (20 g assumed), and
+  tilt-test the silicone on your desk (μ 0.95 assumed).
 
 ## Files and tools
 
-- `tools/gen_mini.py` writes the SolidCraft command script (`python3 tools/gen_mini.py <work_dir>`); build it with
-  `solidcraft-cli run <work_dir>/mini.json --save <work_dir>/mini.sc`.
-- `tools/checks.py <work_dir>` builds the model if needed and runs every check above; `tools/stability.py` and
-  `tools/sound.py` read its `checks.json` (`RHO=1.24` and `INFILL=0.95` try PLA and a lighter infill).
-- `tools/export.py <work_dir> case/orb-mini` writes `orb-mini.step`, `stl/` (placed for printing) and the meshes for
-  the renders.
-- Renders: `/Applications/Blender.app/Contents/MacOS/Blender -b -P case/orb-mini/tools/render.py -- <work_dir>/render/assembly.stl case/orb-mini/renders <work_dir>/render/half.stl <work_dir>/render/parts_half.stl`
+```sh
+SC=/Applications/SolidCraft.app/Contents/MacOS/solidcraft-cli
+python3 case/orb-mini/tools/gen_mini.py work/                # work/mini.json, the command script
+$SC run work/mini.json --save work/mini.sc                   # the model
+(cd case/orb-mini/tools && python3 checks.py ../../../work)  # every check above -> work/checks.json
+(cd case/orb-mini/tools && python3 stability.py ../../../work/checks.json && python3 sound.py ../../../work/checks.json)
+(cd case/orb-mini/tools && python3 export.py ../../../work ..)    # orb-mini.step, stl/, the meshes for the renders
+$SC script work/mini.sc --out case/orb-mini/orb-mini.solidcraft.json
+/Applications/Blender.app/Contents/MacOS/Blender -b -P case/orb-mini/tools/render.py -- \
+  work/render/assembly.stl case/orb-mini/renders work/render/half.stl work/render/parts_half.stl work/render/cables_half.stl
+```
+
+`RHO=1.24` and `INFILL=0.95` in front of `stability.py` try PLA and a lighter print.

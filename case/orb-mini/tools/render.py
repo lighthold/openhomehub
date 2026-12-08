@@ -1,8 +1,9 @@
 # Render preview images of the Orb Mini case with Blender (headless), adapted from case/orb/tools/render.py:
-#   /Applications/Blender.app/Contents/MacOS/Blender -b -P case/orb-mini/tools/render.py -- <assembly.stl> <out_dir> [<half.stl> <parts_half.stl>]
+#   /Applications/Blender.app/Contents/MacOS/Blender -b -P case/orb-mini/tools/render.py -- <assembly.stl> <out_dir> [<half.stl> <parts_half.stl> [<cables_half.stl>]]
 # The STLs are in the standing pose as export.py writes them from SolidCraft (mm, up +Z, the desk at z = FLOOR, the
 # face looking toward -Y and leaning back by TILT). The glass, the picture and the lens are placed in device
-# coordinates (screen faces -Y) and tilted the same way; the cutaway shows SolidCraft's stand-ins for the bought parts.
+# coordinates (screen faces -Y) and tilted the same way, with gen_mini.py's numbers; the cutaway shows SolidCraft's
+# stand-ins for the bought parts (blue) and the two cables (orange).
 import math
 import os
 import sys
@@ -10,18 +11,23 @@ import sys
 import bpy
 from mathutils import Vector
 
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, "..", ".."))
+sys.path.insert(0, HERE)
 import crescent_face  # noqa: E402  (case/crescent_face.py)
 
 argv = sys.argv[sys.argv.index("--") + 1:]
+sys.argv = sys.argv[:1]     # gen_mini reads its own arguments
+import gen_mini as g  # noqa: E402  (the case's numbers)
+
 stl, out_dir = argv[0], argv[1]
-TILT = math.radians(24)
-# Waveshare 1.28inch Touch LCD: glass D38.51 x 1.85 mm whose front sits at GLASS_Y, centred GLASS_Z below the ball's
-# centre, 32.4 mm picture (240 x 240 round).
-GLASS_Y, GLASS_Z, GLASS_R, GLASS_T, ACTIVE_R = -22.325, -6.0, 19.255, 1.85, 16.2
-LENS = (0.0, -22.325, 20.0)   # front of the camera lens, device coordinates
-FLOOR = -30.0               # the desk, under the puck (gen_mini.py: -ZF - T_PK)
-SCALE = 36 / 52             # camera distances were set for the 104 mm ball
+TILT = math.radians(g.TILT)
+# Waveshare 1.85inch Touch LCD Module: glass D55 x 0.7 mm whose front sits at GLASS_Y, centred GLASS_Z below the
+# ball's centre, 45.68 mm picture (360 x 360 round).
+GLASS_Y, GLASS_Z, GLASS_R, GLASS_T, ACTIVE_R = g.GF, -g.DZ, g.GLASS_R, 0.7, 22.84
+LENS = (0.0, g.GF, g.ZC)    # front of the camera lens, device coordinates
+FLOOR = -g.ZF               # the desk, under the ball's own foot
+SCALE = g.R / 52            # camera distances were set for the 104 mm ball
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
@@ -123,17 +129,20 @@ def shot(name, loc, target=(0, 0, -3)):
 
 shot("front", (0, -430, 40))
 shot("three_quarter", (-300, -320, 120))
-shot("back", (260, 360, 120))
-shot("base", (-330, 300, -20), target=(0, 0, -25))
+shot("side", (-460, 0, 20))
+shot("back", (200, 400, 110))
+shot("base", (-330, 300, -20), target=(0, 0, 2))      # low from behind: the sound slots and the USB-C opening
 
 # Cutaway (optional: the printed parts cut at x = 0, the x >= 0 half, and the bought parts' stand-ins cut the same way):
-# the case cut in half with the display, the XIAO, the amplifier and the speaker in place.
+# the case cut in half with the display, the camera, the board, the speaker and the two cables in place.
 if len(argv) > 3:
     case.hide_render = True
     for o in [picture, lens] + eyes:
         o.hide_render = True
     import_stl(argv[2], pla)
     import_stl(argv[3], material("Parts", (0.12, 0.35, 0.75), 0.5))
+    if len(argv) > 4:
+        import_stl(argv[4], material("Cables", (0.85, 0.45, 0.08), 0.5))
     for part in (glass,):
         part.parent = None
         bpy.context.view_layer.objects.active = part
