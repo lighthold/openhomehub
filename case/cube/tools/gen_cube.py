@@ -161,6 +161,9 @@ if part == "head":
     for s_, n in ((1, "R"), (-1, "L")):
         cyl(f"YokeScrew{n}", [s_ * 7, YA + 5.4, 0], 1.7, FLOOR - YA - 5.3, [0, 1, 0], "cut", "Yoke")
         cone(f"YokeSink{n}", [s_ * 7, YA + 5.0, 0], 3.6, 1.6, 2.0, [0, 1, 0], "cut", "Yoke")
+    # a D7.2 recess over each countersink through the trough's curved floor, so a D6 screwdriver reaches the head
+    for s_, n in ((1, "R"), (-1, "L")):
+        cyl(f"YokeRecess{n}", [s_ * 7, YA + 5.01, 0], 3.6, 4.0, [0, -1, 0], "cut", "Yoke")
     c("sketch.create", plane="YZ", offset=str(-XO), name="NutPocketSketch")
     c("sketch.draw.dimensioned", command="sketch.polygon.circumscribed", params=dict(center=[YA, 0], radius=3.55, sides=6, angle=0), as_drawn=True)
     c("sketch.constraint.fix", entity="c1.center")
@@ -242,7 +245,7 @@ elif part == "base":
     cone("Deflector", [0, YC, 2.3], 11, 0.5, 12, "Z", "join", "Lower")
     for i, (x, y) in enumerate(posts):
         cyl(f"SpacerHole{i+1}", [x, y, -T_PL - 0.1], 1.7, 16.2 + T_PL, "Z", "cut", "Lower")
-        cyl(f"SpacerCbore{i+1}", [x, y, -T_PL - 0.1], 3.3, 3.4 + T_PL, "Z", "cut", "Lower")   # the same M3 x 20
+        cyl(f"SpacerCbore{i+1}", [x, y, -T_PL - 0.1], 3.6, 3.4 + T_PL, "Z", "cut", "Lower")   # D7.2: a D6 driver
     N = 66
     rows = (4.6, 7.6, 10.6, 13.6)
     seeds = []

@@ -791,7 +791,7 @@
           "participants": [
             "Orb"
           ],
-          "radius": "4.5",
+          "radius": "4.75",
           "suppressed": false,
           "type": "cylinder"
         }
@@ -822,7 +822,7 @@
           "participants": [
             "Orb"
           ],
-          "radius": "4.5",
+          "radius": "4.75",
           "suppressed": false,
           "type": "cylinder"
         }
@@ -853,7 +853,7 @@
           "participants": [
             "Orb"
           ],
-          "radius": "4.5",
+          "radius": "4.75",
           "suppressed": false,
           "type": "cylinder"
         }
@@ -884,7 +884,7 @@
           "participants": [
             "Orb"
           ],
-          "radius": "4.5",
+          "radius": "4.75",
           "suppressed": false,
           "type": "cylinder"
         }
@@ -979,7 +979,7 @@
             -14.7,
             37.134
           ],
-          "height": "6",
+          "height": "7.3",
           "id": 33,
           "name": "Clear1",
           "operation": "cut",
@@ -1007,7 +1007,7 @@
           ],
           "base": [
             43.134,
-            -9.2,
+            -7.5,
             37.134
           ],
           "height": "90",
@@ -1021,7 +1021,7 @@
           "participants": [
             "Orb"
           ],
-          "radius": "3.4",
+          "radius": "3.6",
           "suppressed": false,
           "type": "cylinder"
         }
@@ -1072,7 +1072,7 @@
             -14.7,
             37.134
           ],
-          "height": "6",
+          "height": "7.3",
           "id": 36,
           "name": "Clear2",
           "operation": "cut",
@@ -1100,7 +1100,7 @@
           ],
           "base": [
             -43.134,
-            -9.2,
+            -7.5,
             37.134
           ],
           "height": "90",
@@ -1114,7 +1114,7 @@
           "participants": [
             "Orb"
           ],
-          "radius": "3.4",
+          "radius": "3.6",
           "suppressed": false,
           "type": "cylinder"
         }
@@ -1165,7 +1165,7 @@
             -14.7,
             -26.863
           ],
-          "height": "6",
+          "height": "7.3",
           "id": 39,
           "name": "Clear3",
           "operation": "cut",
@@ -1193,7 +1193,7 @@
           ],
           "base": [
             -57.321,
-            -9.2,
+            -7.5,
             -26.863
           ],
           "height": "90",
@@ -1207,7 +1207,7 @@
           "participants": [
             "Orb"
           ],
-          "radius": "3.4",
+          "radius": "3.6",
           "suppressed": false,
           "type": "cylinder"
         }
@@ -1258,7 +1258,7 @@
             -14.7,
             -26.863
           ],
-          "height": "6",
+          "height": "7.3",
           "id": 42,
           "name": "Clear4",
           "operation": "cut",
@@ -1286,7 +1286,7 @@
           ],
           "base": [
             57.321,
-            -9.2,
+            -7.5,
             -26.863
           ],
           "height": "90",
@@ -1300,7 +1300,7 @@
           "participants": [
             "Orb"
           ],
-          "radius": "3.4",
+          "radius": "3.6",
           "suppressed": false,
           "type": "cylinder"
         }
@@ -1316,7 +1316,7 @@
             1.0
           ],
           "base": [
-            -24.4,
+            -25.7,
             -8.8,
             50.0
           ],
@@ -1347,7 +1347,7 @@
             1.0
           ],
           "base": [
-            -26.4,
+            -27.7,
             -8.8,
             50.0
           ],
@@ -1378,7 +1378,7 @@
             1.0
           ],
           "base": [
-            -22.4,
+            -23.7,
             -8.8,
             50.0
           ],
@@ -1409,7 +1409,7 @@
             1.0
           ],
           "base": [
-            -24.4,
+            -25.7,
             -10.8,
             50.0
           ],
@@ -1440,8 +1440,8 @@
             1.0
           ],
           "base": [
-            -24.4,
-            -6.800000000000001,
+            -25.7,
+            -6.8,
             50.0
           ],
           "height": "30",
@@ -1471,7 +1471,7 @@
             1.0
           ],
           "base": [
-            24.4,
+            24.1,
             -8.8,
             50.0
           ],
@@ -1502,7 +1502,7 @@
             1.0
           ],
           "base": [
-            22.4,
+            22.1,
             -8.8,
             50.0
           ],
@@ -1533,7 +1533,7 @@
             1.0
           ],
           "base": [
-            26.4,
+            26.1,
             -8.8,
             50.0
           ],
@@ -1564,7 +1564,7 @@
             1.0
           ],
           "base": [
-            24.4,
+            24.1,
             -10.8,
             50.0
           ],
@@ -1595,8 +1595,8 @@
             1.0
           ],
           "base": [
-            24.4,
-            -6.800000000000001,
+            24.1,
+            -6.8,
             50.0
           ],
           "height": "30",
@@ -1849,7 +1849,7 @@
           "corner": [
             -42.75,
             -14.8,
-            -38.5
+            -34.0
           ],
           "height": "65",
           "id": 61,
@@ -1878,9 +1878,9 @@
             "Plug"
           ],
           "corner": [
-            -7.0,
+            5.4,
             -14.8,
-            -50.0
+            -46.65
           ],
           "height": "11.6",
           "id": 62,
@@ -1911,7 +1911,7 @@
           "corner": [
             -16.0,
             -8.4,
-            27.5
+            34.0
           ],
           "height": "24",
           "id": 63,
@@ -1929,6 +1929,410 @@
           "suppressed": false,
           "type": "box",
           "width": "3"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "corner": [
+            40.6,
+            -15.0,
+            22.0
+          ],
+          "height": "10",
+          "id": 142,
+          "length": "3",
+          "name": "PcbNotchR1",
+          "operation": "cut",
+          "param_names": [
+            "d270",
+            "d271",
+            "d272"
+          ],
+          "participants": [
+            "PCB"
+          ],
+          "suppressed": false,
+          "type": "box",
+          "width": "10"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "corner": [
+            32.6,
+            -15.0,
+            30.0
+          ],
+          "height": "2",
+          "id": 143,
+          "length": "11",
+          "name": "PcbNotchR2",
+          "operation": "cut",
+          "param_names": [
+            "d273",
+            "d274",
+            "d275"
+          ],
+          "participants": [
+            "PCB"
+          ],
+          "suppressed": false,
+          "type": "box",
+          "width": "10"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "base": [
+            40.6,
+            -15.0,
+            30.0
+          ],
+          "height": "10",
+          "id": 144,
+          "name": "PcbNotchR3",
+          "operation": "cut",
+          "param_names": [
+            "d276",
+            "d277"
+          ],
+          "participants": [
+            "PCB"
+          ],
+          "radius": "8",
+          "suppressed": false,
+          "type": "cylinder"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "corner": [
+            -43.6,
+            -15.0,
+            22.0
+          ],
+          "height": "10",
+          "id": 145,
+          "length": "3",
+          "name": "PcbNotchL1",
+          "operation": "cut",
+          "param_names": [
+            "d278",
+            "d279",
+            "d280"
+          ],
+          "participants": [
+            "PCB"
+          ],
+          "suppressed": false,
+          "type": "box",
+          "width": "10"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "corner": [
+            -43.6,
+            -15.0,
+            30.0
+          ],
+          "height": "2",
+          "id": 146,
+          "length": "11",
+          "name": "PcbNotchL2",
+          "operation": "cut",
+          "param_names": [
+            "d281",
+            "d282",
+            "d283"
+          ],
+          "participants": [
+            "PCB"
+          ],
+          "suppressed": false,
+          "type": "box",
+          "width": "10"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "base": [
+            -40.6,
+            -15.0,
+            30.0
+          ],
+          "height": "10",
+          "id": 147,
+          "name": "PcbNotchL3",
+          "operation": "cut",
+          "param_names": [
+            "d284",
+            "d285"
+          ],
+          "participants": [
+            "PCB"
+          ],
+          "radius": "8",
+          "suppressed": false,
+          "type": "cylinder"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "corner": [
+            22.1,
+            -12.61,
+            -35.05
+          ],
+          "height": "1.1",
+          "id": 148,
+          "length": "9.58",
+          "name": "UartPort",
+          "operation": "join",
+          "param_names": [
+            "d286",
+            "d287",
+            "d288"
+          ],
+          "participants": [
+            "PCB"
+          ],
+          "suppressed": false,
+          "type": "box",
+          "width": "4.16"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "corner": [
+            -43.26,
+            -12.29,
+            -16.05
+          ],
+          "height": "13.1",
+          "id": 149,
+          "length": "0.6",
+          "name": "UsbAPort",
+          "operation": "join",
+          "param_names": [
+            "d289",
+            "d290",
+            "d291"
+          ],
+          "participants": [
+            "PCB"
+          ],
+          "suppressed": false,
+          "type": "box",
+          "width": "6.99"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "corner": [
+            42.7,
+            -12.2,
+            3.26
+          ],
+          "height": "5.2",
+          "id": 150,
+          "length": "0.57",
+          "name": "BootKey",
+          "operation": "join",
+          "param_names": [
+            "d292",
+            "d293",
+            "d294"
+          ],
+          "participants": [
+            "PCB"
+          ],
+          "suppressed": false,
+          "type": "box",
+          "width": "3.8"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "corner": [
+            42.7,
+            -12.2,
+            -20.38
+          ],
+          "height": "5.2",
+          "id": 151,
+          "length": "0.57",
+          "name": "ResetKey",
+          "operation": "join",
+          "param_names": [
+            "d295",
+            "d296",
+            "d297"
+          ],
+          "participants": [
+            "PCB"
+          ],
+          "suppressed": false,
+          "type": "box",
+          "width": "3.8"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "body_names": [
+            "Ribbon"
+          ],
+          "corner": [
+            -11.98,
+            -5.0,
+            -36.5
+          ],
+          "height": "70.4",
+          "id": 152,
+          "length": "16",
+          "name": "RibbonDown",
+          "operation": "new_body",
+          "param_names": [
+            "d298",
+            "d299",
+            "d300"
+          ],
+          "requested_body_names": [
+            "Ribbon"
+          ],
+          "suppressed": false,
+          "type": "box",
+          "width": "0.4"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "corner": [
+            -11.98,
+            -10.75,
+            -36.9
+          ],
+          "height": "0.4",
+          "id": 153,
+          "length": "16",
+          "name": "RibbonUnder",
+          "operation": "join",
+          "param_names": [
+            "d301",
+            "d302",
+            "d303"
+          ],
+          "participants": [
+            "Ribbon"
+          ],
+          "suppressed": false,
+          "type": "box",
+          "width": "6.15"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "corner": [
+            -11.98,
+            -10.75,
+            -36.5
+          ],
+          "height": "2.45",
+          "id": 154,
+          "length": "16",
+          "name": "RibbonUp",
+          "operation": "join",
+          "param_names": [
+            "d304",
+            "d305",
+            "d306"
+          ],
+          "participants": [
+            "Ribbon"
+          ],
+          "suppressed": false,
+          "type": "box",
+          "width": "0.4"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "body_names": [
+            "SpkPlug"
+          ],
+          "corner": [
+            -49.5,
+            -11.7,
+            10.7
+          ],
+          "height": "7.9",
+          "id": 155,
+          "length": "6.7",
+          "name": "SpkPlugBody",
+          "operation": "new_body",
+          "param_names": [
+            "d307",
+            "d308",
+            "d309"
+          ],
+          "requested_body_names": [
+            "SpkPlug"
+          ],
+          "suppressed": false,
+          "type": "box",
+          "width": "5.6"
         }
       }
     },
@@ -2136,7 +2540,9 @@
             "Plug",
             "Adapter",
             "Head",
-            "FOV"
+            "FOV",
+            "Ribbon",
+            "SpkPlug"
           ],
           "id": 70,
           "name": "TiltToDesk",
@@ -2511,7 +2917,7 @@
           "participants": [
             "Orb"
           ],
-          "radius": "3.3",
+          "radius": "3.6",
           "suppressed": false,
           "type": "cylinder"
         }
@@ -2604,7 +3010,7 @@
           "participants": [
             "Orb"
           ],
-          "radius": "3.3",
+          "radius": "3.6",
           "suppressed": false,
           "type": "cylinder"
         }
@@ -2697,7 +3103,7 @@
           "participants": [
             "Orb"
           ],
-          "radius": "3.3",
+          "radius": "3.6",
           "suppressed": false,
           "type": "cylinder"
         }
@@ -3544,7 +3950,7 @@
             -0.4067377568271198
           ],
           "base": [
-            20.0,
+            -20.0,
             -5.4813,
             2.4404
           ],
@@ -3617,7 +4023,7 @@
           "base": [
             0.0,
             22.0,
-            -40.2
+            -39.6
           ],
           "body_names": [
             "Driver"
@@ -3651,7 +4057,7 @@
           "base": [
             0.0,
             22.0,
-            -28.2
+            -27.6
           ],
           "height": "23.5",
           "id": 122,
@@ -3677,7 +4083,7 @@
           "corner": [
             -34.0,
             17.0,
-            -40.2
+            -39.6
           ],
           "height": "1",
           "id": 123,
@@ -3695,6 +4101,1519 @@
           "suppressed": false,
           "type": "box",
           "width": "10"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "base": [
+            30.0,
+            22.0,
+            -39.7
+          ],
+          "height": "1.2",
+          "id": 156,
+          "name": "DrvLugHoleR",
+          "operation": "cut",
+          "param_names": [
+            "d310",
+            "d311"
+          ],
+          "participants": [
+            "Driver"
+          ],
+          "radius": "1.7",
+          "suppressed": false,
+          "type": "cylinder"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "base": [
+            -30.0,
+            22.0,
+            -39.7
+          ],
+          "height": "1.2",
+          "id": 157,
+          "name": "DrvLugHoleL",
+          "operation": "cut",
+          "param_names": [
+            "d312",
+            "d313"
+          ],
+          "participants": [
+            "Driver"
+          ],
+          "radius": "1.7",
+          "suppressed": false,
+          "type": "cylinder"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "base": [
+            0.0,
+            22.0,
+            -38.6
+          ],
+          "body_names": [
+            "Clamp"
+          ],
+          "height": "4",
+          "id": 158,
+          "name": "ClampRing",
+          "operation": "new_body",
+          "param_names": [
+            "d314",
+            "d315"
+          ],
+          "radius": "30.5",
+          "requested_body_names": [
+            "Clamp"
+          ],
+          "suppressed": false,
+          "type": "cylinder"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "corner": [
+            26.5,
+            17.0,
+            -38.6
+          ],
+          "height": "4",
+          "id": 159,
+          "length": "8.5",
+          "name": "ClampTabR",
+          "operation": "join",
+          "param_names": [
+            "d316",
+            "d317",
+            "d318"
+          ],
+          "participants": [
+            "Clamp"
+          ],
+          "suppressed": false,
+          "type": "box",
+          "width": "10"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "corner": [
+            -35.0,
+            17.0,
+            -38.6
+          ],
+          "height": "4",
+          "id": 160,
+          "length": "8.5",
+          "name": "ClampTabL",
+          "operation": "join",
+          "param_names": [
+            "d319",
+            "d320",
+            "d321"
+          ],
+          "participants": [
+            "Clamp"
+          ],
+          "suppressed": false,
+          "type": "box",
+          "width": "10"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "base": [
+            0.0,
+            22.0,
+            -38.7
+          ],
+          "height": "4.2",
+          "id": 161,
+          "name": "ClampBore",
+          "operation": "cut",
+          "param_names": [
+            "d322",
+            "d323"
+          ],
+          "participants": [
+            "Clamp"
+          ],
+          "radius": "26.75",
+          "suppressed": false,
+          "type": "cylinder"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "corner": [
+            -40.0,
+            27.0,
+            -38.7
+          ],
+          "height": "4.2",
+          "id": 162,
+          "length": "80",
+          "name": "ClampOpen",
+          "operation": "cut",
+          "param_names": [
+            "d324",
+            "d325",
+            "d326"
+          ],
+          "participants": [
+            "Clamp"
+          ],
+          "suppressed": false,
+          "type": "box",
+          "width": "40"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "base": [
+            30.0,
+            22.0,
+            -38.7
+          ],
+          "height": "4.2",
+          "id": 163,
+          "name": "ClampHoleR",
+          "operation": "cut",
+          "param_names": [
+            "d327",
+            "d328"
+          ],
+          "participants": [
+            "Clamp"
+          ],
+          "radius": "1.7",
+          "suppressed": false,
+          "type": "cylinder"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "id": 164,
+          "name": "ClampNutSketchR",
+          "param_names": [
+            "d329"
+          ],
+          "plane": {
+            "base": {
+              "name": "XY",
+              "type": "origin"
+            },
+            "distance": "-37.1",
+            "type": "offset"
+          },
+          "sketch": {
+            "constraints": [
+              {
+                "a": 0,
+                "b": 1,
+                "id": "k1",
+                "type": "equal"
+              },
+              {
+                "a": 1,
+                "b": 2,
+                "id": "k2",
+                "type": "equal"
+              },
+              {
+                "a": 2,
+                "b": 3,
+                "id": "k3",
+                "type": "equal"
+              },
+              {
+                "a": 3,
+                "b": 4,
+                "id": "k4",
+                "type": "equal"
+              },
+              {
+                "a": 4,
+                "b": 5,
+                "id": "k5",
+                "type": "equal"
+              },
+              {
+                "a": 6,
+                "b": 7,
+                "id": "k6",
+                "type": "concentric"
+              },
+              {
+                "c": 7,
+                "id": "k7",
+                "p": 1,
+                "type": "point_on_curve"
+              },
+              {
+                "c": 7,
+                "id": "k8",
+                "p": 2,
+                "type": "point_on_curve"
+              },
+              {
+                "c": 7,
+                "id": "k9",
+                "p": 3,
+                "type": "point_on_curve"
+              },
+              {
+                "c": 7,
+                "id": "k10",
+                "p": 4,
+                "type": "point_on_curve"
+              },
+              {
+                "c": 7,
+                "id": "k11",
+                "p": 5,
+                "type": "point_on_curve"
+              },
+              {
+                "c": 7,
+                "id": "k12",
+                "p": 6,
+                "type": "point_on_curve"
+              },
+              {
+                "a": 0,
+                "b": 6,
+                "id": "k13",
+                "type": "tangent"
+              },
+              {
+                "c": 6,
+                "id": "k14",
+                "param": "d330",
+                "type": "radius",
+                "value": 2.85
+              },
+              {
+                "id": "k15",
+                "p": 7,
+                "type": "fix"
+              },
+              {
+                "id": "k16",
+                "l": 0,
+                "type": "horizontal"
+              }
+            ],
+            "counters": {
+              "c": 2,
+              "k": 16,
+              "l": 6,
+              "p": 6
+            },
+            "curves": [
+              {
+                "a": 1,
+                "b": 2,
+                "construction": false,
+                "id": "l1",
+                "type": "line"
+              },
+              {
+                "a": 2,
+                "b": 3,
+                "construction": false,
+                "id": "l2",
+                "type": "line"
+              },
+              {
+                "a": 3,
+                "b": 4,
+                "construction": false,
+                "id": "l3",
+                "type": "line"
+              },
+              {
+                "a": 4,
+                "b": 5,
+                "construction": false,
+                "id": "l4",
+                "type": "line"
+              },
+              {
+                "a": 5,
+                "b": 6,
+                "construction": false,
+                "id": "l5",
+                "type": "line"
+              },
+              {
+                "a": 6,
+                "b": 1,
+                "construction": false,
+                "id": "l6",
+                "type": "line"
+              },
+              {
+                "c": 7,
+                "construction": true,
+                "id": "c1",
+                "r": 2.85,
+                "type": "circle"
+              },
+              {
+                "c": 8,
+                "construction": true,
+                "id": "c2",
+                "r": 3.2908965343834384,
+                "type": "circle"
+              }
+            ],
+            "points": [
+              {
+                "fixed": true,
+                "id": "origin",
+                "pos": [
+                  0.0,
+                  0.0
+                ]
+              },
+              {
+                "fixed": false,
+                "id": "p1",
+                "pos": [
+                  31.645448267191835,
+                  24.850000000000733
+                ]
+              },
+              {
+                "fixed": false,
+                "id": "p2",
+                "pos": [
+                  28.354551732808158,
+                  24.850000000000733
+                ]
+              },
+              {
+                "fixed": false,
+                "id": "p3",
+                "pos": [
+                  26.709103465616522,
+                  21.999999999998394
+                ]
+              },
+              {
+                "fixed": false,
+                "id": "p4",
+                "pos": [
+                  28.354551732808666,
+                  19.14999999999652
+                ]
+              },
+              {
+                "fixed": false,
+                "id": "p5",
+                "pos": [
+                  31.645448267191902,
+                  19.149999999996844
+                ]
+              },
+              {
+                "fixed": false,
+                "id": "p6",
+                "pos": [
+                  33.290896534383485,
+                  21.99999999999883
+                ]
+              },
+              {
+                "fixed": false,
+                "id": "c1.center",
+                "pos": [
+                  30.0,
+                  22.0
+                ]
+              },
+              {
+                "fixed": false,
+                "id": "c2.center",
+                "pos": [
+                  30.0,
+                  21.999999999999023
+                ]
+              }
+            ]
+          },
+          "suppressed": false,
+          "type": "sketch"
+        },
+        "params": [
+          {
+            "expression": "2.85 mm",
+            "name": "d330",
+            "unit": "mm"
+          }
+        ]
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "extent": {
+            "convention": "total_distance",
+            "direction": "positive",
+            "distance": "2.6"
+          },
+          "id": 165,
+          "name": "ClampNutPocketR",
+          "operation": "cut",
+          "param_names": [
+            "d331"
+          ],
+          "profiles": {
+            "type": "all"
+          },
+          "sketch": 164,
+          "suppressed": false,
+          "targets": [
+            "Clamp"
+          ],
+          "type": "extrude"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "base": [
+            -30.0,
+            22.0,
+            -38.7
+          ],
+          "height": "4.2",
+          "id": 166,
+          "name": "ClampHoleL",
+          "operation": "cut",
+          "param_names": [
+            "d332",
+            "d333"
+          ],
+          "participants": [
+            "Clamp"
+          ],
+          "radius": "1.7",
+          "suppressed": false,
+          "type": "cylinder"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "id": 167,
+          "name": "ClampNutSketchL",
+          "param_names": [
+            "d334"
+          ],
+          "plane": {
+            "base": {
+              "name": "XY",
+              "type": "origin"
+            },
+            "distance": "-37.1",
+            "type": "offset"
+          },
+          "sketch": {
+            "constraints": [
+              {
+                "a": 0,
+                "b": 1,
+                "id": "k1",
+                "type": "equal"
+              },
+              {
+                "a": 1,
+                "b": 2,
+                "id": "k2",
+                "type": "equal"
+              },
+              {
+                "a": 2,
+                "b": 3,
+                "id": "k3",
+                "type": "equal"
+              },
+              {
+                "a": 3,
+                "b": 4,
+                "id": "k4",
+                "type": "equal"
+              },
+              {
+                "a": 4,
+                "b": 5,
+                "id": "k5",
+                "type": "equal"
+              },
+              {
+                "a": 6,
+                "b": 7,
+                "id": "k6",
+                "type": "concentric"
+              },
+              {
+                "c": 7,
+                "id": "k7",
+                "p": 1,
+                "type": "point_on_curve"
+              },
+              {
+                "c": 7,
+                "id": "k8",
+                "p": 2,
+                "type": "point_on_curve"
+              },
+              {
+                "c": 7,
+                "id": "k9",
+                "p": 3,
+                "type": "point_on_curve"
+              },
+              {
+                "c": 7,
+                "id": "k10",
+                "p": 4,
+                "type": "point_on_curve"
+              },
+              {
+                "c": 7,
+                "id": "k11",
+                "p": 5,
+                "type": "point_on_curve"
+              },
+              {
+                "c": 7,
+                "id": "k12",
+                "p": 6,
+                "type": "point_on_curve"
+              },
+              {
+                "a": 0,
+                "b": 6,
+                "id": "k13",
+                "type": "tangent"
+              },
+              {
+                "c": 6,
+                "id": "k14",
+                "param": "d335",
+                "type": "radius",
+                "value": 2.85
+              },
+              {
+                "id": "k15",
+                "p": 7,
+                "type": "fix"
+              },
+              {
+                "id": "k16",
+                "l": 0,
+                "type": "horizontal"
+              }
+            ],
+            "counters": {
+              "c": 2,
+              "k": 16,
+              "l": 6,
+              "p": 6
+            },
+            "curves": [
+              {
+                "a": 1,
+                "b": 2,
+                "construction": false,
+                "id": "l1",
+                "type": "line"
+              },
+              {
+                "a": 2,
+                "b": 3,
+                "construction": false,
+                "id": "l2",
+                "type": "line"
+              },
+              {
+                "a": 3,
+                "b": 4,
+                "construction": false,
+                "id": "l3",
+                "type": "line"
+              },
+              {
+                "a": 4,
+                "b": 5,
+                "construction": false,
+                "id": "l4",
+                "type": "line"
+              },
+              {
+                "a": 5,
+                "b": 6,
+                "construction": false,
+                "id": "l5",
+                "type": "line"
+              },
+              {
+                "a": 6,
+                "b": 1,
+                "construction": false,
+                "id": "l6",
+                "type": "line"
+              },
+              {
+                "c": 7,
+                "construction": true,
+                "id": "c1",
+                "r": 2.85,
+                "type": "circle"
+              },
+              {
+                "c": 8,
+                "construction": true,
+                "id": "c2",
+                "r": 3.2908965343834384,
+                "type": "circle"
+              }
+            ],
+            "points": [
+              {
+                "fixed": true,
+                "id": "origin",
+                "pos": [
+                  0.0,
+                  0.0
+                ]
+              },
+              {
+                "fixed": false,
+                "id": "p1",
+                "pos": [
+                  -28.354551732808165,
+                  24.850000000000733
+                ]
+              },
+              {
+                "fixed": false,
+                "id": "p2",
+                "pos": [
+                  -31.64544826719184,
+                  24.850000000000733
+                ]
+              },
+              {
+                "fixed": false,
+                "id": "p3",
+                "pos": [
+                  -33.29089653438348,
+                  21.999999999998394
+                ]
+              },
+              {
+                "fixed": false,
+                "id": "p4",
+                "pos": [
+                  -31.645448267191334,
+                  19.14999999999652
+                ]
+              },
+              {
+                "fixed": false,
+                "id": "p5",
+                "pos": [
+                  -28.3545517328081,
+                  19.149999999996847
+                ]
+              },
+              {
+                "fixed": false,
+                "id": "p6",
+                "pos": [
+                  -26.70910346561652,
+                  21.99999999999883
+                ]
+              },
+              {
+                "fixed": false,
+                "id": "c1.center",
+                "pos": [
+                  -30.0,
+                  22.0
+                ]
+              },
+              {
+                "fixed": false,
+                "id": "c2.center",
+                "pos": [
+                  -30.0,
+                  21.999999999999023
+                ]
+              }
+            ]
+          },
+          "suppressed": false,
+          "type": "sketch"
+        },
+        "params": [
+          {
+            "expression": "2.85 mm",
+            "name": "d335",
+            "unit": "mm"
+          }
+        ]
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "extent": {
+            "convention": "total_distance",
+            "direction": "positive",
+            "distance": "2.6"
+          },
+          "id": 168,
+          "name": "ClampNutPocketL",
+          "operation": "cut",
+          "param_names": [
+            "d336"
+          ],
+          "profiles": {
+            "type": "all"
+          },
+          "sketch": 167,
+          "suppressed": false,
+          "targets": [
+            "Clamp"
+          ],
+          "type": "extrude"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "id": 169,
+          "name": "LugNutSketchR",
+          "param_names": [
+            "d337"
+          ],
+          "plane": {
+            "base": {
+              "name": "XY",
+              "type": "origin"
+            },
+            "distance": "-37.1",
+            "type": "offset"
+          },
+          "sketch": {
+            "constraints": [
+              {
+                "a": 0,
+                "b": 1,
+                "id": "k1",
+                "type": "equal"
+              },
+              {
+                "a": 1,
+                "b": 2,
+                "id": "k2",
+                "type": "equal"
+              },
+              {
+                "a": 2,
+                "b": 3,
+                "id": "k3",
+                "type": "equal"
+              },
+              {
+                "a": 3,
+                "b": 4,
+                "id": "k4",
+                "type": "equal"
+              },
+              {
+                "a": 4,
+                "b": 5,
+                "id": "k5",
+                "type": "equal"
+              },
+              {
+                "a": 6,
+                "b": 7,
+                "id": "k6",
+                "type": "concentric"
+              },
+              {
+                "c": 7,
+                "id": "k7",
+                "p": 1,
+                "type": "point_on_curve"
+              },
+              {
+                "c": 7,
+                "id": "k8",
+                "p": 2,
+                "type": "point_on_curve"
+              },
+              {
+                "c": 7,
+                "id": "k9",
+                "p": 3,
+                "type": "point_on_curve"
+              },
+              {
+                "c": 7,
+                "id": "k10",
+                "p": 4,
+                "type": "point_on_curve"
+              },
+              {
+                "c": 7,
+                "id": "k11",
+                "p": 5,
+                "type": "point_on_curve"
+              },
+              {
+                "c": 7,
+                "id": "k12",
+                "p": 6,
+                "type": "point_on_curve"
+              },
+              {
+                "a": 0,
+                "b": 6,
+                "id": "k13",
+                "type": "tangent"
+              },
+              {
+                "c": 6,
+                "id": "k14",
+                "param": "d338",
+                "type": "radius",
+                "value": 2.75
+              },
+              {
+                "id": "k15",
+                "p": 7,
+                "type": "fix"
+              },
+              {
+                "id": "k16",
+                "l": 0,
+                "type": "horizontal"
+              }
+            ],
+            "counters": {
+              "c": 2,
+              "k": 16,
+              "l": 6,
+              "p": 6
+            },
+            "curves": [
+              {
+                "a": 1,
+                "b": 2,
+                "construction": false,
+                "id": "l1",
+                "type": "line"
+              },
+              {
+                "a": 2,
+                "b": 3,
+                "construction": false,
+                "id": "l2",
+                "type": "line"
+              },
+              {
+                "a": 3,
+                "b": 4,
+                "construction": false,
+                "id": "l3",
+                "type": "line"
+              },
+              {
+                "a": 4,
+                "b": 5,
+                "construction": false,
+                "id": "l4",
+                "type": "line"
+              },
+              {
+                "a": 5,
+                "b": 6,
+                "construction": false,
+                "id": "l5",
+                "type": "line"
+              },
+              {
+                "a": 6,
+                "b": 1,
+                "construction": false,
+                "id": "l6",
+                "type": "line"
+              },
+              {
+                "c": 7,
+                "construction": true,
+                "id": "c1",
+                "r": 2.75,
+                "type": "circle"
+              },
+              {
+                "c": 8,
+                "construction": true,
+                "id": "c2",
+                "r": 3.175426480545423,
+                "type": "circle"
+              }
+            ],
+            "points": [
+              {
+                "fixed": true,
+                "id": "origin",
+                "pos": [
+                  0.0,
+                  0.0
+                ]
+              },
+              {
+                "fixed": false,
+                "id": "p1",
+                "pos": [
+                  31.587713240272823,
+                  24.75000000000071
+                ]
+              },
+              {
+                "fixed": false,
+                "id": "p2",
+                "pos": [
+                  28.41228675972717,
+                  24.750000000000707
+                ]
+              },
+              {
+                "fixed": false,
+                "id": "p3",
+                "pos": [
+                  26.82457351945454,
+                  21.99999999999845
+                ]
+              },
+              {
+                "fixed": false,
+                "id": "p4",
+                "pos": [
+                  28.412286759727664,
+                  19.249999999996643
+                ]
+              },
+              {
+                "fixed": false,
+                "id": "p5",
+                "pos": [
+                  31.587713240272887,
+                  19.249999999996955
+                ]
+              },
+              {
+                "fixed": false,
+                "id": "p6",
+                "pos": [
+                  33.17542648054547,
+                  21.99999999999887
+                ]
+              },
+              {
+                "fixed": false,
+                "id": "c1.center",
+                "pos": [
+                  30.0,
+                  22.0
+                ]
+              },
+              {
+                "fixed": false,
+                "id": "c2.center",
+                "pos": [
+                  30.0,
+                  21.99999999999906
+                ]
+              }
+            ]
+          },
+          "suppressed": false,
+          "type": "sketch"
+        },
+        "params": [
+          {
+            "expression": "2.75 mm",
+            "name": "d338",
+            "unit": "mm"
+          }
+        ]
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "body_names": [
+            "LugNutR"
+          ],
+          "extent": {
+            "convention": "total_distance",
+            "direction": "positive",
+            "distance": "2.4"
+          },
+          "id": 170,
+          "name": "LugNutRBody",
+          "operation": "new_body",
+          "param_names": [
+            "d339"
+          ],
+          "profiles": {
+            "type": "all"
+          },
+          "requested_body_names": [
+            "LugNutR"
+          ],
+          "sketch": 169,
+          "suppressed": false,
+          "type": "extrude"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "base": [
+            30.0,
+            22.0,
+            -37.2
+          ],
+          "height": "2.6",
+          "id": 171,
+          "name": "LugNutRHole",
+          "operation": "cut",
+          "param_names": [
+            "d340",
+            "d341"
+          ],
+          "participants": [
+            "LugNutR"
+          ],
+          "radius": "1.5",
+          "suppressed": false,
+          "type": "cylinder"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "id": 172,
+          "name": "LugNutSketchL",
+          "param_names": [
+            "d342"
+          ],
+          "plane": {
+            "base": {
+              "name": "XY",
+              "type": "origin"
+            },
+            "distance": "-37.1",
+            "type": "offset"
+          },
+          "sketch": {
+            "constraints": [
+              {
+                "a": 0,
+                "b": 1,
+                "id": "k1",
+                "type": "equal"
+              },
+              {
+                "a": 1,
+                "b": 2,
+                "id": "k2",
+                "type": "equal"
+              },
+              {
+                "a": 2,
+                "b": 3,
+                "id": "k3",
+                "type": "equal"
+              },
+              {
+                "a": 3,
+                "b": 4,
+                "id": "k4",
+                "type": "equal"
+              },
+              {
+                "a": 4,
+                "b": 5,
+                "id": "k5",
+                "type": "equal"
+              },
+              {
+                "a": 6,
+                "b": 7,
+                "id": "k6",
+                "type": "concentric"
+              },
+              {
+                "c": 7,
+                "id": "k7",
+                "p": 1,
+                "type": "point_on_curve"
+              },
+              {
+                "c": 7,
+                "id": "k8",
+                "p": 2,
+                "type": "point_on_curve"
+              },
+              {
+                "c": 7,
+                "id": "k9",
+                "p": 3,
+                "type": "point_on_curve"
+              },
+              {
+                "c": 7,
+                "id": "k10",
+                "p": 4,
+                "type": "point_on_curve"
+              },
+              {
+                "c": 7,
+                "id": "k11",
+                "p": 5,
+                "type": "point_on_curve"
+              },
+              {
+                "c": 7,
+                "id": "k12",
+                "p": 6,
+                "type": "point_on_curve"
+              },
+              {
+                "a": 0,
+                "b": 6,
+                "id": "k13",
+                "type": "tangent"
+              },
+              {
+                "c": 6,
+                "id": "k14",
+                "param": "d343",
+                "type": "radius",
+                "value": 2.75
+              },
+              {
+                "id": "k15",
+                "p": 7,
+                "type": "fix"
+              },
+              {
+                "id": "k16",
+                "l": 0,
+                "type": "horizontal"
+              }
+            ],
+            "counters": {
+              "c": 2,
+              "k": 16,
+              "l": 6,
+              "p": 6
+            },
+            "curves": [
+              {
+                "a": 1,
+                "b": 2,
+                "construction": false,
+                "id": "l1",
+                "type": "line"
+              },
+              {
+                "a": 2,
+                "b": 3,
+                "construction": false,
+                "id": "l2",
+                "type": "line"
+              },
+              {
+                "a": 3,
+                "b": 4,
+                "construction": false,
+                "id": "l3",
+                "type": "line"
+              },
+              {
+                "a": 4,
+                "b": 5,
+                "construction": false,
+                "id": "l4",
+                "type": "line"
+              },
+              {
+                "a": 5,
+                "b": 6,
+                "construction": false,
+                "id": "l5",
+                "type": "line"
+              },
+              {
+                "a": 6,
+                "b": 1,
+                "construction": false,
+                "id": "l6",
+                "type": "line"
+              },
+              {
+                "c": 7,
+                "construction": true,
+                "id": "c1",
+                "r": 2.75,
+                "type": "circle"
+              },
+              {
+                "c": 8,
+                "construction": true,
+                "id": "c2",
+                "r": 3.1754264805454224,
+                "type": "circle"
+              }
+            ],
+            "points": [
+              {
+                "fixed": true,
+                "id": "origin",
+                "pos": [
+                  0.0,
+                  0.0
+                ]
+              },
+              {
+                "fixed": false,
+                "id": "p1",
+                "pos": [
+                  -28.412286759727177,
+                  24.75000000000071
+                ]
+              },
+              {
+                "fixed": false,
+                "id": "p2",
+                "pos": [
+                  -31.58771324027283,
+                  24.750000000000707
+                ]
+              },
+              {
+                "fixed": false,
+                "id": "p3",
+                "pos": [
+                  -33.17542648054546,
+                  21.99999999999845
+                ]
+              },
+              {
+                "fixed": false,
+                "id": "p4",
+                "pos": [
+                  -31.58771324027234,
+                  19.249999999996643
+                ]
+              },
+              {
+                "fixed": false,
+                "id": "p5",
+                "pos": [
+                  -28.412286759727113,
+                  19.249999999996955
+                ]
+              },
+              {
+                "fixed": false,
+                "id": "p6",
+                "pos": [
+                  -26.824573519454535,
+                  21.99999999999887
+                ]
+              },
+              {
+                "fixed": false,
+                "id": "c1.center",
+                "pos": [
+                  -30.0,
+                  22.0
+                ]
+              },
+              {
+                "fixed": false,
+                "id": "c2.center",
+                "pos": [
+                  -30.0,
+                  21.99999999999906
+                ]
+              }
+            ]
+          },
+          "suppressed": false,
+          "type": "sketch"
+        },
+        "params": [
+          {
+            "expression": "2.75 mm",
+            "name": "d343",
+            "unit": "mm"
+          }
+        ]
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "body_names": [
+            "LugNutL"
+          ],
+          "extent": {
+            "convention": "total_distance",
+            "direction": "positive",
+            "distance": "2.4"
+          },
+          "id": 173,
+          "name": "LugNutLBody",
+          "operation": "new_body",
+          "param_names": [
+            "d344"
+          ],
+          "profiles": {
+            "type": "all"
+          },
+          "requested_body_names": [
+            "LugNutL"
+          ],
+          "sketch": 172,
+          "suppressed": false,
+          "type": "extrude"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "base": [
+            -30.0,
+            22.0,
+            -37.2
+          ],
+          "height": "2.6",
+          "id": 174,
+          "name": "LugNutLHole",
+          "operation": "cut",
+          "param_names": [
+            "d345",
+            "d346"
+          ],
+          "participants": [
+            "LugNutL"
+          ],
+          "radius": "1.5",
+          "suppressed": false,
+          "type": "cylinder"
         }
       }
     },
@@ -4516,6 +6435,65 @@
             "HB"
           ],
           "type": "combine"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "bodies": [
+            "Clamp"
+          ],
+          "body_names": [
+            "ClampPrint"
+          ],
+          "copy": true,
+          "copy_frames": [
+            [
+              [
+                1.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                1.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                1.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            ]
+          ],
+          "id": 175,
+          "name": "ClampPrintCopy",
+          "param_names": [
+            "d347",
+            "d348",
+            "d349"
+          ],
+          "requested_body_names": [
+            "ClampPrint"
+          ],
+          "suppressed": false,
+          "translate": [
+            "0",
+            "-22",
+            "38.6"
+          ],
+          "type": "move"
         }
       }
     }
