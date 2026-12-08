@@ -82,15 +82,6 @@ on the device or in the relay's data directory on the owner's Mac:
 reached a commit anyway, rotate it first (new device tokens in `config.json` and `secrets.h`, a new OTA token), then
 remove it from the history.
 
-## Publishing a public copy
-
-The public repository starts from a fresh one-commit history made by `tools/make-public-copy.sh <out-dir>
-<private-patterns-file>`. It copies only the tracked files of the current commit, refuses to run unless the
-repository commits with a GitHub no-reply address, and refuses to run without gitleaks or without the private pattern
-list (names, addresses, places, LAN addresses) that the maintainer keeps outside the repository. It scans the copy
-with gitleaks and checks every file against the pattern list, binary files (images, models, fonts) through `strings`,
-naming the files that match but never the matched text. It never pushes.
-
 ## Repository settings to enable when the repository is public
 
 The maintainers switch these on in the repository's settings when it goes public:

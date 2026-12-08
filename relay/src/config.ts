@@ -117,7 +117,7 @@ export function defaults(dataDir: string): Config {
       session: "conversation", sessionId: "", closeSessions: "close", mcpScope: "device-only", extraMcpServers: [], options: {},
       allow: [], turnTimeoutSeconds: 90, persona: true, idleStopMinutes: 30,
     },
-    stt: { command: ["/Applications/Hex.app/Contents/MacOS/hex", "service", "--embedded"], model: "parakeet_v3", language: "auto", timeoutSeconds: 20, pool: 0 },
+    stt: { command: ["/Applications/Hex.app/Contents/MacOS/hex", "service", "--embedded"], model: "cohere_transcribe_2", language: "auto", timeoutSeconds: 20, pool: 0 },
     tts: {
       engine: "qwen", firstChunkMs: 1500, voices: { de: "Anna", en: "Samantha" }, rate: 0, pool: 0,
       qwen: { model: "0.6B", speaker: { de: QWEN_DEFAULT_SPEAKER.de, en: QWEN_DEFAULT_SPEAKER.en }, pool: 0, chunkMs: 320, clone: { audio: "", text: "", consent: false } },
