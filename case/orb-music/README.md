@@ -163,11 +163,11 @@ computer).
 | Waveshare ESP32-P4-WIFI6-Touch-LCD-**3.4C**, SC2336 camera module with adapter board and ribbon | As for the Orb (see [its README](../orb/README.md#parts-besides-the-print)). |
 | **Dayton Audio ND65-4** (part 290-204) | 2.5" aluminium-cone full-range driver, 4 Ω, 64 × 64 mm flange, 4 holes D4.2 on a D66 circle, 43 mm deep behind the flange. |
 | 2 × **Dayton Audio DMA58-PR** (part 295-593) | 2" passive radiator, 56 × 56 mm flange, 4 holes on a 45.5 mm square, 35 mm deep behind the flange with its rod ([spec sheet](https://www.daytonaudio.com/images/resources/295-593--dayton-audio-dma58-pr-specification-sheet.pdf)). Used bare: the wing nut comes off the rod and nothing goes on. |
-| 4 × M3 × 10 screws (pan head) with nuts | Hold the driver under the box's floor. |
-| 8 × M3 × 12 screws (pan head) with nuts | Hold the radiators inside the box's sides. |
+| 4 × M3 × 12 screws (pan head) | Hold the driver under the box's floor, from below; they cut their own thread in four bosses inside the floor. |
+| 8 × M3 × 8 socket-head screws (ISO 4762) and a 2.5 mm hex key | Hold the radiators inside the box's sides, from inside; they cut their own thread in blind pilots in the side walls. |
 | 4 × M3 × 16 screws | Hold the box to the four posts in the floor, from below. |
-| 4 × M3 × 10 screws (pan or cylinder head) | Hold the bezel to the dome, from the back; they cut their own thread in the bezel. The heads sit 71–81 mm deep: use a screwdriver with a shaft of **85 mm or more**. |
-| Glue for PLA or PETG | Seals the lid, the header cup and the lead holes; holds the nuts in place. |
+| 2 × M3 × 40 and 2 × M3 × 35 screws (pan or cylinder head) | Hold the bezel to the dome, from the back, the longer two at the top; they cut their own thread in the bezel. The heads sit 44–48 mm deep in D7.2 tunnels: a screwdriver with a 60 mm shaft reaches them. |
+| Glue for PLA or PETG | Seals the lid, the header cup and the lead holes. |
 | 1 mm craft foam (EVA) | A gasket for the driver (the flange's outline with a D54 hole), one for each radiator (56 × 56 mm with a D51 hole, the corners cut off 2 mm short of the flange's), screw holes poked through, and four 5 mm pads on the lid's posts. |
 | 1 mm double-sided foam tape | Holds the camera adapter board to the front of the lid and the buck converter to the back of the box. |
 | 4 small rubber feet (optional) | Under the floor, so a push does not slide the ball. |
@@ -179,7 +179,7 @@ computer).
 | [Adafruit HUSB238 USB Type C Power Delivery Dummy Breakout](https://www.adafruit.com/product/5807) (product 5807) | The USB-C socket in the base. Asks the charger for 9 V. 20.3 × 23.5 mm, two 2.5 mm holes 15.24 mm apart beside the socket ([guide](https://learn.adafruit.com/adafruit-husb238-usb-type-c-power-delivery-breakout)). |
 | [Pimoroni Audio Amp Module for Yukon](https://shop.pimoroni.com/products/audio-amp-module-for-yukon) (PIM689) | Mono I2S amplifier, TI TAS2780, 24 × 20 × 15.3 mm, on the 9 V rail ([schematic](https://cdn.shopify.com/s/files/1/0174/1800/files/PIM689_schematic.pdf), [TAS2780 data sheet](https://www.ti.com/lit/ds/symlink/tas2780.pdf)). |
 | [Waveshare DC-DC Buck Mini Module](https://www.berrybase.de/waveshare-dc-dc-buck-mini-module-bis-zu-4a-500khz-5-36v-eingang-3-3v-oder-5v-ausgang) (5–36 V in, 5 V out as shipped) | 33 × 16 × 5.7 mm. Feeds the board through its header's 5V pin. |
-| 2 × M2 × 6 and 2 × M2.5 × 5 screws for plastic | Hold the amplifier module by its two edge notches and the trigger board by its two holes. |
+| 2 × M2 × 6 pan-head screws, 2 × M2.5 × 5 socket-head screws (ISO 4762) and a 2 mm hex key | Hold the amplifier module by its two edge notches and the trigger board by its two holes; they cut their own thread. The trigger's two are turned with the hex key: a screwdriver is too long for the dome. |
 | Two 2 × 3 pin strips, 2.54 mm, straight | Plug into the board's header J8. |
 | Wire | 7 thin wires (AWG 28–30) of 28 cm for the signals, two of 0.25 mm² and 28 cm for 5 V, two of 0.25 mm² and 25 cm for 9 V, a 15 cm pair for the speaker. |
 | A straight USB-C cable and a USB-C PD charger that offers 9 V, 20 W or more | Every PD charger from 18 W offers 9 V. |
@@ -238,22 +238,25 @@ voltage and lowers its ceiling and gain to fit; full level needs 9 V.
 
 ## Assembly
 
+The box is finished outside the dome, the bezel on the bench, and the two are connected while both lie open; only
+then does the box go into the dome, with the bezel following on its cables.
+
 1. **Check the fit** with `fit_test.stl`: the glass should drop into the ring from behind and sit flat on the lip,
    with the picture fully inside the opening.
 2. **Radiators:** take the wing nut and anything else off each radiator's rod, and peel the foam ring off the back
-   of its flange. Stick four M3 nuts to the back of the flange over its holes with a drop of glue (keep the threads
-   clean); they are hard to hold later. Lay a foam gasket on the flange's **front** face, bring the radiator into
-   the box through the open front and set it against a flat side from inside, cone outward in the hole. Screw it on
-   with four M3 × 12 screws from outside. It fits any of the four ways round.
-3. **Driver:** glue four M3 nuts over the four small holes round the big hole on the box's floor, inside (reach in
-   through the open front, under the radiators; keep the threads clean). Lay a foam gasket on the back of the
-   driver's flange and push the driver up through the hole in the box's floor from below, magnet first: the flange
-   stays under the floor. Screw it on with four M3 × 10 screws from below.
-4. **Speaker lead:** solder the 15 cm pair to the driver's tabs (red to +), pass it out through the small hole in
-   the box's back and seal the hole with a drop of glue. Close the lead hole in the lid with a drop of glue too.
+   of its flange. Lay a foam gasket on the flange's **front** face, bring the radiator into the box through the open
+   front and set it against a flat side from inside, cone outward in the hole. Screw it on from inside with four
+   M3 × 8 socket-head screws: the 2.5 mm hex key's long leg in the screw, its short leg turned by hand inside the
+   box. They cut their own thread in the side wall. It fits any of the four ways round. Then the other side.
+3. **Driver:** lay a foam gasket on the back of the driver's flange and push the driver up through the hole in the
+   box's floor from below, magnet first, its tabs toward the open front: the flange stays under the floor. Screw it
+   on with four M3 × 12 screws from below; they cut their own thread in the four bosses inside the floor.
+4. **Speaker lead:** solder the 15 cm pair to the driver's tabs (red to +), reaching in through the open front, pass
+   it out through the small hole in the box's back and seal the hole with a drop of glue. Close the lead hole in the
+   lid with a drop of glue too.
 5. **Cup and lid:** glue the header cup behind the window in the lid, its rim on the lid's inner face, with a bead
    all round. Glue the lid on the box with a bead all round. The box must be airtight: the radiators only work if
-   the only way out for the air is through them.
+   the only way out for the air is through them. Stick a foam pad on each of the lid's four posts.
 6. **Amplifier and buck converter:** solder the wires to the amplifier module's pins (the table above) and to the
    buck converter's pads first. Set the module on the back of the box with its pins in the pocket and its screw
    terminal pointing away from the pocket, and screw it down with two M2 × 6 screws in its edge notches. Clamp the
@@ -262,24 +265,27 @@ voltage and lowers its ceiling and gain to fit; full level needs 9 V.
    the front of the lid, tape them down, and solder the two pin strips to their ends (about 10 cm should hang free
    in front of the lid).
 7. **Trigger board:** set its jumpers, solder the 9 V pair to it, and screw it to the two small posts at the back of
-   the dome's floor with two M2.5 × 5 screws, socket in the mouth. With the box still in front of the dome, join the
-   9 V pair to the buck converter's input and the amplifier's V+ and GND wires (solder and heat-shrink, or two
-   lever connectors). The pair is 25 cm long for that; its slack folds into the space behind the box.
-8. **Box into the dome:** slide it in through the open front, back first, feeding the 9 V pair in behind it (the
-   box has 0.5 mm round the bezel's screw tubes and 1 mm in the opening; the radiators' screw heads pass with
-   1.6 mm), until it sits on the four posts in the floor, and put the four M3 × 16 screws in from below. Stick a foam
-   pad on each of the lid's four posts.
-9. Stick the camera adapter board with foam tape flat on the front of the lid, centred, just above where the top
-   edge of the board will be (37 mm above the screen's centre).
-10. **Camera:** lay the bezel face down on a soft cloth. Turn the camera head so its flex points **up** and push it
-    into the pocket in the band above the glass seat from behind, lens first, until the lens ring stops behind the
-    lens hole. Lay the flex up through the slot.
-11. **Board:** drop it into the bezel from behind, glass first, with its **USB-C ports at the bottom (6 o'clock)**.
-12. **Connect and close:** hold the bezel in front of the dome, plug the two pin strips into J8 (check the pins
-    against the names on the board), the camera flex into the adapter and the ribbon into the board's camera port.
-    Nothing goes on the board's SPK header or into its USB-C ports. Put the bezel on the dome, the pin strips
-    going into the lid's cup, and screw it down with the four M3 × 10 screws from the back. The lid's posts now
-    press the glass onto the lip. Snug, not tight: they cut into plastic.
+   the dome's floor with two M2.5 × 5 socket-head screws, socket in the mouth: the 2 mm hex key's short leg in the
+   screw, its long leg swinging level inside the dome. With the box still in front of the dome, join the 9 V pair to
+   the buck converter's input and the amplifier's V+ and GND wires (solder and heat-shrink, or two lever
+   connectors). The pair is 25 cm long for that; its slack folds into the space behind the box.
+8. **Camera:** lay the bezel face down on a soft cloth. Turn the camera head so its flex points **up** and push it
+   into the pocket in the band above the glass seat from behind, lens first, until the lens ring stops behind the
+   lens hole. Lay the flex up through the slot.
+9. **Board:** drop it into the bezel from behind, glass first, with its **USB-C ports at the bottom (6 o'clock)**.
+   Plug the ribbon into the board's camera port, on its bottom edge beside the USB-C ports, from below.
+10. **Connect:** stick the camera adapter board with foam tape flat on the front of the lid, centred, just above
+    where the top edge of the board will be (37 mm above the screen's centre). Lay the box on its back beside the
+    bezel, lid up, its top edge against the bezel's top edge. Plug the ribbon and the camera flex into the adapter,
+    and the two pin strips into J8 (check the pins against the names on the board). Nothing goes on the board's SPK
+    header or into its USB-C ports.
+11. **Box into the dome:** fold the box over onto the bezel's back and slide it into the dome through the open
+    front, back first, feeding the 9 V pair in behind it, the bezel following in front (the box has 0.5 mm round
+    the bezel's screw tubes and 1 mm in the opening; the radiators' screw bosses pass with 1.4 mm), until it sits on
+    the four posts. Put the bezel on the dome, the pin strips going into the lid's cup, and put the four M3 × 16
+    screws in from below.
+12. **Close:** screw the bezel down with the four screws from the back, M3 × 40 at the top and M3 × 35 at the
+    bottom. The lid's posts now press the glass onto the lip. Snug, not tight: they cut into plastic.
 
 ![Cutaway](renders/cutaway.png)
 
@@ -300,15 +306,78 @@ The same printed parts, without the trigger board, the amplifier module, the buc
 - **Cable:** a 90° USB-C cable goes in through the mouth at the back (it takes plugs up to 12.35 × 6.5 mm), over the
   two empty posts, along the floor of the sound chamber left of the driver (seen from the front), up through the
   slot in the chamber's front wall, and into the board's USB-C port marked "USB" (12.4 mm right of the middle of
-  the board's bottom edge, seen from the front). Lay it in before the box goes in.
+  the board's bottom edge, seen from the front). Lay it in and plug it into the board before the box goes in
+  (step 10).
 - **Speaker:** cut the PH2.0 lead off the board's small speaker, pass it through the lead hole in the lid (20 mm
   right of the screen's centre), solder it to the driver's tabs (red to +) and seal the hole with glue. Plug it into
-  the board's SPK header when closing. Close the lead hole in the box's back with a drop of glue.
+  the board's SPK header at step 10. Close the lead hole in the box's back with a drop of glue.
 - The header cup is still glued into the lid: it closes the window.
 - The firmware finds no amplifier module and plays through the board's own (`SPK AMP auto`).
 
-The kit can be fitted later: the driver comes out from below (its nuts are glued in), so a new pair can be soldered
+The kit can be fitted later: the driver comes out from below (its screws go into bosses in the box's floor), so a new pair can be soldered
 to its tabs and pulled out through the lead hole in the back; the old lead is cut off at the lid.
+
+## Tool access
+
+`tools/tool_access.py` checks that every screw, nut and plug can be reached at its step of the assembly above, with
+only the parts fitted by then in place: a screwdriver (a D6 shaft for M3, D4 for M2 and M2.5, 60 mm long from the
+head, then a D25 handle 80 mm long, swept over the screw's whole way in) must keep 0.5 mm from every part with its
+shaft and must not touch with its handle; the screw itself is swept over its length plus 10 mm before it meets its
+thread; where only an L hex key fits, the key (legs 20 and 60 mm) sits in the screw and its other leg is turned
+round the screw's axis in 15° steps, and it needs 60° of free swing in one piece; a finger is a D16 probe with a
+round end, 60 mm long, and a socket's latch is reached with a D5 probe. Smallest clearance of each, from the latest
+run (41 checks, none failed):
+
+| Screw, nut or plug | Step | Tool | Smallest clearance |
+|---|---|---|---|
+| 8 × M3 × 8 socket head, radiators to the flat sides, from inside the box | 2 | 2.5 mm L hex key, long leg in the screw, short leg swinging | 0.5 mm (screw to the box); the key swings 255° to all round |
+| 4 × M3 × 12, driver into the floor bosses | 3 | screwdriver from below the box's floor | 4.6 mm (shaft to the box) |
+| speaker pair onto the driver's tabs (soldered) | 4 | finger, from the front | 1.8 mm to the box |
+| 2 × M2 × 6, amplifier module | 6 | screwdriver from behind | 1.7 mm (screw to the module) |
+| amplifier's terminal: speaker pair in, its two screws | 6 | finger and screwdriver from behind | 12.1 mm (finger), 11.6 mm (shaft) to the box |
+| 2 × M2.5 × 5 socket head, trigger board to its posts | 7 | 2 mm L hex key, short leg in the screw, long leg swinging level | 0.9 mm (screw to the board); the key swings 135° |
+| pin strips A and B onto J8 | 10 | finger, from behind (box beside the bezel) | 5.5 mm to the board |
+| ribbon into the board's camera port, and its latch | 10 | finger and D5 probe, from below | 0.2 mm (finger) and 1.2 mm (probe) to the bezel |
+| without the kit: USB-C plug into the board, speaker plug into SPK | 10 | finger, from below and from the left | 0.2 mm to the bezel |
+| camera flex and ribbon into the adapter's sockets (three heights), and their latches | 10 | finger and D5 probe, from the front | 4.6 mm to the lid |
+| 4 × M3 × 16, box to the posts | 11 | screwdriver from below the dome's floor | 0.6 mm (shaft in the D7.2 counterbore) |
+| 4 × M3 × 40 (top) and M3 × 35 (bottom), bezel to the dome | 12 | screwdriver from the back through the dome | 0.6 mm (shaft in the D7.2 tunnel), handle clear of the dome |
+| USB-C plug into the trigger board | 12 | the plug, from outside | 0.1 mm at the plug stand-in's sharp corners in the mouth |
+
+The radiators' and the trigger board's screws take an L hex key because no straight driver fits: inside the box the
+opposite flat side is 108 mm away, and over the trigger board the box's floor leaves 12 mm.
+
+What the check changed:
+
+- **Radiator screws:** M3 × 12 screws went from outside the box through its flat sides, with nuts inside: from the
+  open front, pliers reached two of the eight nuts. The screws now go in from inside the box with a 2.5 mm L key
+  (M3 × 8 socket head through the flange), into blind D2.5 pilot holes in bosses D7 × 2.5 outside the flat sides
+  (1 mm left at the end, so the box stays sealed); the bosses are 1.2 mm from the dome.
+- **Driver screws:** M3 × 10 from below with nuts glued inside the box round the driver's basket, where no tool
+  reaches them. The screws (M3 × 12) now cut their own thread in bosses D7 × 9.1 inside the floor, in blind pilot
+  holes that leave 1.2 mm on top, so no nut is needed and the box stays sealed.
+- **Bezel screws:** M3 × 10 with their heads 71 to 81 mm deep: a 60 mm shaft put the handle into the dome (up to
+  2258 mm³) and the box, and the D6.8 tunnels left the shaft 0.4 mm all round. The screws are M3 × 40 (top) and
+  M3 × 35 (bottom) now, so the heads sit 44 to 48 mm deep (21 and 16 mm behind the device origin) and the handle
+  stays behind the dome; the tunnels are D7.2.
+- **Box screws:** the D6.6 counterbores under the floor (0.3 mm round the shaft) are D7.2.
+- **Trigger screws:** M2.5 pan head screws; a straight driver's handle cut into the dome (1542 mm³). They are socket
+  head now, for the 2 mm L key.
+- **Assembly order:** the camera flex went into the adapter on the lid with the box already in the dome and the bezel
+  held 20 to 25 mm in front, where no finger reaches the socket. Now the box lies lid up beside the bezel, top edges
+  together, while the flex, the ribbon and the pin strips are plugged (step 10), and is folded over and slid in with
+  the bezel following (step 11).
+- **Microphone holes:** moved to Waveshare's board (25.7 mm left and 24.1 mm right of the middle; they were at
+  24.4 mm both sides).
+
+Checks: `python3 case/orb-music/tools/checks.py write checks.json` and
+`python3 case/orb-music/tools/tool_access.py write tools.json`, then
+`solidcraft-cli run case/orb-music/orb-music.solidcraft.json --save orb-music.sc`,
+`solidcraft-cli run checks.json --in orb-music.sc --results --json-out checks_out.json` and
+`solidcraft-cli run tools.json --in orb-music.sc --results --json-out tools_out.json`, then
+`python3 case/orb-music/tools/checks.py report checks_out.json` (collisions, the radiators' strokes, the box's way in,
+overhangs, volumes) and `python3 case/orb-music/tools/tool_access.py report tools_out.json` (this table; it exits
+with 1 on a failure).
 
 ## Design numbers
 
@@ -320,14 +389,14 @@ standing pose is the device tilted back by 24° about the ball's centre, with th
 |---|---|
 | Ball | D155, 2.4 mm wall; the face is the plane 40.7 mm in front of the centre (the Orb's D131.8 circle with a 0.8 mm round edge); 137.7 mm tall |
 | Glass, camera, mics, seam | as on the Orb, in device coordinates: opening D112, seat D115.6 × 6.6 behind a 1.2 mm lip, camera 64 mm above the glass's centre, seam at device y = −14.2 |
-| Screws | 4 bosses D10 round the glass's centre: 45° and 135° at 61 mm, 215° and 325° at 60.5 mm; D2.5 × 6 pilot holes in the bezel, D3.4 clearance and a D6.8 counterbore from the back in the dome |
+| Screws | 4 bosses D10 round the glass's centre: 45° and 135° at 61 mm, 215° and 325° at 60.5 mm; D2.5 × 6 pilot holes in the bezel, D3.4 clearance and a D7.2 tunnel from the back in the dome, the heads seated 21 mm (top two) and 16 mm (bottom two) behind the device origin |
 | Glass hold | four D5 posts on the lid press the glass's border at 30°, 150°, 235° and 305°, 55 mm out (inside the seat); 0.6 mm gap, so 1 mm foam is squeezed by 0.4 mm |
-| Speaker box | the ball's inside less 1.5 mm, clipped by a D133 cylinder round the device's y axis (so it passes the opening), flat sides 114.4 mm apart for the radiators, a flat back for printing, notched round the bezel's screw tubes; 2.4 mm walls, 3 mm flat sides and floor; 0.666 l of air inside, about 0.58 l net. The lid is its 2.4 mm front wall, split on the plane of the box's inside face |
-| Driver | ND65-4 face down under the box's floor, its axis through the ball's centre (standing pose): flange and a 1 mm gasket under the 3 mm floor, the flange's back 46.8 mm below the centre, the magnet's top 4.8 mm below it; hole D54 with a 45° teardrop top, four D3.4 holes on a D66 circle |
-| Radiators | DMA58-PR inside the box's sides, facing ±x, their axis 8.7 mm behind and 1.0 mm below the centre (standing pose): a 1 mm gasket between the flange's front face (53.2 mm out) and the wall's inside (54.2 mm), the flange's rear 49.7 mm out; holes D51 with a 45° teardrop top, four D3.4 holes on a 45.5 mm square. The rods point at each other and end 14.7 mm from the middle at rest, 7.7 mm at full stroke, 1.8 mm above the driver's magnet |
+| Speaker box | the ball's inside less 1.5 mm, clipped by a D133 cylinder round the device's y axis (so it passes the opening), flat sides 114.4 mm apart for the radiators, a flat back for printing, notched round the bezel's screw tubes; 2.4 mm walls, 3 mm flat sides and floor; 0.664 l of air inside, about 0.58 l net. The lid is its 2.4 mm front wall, split on the plane of the box's inside face |
+| Driver | ND65-4 face down under the box's floor, its axis through the ball's centre (standing pose): flange and a 1 mm gasket under the 3 mm floor, the flange's back 46.8 mm below the centre, the magnet's top 4.8 mm below it; hole D54 with a 45° teardrop top; four bosses D7 × 9.1 inside the floor on a D66 circle, each with a blind D2.5 pilot hole that leaves 1.2 mm on top |
+| Radiators | DMA58-PR inside the box's sides, facing ±x, their axis 8.7 mm behind and 1.0 mm below the centre (standing pose): a 1 mm gasket between the flange's front face (53.2 mm out) and the wall's inside (54.2 mm), the flange's rear 49.7 mm out; holes D51 with a 45° teardrop top; four bosses D7 × 2.5 outside each flat side on a 45.5 mm square, each with a blind D2.5 pilot hole 4.5 mm deep that leaves a 1 mm cap. The rods point at each other and end 14.7 mm from the middle at rest, 7.7 mm at full stroke, 1.8 mm above the driver's magnet |
 | Radiator grilles | 91 holes D3.6 on each side in rings of 1, 6, 12, 18, 24 and 30 round the radiator's axis (out to 27 mm): 926 mm², 64% of the radiator's cone |
 | Sound chamber | 12 mm tall between the dome's 2.4 mm floor and the box's floor, closed toward the front by a wall with an 8 mm cable slot; the driver's flange and rim hang in it, 4.8 mm between the rim and the floor (784 mm² open round the rim; with the driver inside the box it was 10 mm and 1634 mm²); a deflector cone D28 × 2.5 under the driver; 92 holes D3.6 in two rows of 46 round the back 244° of the base, 936 mm² (60% of the driver's cone), with the USB-C mouth between them at the back |
-| Floor | flat at 60.2 mm below the centre, D97.6; four posts D10 with M3 holes counterbored from below, into four bosses on the box's floor |
+| Floor | flat at 60.2 mm below the centre, D97.6; four posts D10 with M3 holes counterbored D7.2 from below, into four bosses on the box's floor |
 | USB-C | a mouth 14 × 8 mm with R2.5 corners at the back of the base, its lower edge 1.3 mm above the chamber's floor; two posts D5.5 × 2.1 with D2 pilot holes 15.24 mm apart, 47 mm behind the centre, carry the trigger board 2.1 mm above the floor, its socket's face 1.7 mm inside the dome's wall |
 | Amplifier mount | on the box's flat back, 12 mm above the device axis: a recess 2 mm deep under the module, a pocket 12.5 × 19.5 × 5.5 mm for its pins and their wires, two D1.6 pilot holes 20 mm apart for its edge notches, a D3 lead hole 7 mm from its terminal; the box's wall is thickened inside so 1.7 mm (recess) and 2.0 mm (pocket) are left |
 | Buck converter mount | a recess 34 × 17 × 0.8 mm in the box's back below the amplifier (1.6 mm of wall left) |
@@ -342,11 +411,11 @@ Checked in SolidCraft. Collisions are empty intersections (`inspect.interference
 - the glass, the PCB envelope (85.5 × 65 × 9.5 mm, 28 mm below and 37 mm above the screen's centre), the 90° USB plug
   of the fallback build, the camera adapter board, the camera head and its 66° view cone clear the bezel, the dome,
   the box, its lid and the cup, except the camera holder's three crush ribs (0.54 mm³, as meant and as on the Orb)
-- the driver stand-in (rim, flange with gasket, basket, magnet, screw heads and nuts) clears the box, the lid and
-  the dome; its flange is 1.0 mm from the floor posts
+- the driver stand-in (rim, flange with gasket, basket, magnet and screw heads) clears the box, the lid and the dome;
+  its flange is 1.0 mm from the floor posts
 - each radiator stand-in at rest (flange, gasket, surround, basket with its side tab in all four positions, rod,
-  screw heads outside and nuts inside) clears the box, the lid, the cup, the dome and the driver: 1.0 mm to the lid,
-  1.6 mm from the screw heads to the dome
+  screw heads inside) clears the box, the lid, the cup, the dome and the driver: 1.0 mm to the lid; the screw bosses
+  outside the flat sides are 1.2 mm from the dome
 - **inward, full 7 mm stroke** (the cone's back, D25.7, to 28 mm behind the flange, and the rod to 42 mm, with a
   3.5 mm flange): 1.8 mm from the rod to the driver's magnet, 2.7 mm from the cone's back to the magnet, 15.4 mm
   between the two rods, 15 mm or more to the cup, the lid and the box. The whole inward travel is usable
@@ -361,10 +430,10 @@ Checked in SolidCraft. Collisions are empty intersections (`inspect.interference
   in the mouth (a real plug's are round)
 - the box clears the dome; the box with its lid, the cup, the driver, both radiators, the amplifier, the buck
   converter and the wires fitted clears the dome and the trigger board 5, 10, 15, 20, 25, 45 and 75 mm further
-  forward, i.e. all the way in through the opening. The closest on the way: 0.5 mm round the bezel's screw tubes,
-  0.9 mm from the driver's rim over the chamber's front wall, 1.7 mm from the radiators' screw heads, 1.9 mm from
-  the wires
-- overhangs at 45° (`inspect.overhang.report` on the print-placed parts): box 1402 mm², all bridges (see
+  forward, i.e. all the way in through the opening. The closest on the way: 0.36 mm from the wires to the dome at
+  10 mm, 0.5 mm round the bezel's screw tubes, 0.9 mm from the driver's rim over the chamber's front wall, 1.4 mm
+  from the radiators' screw bosses
+- overhangs at 45° (`inspect.overhang.report` on the print-placed parts): box 1724 mm², bridges and the undersides of the radiators' screw bosses (see
   [Print settings](#print-settings)); lid 0 mm² (only its face on the bed); cup 275 mm² (its roof). On the box the
   check could not measure five trimmed faces, as on the old box (six)
 - wall thickness where walls changed, measured with a probe through each: flat sides 3.0, floor 3.0, back 2.4, lid
@@ -373,15 +442,16 @@ Checked in SolidCraft. Collisions are empty intersections (`inspect.interference
 
 **Airtight:** the box is one print with closed walls; the lid and the cup are glued on all round, both lead holes are
 glued, the driver and the radiators sit on foam gaskets that cover their screw holes, the recesses in the back are
-closed by 1.6 mm of wall or more, the amplifier's pilot holes end 1.5 mm inside the thickened wall, and the four floor
-bosses' pilot holes end 0.4 mm under the bosses' tops.
+closed by 1.6 mm of wall or more, the amplifier's pilot holes end 1.5 mm inside the thickened wall, the four floor
+bosses' pilot holes end 0.4 mm under the bosses' tops, and the driver's and the radiators' screws go into blind
+pilot holes (1.2 mm and 1.0 mm left at their ends).
 
 **Open areas:** the radiator grilles 926 mm² each (as before); the exit holes round the base 936 mm² (before: 91
 holes, 926 mm²: nine holes gave way to the USB-C mouth and ten were added at the ends of the rows); nothing of the
 kit stands in front of a hole. The gap round the driver's rim is new: 784 mm², half the cone's area, 4.8 m/s at
 most in the model.
 
-**Stability:** about 780 g in all (the printed parts 351 g at 1.24 g/cm³, the driver about 150 g, the radiators
+**Stability:** about 785 g in all (the printed parts 357 g at 1.24 g/cm³, the driver about 150 g, the radiators
 about 68 g each, the board with the glass about 100 g, the three small boards and their wires about 20 g, screws
 and foam about 25 g), the centre of mass 3.1 mm behind and 2.8 mm below the ball's centre, 57.4 mm above the desk,
 over a D97.6 floor. It tips only past 38° back or 42° forward, so it does not roll. Pushing the screen straight in,
@@ -401,8 +471,8 @@ so a tap is 10 to 24 times too weak. Unless it has rubber feet, it slides at abo
   magnet (the firmware's host tests compute up to 4.1 mm with the amplifier kit and 2.7 mm on the board's
   amplifier for the worst box of the tolerance set, [`docs/sound.md`](../../docs/sound.md)): do not use the kit until
   that is settled.
-- **The radiator's flange:** 3.0 mm thick on the drawing, 3.5 mm in the 3D model (the design takes 3.5 mm and the
-  M3 × 12 screws suit both); holes D3.3 on the drawing, D3.5 in the model (M3 passes both); the one tab on the side of
+- **The radiator's flange:** 3.0 mm thick on the drawing, 3.5 mm in the 3D model (the design takes 3.5 mm; the
+  M3 × 8 screws reach 3.5 mm into the boss with it, 4.0 mm with a 3.0 mm flange); holes D3.3 on the drawing, D3.5 in the model (M3 passes both); the one tab on the side of
   its basket (0.5 mm proud of the D50 body) is inside the box here and clears in any position.
 - **The box's net volume:** whether the cone's back is solid, as in Dayton's model, or open to the box (then the net
   volume is up to 0.02 l larger). Measure fb and set `SPK FB`.
@@ -416,8 +486,10 @@ so a tap is 10 to 24 times too weak. Unless it has rubber feet, it slides at abo
 - **The board's position behind the glass.** Waveshare's drawing puts the PCB 4.5 mm off-centre (its USB-C edge
   28 mm from the screen's centre, its header edge 37 mm), and the stand-ins here follow it; the Orb's model takes it
   centred. With the USB-C ports at the bottom the PCB reaches 37 mm above the centre: check that the camera adapter
-  board has its place above it and that the two mics (26.7 mm either side of the middle on Waveshare's drawing)
-  still sit under the mic holes (24.4 mm).
+  board has its place above it, that the two mic ports sit under the mic holes (25.7 mm left and 24.1 mm right of
+  the middle, scaled off Waveshare's board photo, ±0.3 mm), and that the camera ribbon has room behind the board on its
+  way down to the camera port at the bottom edge.
+- **The camera flex** (50 mm) spans the bezel's and the box's top edges laid together at step 10.
 - **The trigger board:** that its socket stands about 0.9 mm proud of the board's edge, as the stand-in takes it,
   which side its jumpers are on, and that it comes with its screw terminal loose.
 - **The buck converter's output on a 5 V input** (the plain-supply case).
