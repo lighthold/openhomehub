@@ -6,7 +6,7 @@
 // and the owner's ed25519 signature over all of it (ota_sig.h; the relay passes it on as x-fw-sig), and restarts into
 // it. An image without a valid signature is refused. Images carry "OPENHOMEHUB-BOARD:<board>;" (ota.cpp), which the
 // relay and ota_push.sh check, so an image is never stored or offered for the wrong board. A new image has to prove
-// itself (the relay connects, or 2 minutes pass without a crash), otherwise the bootloader returns to the old one.
+// itself (it reaches the relay); a restart before that makes the bootloader return to the old one.
 // `board` is the offer's board ("" from an older relay); an offer naming another board is ignored.
 void ota_offer(const char* version, uint32_t size, const char* md5, const char* board);   // relay_client.cpp
 bool ota_pending();

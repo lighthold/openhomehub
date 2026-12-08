@@ -652,7 +652,8 @@ static void amp_service() {
     if (f & ~ampFaults) { char buf[160]; Serial.printf("[amp] TAS2780 reports: %s\n", tas2780::fault_text(f, buf, sizeof buf)); }
     ampFaults |= f;
   }
-  bool stopped = read && (f & tas2780::FAULTS_STOPPING), lost = !tas2780::config_ok();
+  // Lost only when two reads in a row disagree with the set-up: one failed I2C transfer must not restart a playing chip.
+  bool stopped = read && (f & tas2780::FAULTS_STOPPING), lost = !tas2780::config_ok() && !tas2780::config_ok();
   if (lost && !ampNeedRestart) Serial.println("[amp] TAS2780 lost its set-up (a register reset, or no answer on I2C)");
   if (stopped || lost || ampNeedRestart) {
     ampNeedRestart = true;
@@ -668,6 +669,7 @@ static void amp_service() {
     if (!ok) ok = tas2780::restore();
     if (ok) ok = tas2780::set_mute(output_silenced());   // the mute state may have changed while it was down
     ampNeedRestart = !ok;
+    if (ok) tas2780::set_mute(output_silenced());      // once more: a mute that came in during the restart skipped the chip
     Serial.printf("[amp] TAS2780 restart %u of %u: %s\n", ampTries, AMP_MAX_TRIES, ok ? "plays again" : "failed");
     return;                                          // the rail right after a fault says nothing
   }

@@ -159,6 +159,11 @@ shared I2C bus), two LVGL strips of 20 lines in internal RAM,
 and fonts at 18/21/54 px (orb-mini) or 14/16/40 px (cube-mini). Everything on screen scales from the same 360-unit
 layout. The cube-mini's module sits upside down in its case, so its `DISPLAY_ROTATION` defaults to 180.
 
+A mini built on the earlier board, a Seeed XIAO ESP32-S3 Sense, uses the same board names (`orb-mini`,
+`cube-mini`), so the relay and the image's board check would accept this image for it. Never send it there over the
+air: it is built for this board's pins and 16 MB of flash, and that device would need a USB reflash afterwards. Take
+such a device off the relay or rebuild it on this board.
+
 Flash over the board's USB-C (hold BOOT while plugging in if the port does not appear). The S3 bootloader is at 0x0:
 
 ```sh
@@ -322,8 +327,8 @@ value as `otaToken` in the relay's `config.json`. The
 relay keeps one image per board and offers a device only the image for the board it names in hello (firmware 0.6
 names none and counts as an orb). The device is offered the image on its next connect, downloads it while idle (banner
 under the eyes) from `/fw/bin?board=<its board>`, verifies signature and MD5, and restarts into it. The new image
-stays on probation until it reaches the relay or has run for 2 minutes; if it dies sooner, the bootloader goes back
-to the previous one. Once a device has updated over the air, flash it over USB only together with the
+stays on probation until it reaches the relay; if the device restarts before that, the bootloader goes back to the
+previous one, and the relay offers the update again. Once a device has updated over the air, flash it over USB only together with the
 `erase-region` line above.
 
 Every image carries the tag `OPENHOMEHUB-BOARD:<board>;` (`ota.cpp`). `ota_push.sh` refuses an image whose tag is not the
