@@ -102,6 +102,7 @@ In `tools/`:
   file, the STLs and the render meshes (its first lines list the `solidcraft-cli` commands);
 - `pr_box.py` is the speaker model;
 - `stability.py` holds the tipping numbers;
+- `tool_access.py` checks that every screw, nut and plug can be reached at its step (see [Tool access](#tool-access));
 - `render_kit.py` renders the view of the amplifier kit.
 
 The renders come from the Cube's Blender script, run as
@@ -159,7 +160,7 @@ Instead, add:
 | Dayton Audio ND65-4 | 2½" aluminium-cone full-range driver, 4 Ω, Xmax 3.5 mm, 64 mm square frame, four D4.2 holes on a D66 circle, 52 mm cut-out, 48 mm deep, about 181 g ([Dayton](https://www.daytonaudio.com/product/63/nd65-4-2-1-2-aluminum-cone-full-range-driver-4-ohm), [Parts Express](https://www.parts-express.com/Dayton-Audio-ND65-4-2-1-2-Aluminum-Cone-Full-Range-Driver-290-204)). |
 | 2 × Dayton Audio DMA58-PR | 2" passive radiator, Fs 39.8 Hz, Mms 6.7 g, Xmax 7 mm. A 56 mm square flange with four D3.3 holes on a 45.5 mm square, a D50 body, 38 mm deep with its rod ([Dayton](https://www.daytonaudio.com/product/1625/dma58-pr-2-dma-series-passive-radiator), [spec sheet](https://www.daytonaudio.com/images/resources/295-593--dayton-audio-dma58-pr-specification-sheet.pdf)). Used bare: take the wing nut off the rod and add no mass. |
 | 4 × M4 × 10 screws with nuts | Hold the driver to the baffle, from below. |
-| 8 × M3 × 12 socket-head screws (ISO 4762) and 8 M3 washers | Hold the radiators to their seats from inside the dome; they cut their own thread in the 9 mm deep D2.5 pilots. The washers keep the heads from sinking into the gasket on the flange's rear. A 2.5 mm hex key reaches them. |
+| 8 × M3 × 12 socket-head screws (ISO 4762) and 8 M3 washers | Hold the radiators to their seats from inside the dome; they cut their own thread in the 9 mm deep D2.5 pilots. The washers keep the heads from sinking into the gasket on the flange's rear. An L-shaped 2.5 mm hex key turns them: a screwdriver does not fit between the two radiators. |
 | 4 × M3 × 25 socket-head screws (ISO 4762) | Clamp the bottom, the baffle and the dome together, from below. They cut their own thread in the dome's 10 mm deep D2.5 pilots. |
 | 1 mm craft foam (EVA) | Three gaskets. One D142 disc on the baffle seals the dome and is the driver's gasket too; cut a D52 hole at the driver's centre and holes at the baffle's eight screw holes, and a slit for the two supply wires at its round hole at the back. One 56 mm square with a D51 hole and four D3.5 corner holes on a 45.5 mm square goes on each radiator seat. |
 | Non-hardening putty (plumber's putty or Blu Tack) | Seals the three wire holes and the four driver nuts. |
@@ -256,48 +257,58 @@ The box is sealed with gaskets, screws and putty, not glue, so it can be opened 
    3. Lower a radiator in through the open bottom, cone first towards that seat. Lift it to the seat's height and
       slide it out against the gasket, so its surround sits in the hole.
    4. Screw it down with four M3 × 12 screws and washers from inside, evenly, until the foam is about half
-      compressed.
-   5. Do the other side the same way. There are about 90 mm between the two radiators' flanges for a short hex key.
-5. **Bay** (the dome still upside down; the bay is the shaft at its back):
-   1. Stick the buck with foam tape to the outer side wall of the wider wing, the one with the larger hole in the
-      box's wall.
-   2. Lower the amplifier module into the pocket in the middle, header first and toward the buck, until its board
-      rests on the two ledges. Its speaker terminal now faces you, with its wire openings toward the narrow wing.
-   3. Fix it with the two M2 × 6 screws, one down each round groove. Each screw passes in the board's edge notch
-      and its head holds the board's edge.
-   4. Pass the eight wires for the head (two from the buck, six from the amplifier) through the larger hole into
-      the box.
-6. **Speaker** (Cube step 3):
+      compressed. There are about 90 mm between the two radiators' flanges, too little for a screwdriver: put the
+      2.5 mm hex key's long leg in the screw and turn it by its short leg.
+   5. Do the other side the same way.
+5. **Speaker** (Cube step 3):
    1. Lay the D142 foam disc on the baffle's top, holes over holes. Leave it whole over the baffle's window at the
       back.
    2. Set the ND65-4 on it face down over the big hole, and screw it down with the four M4 × 10 screws from below,
-      nuts on top.
+      nuts on top. Hold each nut with flat pliers from the frame's corner, tilted up a little so they pass over the
+      baffle.
    3. Press a pea of putty over each nut, so the screw holes stay airtight.
    4. Solder 15 cm of red and black wire to its tabs (red to +) and twist the pair.
+6. **Bay** (the dome still upside down; the bay is the shaft at its back):
+   1. Stick the buck with foam tape to the outer side wall of the wider wing, the one with the larger hole in the
+      box's wall.
+   2. Hold the baffle beside the dome. Pass the driver's pair from inside the box through the smaller hole in its
+      back wall into the bay and out of the bay's open bottom, and clamp it in the amplifier module's terminal
+      (red to +) with the module in your hand: in the bay the terminal faces the narrow wing, where no finger fits.
+   3. Lower the module into the pocket in the middle, header first and toward the buck, until its board rests on the
+      two ledges. Its speaker terminal now faces you, with its wire openings toward the narrow wing.
+   4. Fix it with the two M2 × 6 screws, one up each round groove. Each screw passes in the board's edge notch and
+      its head holds the board's edge.
+   5. Pass the eight wires for the head (two from the buck, six from the amplifier) through the larger hole into
+      the box.
 7. **Close the box** (Cube steps 4 and 5):
-   1. Hold the baffle beside the dome. Pass the driver's pair from inside the box through the smaller hole in its
-      back wall into the bay, and clamp it in the amplifier's terminal (red to +).
-   2. Lead the eight wires across the box and out of the dome through the hole 7 mm below the centre of the yoke's
+   1. Lead the eight wires across the box and out of the dome through the hole 7 mm below the centre of the yoke's
       seat. Their way is low along the baffle, under the radiators' rods, then up beside the driver's magnet. Tape
       them to the magnet so that they cannot touch a cone or a rod, and leave no loose slack in the box.
-   3. Fill all three wire holes with putty, from both sides where you can reach.
-   4. Pass the free red and black 9 V wires down through the slit in the foam and the baffle's round hole at the
+   2. Fill all three wire holes with putty, from both sides where you can reach.
+   3. Pass the free red and black 9 V wires down through the slit in the foam and the baffle's round hole at the
       back, and set the dome on the baffle, its floor's notch over the driver's frame.
-   5. Clamp the two wires in the trigger's terminal block (red to +) and set the baffle on the bottom part, the
-      holes lined up.
-   6. Screw the stack together with the four M3 × 25 screws from below, crosswise and evenly, until the gap between
+   4. Clamp the two wires in the trigger's terminal block (red to +), the dome and the baffle held aside, and set
+      the baffle on the bottom part, the holes lined up.
+   5. Screw the stack together with the four M3 × 25 screws from below, crosswise and evenly, until the gap between
       the dome and the baffle is about 0.5 mm all round.
-   7. Check for leaks: push a toothpick gently through a grille's centre hole onto the radiator's cone. It should come
+   6. Check for leaks: push a toothpick gently through a grille's centre hole onto the radiator's cone. It should come
       back slowly, not spring straight back.
-   8. Stick the eight rubber feet evenly round the foot ring.
-8. **Yoke, boss, hinge** (Cube step 6): as on the Cube, with eight wires where the Cube has four. Thread them through
-   the yoke's slot, the boss's window and the cover's hole one after another, not as a bundle. Set the hinge's
-   friction as in the [Cube's Hinge section](../cube/README.md#hinge): tighten until the disc springs are flat, then
-   back off ¼ turn.
-9. **Head** (Cube steps 7 to 11): leave Cube step 7 out. The module stays closed, and its built-in speaker stays
-   silent, because the firmware keeps the module's own amplifier off while the kit's amplifier plays. In Cube
-   step 10, push the eight pins into P3 (see Wiring) instead of splicing a speaker lead and soldering two power
-   wires.
+   7. Stick the eight rubber feet evenly round the foot ring.
+8. **Yoke** (the first part of Cube step 6): thread the eight wires through the yoke's slot one after another, not as
+   a bundle, set the yoke into the dome's seat and screw it down with its two M3 × 12 countersunk screws. Push the M4
+   nylock into the pocket in its left cheek.
+9. **Head, on the bench** (Cube step 6's boss and cover, then Cube steps 8 to 11; leave Cube step 7 out): thread the
+   wires through the boss's window and the cover's hole, and screw the cover onto the boss as on the Cube. Fit the
+   camera and the module as in Cube steps 8 and 9. In Cube step 10, push the eight pins into P3 (see Wiring) instead
+   of splicing a speaker lead and soldering two power wires. Close the head as in Cube step 11, with its two
+   M3 × 10 screws at the top: here the head is still in your hands, because with the head on the hinge the Music's
+   dome stands behind those two screws at every angle. The module stays closed, and its built-in speaker stays
+   silent, because the firmware keeps the module's own amplifier off while the kit's amplifier plays.
+10. **Hinge** (the rest of Cube step 6): bring the closed head to the yoke from the front, its boss's tongue into the
+    yoke's trough with an M4 washer on each side of it, and push the bolt in from the right through, in order, a
+    washer and the two disc springs (outer edges together) under its head, the right cheek, a washer, the tongue, a
+    washer and the left cheek, into the nut. Set the friction as in the
+    [Cube's Hinge section](../cube/README.md#hinge): tighten until the disc springs are flat, then back off ¼ turn.
 
 To open it later, take out the four screws and lower the bottom part: it hangs on the two 9 V wires, which come out
 of the trigger's terminal block. The amplifier's terminal screws are then within reach of a small screwdriver through
@@ -411,7 +422,7 @@ less than 2 Hz and the tuning by less than 2 Hz either way.
 - **Box joint:** the dome's floor rests on the baffle through a D142 foam disc pressed to 0.5 mm, and the four M3
   screws clamp the stack.
   - The disc's seal is 6.4 mm wide, 2.7 mm at the corners of the notch the floor needs round the driver's frame, and
-    4.7 mm along the back wall, between the box and the bay (2.5 mm at the groove for the amplifier's front screw).
+    4.36 mm along the back wall, between the box and the bay (1.6 mm at the groove for the amplifier's front screw).
   - The two front screws pass through pads inside the box. The pads press the same foam round their holes, and their
     pilots are blind.
   - The two back screws are under the solid back, beside the bay.
@@ -433,9 +444,10 @@ less than 2 Hz and the tuning by less than 2 Hz either way.
   four of the band's holes, the two nearest it on each side: 431 holes and 1,354 mm² open, against 435 and 1,367 mm²
   before, 0.9% less. No other hole is covered.
 - **Bay:** 48.5 mm wide and 20.6 mm deep in the middle (17.7 mm in the wings), from the dome's underside up to a 45°
-  roof at 65 mm. The box's back wall moved 10.4 mm forward to make room for it, and is 4.7 mm thick there.
+  roof at 65 mm. The box's back wall moved 10.4 mm forward to make room for it, and is 4.36 mm thick there.
 - **Amplifier:** upside down in the middle pocket, its board's header side 32 mm above the desk on two ledges. An M2
-  screw stands 0.5 mm outside each long edge, its shank in the board's notch and its head on the board's edge. The
+  screw stands 0.5 mm outside each long edge, its shank in the board's notch and its head on the board's edge; a
+  D5.1 groove under each ledge takes the screw and a D4 screwdriver with 0.55 mm all round. The
   speaker terminal hangs down to 2 mm above the baffle, its screws facing down over a 15 × 14 mm window in the
   baffle; the header and its soldered wires have the shaft above the board.
 - **Buck:** on foam tape on the side wall of the wider wing, 8.8 mm from the amplifier.
@@ -511,10 +523,10 @@ The method is the Cube's (`tools/stability.py`, which imports the Cube's and swa
 | Box | inside the dome from 18.9 mm, below a 45° gable roof (ridge at 119.5 mm, along x) and in front of a back wall at y = axis + 41.6; solid seat blocks at x beyond ±52; 604.4 cm³ of air with solid stand-ins, 0.70 l net |
 | Radiators | axis 54 mm up, 5 mm behind the dome's axis; flanges' front faces at x = ±51, seat faces at ±52 (3 mm plates, D51 holes); four M3 pilots on a 45.5 mm square; chambers D55 with a 45° top; grilles of 173 D2 holes |
 | Driver | 26 mm in front of the dome's axis, face down on the 2.4 mm baffle (16 to 18.4 mm) and the 1 mm foam disc, four M4 on a D66 circle at 45° |
-| Joint | baffle D142 between the bottom (to 16 mm) and the dome (from 18.9 mm), 1 mm foam pressed to 0.5 mm; four M3 at (±46, axis − 42) and (±30, axis + 58) |
+| Joint | baffle D142 between the bottom (to 16 mm) and the dome (from 18.9 mm), 1 mm foam pressed to 0.5 mm; four M3 at (±46, axis − 42) and (±30, axis + 58), from below through D8 spacers on D10.4 feet with D7.2 counterbores |
 | Sound chamber | 13.6 mm, deflector cone D32 × 9 under the driver, 431 holes D2 in four rows (the lower three rows leave out 17 round the socket) |
 | Power socket | the trigger board on the Cube's two standoffs, its socket 4.6 mm inside the foot band at the back, in a 14.4 × 8 mm mouth; the Cube's board fits the same standoffs, 5.6 mm inside |
-| Bay | behind the box's back wall, from y = axis + 46.3: the amplifier's pocket x −15.3 to 9.3, 20.6 mm deep, and two wings out to x −24 and 24.5, 17.7 mm deep; 45° roof with its ridge at 65 mm; two ledges at 32 mm with D1.7 pilots for M2, over D4 grooves for the screws |
+| Bay | behind the box's back wall, from y = axis + 45.96: the amplifier's pocket x −15.3 to 9.3, 20.6 mm deep, and two wings out to x −24 and 24.5, 17.7 mm deep; 45° roof with its ridge at 65 mm; two ledges at 32 mm with D1.7 pilots for M2, over D5.1 grooves for the screws and the screwdriver |
 | Wire holes | through the back wall: D5.5 at x 13.5, 27 mm up (the head's wires) and D3.5 at x −19.7, 25 mm up (the driver's pair); in the baffle under the bay: D5 at x 13.5 (the 9 V pair) and a 15 × 14 mm window under the amplifier's terminal |
 | Hinge | the Cube's: axis at y 27.43, z 66.22; the head's parameter `hinge` from -15° (upright) to +15° (30° back) |
 
@@ -552,32 +564,103 @@ The checks:
   - the driver's frame to the dome's floor notch: 1.4 mm;
   - the trigger's terminal block to the baffle: 1.4 mm; the largest plug USB-C allows (12.35 × 6.5 mm, square
     corners) in the trigger to the mouth: 0.11 mm, and in the Cube's board 0.21 mm;
-  - the amplifier to the baffle 2.0 mm, to the buck 8.8 mm, to the trigger 7.3 mm; the buck to the bay's wall 0.7 mm
+  - the amplifier to the baffle 2.0 mm, to the buck 8.8 mm, to the trigger 7.2 mm; the buck to the bay's wall 0.85 mm
     and to the baffle 3.1 mm;
   - the eight wires in the box: 2.25 mm from the driver, 2.7 mm from a radiator, 0.55 mm all round in the back
     wall's hole, 2.3 mm from the amplifier and 1.95 mm from the buck. Through the hinge: see Hinge.
 - **Wall thickness** (SolidCraft's thickness analysis, 1.6 mm minimum):
   - the baffle is 2.4 mm everywhere (2,258 points measured);
   - the dome's walls are 2.4 mm, its seat plates 3 mm and its grille webs 1.6 mm. Round the bay, measured between
-    the voids: 2.5 mm to the air in the box at the groove for the amplifier's front screw (4.7 mm elsewhere), and
-    1.8 mm to the outside at the groove for the back screw (2.4 mm or more elsewhere). The pilots in the two ledges
+    the voids: 1.61 mm to the air in the box at the groove for the amplifier's front screw (4.36 mm elsewhere), and
+    1.62 mm to the outside at the groove for the back screw (2.4 mm or more elsewhere). The pilots in the two ledges
     have 1.65 mm of plastic round them;
   - the analysis flags 3,581 of the dome's 70,554 sample points as under 1.6 mm and leaves 9,693 unmeasured. The dome
     before this change gave 3,533 of 69,647. They are points at hole edges and sharp edges: the thinnest, 0.002 mm, is
     on the rim of a grille hole in both. On the dome's back alone, cut out with the bay and without the grilles, it
-    flags 59 of 1,527 points, the thinnest 0.4 mm on the rim of a screw groove;
+    flags 59 of 1,527 points, the thinnest 0.4 mm on the rim of a screw groove. These counts are from before the
+    screw grooves went from D4 to D5.1 and the bottom part got its spacer feet ([Tool access](#tool-access)): the
+    analysis takes tens of minutes per part and was not run again; the walls round the bay above are measured again;
   - the bottom part's thinnest measured wall is 1.61 mm, but the analysis measures only 600 of its points and leaves
     74,241 out. By its dimensions two places are thinner, both as before and as on the Cube: the webs between the
     band's holes are 1.60 mm at the outside of the wall and 1.55 mm at its inside, because the holes are radial, and
     the three holes of the top row over the socket's mouth leave 1.0 mm of plastic under them.
 - **Overhangs** (SolidCraft's overhang report, 45°): new in the dome are only the two ledges' undersides (21 mm² each)
   and the tops of the two wire holes; in the bottom part the mouth's top, which bridges 9.4 mm. As before, the dome's
-  inner sphere is up to 55° from vertical on about 100 mm² at the two ends of the roof's ridge.
+  inner sphere is up to 55° from vertical on about 100 mm² at the two ends of the roof's ridge. The wider screw
+  grooves add 6 mm² under the ledges (the dome 2,164 mm² in all, was 2,158), and the D7.2 counterbores 26 mm² at
+  their bridged tops (the bottom part 3,129 mm², was 3,103).
 - **Box volume**: 604.4 cm³ of air with solid stand-ins (see Speaker).
 - **Desk**: the head's lower edge is the Cube's, 24 mm above the desk at 15°.
 - **Timeline**: `cube-music.solidcraft.json` rebuilds to 35 bodies. Its first 124 steps are the Cube's timeline
   feature for feature (with other feature ids from step 83 on, where the Cube's timeline got the yoke's recesses
   later).
+
+## Tool access
+
+`tools/tool_access.py` checks that every screw, nut and plug can be reached at its step of the assembly above, with
+only the parts fitted by then in place (the hinge's bolt at the hinge's three positions), as on the Cube: a
+screwdriver (a shaft 60 mm long from the head, D4 for M2 and D6 for M3 and M4, never thinner than the head, then a D25
+handle 80 mm long, swept over the screw's whole way in) must keep 0.5 mm from the walls of any hole or groove its
+shaft goes down and must not touch anything with its handle; the screw itself is swept over its length plus 10 mm
+before it meets its thread; where only an L hex key fits, the key (legs 20 and 60 mm) sits in the screw and its other
+leg is turned round the screw's axis in 15° steps, and it needs 60° of free swing in one piece; flat pliers are a
+10.5 × 6 mm nose 35 mm long on a 25 × 15 mm grip; a finger is a D16 probe with a round end, 60 mm long, and a
+socket's flip lock is reached with a D5 probe. Smallest clearance of each, from the latest run (122 checks, none
+failed):
+
+| Screw, nut or plug | Step | Tool | Smallest clearance |
+|---|---|---|---|
+| 2 × M2 × 5, trigger to its standoffs (and the Cube's socket board without the kit) | 2 | D4 screwdriver from above | 1.02 mm (shaft to the board); handle and screw clear |
+| 8 × M3 × 12 socket head, radiators to their seats from inside | 4 | 2.5 mm L hex key, long leg in the screw, short leg turning | 2.60 mm (key to the dome); the key swings 210° to all round; screw clear |
+| 4 × M4 × 10, driver to the baffle | 5 | D8 screwdriver from below the baffle | 3.10 mm (shaft); handle clear; screw 0.20 mm in its hole |
+| 4 × M4 nuts on the driver's frame | 5 | flat pliers from the frame's corner, tilted up 20° | 0.10 mm to the driver |
+| speaker pair into the amplifier's terminal, and its two screws | 6 | finger and D4 screwdriver, module in hand | nothing within 40 mm |
+| 2 × M2 × 6, amplifier to its ledges | 6 | D4 screwdriver up the grooves | 0.55 mm (shaft in the D5.1 groove); handle clear; screw 18.8 mm |
+| 9 V pair into the trigger's terminal block, and its two screws | 7 | finger from the front, D4 screwdriver from above, dome held aside | 0.60 mm (finger to the bottom part); 10.25 mm (shaft) |
+| 4 × M3 × 25 socket head, bottom to the dome | 7 | screwdriver from below | 0.60 mm (shaft in the D7.2 counterbore); handle clear; screw 0.20 mm |
+| USB-C plug into the trigger (or the socket board) | 7 | the plug, from outside | 0.11 mm (0.21 mm) to the mouth, at the plug stand-in's square corners |
+| 2 × M3 × 12 countersunk, yoke to the dome | 8 | screwdriver from the front, into the trough | 0.60 mm (shaft in the D7.2 recess); its tip 0.42 mm from the countersink's rim; handle clear; screw 0.20 mm |
+| M4 nylock into the yoke's pocket | 8 | finger from the left | 1.20 mm to the dome |
+| 4 × M3 × 8 countersunk, cover to the boss | 9 | screwdriver on the cover's front (on the bench) | heads flush with the face: the shaft meets the face round the head without cutting in; handle clear; screw 0.20 mm |
+| ribbon into the module's camera port, and its latch | 9 | finger and D5 probe from behind, module on the bench | nothing within 40 mm |
+| camera flex and ribbon into the adapter's sockets, and their latches | 9 | finger and D5 probe from behind, adapter held 30 mm behind the module | 34.5 mm to the module |
+| the eight pins into P3 | 9 | finger from behind | 8.25 mm to the shell |
+| 2 × M3 × 10, head to the cover at the top | 9 | screwdriver from behind, head on the bench | 2.40 mm (shaft); handle clear; screw 0.20 mm |
+| the closed head onto the yoke | 10 | the head itself, 2 to 40 mm in front of its place | 0.90 mm to the yoke |
+| M4 × 40 hinge bolt, with the head on | 10 | 2.5 mm hex screwdriver from the right (shaft D7.6), at 0°, 15° and 30° | 2.20 mm (shaft to the disc springs); handle 31.6 mm from the dome; bolt 0.10 mm |
+
+The radiators' screws take an L hex key because no straight driver fits: the other radiator's gasket is about 90 mm
+away, less than the 60 mm shaft and the handle.
+
+What the check changed:
+
+- **Head:** the Cube closes the head on the hinge, with the two M3 × 10 screws at its top put in from behind. Behind
+  the head the Music's dome stands in the way at every hinge angle: the screwdriver's shaft (up to 766 mm³), its
+  handle and even the screw cut into it. The head is now closed on the bench and then hung on the hinge (steps 9 and
+  10); the closed head comes onto the yoke from the front with 0.9 mm to spare, and the hinge's bolt is reached from
+  the right with the head on, as the Cube's friction setting already was.
+- **Amplifier screws:** the D4 grooves under the ledges left a D4 screwdriver no room (0.0 mm). They are D5.1, and
+  the pocket moved 0.34 mm toward the box so that both walls round the grooves stay 1.6 mm (1.61 mm to the box's
+  air, 1.62 mm to the outside; at D5.2 the outer one would be 1.23 mm). The box's back wall is 4.36 mm thick there
+  instead of 4.7.
+- **Bottom screws:** the D6.6 counterbores (0.3 mm round a D6 shaft) are D7.2, and each spacer has a D10.4 foot 2 mm
+  tall round the counterbore's top, so 1.4 mm of wall is left.
+- **Speaker pair:** it was clamped into the amplifier's terminal with the module in the bay, where the terminal
+  faces the 8.7 mm wide narrow wing and no finger reaches it. The driver goes on the baffle before the bay (step 5),
+  and its pair is clamped while the module is still in hand (step 6).
+- **Driver nuts:** level flat pliers met the baffle with their grip; held from the frame's corner and tilted up 20°
+  they pass.
+
+The amplifier's terminal screws are taken 5 mm apart in the middle of the terminal (Pimoroni gives no drawing), the
+trigger terminal block's wire openings 5 mm above the board.
+
+Checks: `python3 case/cube-music/tools/gen_music.py <dir>/` and
+`solidcraft-cli run <dir>/all.json --save <dir>/cube-music.sc` (or `solidcraft-cli run case/cube-music/cube-music.solidcraft.json --save <dir>/cube-music.sc`),
+then `solidcraft-cli run <dir>/verify.json --in <dir>/cube-music.sc --results` (the interference at five hinge
+positions, the base's clearances, the walls round the bay and the volumes); tool access:
+`python3 case/cube-music/tools/tool_access.py write tools.json`,
+`solidcraft-cli run tools.json --in <dir>/cube-music.sc --results --json-out tools_out.json` and
+`python3 case/cube-music/tools/tool_access.py report tools_out.json`.
 
 ## To confirm on the real parts
 

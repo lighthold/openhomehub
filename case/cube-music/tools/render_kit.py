@@ -13,7 +13,7 @@ from mathutils import Vector
 
 argv = sys.argv[sys.argv.index("--") + 1:]
 mesh_dir, out_dir = argv[0], argv[1]
-BAY_Y = 159.86                        # the cut through the middle of the bay (y)
+BAY_Y = 159.52                        # the cut through the middle of the bay (y)
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene

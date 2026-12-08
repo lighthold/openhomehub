@@ -79,12 +79,12 @@ YCH = 41.6                           # the box's back wall (a chord at y = YC + 
 pads = [(46.0, YC - 42.0), (-46.0, YC - 42.0), (30.0, YC + 58.0), (-30.0, YC + 58.0)]
 d = 33 / math.sqrt(2)                # D66 bolt circle at 45 degrees (driver)
 S2 = math.sqrt(2)
-# The bay for the amplifier kit: a shaft in the dome's solid back, behind the box's back wall (4.7 mm thick here) and
+# The bay for the amplifier kit: a shaft in the dome's solid back, behind the box's back wall (4.36 mm thick here) and
 # open to the dome's underside. The amplifier module hangs in it upside down (its speaker terminal's screws face down,
 # its header up), held by two M2 screws through its edge notches into two ledges; the buck sticks to the side wall of
 # the wing beside it. Two holes through the back wall lead the wires into the box.
 YW = YC + YCH                        # the back wall's face in the box
-BY1 = YC + 46.3                      # bay front face
+BY1 = YC + 45.96                     # bay front face
 AX0, AX1 = -15.3, 9.3                # amplifier pocket (x): the 24 mm board with 0.3 mm play
 BY2 = BY1 + 20.6                     # amplifier pocket's back face: the 20 mm board with 0.3 mm play
 WX0, WX1, BY3 = -24.0, 24.5, YC + 64.0   # the two wings beside it and their back face
@@ -119,10 +119,12 @@ cyl("Foot", [0, YC, 0], R - 0.8, 2.01, "Z", "join", "Lower")
 cyl("LowerCavity", [0, YC, 2.4], R - 3.6, ZB - 2.4 + 0.05, "Z", "cut", "Lower")
 for i, (x, y) in enumerate(pads):
     cyl(f"Spacer{i+1}", [x, y, 2.3], 4, ZB - 2.3, "Z", "join", "Lower")
+    # a D10.4 foot round the D7.2 counterbore's top (1.4 mm of wall); the front two reach the bottom part's wall
+    cyl(f"SpacerFoot{i+1}", [x, y, 2.3], 5.2, 2.0, "Z", "join", "Lower")
 cone("Deflector", [0, YD, 2.3], 16, 0.5, 9, "Z", "join", "Lower")
 for i, (x, y) in enumerate(pads):
     cyl(f"SpacerHole{i+1}", [x, y, -0.1], 1.7, ZB + 0.2, "Z", "cut", "Lower")
-    cyl(f"SpacerCbore{i+1}", [x, y, -0.1], 3.3, 3.4, "Z", "cut", "Lower")
+    cyl(f"SpacerCbore{i+1}", [x, y, -0.1], 3.6, 3.4, "Z", "cut", "Lower")   # D7.2: a D6 driver has 0.6 mm
 N = 112
 rows = (4.6, 7.6, 10.6, 13.6)
 seeds = []
@@ -226,8 +228,8 @@ def bay_void(body, pre=""):
     gable(pre + "BayRoof", body, BYM, BAY_RIDGE, half=40.0, sq=120.0)
     box(pre + "AmpLedgeFront", [AXM - 3.5, BY1 - 1.0, ZPCB], 7.0, 3.3, 6.5, "cut", body)
     box(pre + "AmpLedgeBack", [AXM - 3.5, BY2 - 2.3, ZPCB], 7.0, 3.3, 6.5, "cut", body)
-    cyl(pre + "AmpGrooveFront", [AXM, SF, ZD - 0.1], 2.0, ZPCB - ZD + 0.1, "Z", "join", body)
-    cyl(pre + "AmpGrooveBack", [AXM, SB, ZD - 0.1], 2.0, ZPCB - ZD + 0.1, "Z", "join", body)
+    cyl(pre + "AmpGrooveFront", [AXM, SF, ZD - 0.1], 2.55, ZPCB - ZD + 0.1, "Z", "join", body)  # D5.1: a D4 driver
+    cyl(pre + "AmpGrooveBack", [AXM, SB, ZD - 0.1], 2.55, ZPCB - ZD + 0.1, "Z", "join", body)   # has 0.55 mm
 bay_void("Bay")
 comb("BayCut", "Dome", ["Bay"], "cut", keep=False)
 cyl("AmpPilotFront", [AXM, SF, ZPCB - 0.1], 0.85, 4.8, "Z", "cut", "Dome")   # blind: 1.8 mm of the 6.5 mm ledge above

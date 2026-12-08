@@ -19,13 +19,13 @@ YD, YR = cube.YC - 26.0, cube.YC + 5.0     # the driver's axis and the radiators
 # The dome prints with its corners, the radiators' seat blocks, its back round the bay and everything above the box's
 # roof as closed solid regions, which the slicer fills with infill, so its volume is far from 85 % plastic: its surface
 # at about 1.2 mm of walls and skins, and the rest at 15 % gyroid.
-DOME_V, DOME_A = 541454.2, 117238.8        # mm3, mm2 (SolidCraft)
+DOME_V, DOME_A = 541043.7, 117240.8        # mm3, mm2 (SolidCraft)
 SKIN = DOME_A * 1.2
 DOME_G = (SKIN + (DOME_V - SKIN) * 0.15) / 1000 * cube.RHO
 cube.BASE = {
     "yoke":   (printed(4092.16), (32.230, 65.448)),
-    "dome":   (DOME_G, (106.368, 82.042)),           # the solid's centre of mass, higher than the printed part's
-    "bottom": (printed(57371.4), (102.000, 3.875)),
+    "dome":   (DOME_G, (106.347, 82.077)),           # the solid's centre of mass, higher than the printed part's
+    "bottom": (printed(57498.7), (101.977, 3.876)),
     "baffle": (printed(32127.1), (106.536, 17.2)),
     "driver ND65-4": (181.0, (YD, 45.0)),             # face down on the baffle; most of it is the magnet above the frame
     "2 x DMA58-PR": (2 * 68.0, (YR, 54.0)),
