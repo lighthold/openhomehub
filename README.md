@@ -20,9 +20,9 @@ music version (bigger speaker with passive radiators), all with screen, micropho
 | Device | Board | Size | Camera | State |
 |---|---|---|---|---|
 | **Orb** (`BOARD=orb`) | Waveshare ESP32-P4-WIFI6-Touch-LCD-3.4C, 800 × 800 round | 139 mm ball, 123.5 mm tall | SC2336 (1080p) above the screen, looking straight out | case done ([`case/orb/`](case/orb/README.md)), firmware builds |
-| **Orb Music** (`BOARD=orb`, speaker profile `nd65`) | Waveshare ESP32-P4-WIFI6-Touch-LCD-3.4C, 800 × 800 round | 155 mm ball, 137.7 mm tall; Dayton ND65-4 firing down in a 0.59 l box with two ND65-PR passive radiators left and right, tuned to 74 Hz (F3 82 Hz) | SC2336 (1080p) above the screen, as on the Orb | case designed and checked in CAD, not yet printed ([`case/orb-music/`](case/orb-music/README.md)), the Orb's firmware |
+| **Orb Music** (`BOARD=orb`, speaker profile `nd65`) | Waveshare ESP32-P4-WIFI6-Touch-LCD-3.4C, 800 × 800 round | 155 mm ball, 137.7 mm tall; Dayton ND65-4 firing down in a 0.58 l box with two DMA58-PR passive radiators left and right, tuned to 74 Hz (F3 82 Hz, computed); an optional amplifier kit (TAS2780 on 9 V from a USB-C PD charger) for about 6 dB more level | SC2336 (1080p) above the screen, as on the Orb | case designed and checked in CAD, not yet printed ([`case/orb-music/`](case/orb-music/README.md)); the Orb's firmware, which compiles with the amplifier's driver (not yet run on hardware) |
 | **Cube** (`BOARD=cube`) | Waveshare ESP32-P4-WIFI6-Touch-LCD-4B, 4" 720 × 720 square | 91 × 123 × 132 mm: the screen on a friction hinge in front of a D76 domed speaker (Visaton FRS 5 X) on a solid plinth, tilting from upright to 30° back, powered through a USB-C socket in the back of the base | SC2336 (1080p) centred above the screen, looking straight out | case designed and checked in CAD, not yet printed ([`case/cube/`](case/cube/README.md)), firmware builds |
-| **Cube Music** (`BOARD=cube`, speaker profile nd65) | Waveshare ESP32-P4-WIFI6-Touch-LCD-4B, 4" 720 × 720 square | 142 × 187 × 134 mm (at 15°): the Cube's head and hinge on a bigger D142 dome, a sealed 0.70 l box with a Dayton ND65-4 firing down and two ND65-PR passive radiators behind flush grilles in its sides, tuned to 70 Hz (F3 78 Hz, 80 Hz with the firmware's high-pass) | SC2336 (1080p) centred above the screen, looking straight out | case designed and checked in CAD, not yet printed ([`case/cube-music/`](case/cube-music/README.md)); the Cube's firmware with speaker profile `nd65` (`SPK VB 0.70`, `SPK FB 70`) |
+| **Cube Music** (`BOARD=cube`, speaker profile nd65) | Waveshare ESP32-P4-WIFI6-Touch-LCD-4B, 4" 720 × 720 square | 142 × 187 × 134 mm (at 15°): the Cube's head and hinge on a bigger D142 dome, a sealed 0.70 l box with a Dayton ND65-4 firing down and two DMA58-PR passive radiators behind flush grilles in its sides, tuned to 69 Hz (F3 77 Hz, 79 Hz with the firmware's high-pass, computed); an optional amplifier kit in the base (TAS2780 on 9 V from a USB-C PD charger) for about 6 dB more level | SC2336 (1080p) centred above the screen, looking straight out | case designed and checked in CAD, not yet printed ([`case/cube-music/`](case/cube-music/README.md)); the Cube's firmware with speaker profile `nd65`, which compiles with the amplifier's driver (not yet run on hardware) |
 | **Orb Mini** (`BOARD=orb-mini`) | Seeed XIAO ESP32-S3 Sense + 1.28" round touch screen | 72 mm ball, 66 mm tall on a solid puck; Visaton BF 32 firing down from a 25 cm³ sealed box | OV5640 (or OV3660) on a long flex above the screen, looking straight out | case designed and checked in CAD, not yet printed ([`case/orb-mini/`](case/orb-mini/README.md)); firmware in progress |
 | **Cube Mini** (`BOARD=cube-mini`) | Seeed XIAO ESP32-S3 Sense + 1.54" square touch screen | 58 × 90 × 84 mm: a 44 × 60 mm head leaning back 15° on a short neck in front of a D52 base on a solid plinth, a Visaton BF 32 firing down in a 25 ml closed box | OV5640 (the long-flex module) centred above the screen, on the XIAO | case designed and checked in CAD, not yet printed ([`case/cube-mini/`](case/cube-mini/README.md)) |
 
@@ -96,17 +96,23 @@ not on the minis.
 | 3 × M3 × 16 and 6 × M3 × 10 screws with 2 nuts, 1 mm craft foam, 1 mm double-sided foam tape, glue for the box's lid | hardware store | €5 |
 | About 250 g PLA or PETG | | €5 |
 
-## Parts for the Orb Music (about €205 plus filament)
+## Parts for the Orb Music (about €200 plus filament)
 
-Everything as for the Orb except the speaker, the screws and a little more filament:
+Everything as for the Orb except the speaker, the cable, the screws and a little more filament. The three boards of the
+amplifier kit (about €25) are optional: without them the Orb Music plays through the board's own amplifier from a 5 V
+supply, with the Orb's 90° cable, for about €175. Prices and stock as read on the shop pages on 8 December 2026.
 
 | Part | Where | Price |
 |---|---|---|
-| Waveshare ESP32-P4-WIFI6-Touch-LCD-**3.4C**, 90° USB-C cable with a 5 V supply, SC2336 camera with adapter and ribbon | as for the Orb | €88–113 |
-| Dayton Audio ND65-4 (2.5" full-range driver, 4 Ω, part 290-204) | [Variant-HiFi](https://variant-hifi.com/en/Dayton-Audio-ND65-4/290-204), [SoundImports](https://www.soundimports.eu/en/dayton-audio-nd65-4.html) | €40 |
-| 2 × Dayton Audio ND65-PR (2.5" passive radiator with a 4.3 g add-on weight, part 290-205) | [SoundImports](https://www.soundimports.eu/en/dayton-audio-nd65-pr.html), [Variant-HiFi](https://variant-hifi.com/en/Dayton-Audio-ND65-PR/290-205) | €50 (€24.95 each) |
-| 16 × M3 × 10 and 4 × M3 × 16 screws with 12 nuts, 1 mm craft foam, 1 mm double-sided foam tape, glue for the box's lid | hardware store | €6 |
-| About 340 g PLA or PETG | | €7 |
+| Waveshare ESP32-P4-WIFI6-Touch-LCD-**3.4C**, SC2336 camera with adapter and ribbon | as for the Orb | €80–105 |
+| Dayton Audio ND65-4 (2.5" full-range driver, 4 Ω, part 290-204) | [Rumoh](https://www.rumoh.eu/speakers/dayton-audio/fullrange/2184/dayton-audio-nd65-4) (€31.45, about 5 working days), [Variant-HiFi](https://variant-hifi.com/en/Dayton-Audio-ND65-4/290-204) (€39.95, in stock), [SoundImports](https://www.soundimports.eu/en/dayton-audio-nd65-4.html) (€39.95, out of stock, due 11 December) | €31–40 |
+| 2 × Dayton Audio DMA58-PR (2" passive radiator, part 295-593; used as they come, nothing on their rods) | [Variant-HiFi](https://variant-hifi.com/en/Dayton-Audio-DMA58-PR/295-593) (€10.95, ready to ship in 14 days), [SoundImports](https://www.soundimports.eu/en/dayton-audio-dma58-pr.html) (€10.95, out of stock, due 11 December) | €22 |
+| Amplifier kit: Pimoroni Audio Amp Module for Yukon (PIM689, TI TAS2780, mono, I2S) | [Pimoroni](https://shop.pimoroni.com/products/audio-amp-module-for-yukon) (£10.00, in stock; ships from the UK); Kamami lists it too | about €12 |
+| Amplifier kit: Adafruit HUSB238 USB Type C Power Delivery Dummy Breakout (product 5807), set to 9 V | [Eckstein](https://eckstein-shop.de/Adafruit-USB-Type-C-Power-Delivery-Dummy-Breakout-I2C-or-Fixed) (€7.95, 8–10 days), [The Pi Hut](https://thepihut.com/products/adafruit-usb-type-c-power-delivery-dummy-breakout-i2c-or-fixed-husb238) (£5.40, in stock; ships from the UK); Berrybase lists it at €6.55, not available today | €8 |
+| Amplifier kit: Waveshare DC-DC Buck Mini Module (5 V out as shipped) | [Berrybase](https://www.berrybase.de/waveshare-dc-dc-buck-mini-module-bis-zu-4a-500khz-5-36v-eingang-3-3v-oder-5v-ausgang) (€4.90, 91 in stock) | €5 |
+| A straight USB-C cable, and for the amplifier kit a USB-C PD charger with a 9 V output of 20 W or more (most phone chargers from 18 W; not in the total) | any shop | €8 |
+| 8 × M3 × 10, 8 × M3 × 12 and 4 × M3 × 16 screws with 12 nuts, 1 mm craft foam, 1 mm double-sided foam tape, glue; for the amplifier kit 2 × M2 × 6 and 2 × M2.5 × 5 screws for plastic, two 2 × 3 pin strips (2.54 mm) and about 3 m of thin wire | hardware store | €8 |
+| About 350 g PLA or PETG | | €7 |
 
 ## Parts for the Cube (about €110 plus filament)
 
@@ -121,15 +127,19 @@ Everything as for the Orb except the speaker, the screws and a little more filam
 | For the hinge: an M4 × 40 button-head screw (ISO 7380, black), an M4 nylock nut (DIN 985), 3 M4 washers 4.3 × 9 × 0.8 (DIN 125) and 2 disc springs 8 × 4.2 × 0.3 (DIN 2093 series B, "Tellerfeder") | hardware store; the disc springs from a spring or bearing shop (Misumi, Amazon) | €4 |
 | About 300 g black PETG (every part at 100% infill: the printed weight keeps it standing) | | €7 |
 
-## Parts for the Cube Music (about €190 plus filament)
+## Parts for the Cube Music (about €185 plus filament)
 
-Everything in the Cube's list above except the Visaton FRS 5 X, the silicone sheet, the 2 × M3 × 10 driver screws and the 4 × M3 × 20 bottom screws, plus:
+Everything in the Cube's list above except the Visaton FRS 5 X, the silicone sheet, the glue, the 2 × M3 × 10 driver screws and the 4 × M3 × 20 bottom screws, plus the parts below. The three boards of the amplifier kit (about €25) are optional and take the place of the Cube's Adafruit 4090 socket board: without them the Cube Music is wired like the Cube and plays through the module's own amplifier from a 5 V supply, for about €160. Prices and stock as read on the shop pages on 8 December 2026.
 
 | Part | Where | Price |
 |---|---|---|
-| Dayton Audio ND65-4, 2½" full-range driver, 4 Ω (fires down inside the base) | [Rumoh](https://www.rumoh.eu/speakers/dayton-audio/fullrange/2184/dayton-audio-nd65-4), [SoundImports](https://www.soundimports.eu/en/dayton-audio-nd65-4.html) | €31–40 |
-| 2 × Dayton Audio ND65-PR, 2½" passive radiator (one inside each side of the dome; use the weights that come with them) | [SoundImports](https://www.soundimports.eu/en/dayton-audio-nd65-pr.html), [Variant-HiFi](https://variant-hifi.com/en/Dayton-Audio-ND65-PR/290-205) | 2 × €25 |
-| 4 × M4 × 10 screws with nuts (driver), 8 × M4 × 10 button-head screws (ISO 7380, radiators), 4 × M3 × 25 socket-head screws (ISO 4762, closing the base) and a little non-hardening putty (plumber's putty or Blu Tack) | hardware store | €4 |
+| Dayton Audio ND65-4, 2½" full-range driver, 4 Ω (fires down inside the base) | [Rumoh](https://www.rumoh.eu/speakers/dayton-audio/fullrange/2184/dayton-audio-nd65-4) (€31.45, about 5 working days), [Variant-HiFi](https://variant-hifi.com/en/Dayton-Audio-ND65-4/290-204) (€39.95, in stock), [SoundImports](https://www.soundimports.eu/en/dayton-audio-nd65-4.html) (€39.95, out of stock, due 11 December) | €31–40 |
+| 2 × Dayton Audio DMA58-PR, 2" passive radiator (one inside each side of the dome; used as they come, nothing on their rods) | [Variant-HiFi](https://variant-hifi.com/en/Dayton-Audio-DMA58-PR/295-593) (€10.95, ready to ship in 14 days), [SoundImports](https://www.soundimports.eu/en/dayton-audio-dma58-pr.html) (€10.95, out of stock, due 11 December) | €22 |
+| Amplifier kit: Pimoroni Audio Amp Module for Yukon (PIM689, TI TAS2780, mono, I2S) | [Pimoroni](https://shop.pimoroni.com/products/audio-amp-module-for-yukon) (£10.00, in stock; ships from the UK); Kamami lists it too | about €12 |
+| Amplifier kit: Adafruit HUSB238 USB Type C Power Delivery Dummy Breakout (product 5807), set to 9 V: the power socket in the back of the base | [Eckstein](https://eckstein-shop.de/Adafruit-USB-Type-C-Power-Delivery-Dummy-Breakout-I2C-or-Fixed) (€7.95, 8–10 days), [The Pi Hut](https://thepihut.com/products/adafruit-usb-type-c-power-delivery-dummy-breakout-i2c-or-fixed-husb238) (£5.40, in stock; ships from the UK); Berrybase lists it at €6.55, not available today | €8 |
+| Amplifier kit: Waveshare DC-DC Buck Mini Module (5 V out as shipped) | [Berrybase](https://www.berrybase.de/waveshare-dc-dc-buck-mini-module-bis-zu-4a-500khz-5-36v-eingang-3-3v-oder-5v-ausgang) (€4.90, 91 in stock) | €5 |
+| For the amplifier kit a USB-C PD charger with a 9 V output of 20 W or more in place of the Cube's 5 V supply (most phone chargers from 18 W; not in the total) | any shop | |
+| 4 × M4 × 10 screws with nuts (driver), 8 × M3 × 12 socket-head screws (ISO 4762) with washers (radiators), 4 × M3 × 25 socket-head screws (closing the base) and a little non-hardening putty (plumber's putty or Blu Tack); for the amplifier kit 2 × M2 × 6 and 2 × M2 × 5 screws, 8 single pins with 2.0 mm pitch and thin silicone wire (AWG 30) in six colours | hardware store | €5 |
 | 8 small rubber feet (about 8 mm, self-adhesive) for its foot ring | hardware store | €2 |
 | About 400 g black PLA or PETG instead of the Cube's 300 g | | €10 |
 

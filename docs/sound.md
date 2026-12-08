@@ -89,7 +89,9 @@ put 2 x 6.7 g. The model's added mass for the built-in tunings is zero:
 
 `SPK?` prints the mass for the current setting. A negative figure means `SPK FB` is set above what the bare radiators
 reach in that volume; the model then takes them bare. The tuning rests on the spec sheet alone: measure fb on the built
-box (retuning, step 1).
+box (retuning, step 1). The built-in volumes are the cases' targets: the Cube Music's case comes to 0.70 l net in CAD,
+the Orb Music's to about 0.58 l (0.576 l, with the parts' own volumes estimated to about 0.02 l), for which this model
+gives 74.1 Hz instead of 73.5 Hz.
 
 Computed (host tests, `dsp_host/build.sh report`), with a full-scale sine from 20 to 1000 Hz at volume 10 on a
 1/6-octave grid:
