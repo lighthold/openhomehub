@@ -98,8 +98,9 @@ Visaton FRS 5 X; `nd65` for the Orb Music / Cube Music with a Dayton ND65-4 and 
 from a model of driver and box, loudness, a protective high-pass, an excursion limiter and a peak limiter, with the
 volume as a digital gain and the ES8311 DAC volume fixed. The profile is stored in NVS and set over USB with
 `SPK PROFILE frs5x|nd65`; `SPK?` shows it. A TAS2780 amplifier module on the Music devices' 9 V rail is found at start
-and used instead of the board's amplifier (`SPK AMP auto|int|ext`, `amp_tas2780.cpp`). Chain, profiles, gain staging, serial commands, host tests
-(`dsp_host/build.sh`) and how to retune after measuring: [docs/sound.md](../../docs/sound.md).
+and used instead of the board's amplifier (`SPK AMP auto|int|ext`, `amp_tas2780.cpp`; its register values live in
+`tas2780_regs.h`, which the host tests check against the datasheet). Chain, profiles, gain staging, serial commands,
+host tests (`dsp_host/build.sh`) and how to retune after measuring: [docs/sound.md](../../docs/sound.md).
 
 ## Camera (look)
 

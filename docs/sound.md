@@ -21,7 +21,7 @@ music 48 kHz (AirPlay ALAC/AAC, SPK TONE / SWEEP)                               
   -> music voicing: box EQ (fitted), loudness band, gain ----------------------+-> mix
 mix -> PEQ (measured corrections, 6 bands) -> protective high-pass (Butterworth, 4th order)
     -> volume (digital, -50..0 dB) -> Linkwitz-Riley 4 split at the bass crossover
-    -> bass band x gain from the excursion limiter (look-ahead 5 ms)
+    -> bass band x gain from the excursion limiter (bank of box models, look-ahead 5 ms, hold 50 ms)
     -> peak limiter (look-ahead 1.3 ms, ceiling -1 dBFS, lower on a weak supply rail) -> 16 bit I2S
     -> ES8311 (fixed DAC volume) -> NS4150B -> speaker            the board's amplifier
     or TAS2780 (fixed gain, 9 V rail) -> speaker                  Music devices with the amplifier module
@@ -41,13 +41,17 @@ mix -> PEQ (measured corrections, 6 bands) -> protective high-pass (Butterworth,
 - **Loudness.** Music only. A bass band (2nd-order band-pass at 90 Hz for the ND65, 200/230 Hz for the FRS 5 X, about
   an octave wide) is added with a weight that grows by 0.25-0.3 dB per dB of volume below -10 dB, up to +8 dB (ND65)
   or +5 dB (FRS 5 X). It follows the volume glide, so it never jumps.
-- **Excursion limiter.** The bass band (below 150 Hz ND65, 500 Hz FRS 5 X) runs through a digital copy of the
+- **Excursion limiter.** Both bands (split at 150 Hz ND65, 500 Hz FRS 5 X) run through digital copies of the
   displacement model (driver and radiator, in mm per full-scale unit, already including the volume and the gain
-  staging). The high band's share is bounded with the model's gain at the crossover. Whenever the predicted driver
-  excursion would pass 90 % of Xmax (the linear excursion, not the mechanical limit), or the radiators' 90 % of theirs, the bass band's gain comes down. The gain
+  staging): one for the nominal box, and on a radiator box up to three more for boxes of the tolerance set (below,
+  "If the real box is off its tuning") that the design picks so that every box of the set stays within Xmax. Whenever
+  the travel any of these models predicts (bass band plus the high band's share) would pass 90 % of Xmax (the linear
+  excursion, not the mechanical limit), or the radiators' 90 % of theirs, the bass band's gain comes down. The gain
   computer looks 5 ms ahead (sliding minimum plus a boxcar of the same length, so the gain is down exactly when the
-  peak comes out), then releases over 250 ms. At low and medium volume it does nothing; at the top levels it takes the
-  box EQ's boost back as far as the cone needs.
+  peak comes out), holds the lowest gain for 50 ms (one period at 20 Hz: a gain that crept up between two peaks of a
+  bass tone let the cone overshoot by up to 2 % at the next one), then releases over 250 ms. It holds its target to
+  0.1 % in the host tests. At low and medium volume it does nothing; at the top levels it takes the box EQ's boost
+  back as far as the cone needs.
 - **Peak limiter.** Same look-ahead construction, 1.3 ms, 60 ms release, ceiling -1 dBFS. Nothing reaches the
   amplifier above the ceiling: the tests drive it with clipped noise, square bursts and clicks at full volume. With the
   external amplifier on a supply below 9 V the ceiling is lower, and the music and speech gains with it.
@@ -88,57 +92,83 @@ put 2 x 6.7 g. The model's added mass for the built-in tunings is zero:
 | Cube Music, `case/cube-music` | `SPK PROFILE nd65` (built in: 0.70 l, 69.3 Hz) | 69.29 Hz | 0.0 g |
 
 `SPK?` prints the mass for the current setting. A negative figure means `SPK FB` is set above what the bare radiators
-reach in that volume; the model then takes them bare. The tuning rests on the spec sheet alone: measure fb on the built
-box (retuning, step 1). The built-in volumes are the cases' targets: the Cube Music's case comes to 0.70 l net in CAD,
-the Orb Music's to about 0.58 l (0.576 l, with the parts' own volumes estimated to about 0.02 l), for which this model
-gives 74.1 Hz instead of 73.5 Hz.
+reach in that volume. No mass can be taken off, so the model then takes the radiators' suspensions as stiffer than the
+sheet says, by as much as the measured tuning needs. Of the three things that put a real box above its bare tuning
+(lighter radiators, stiffer suspensions, less air) this one predicts the most driver travel below the tuning, so the
+limiter errs on the safe side whichever it was (host test `spk_fb_above_the_bare_tuning`). `SPK FB` and `SPK VB` refuse
+a box that needs suspensions more than twice as stiff as the sheet's: above 83.6 Hz in the Orb Music's 0.59 l, above
+79.9 Hz in the Cube Music's 0.70 l. A box measured that high is more likely mis-measured or has less air than set
+(`SPK VB`). The tuning rests on the spec sheet alone, and the tolerance set below covers a box that is off it. Measuring
+fb (retuning, step 1) makes the box EQ fit and brings back the level the tolerance models cost. The built-in volumes are
+the cases' targets: the Cube Music's case comes to 0.70 l net in CAD, the Orb Music's to about 0.58 l (0.576 l, with the
+parts' own volumes estimated to about 0.02 l), for which this model gives 74.1 Hz instead of 73.5 Hz.
 
-Computed (host tests, `dsp_host/build.sh report`), with a full-scale sine from 20 to 1000 Hz at volume 10 on a
-1/6-octave grid:
+Computed (host tests, `dsp_host/build.sh report`), nominal box, full-scale sine from 20 to 1000 Hz at volume 10 on a
+1/9-octave grid:
 
 | | driver peak | without the limiter | radiators |
 |---|---|---|---|
-| orb frs5x | 0.49 mm (Xmax 0.5, estimated; mechanical limit 2) | 1.49 mm | |
-| cube frs5x | 0.48 mm | 1.07 mm | |
-| orb nd65 (Orb Music), 0.59 l, 73.5 Hz, board amplifier | 2.69 mm (Xmax 3.5) | 6.16 mm | 2.41 mm (Xmax 7) |
-| cube nd65 (Cube Music), 0.70 l, 69.3 Hz, board amplifier | 2.73 mm | 6.21 mm | 2.51 mm |
-| orb nd65, external amplifier at 9 V | 3.27 mm | 12.74 mm | 4.12 mm |
-| orb nd65, external amplifier at 5 V | 3.13 mm | 7.17 mm | 2.80 mm |
-| cube nd65, external amplifier at 9 V | 3.27 mm | 12.85 mm | 4.96 mm |
-| cube nd65, external amplifier at 5 V | 3.18 mm | 7.23 mm | 2.92 mm |
-| nd65, 0.6 l, set to 60 Hz (3.2 g added to each radiator) | 3.18 mm | 6.68 mm | 3.01 mm |
-| nd65, 0.6 l, set to 75 Hz (above the bare 73.1 Hz) | 2.68 mm | 5.83 mm | 2.42 mm |
-| nd65, 2.0 l, set to 55 Hz (above the bare 52.1 Hz) | 2.94 mm | 6.82 mm | 2.59 mm |
+| orb frs5x | 0.45 mm (Xmax 0.5, estimated; mechanical limit 2) | 1.49 mm | |
+| cube frs5x | 0.45 mm | 1.08 mm | |
+| orb nd65 (Orb Music), 0.59 l, 73.5 Hz, board amplifier | 2.75 mm (Xmax 3.5) | 5.95 mm | 2.40 mm (Xmax 7) |
+| cube nd65 (Cube Music), 0.70 l, 69.3 Hz, board amplifier | 2.88 mm | 6.36 mm | 2.55 mm |
+| orb nd65, external amplifier at 9 V | 3.07 mm | 12.31 mm | 3.90 mm |
+| orb nd65, external amplifier at 5 V | 2.98 mm | 6.93 mm | 2.79 mm |
+| cube nd65, external amplifier at 9 V | 3.02 mm | 13.15 mm | 4.14 mm |
+| cube nd65, external amplifier at 5 V | 2.96 mm | 7.40 mm | 2.97 mm |
+| nd65, 0.6 l, set to 60 Hz (3.2 g added to each radiator), board / external at 9 V | 2.93 / 3.09 mm | 6.82 / 14.11 mm | 2.99 / 4.52 mm |
+| nd65, 0.6 l, set to 75 Hz (above the bare 73.1 Hz), board / external at 9 V | 2.70 / 3.06 mm | 6.14 / 12.70 mm | 2.33 / 3.54 mm |
+| nd65, 2.0 l, set to 55 Hz (above the bare 52.1 Hz), board / external at 9 V | 2.83 / 3.15 mm | 7.56 / 15.65 mm | 2.36 / 2.90 mm |
 
 The FRS 5 X stays inside its 2 mm mechanical limit with the amplifier's 4 V, but not inside its linear range: without
-the limiter it would reach 1.49 mm (orb) and 1.07 mm (cube), two to three times the estimated 0.5 mm Xmax, so at the top
-levels the limiter takes most of the bass boost back. Its band reaches up to 500 Hz, because with a 350 Hz split the
-high band alone drove the cone to 0.56 mm at 242 Hz. The 0.5 mm is an estimate ((3 mm winding - 2.5 mm plate) / 2 =
-0.25 mm overhang plus a fringe-field allowance; Visaton publishes only the mechanical figure): measure it (Klippel, or
-the excursion where THD at fs reaches 10 %) and correct `FRS5X` in `speaker_dsp.cpp`. The ND65 needs the limiter even
-more: without it the boosted range around the tuning would drive the cone to nearly twice its Xmax at volume 10 on the
-board's amplifier and to more than three times on the external one. A 45 + 70 Hz two-tone at volume 10 stays at
-1.37 mm (driver) and 1.85 mm (radiators) in the Orb Music and 1.71 / 1.99 mm in the Cube Music on the board's
-amplifier; on the external amplifier at 9 V at 2.84 / 3.82 mm and 3.25 / 3.79 mm.
+the limiter it would reach 1.49 mm (orb) and 1.08 mm (cube), two to three times the estimated 0.5 mm Xmax, so at the top
+levels the limiter takes most of the bass boost back. (Before the limiter took the high band's share from the model
+instead of a fixed bound, it let the FRS 5 X reach 0.49 mm, past its own 0.45 mm target; it now stops there.) Its band
+reaches up to 500 Hz, because with a 350 Hz split the high band alone drove the cone to 0.56 mm at 242 Hz. The 0.5 mm is
+an estimate ((3 mm winding - 2.5 mm plate) / 2 = 0.25 mm overhang plus a fringe-field allowance; Visaton publishes only
+the mechanical figure): measure it (Klippel, or the excursion where THD at fs reaches 10 %) and correct `FRS5X` in
+`speaker_dsp.cpp`. The ND65 needs the limiter even more: without it the boosted range around the tuning would drive the
+cone to nearly twice its Xmax at volume 10 on the board's amplifier and to more than three times on the external one.
+A 45 + 70 Hz two-tone at volume 10 in the nominal box stays at 1.37 mm (driver) and 1.85 mm (radiators) in the Orb
+Music and 1.69 / 2.00 mm in the Cube Music on the board's amplifier; on the external amplifier at 9 V at 2.42 / 3.25 mm
+and 2.78 / 3.20 mm. The worst box of the tolerance set reaches 3.19 / 3.34 mm (orb) and 3.20 / 3.43 mm (cube) there, at
+any volume.
 
-**If the real box is off its tuning.** The limiter works from the model, so it is only as good as the tuning it is
-told. The same full-scale sines (1/12-octave grid), with the chain designed for the built-in tuning and the box really
-different:
+**If the real box is off its tuning.** The limiter works from a model, and the real box differs from it. The design
+therefore covers a written-down tolerance set, 33 boxes: the nominal one; radiator moving mass -10 % and +10 %; radiator
+suspension stiffness -20 % and +20 %; driver suspension stiffness -20 % and +20 %; 0.05 l less and more air; and every
+combination of two of these four (24 pairs). For each amplifier and rail the design checks, with the model, how far
+every box of the set would move under full-scale sines from 20 to 400 Hz, and adds tolerance boxes to the limiter's
+bank (up to three, each time the one that lowers the worst case most) until the worst box stays at or under 95 % of
+Xmax. On the board's amplifier the ceiling keeps every box short of that with the nominal model alone (and at 4 V and
+below on the external one), so these play as the nominal design. On the external one
+at 9 V the bank is [nominal], [radiators -10 %, radiator suspensions +20 %] and [radiators +10 %, driver suspension -20 %]
+in the Orb Music, [nominal], [radiators -10 %, radiator suspensions +20 %] and [driver suspension -20 %, 0.05 l more air]
+in the Cube Music (`SPK?` names them). Computed: the chain designed for the built-in tuning, the box really different,
+full-scale sines on a 1/12-octave grid from 20 to 400 Hz at volume 10:
 
 | The real box | Orb Music at | board amplifier: driver / radiators | external, 9 V: driver / radiators | Cube Music at | board amplifier | external, 9 V |
 |---|---|---|---|---|---|---|
-| as the spec sheet says | 73.5 Hz | 2.76 / 2.42 mm | 3.28 / 4.62 mm | 69.3 Hz | 2.90 / 2.54 mm | 3.28 / 4.99 mm |
-| radiators 10 % lighter | 77.5 Hz | 2.81 / 2.32 | **3.99** / 4.57 | 73.0 Hz | 2.92 / 2.45 | **3.89** / 5.07 |
-| radiators 10 % heavier | 70.1 Hz | 2.65 / 2.50 | 3.19 / 4.48 | 66.1 Hz | 2.83 / 2.64 | 3.20 / 4.62 |
-| suspensions 20 % stiffer | 75.6 Hz | 2.75 / 2.24 | **3.74** / 4.38 | 71.5 Hz | 2.87 / 2.33 | **3.70** / 4.81 |
-| suspensions 20 % softer | 71.3 Hz | 2.74 / 2.63 | 3.27 / 4.77 | 67.0 Hz | 2.91 / 2.80 | 3.28 / 5.00 |
-| 0.05 l less air | 75.9 Hz | 2.80 / 2.35 | **3.55** / 4.52 | 71.1 Hz | 2.92 / 2.49 | 3.48 / 4.97 |
-| 0.05 l more air | 71.4 Hz | 2.73 / 2.48 | 3.20 / 4.70 | 67.7 Hz | 2.88 / 2.58 | 3.21 / 4.98 |
+| as the spec sheet says | 73.5 Hz | 2.69 / 2.42 mm | 3.11 / 3.80 mm | 69.3 Hz | 2.88 / 2.55 mm | 3.07 / 4.18 mm |
+| radiators 10 % lighter | 77.5 Hz | 2.71 / 2.28 | 3.13 / 4.03 | 73.0 Hz | 2.87 / 2.41 | 3.12 / 4.40 |
+| radiators 10 % heavier | 70.1 Hz | 2.63 / 2.53 | 3.05 / 3.49 | 66.1 Hz | 2.84 / 2.69 | 2.97 / 3.77 |
+| radiator suspensions 20 % softer | 71.3 Hz | 2.64 / 2.53 | 3.05 / 3.58 | 67.0 Hz | 2.83 / 2.68 | 2.96 / 3.91 |
+| radiator suspensions 20 % stiffer | 75.6 Hz | 2.72 / 2.31 | 3.15 / 3.97 | 71.6 Hz | 2.87 / 2.43 | 3.13 / 4.36 |
+| driver suspension 20 % softer | 73.5 Hz | 2.79 / 2.38 | 3.23 / 3.79 | 69.3 Hz | 3.03 / 2.51 | 3.17 / 4.18 |
+| driver suspension 20 % stiffer | 73.5 Hz | 2.56 / 2.42 | 2.96 / 3.81 | 69.3 Hz | 2.67 / 2.56 | 2.91 / 4.18 |
+| 0.05 l less air | 75.9 Hz | 2.73 / 2.34 | 3.16 / 3.84 | 71.1 Hz | 2.90 / 2.49 | 3.11 / 4.24 |
+| 0.05 l more air | 71.4 Hz | 2.67 / 2.48 | 3.09 / 3.73 | 67.7 Hz | 2.87 / 2.60 | 3.04 / 4.09 |
+| worst pair: radiator suspensions 20 % stiffer, driver suspension 20 % softer | 75.6 Hz | 2.84 / 2.26 | 3.29 / 3.92 | 71.6 Hz | 3.07 / 2.39 | 3.28 / 4.32 |
+| worst of all 33 boxes | | 2.84 / 2.66 | 3.29 / 4.10 | | 3.07 / 2.82 | 3.28 / 4.44 |
 
-On the board's amplifier every case stays well inside the driver's 3.5 mm and the radiators' 7 mm. On the external
-amplifier the radiators stay inside too, but a box that really sits 2 to 4 Hz **above** the tuning it is set to takes
-the driver past its 3.5 mm Xmax in this model (bold). So with the external amplifier, measure fb before playing loud
-and set `SPK FB` to it (retuning, step 1); until then keep the volume down or use `SPK AMP int`.
+Every box of the set stays inside the driver's 3.5 mm and the radiators' 7 mm, on the board's amplifier and on the
+external one at every rail the staging uses (2.5 to 9 V in 0.5 V steps) and every volume, also for the two-tone; the
+host tests check each of these. So the external amplifier needs no measurement before playing loud. What the safety
+costs, computed with the external amplifier at 9 V against the nominal-only limiter of the previous version: nothing
+at the tuning (83.3 dB SPL in the Orb Music, 83.6 dB in the Cube Music, the amplifier's ceiling binds there), 1.5 dB at
+60 Hz in the Orb Music (74.7 to 73.2 dB) and 2.3 dB in the Cube Music (77.7 to 75.4 dB), 0.6 and 0.7 dB at 50 Hz. From
+70 Hz up nothing changes. Measuring fb and setting `SPK FB` does not take the tolerance models out (the set describes
+the parts, not the measurement), but the box EQ then fits the real box.
 
 Electrical response of the music path in the Orb Music (nd65, 0.59 l, 73.5 Hz), relative to 1 kHz (small signal; the
 box adds its own roll-off around the tuning, which the EQ fills in down to the 66 Hz target):
@@ -187,7 +217,10 @@ wired and plays as before (5 V into the board, the speaker on the board's speake
 
 **Selection.** `SPK AMP auto` (the default) looks for the chip at I2C address 0x38 at start. An acknowledge alone does
 not count: seven registers must read as the datasheet's reset values say, so another part at 0x38 is not taken for the
-amplifier. If it is there and takes its setup, it plays: the NS4150B's enable pin stays low and the chain is staged for
+amplifier. The look only reads. The one exception is a device whose page register reads 1 or FDh (a TAS2780 that a
+restart caught in the middle of its set-up) and whose registers on that page read like a TAS2780's: it gets its page
+register set back to 0 before the check. A foreign device that happens to match that gets one write to its register
+0; any other device is never written to. If it is there and takes its setup, it plays: the NS4150B's enable pin stays low and the chain is staged for
 the TAS2780. Otherwise the board's amplifier plays exactly as before. `SPK AMP int` never looks; `SPK AMP ext` also
 accepts a device whose registers read differently, and falls back with one log line if nothing answers. The setting is
 stored in NVS (`spk` / `amp`, not per profile) and takes effect after a restart: the amplifier is set up around the
@@ -216,7 +249,9 @@ DMA stream and no extra CPU time, and the latency figure above stands. The pins 
 in use. The TAS2780 takes the left slot of the 16-bit stereo frames (32 bit clocks per frame; left and right carry the
 same sample) and finds the sample rate itself.
 
-**Gain staging in volts.** The TAS2780's amplifier level is set to 15.5 dBV, which is its rms output for a full-scale
+**Gain staging in volts.** The TAS2780's amplifier level is set to 15.5 dBV (`AMP_LEVEL_DBV` in `tas2780_regs.h`: the
+same constant gives the register value, CHNL_0 = 92h with the output stage on PVDD, and the volts the chain is staged
+for; the host tests check the encoding against the datasheet's table), which is its rms output for a full-scale
 sine: 5.957 Vrms, **8.42 V peak** at digital full scale, with its digital volume at 0 dB. That gain does not depend on
 the supply, and the ES8311's DAC volume is not in this path (`SPK DACGAIN` has no effect). With the ceiling at -1 dBFS
 the peak is 7.51 V: **8.1 W of sine into the ND65-4's 3.5 ohm** (7.0 W into 4 ohm), 2.15 A peak. That is the power
@@ -260,19 +295,32 @@ not connected); every 3 s the firmware reads the latched fault registers, logs a
 stopped the output stage (over-current, over-temperature, a supply fault) puts the chip through software shutdown and
 back, as the datasheet prescribes. Mute (`output_silenced()`) uses the chip's mute mode.
 
+**Set-up checks and restarts.** A dip on the chip's 1.8 V AVDD resets every register at once (datasheet 8.6), and the
+reset values would play 5.5 dB hotter than the chain is staged for, on a supply arrangement the module does not have.
+So the firmware never lets the output stage out of software shutdown (at start, on unmute, after a fault) before 16
+set-up registers read back as written, and reads them back every 3 s as well: the gain, the supply mode, the audio
+format, the noise gate, the interrupt masks and the under-voltage threshold. A reset cannot pass the check (the gain
+and supply registers differ from their reset values). A chip that lost its set-up gets the whole set-up again, then
+goes back to the mute state last asked for; a chip stopped by a fault is restarted as above. Restarts back off: the
+second waits 3 s after the first, then 6, 12 and 24 s. If the trouble is still there 48 s after the fifth, the
+firmware gives up: the chip stays in software shutdown and the speaker silent until the next playback start (one more
+round of five) or a power cycle. Ten minutes without trouble forget the count. `SPK?` shows the restarts since start,
+the tries used, and whether it gave up.
+
 **Computed output.** Highest sine level the box can give within the amplifier's ceiling, 90 % of the driver's Xmax
-and 90 % of the radiators' Xmax: lumped model, dB SPL at 1 m in a half space (82.2 dB for the ND65-4 at 2.83 V in its
+and 90 % of the radiators' Xmax for every model of the excursion limiter's bank (the tolerance models cost level at 60
+Hz and below on the external amplifier, above): lumped model, dB SPL at 1 m in a half space (82.2 dB for the ND65-4 at 2.83 V in its
 passband), no room, no baffle step, no power compression. "Old build" is the box before this change: two ND65-PR with
 5.3 g added to each, 74 Hz (orb) and 70 Hz (cube), board amplifier.
 
 | Orb Music, Hz | old build | new radiators, board amplifier | external, 9 V | external, 5 V |
 |---|---|---|---|---|
-| 50 | 57.1 (amplifier) | 60.8 (amplifier) | 61.3 (driver) | 61.3 (driver) |
-| 60 | 69.7 (amplifier) | 71.4 (amplifier) | 74.4 (driver) | 72.7 (amplifier) |
-| 70 | 76.5 | 76.9 | 83.2 | 78.2 |
+| 50 | 57.1 (amplifier) | 60.8 (amplifier) | 60.9 (driver) | 60.8 (driver) |
+| 60 | 69.7 (amplifier) | 71.4 (amplifier) | 73.2 (driver) | 72.7 (amplifier) |
+| 70 | 76.5 | 76.9 | 83.0 (driver) | 78.2 |
 | at the tuning (74 / 73.5 Hz) | 77.8 | 77.9 | 84.3 | 79.3 |
 | 80 | 79.1 | 79.3 | 85.6 | 80.6 |
-| 100 | 81.2 | 81.4 | 87.5 (driver) | 82.8 |
+| 100 | 81.2 | 81.4 | 86.8 (driver) | 82.8 |
 | 150 | 82.7 | 82.8 | 89.2 | 84.2 |
 | 200 | 82.5 | 82.6 | 88.9 | 83.9 |
 | 500 | 81.6 | 81.6 | 87.9 | 83.0 |
@@ -280,35 +328,35 @@ passband), no room, no baffle step, no power compression. "Old build" is the box
 
 | Cube Music, Hz | old build | new radiators, board amplifier | external, 9 V | external, 5 V |
 |---|---|---|---|---|
-| 50 | 58.9 (amplifier) | 62.7 (amplifier) | 63.3 (driver) | 63.3 (driver) |
-| 60 | 71.8 (amplifier) | 73.3 (amplifier) | 77.4 (driver) | 74.7 (amplifier) |
+| 50 | 58.9 (amplifier) | 62.6 (amplifier) | 62.8 (driver) | 62.7 (driver) |
+| 60 | 71.8 (amplifier) | 73.3 (amplifier) | 75.5 (driver) | 74.7 (amplifier) |
 | 70 | 77.7 | 78.0 | 84.3 | 79.3 |
 | at the tuning (70 / 69.3 Hz) | 77.7 | 77.8 | 84.1 | 79.1 |
-| 80 | 79.4 | 79.6 | 85.9 | 80.9 |
-| 100 | 81.0 | 81.2 | 86.5 (driver) | 82.5 |
+| 80 | 79.4 | 79.6 | 85.8 (driver) | 80.9 |
+| 100 | 81.0 | 81.2 | 86.0 (driver) | 82.5 |
 | 150 | 82.3 | 82.4 | 88.7 | 83.7 |
 | 200 | 82.2 | 82.2 | 88.6 | 83.6 |
 | 500 | 81.6 | 81.6 | 87.9 | 82.9 |
 | 1000 | 81.4 | 81.4 | 87.8 | 82.8 |
 
 Where nothing is noted the amplifier's ceiling is the limit. The external amplifier at 9 V adds 6.3 dB wherever the
-amplifier was the limit (7.51 V against 3.63 V); at 60 Hz and below, and around 100 Hz, the driver's excursion takes
-over, and the radiators never do. The new radiators change nothing in the mid-band on the same amplifier, and give
-1.7 dB (orb) and 1.5 dB (cube) more at 60 Hz and 3.7 to 3.8 dB more at 50 Hz.
+amplifier was the limit (7.51 V against 3.63 V); at 60 Hz and below, and at some frequencies up to 100 Hz, the
+driver's excursion takes over, and the radiators never do. The new radiators change nothing in the mid-band on the
+same amplifier, and give 1.7 dB (orb) and 1.5 dB (cube) more at 60 Hz and 3.7 dB more at 50 Hz.
 
 What the running chain puts out for a full-scale sine on the music path at volume 10 (the voicing with its -4 dB
 music gain, both limiters), Orb Music: volts peak at the speaker, level from the model, driver / radiator excursion:
 
 | Hz | board amplifier | external, 9 V | external, 5 V |
 |---|---|---|---|
-| 50 | 2.49 V, 57.6 dB, 2.04 / 1.42 mm | 3.91 V, 61.5 dB, 3.20 / 2.23 mm | 2.90 V, 58.9 dB, 2.37 / 1.65 mm |
-| 60 | 3.63 V, 71.4 dB, 2.24 / 2.42 mm | 5.35 V, 74.7 dB, 3.28 / 3.54 mm | 4.23 V, 72.7 dB, 2.60 / 2.81 mm |
+| 50 | 2.49 V, 57.5 dB, 2.04 / 1.42 mm | 3.68 V, 60.9 dB, 3.01 / 2.10 mm | 2.90 V, 58.9 dB, 2.37 / 1.65 mm |
+| 60 | 3.63 V, 71.4 dB, 2.24 / 2.42 mm | 4.47 V, 73.2 dB, 2.74 / 2.96 mm | 4.23 V, 72.7 dB, 2.60 / 2.81 mm |
 | 70 | 3.42 V, 76.4 dB, 0.83 / 1.95 mm | 7.06 V, 82.7 dB, 1.71 / 4.04 mm | 3.98 V, 77.7 dB, 0.96 / 2.27 mm |
 | 73.5 (tuning) | 3.24 V, 77.0 dB, 0.60 / 1.65 mm | 6.70 V, 83.3 dB, 1.24 / 3.41 mm | 3.77 V, 78.3 dB, 0.70 / 1.92 mm |
 | 80 | 3.00 V, 77.6 dB, 0.75 / 1.19 mm | 6.21 V, 83.9 dB, 1.55 / 2.47 mm | 3.49 V, 78.9 dB, 0.87 / 1.39 mm |
 | 100 | 2.59 V, 78.5 dB, 1.12 / 0.49 mm | 5.35 V, 84.8 dB, 2.32 / 1.01 mm | 3.01 V, 79.8 dB, 1.30 / 0.57 mm |
 | 150 | 2.14 V, 78.2 dB, 0.71 / 0.09 mm | 4.42 V, 84.5 dB, 1.47 / 0.18 mm | 2.49 V, 79.6 dB, 0.83 / 0.10 mm |
-| 200 | 2.23 V, 78.3 dB, 0.45 / 0.03 mm | 4.61 V, 84.6 dB, 0.92 / 0.05 mm | 2.59 V, 79.6 dB, 0.52 / 0.03 mm |
+| 200 | 2.23 V, 78.3 dB, 0.45 / 0.03 mm | 4.61 V, 84.6 dB, 0.92 / 0.05 mm | 2.60 V, 79.6 dB, 0.52 / 0.03 mm |
 | 500 | 2.53 V, 78.5 dB, 0.08 / 0.00 mm | 5.24 V, 84.8 dB, 0.16 / 0.00 mm | 2.95 V, 79.8 dB, 0.09 / 0.00 mm |
 | 1000 | 2.56 V, 78.4 dB, 0.02 / 0.00 mm | 5.29 V, 84.7 dB, 0.04 / 0.00 mm | 2.98 V, 79.8 dB, 0.02 / 0.00 mm |
 
@@ -327,7 +375,8 @@ instead, the board's amplifier is playing: `SPK?` says why. If `SPK?` reports no
 FSYNC wires; if the rail reads near 0 V, the amplifier has no supply.
 
 Not verified on hardware, and to be confirmed with that check: the register setup as a whole (written from the
-datasheet, `amp_tas2780.cpp` names the section for every value), the identity check against real silicon, the mirrored
+datasheet, `tas2780_regs.h` names the section for every value), the set-up read-back and the restart after a register
+reset or a fault (written from the datasheet, tested only as data on the host), the identity check against real silicon, the mirrored
 I2S signals on GPIO2 to 4 and their signal quality over the wires (across the hinge on the Cube Music), the PVDD
 reading and its scale, the behaviour at 5 V, clicks at start, mute and restart, and the power-up order (the module's
 enable pin rises with 3V3 while the 9 V rail is already there).
@@ -345,27 +394,32 @@ bypassed, DRC off.
 
 ## CPU, memory and the other tasks
 
-- 10 biquad sections per sample for frs5x, 12 for nd65, when speech and music play at the same time, plus the two
-  look-ahead gain computers and the delay lines. Espressif's esp-dsp benchmark puts a float biquad in plain C at
-  21 cycles per sample on the P4 at -O2 (`speaker_dsp.cpp` is built at -O2), so the chain is about 420 cycles per
-  sample: about 20 M cycles/s, **about 5 % of one 400 MHz core**. On the Mac (M-series) it takes 25-75 ns per sample.
-  `SPK?` prints the measured cycles per sample (running mean and maximum) on the device.
+- 13 biquad sections per sample for frs5x, 15 for nd65 on the board's amplifier and 25 for nd65 on the external one
+  at 9 V, when speech and music play at the same time (4, 6 and 16 of them the excursion limiter's models: each model
+  of the bank runs on both bands), plus the two look-ahead gain computers and the delay lines. Espressif's esp-dsp
+  benchmark puts a float biquad in plain C at 21 cycles per sample on the P4 at -O2 (`speaker_dsp.cpp` is built at
+  -O2). Scaled from the host timings (19.5 ns per sample for nd65 before the bank, 21.9 ns on the board's amplifier and
+  30.5 ns on the external one now), the chain is about 470 cycles per sample on the board's amplifier and about 650 on
+  the external one: 23 to 31 M cycles/s, **about 6 to 8 % of one 400 MHz core**. `SPK?` prints the measured cycles
+  per sample (running mean and maximum) on the device.
 - It runs in `play_task` on core 0 (priority 5), which already did the upsampling and EQ. The mic task, the wake word
-  (esp-sr on core 1) and Home Assistant are on core 1 and do not share it. LVGL (core 0, priority 4) loses those 5 %
-  while sound plays.
-- The chain, its two designs and the block buffers are about 35 KB in PSRAM. Internal RAM (.dram0 data + bss) is
+  (esp-sr on core 1) and Home Assistant are on core 1 and do not share it. LVGL (core 0, priority 4) loses those 6 to
+  8 % while sound plays.
+- The chain, its two designs and the block buffers are about 35 KB in PSRAM. Designing a radiator profile (at start,
+  and on every `SPK` change or rail step) borrows another 17 KB from the heap while it picks the
+  limiter's models; without it the design is refused and the chain stays silent rather than unprotected. Internal RAM (.dram0 data + bss) is
   about 4 KB smaller than the main build before this change: the old 16-bit output buffers are gone.
 
 ## Serial commands (USB)
 
 | Command | What it does |
 |---|---|
-| `SPK?` | Profile, box and tuning (and the radiators' added mass), the amplifier in use and why (found, forced, not found), with the external one also the measured rail and the rail the chain is staged for, the amplifier's temperature, the clocks it sees and its faults since the last `SPK?`; gain staging (full scale and ceiling in volts, watts and dB SPL from the model, music and speech gain), protection, fitted EQ, loudness now, PEQ, volume, the lowest limiter gains since the last `SPK?`, cycles per sample, latency, and the model's SPL and excursion at a few frequencies |
+| `SPK?` | Profile, box and tuning (and the radiators' added mass), the amplifier in use and why (found, forced, not found), with the external one also the measured rail and the rail the chain is staged for, the amplifier's temperature, the clocks it sees, its faults since the last `SPK?`, its restarts and whether the firmware gave up on it; gain staging (full scale and ceiling in volts, watts and dB SPL from the model, music and speech gain), protection and the excursion limiter's box models, fitted EQ, loudness now, PEQ, volume, the lowest limiter gains since the last `SPK?`, cycles per sample, latency, and the model's SPL and excursion at a few frequencies |
 | `SPK PROFILE frs5x` / `SPK PROFILE nd65` | Choose the speaker; stored in NVS; takes effect at once |
 | `SPK AMP auto` / `int` / `ext` | Which amplifier plays: `auto` (default) uses the TAS2780 when it is found, `int` always the board's, `ext` the TAS2780 even if its registers read differently. Stored in NVS; takes effect after a restart. `SPK AMP` alone shows the setting |
 | `SPK MODE full` / `flat` / `raw` | `flat`: the music path without voicing (no box EQ, loudness, music gain or PEQ) but with all the protection, for measuring the speaker; `raw`: no filters at all, only the peak limiter, volume capped at -20 dB. Not stored: a reboot is back to `full` |
-| `SPK FB <Hz>` | Radiator box tuning (nd65 only, 30-150 Hz). The high-pass and the EQ target follow it |
-| `SPK VB <litres>` | Net box volume |
+| `SPK FB <Hz>` | Radiator box tuning (nd65 only, 30-150 Hz). The high-pass, the EQ target and the excursion models follow it. Refused above what the model takes in the set volume (83.6 Hz in the Orb Music's 0.59 l, 79.9 Hz in the Cube Music's 0.70 l; see Profiles) |
+| `SPK VB <litres>` | Net box volume. Refused when the set tuning would then be above what the model takes |
 | `SPK DACGAIN <dB>` | Fixed ES8311 DAC volume (gain staging). No effect with the external amplifier; the reply says so |
 | `SPK PEQ <1-6> <pk|ls|hs|lp|hp> <Hz> <Q> <dB>` / `SPK PEQ <1-6> off` | Measured correction bands (both sources) |
 | `SPK RESET` | This profile's FB, VB, DACGAIN and PEQ back to the built-in values |
@@ -381,8 +435,9 @@ between profiles keeps each one's tuning. `AMP` is stored once for the device (k
 
 1. **Box tuning (Orb Music, Cube Music).** `SPK PROFILE nd65` is enough: 0.59 l and 73.5 Hz (orb), 0.70 l and
    69.3 Hz (cube) are built in. Then check fb on the built box with an impedance sweep (the minimum between the two
-   peaks) and set `SPK FB` to the measured value. With the external amplifier do this before playing loud: a box that
-   sits a few Hz above the tuning it is set to can take the driver past Xmax (see Profiles).
+   peaks) and set `SPK FB` to the measured value. This is not needed for safety (the excursion limiter covers a box
+   that is off its tuning, see Profiles), but the box EQ then fits the real box. A reading above what `SPK FB` takes
+   usually means the measurement or the volume is off.
 2. **Gain staging.** The meter check for the amplifier in use, once.
 3. **Frequency response.** Measure in the room where it stands (REW or similar) with `SPK MODE full`, volume 7,
    `SPK SWEEP -12 10`. Correct broad deviations only (1/6-octave smoothing, nothing narrower than Q 4, cuts rather than
@@ -397,28 +452,36 @@ between profiles keeps each one's tuning. `AMP` is stored once for the device (k
 
 ## Host tests
 
-`firmware/openhomehub/dsp_host/build.sh` builds `speaker_dsp.cpp` with clang and runs 20 tests (1632 checks): RBJ
-designs against their analytic values and the float Direct Form I against them down to 20 Hz; the LR4 split summing
-to an allpass; the digital excursion filters against the analog model (within 0.1 dB, 20 Hz-2 kHz, twelve box and
-amplifier variants); the box EQ fit (within 0.75 dB of the target above 1.25 x target for 18 of 19 profile and tuning
-combinations; 0.88 dB at 1.5 l/60 Hz); the responses of every preset at volumes 1, 4, 7 and 10 (loudness present for
-music, absent for speech, speech cut below the music response at 50 Hz, the high-pass well down half an octave below
-its corner); driver and radiator excursion at volume 10 for full-scale sines from 20 to 1000 Hz and for a 45 + 70 Hz
-two-tone, below Xmax, and no sample above the ceiling; the peak limiter against clipped noise, square bursts and
-clicks; the look-ahead gain never late (200 000 random steps for four window lengths); no NaN, no subnormals, and exact
-zeros 20 s into silence after full-scale int16 noise in every mode; every section stable over fb 40-100 Hz, Vb 0.1-4 l
-and random PEQ (11 856 sections); constant latency; a 50 dB volume step without zipper; and the CPU time per block.
-The excursion, peak limiter, silence and stability tests run for every built-in profile on the board's amplifier and
-for both Music boxes staged for the external amplifier at 9 V and at 5 V.
+`firmware/openhomehub/dsp_host/build.sh` builds `speaker_dsp.cpp` with clang and runs 23 tests (2978 checks, about
+25 s): RBJ designs against their analytic values and the float Direct Form I against them down to 20 Hz; the LR4 split
+summing to an allpass; the digital excursion filters against the analog model (within 0.2 dB, 20 Hz-2 kHz, for the
+limiter's bank and all 33 boxes of the tolerance set, fourteen box and amplifier variants); the box EQ fit (within
+0.75 dB of the target above 1.25 x target for 18 of 19 profile and tuning combinations; 0.88 dB at 1.5 l/60 Hz); the
+responses of every preset at volumes 1, 4, 7 and 10 (loudness present for music, absent for speech, speech cut below
+the music response at 50 Hz, the high-pass well down half an octave below its corner); driver and radiator excursion
+at volume 10 for full-scale sines from 20 to 1000 Hz, below Xmax, the limiter's models at its target within 1 %, and
+no sample above the ceiling; the peak limiter against clipped noise, square bursts and clicks; the look-ahead gain
+never late (200 000 random steps for four window lengths, and the bass limiter's with its hold); no NaN, no
+subnormals, and exact zeros 20 s into silence after full-scale int16 noise in every mode; every section stable over fb
+40-100 Hz, Vb 0.1-4 l and random PEQ (11 856 sections); constant latency; a 50 dB volume step without zipper; and the
+CPU time per block. The excursion, peak limiter, silence and stability tests run for every built-in profile on the
+board's amplifier and for both Music boxes staged for the external amplifier at 9 V and at 5 V.
 
-Six tests belong to the Music boxes: the DMA58-PR's data against the spec sheet (including the Cms, Rms, Vd and Vas
+Ten tests belong to the Music boxes: the DMA58-PR's data against the spec sheet (including the Cms, Rms, Vd and Vas
 the sheet derives from them) and both tunings with no added mass (within 0.1 g, the tuning recomputed independently in
 the test); the amplifier staging (the board's amplifier bit for bit as before; the external one 8.42 V at full scale
 and a 7.51 V ceiling at 9 V, the same at 12 and 20 V, 0.845 x the rail and gains down by the same dB at 5 V, never
 louder on a weaker rail); the sine power at the ceiling within the driver's rating for every profile, amplifier, rail
-and DAC volume; the capability table; the chain's output table; and the box off its nominal tuning (the radiators and,
-on the board's amplifier, the driver are asserted to stay below Xmax; the external amplifier's driver figures are
-reported, see Profiles). `./build.sh report` prints the tables this page quotes.
+and DAC volume; the capability table; the chain's output table; the tolerance set (all 33 boxes, full-scale sines from
+20 to 400 Hz on a 1/12-octave grid at volume 10, on the board's amplifier and on the external one at every rail from
+2.5 to 9 V in 0.5 V steps: driver and radiators within Xmax, the nominal box and the bank within the limiter's target,
+which the external amplifier at 9 V also reaches); every volume (levels 1 to 9, the board's amplifier and the external
+one at 9, 7, 5 and 3 V, all 33 boxes); the 45 + 70 Hz two-tone (every rail, every level, all 33 boxes); `SPK FB` above
+the bare tuning (the model follows the setting, each of the three causes combined with the tolerance set stays within
+Xmax, the refusal starts at `PR_STIFF_MAX`); and the TAS2780's register values (the CHNL_0 level table of the datasheet,
+92h for 15.5 dBV, the value written equal to what the chain is staged for, INIT_0 C8h with the output stage on PVDD,
+every set-up register read back, a register reset caught, the identification registers never written).
+`./build.sh report` prints the tables this page quotes.
 
 ## Sources
 

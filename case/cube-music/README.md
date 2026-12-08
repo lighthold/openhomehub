@@ -365,15 +365,18 @@ less than 2 Hz and the tuning by less than 2 Hz either way.
 | 0.80 l | 65.8 Hz | 76.1 Hz | +1.1 dB | 78.6 Hz | 3.57 / 4.00 mm | 1.73 / 1.93 mm |
 
 - **Tuning**: 68.8 Hz in this script. The firmware's model gives 69.3 Hz for the same box, because it takes the
-  air's stiffness as 141.65 kPa where the script takes 138.8 kPa. The real figure has to be measured and set with
-  `SPK FB` (see To confirm).
+  air's stiffness as 141.65 kPa where the script takes 138.8 kPa. The firmware's excursion limiter covers a box off
+  its tuning (radiators ±10 %, suspensions ±20 %, ±0.05 l of air, and any two at once: within Xmax for every one, with
+  the kit too, computed in its host tests, [`docs/sound.md`](../../docs/sound.md)). The real figure should still be
+  measured and set with `SPK FB`, so that the bass EQ fits the box (see To confirm).
 - **Response**: F3 77 Hz, a flat bass with a 1.3 dB rise; 79 Hz with the high-pass. Without the radiators, a sealed
   box of 0.70 l would be 3 dB down at 107 Hz.
 - **Level**: about 88 dB at 1 m from 300 Hz to 1 kHz at the kit's ceiling, 6 dB more than the 81 dB of the module's
   own amplifier.
 - **Excursion with the kit**: without a filter the driver would reach 6.3 mm at 39 Hz, where the radiators no longer
   load it, and pass its 3.5 mm Xmax everywhere below 62 Hz. With the 55 Hz high-pass it peaks at 3.67 mm, just over
-  Xmax between 52 and 58 Hz: that is what the firmware's excursion limiter takes off. Each radiator peaks at 4.0 mm
+  Xmax between 52 and 58 Hz: that is what the firmware's excursion limiter takes off (it holds the driver at
+  3.15 mm, for the boxes of its tolerance set too). Each radiator peaks at 4.0 mm
   at 62 Hz, of the 7 mm it has. [`docs/sound.md`](../../docs/sound.md) has the firmware's own figures, which include
   its bass equaliser.
 - **Excursion with the module's own amplifier**: 1.78 mm for the driver and 1.94 mm for each radiator with the

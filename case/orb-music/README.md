@@ -124,9 +124,12 @@ SPK PROFILE nd65
 
 **Speaker profile: nd65**, with the Orb Music's box built in: net volume 0.59 l, tuning 73.5 Hz with the two bare
 radiators. The high-pass and the EQ follow the tuning. `SPK AMP auto` (the default) finds the amplifier module by
-itself and uses the board's own amplifier when there is none. The tuning rests on the spec sheet alone: measure fb on
-the built box (the impedance dip between the two peaks, or `SPK SWEEP` with a microphone) and set it with
-`SPK FB <Hz>`; with the amplifier kit do that before playing loud.
+itself and uses the board's own amplifier when there is none. The tuning rests on the spec sheet alone. The
+excursion limiter does not depend on it being right: it is designed for a set of boxes around the nominal one
+(radiators ±10 %, suspensions ±20 %, ±0.05 l of air, and any two of these at once), and with the kit too every one of
+them stays within the driver's and the radiators' Xmax in the firmware's host tests (computed, docs/sound.md). Measure
+fb on the built box all the same (the impedance dip between the two peaks, or `SPK SWEEP` with a microphone) and set
+it with `SPK FB <Hz>`: the bass EQ then fits the real box.
 
 With the amplifier kit the USB-C socket in the base carries power only: the trigger board's data pads are not wired.
 Flash the board and send the `SPK` commands through the board's own USB-C port while the bezel is still off (the
@@ -395,8 +398,9 @@ so a tap is 10 to 24 times too weak. Unless it has rubber feet, it slides at abo
   [Dayton's product photos](https://www.daytonaudio.com/product/1625/dma58-pr-2-dma-series-passive-radiator) it
   looks like a stack of washers under the wing nut. Everything on the rod must come off, washers included. If a
   block stays that is part of the cone, the inward stroke is good for 2.7 mm only before it meets the driver's
-  magnet (the firmware's host tests compute up to 4.1 mm with the amplifier kit and 2.4 mm on the board's
-  amplifier, [`docs/sound.md`](../../docs/sound.md)): do not use the kit until that is settled.
+  magnet (the firmware's host tests compute up to 4.1 mm with the amplifier kit and 2.7 mm on the board's
+  amplifier for the worst box of the tolerance set, [`docs/sound.md`](../../docs/sound.md)): do not use the kit until
+  that is settled.
 - **The radiator's flange:** 3.0 mm thick on the drawing, 3.5 mm in the 3D model (the design takes 3.5 mm and the
   M3 × 12 screws suit both); holes D3.3 on the drawing, D3.5 in the model (M3 passes both); the one tab on the side of
   its basket (0.5 mm proud of the D50 body) is inside the box here and clears in any position.
