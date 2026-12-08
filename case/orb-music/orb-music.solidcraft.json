@@ -1469,8 +1469,8 @@
           ],
           "base": [
             -90.0,
-            30.5,
-            0.0
+            27.143099999999997,
+            2.6
           ],
           "height": "180",
           "id": 48,
@@ -1500,8 +1500,8 @@
           ],
           "base": [
             -90.0,
-            36.0,
-            0.0
+            32.543099999999995,
+            2.6
           ],
           "height": "180",
           "id": 49,
@@ -1543,8 +1543,8 @@
             "count": "6",
             "origin": [
               0.0,
-              30.5,
-              0.0
+              27.143099999999997,
+              2.6
             ],
             "type": "circular"
           },
@@ -1564,8 +1564,8 @@
           ],
           "base": [
             -90.0,
-            41.5,
-            0.0
+            37.9431,
+            2.6
           ],
           "height": "180",
           "id": 51,
@@ -1607,8 +1607,8 @@
             "count": "12",
             "origin": [
               0.0,
-              30.5,
-              0.0
+              27.143099999999997,
+              2.6
             ],
             "type": "circular"
           },
@@ -1628,8 +1628,8 @@
           ],
           "base": [
             -90.0,
-            47.0,
-            0.0
+            43.3431,
+            2.6
           ],
           "height": "180",
           "id": 53,
@@ -1671,8 +1671,8 @@
             "count": "18",
             "origin": [
               0.0,
-              30.5,
-              0.0
+              27.143099999999997,
+              2.6
             ],
             "type": "circular"
           },
@@ -1692,8 +1692,8 @@
           ],
           "base": [
             -90.0,
-            52.5,
-            0.0
+            48.7431,
+            2.6
           ],
           "height": "180",
           "id": 55,
@@ -1735,8 +1735,8 @@
             "count": "24",
             "origin": [
               0.0,
-              30.5,
-              0.0
+              27.143099999999997,
+              2.6
             ],
             "type": "circular"
           },
@@ -1756,8 +1756,8 @@
           ],
           "base": [
             -90.0,
-            58.0,
-            0.0
+            54.1431,
+            2.6
           ],
           "height": "180",
           "id": 57,
@@ -1799,8 +1799,8 @@
             "count": "30",
             "origin": [
               0.0,
-              30.5,
-              0.0
+              27.143099999999997,
+              2.6
             ],
             "type": "circular"
           },
@@ -2074,13 +2074,13 @@
             "SideOut"
           ],
           "corner": [
-            -53.0,
+            -57.2,
             -40.0,
             -100.0
           ],
           "height": "200",
           "id": 67,
-          "length": "106.0",
+          "length": "114.4",
           "name": "SideOutTool",
           "operation": "new_body",
           "param_names": [
@@ -2105,13 +2105,13 @@
             "SideIn"
           ],
           "corner": [
-            -50.0,
+            -54.2,
             -40.0,
             -100.0
           ],
           "height": "200",
           "id": 68,
-          "length": "100.0",
+          "length": "108.4",
           "name": "SideInTool",
           "operation": "new_body",
           "param_names": [
@@ -2201,8 +2201,8 @@
           ],
           "base": [
             -60.0,
-            30.5,
-            0.0
+            27.143099999999997,
+            2.6
           ],
           "body_names": [
             "PrCut"
@@ -2215,7 +2215,7 @@
             "d142",
             "d143"
           ],
-          "radius": "26.5",
+          "radius": "25.5",
           "requested_body_names": [
             "PrCut"
           ],
@@ -2233,10 +2233,10 @@
           ],
           "corner": [
             -60.0,
-            4.0,
-            -26.5
+            1.643099999999997,
+            -22.9
           ],
-          "height": "53",
+          "height": "51",
           "id": 72,
           "length": "120",
           "name": "PrDiamondTool",
@@ -2251,7 +2251,7 @@
           ],
           "suppressed": false,
           "type": "box",
-          "width": "53"
+          "width": "51"
         }
       }
     },
@@ -2267,8 +2267,8 @@
           "name": "PrDiamondTurn",
           "origin": [
             0.0,
-            30.5,
-            0.0
+            27.143099999999997,
+            2.6
           ],
           "param_names": [
             "d147",
@@ -2300,8 +2300,8 @@
           ],
           "corner": [
             -61.0,
-            1.0,
-            -40.0
+            1.143099999999997,
+            -37.4
           ],
           "height": "80",
           "id": 74,
@@ -2318,7 +2318,7 @@
           ],
           "suppressed": false,
           "type": "box",
-          "width": "29.5"
+          "width": "26"
         }
       }
     },
@@ -2367,8 +2367,8 @@
           ],
           "base": [
             -60.0,
-            53.835,
-            23.335
+            49.8931,
+            25.35
           ],
           "body_names": [
             "PrHoles"
@@ -2401,8 +2401,8 @@
           ],
           "base": [
             -60.0,
-            7.165,
-            23.335
+            4.393099999999997,
+            25.35
           ],
           "height": "120",
           "id": 78,
@@ -2432,8 +2432,8 @@
           ],
           "base": [
             -60.0,
-            7.165,
-            -23.335
+            4.393099999999997,
+            -20.15
           ],
           "height": "120",
           "id": 79,
@@ -2463,8 +2463,8 @@
           ],
           "base": [
             -60.0,
-            53.835,
-            -23.335
+            49.8931,
+            -20.15
           ],
           "height": "120",
           "id": 80,
@@ -2491,26 +2491,26 @@
             "PrR"
           ],
           "corner": [
-            53.0,
-            -1.5,
-            -32.0
+            49.7,
+            -0.8569000000000031,
+            -25.4
           ],
-          "height": "64",
-          "id": 81,
-          "length": "1.2",
+          "height": "56",
+          "id": 1001,
+          "length": "3.5",
           "name": "PrFlangeR",
           "operation": "new_body",
           "param_names": [
-            "d162",
-            "d163",
-            "d164"
+            "d2001",
+            "d2002",
+            "d2003"
           ],
           "requested_body_names": [
             "PrR"
           ],
           "suppressed": false,
           "type": "box",
-          "width": "64"
+          "width": "56"
         }
       }
     },
@@ -2524,22 +2524,22 @@
             0.0
           ],
           "base": [
-            52.0,
-            30.5,
-            0.0
+            49.2,
+            27.143099999999997,
+            2.6
           ],
           "body_names": [
             "PFCR"
           ],
-          "height": "3.2",
-          "id": 82,
+          "height": "4.5",
+          "id": 1002,
           "name": "PrFlangeClipR",
           "operation": "new_body",
           "param_names": [
-            "d165",
-            "d166"
+            "d2004",
+            "d2005"
           ],
-          "radius": "37.5",
+          "radius": "38.27",
           "requested_body_names": [
             "PFCR"
           ],
@@ -2552,7 +2552,7 @@
       "command": "timeline.add",
       "params": {
         "feature": {
-          "id": 83,
+          "id": 1003,
           "keep_tools": false,
           "name": "PrFlangeTrimR",
           "operation": "intersect",
@@ -2569,28 +2569,127 @@
       "command": "timeline.add",
       "params": {
         "feature": {
+          "body_names": [
+            "PGR"
+          ],
+          "corner": [
+            52.7,
+            -0.8569000000000031,
+            -25.4
+          ],
+          "height": "56",
+          "id": 1004,
+          "length": "1.5",
+          "name": "PrGasketR",
+          "operation": "new_body",
+          "param_names": [
+            "d2006",
+            "d2007",
+            "d2008"
+          ],
+          "requested_body_names": [
+            "PGR"
+          ],
+          "suppressed": false,
+          "type": "box",
+          "width": "56"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
           "axis": [
             1.0,
             0.0,
             0.0
           ],
           "base": [
-            54.2,
-            30.5,
+            52.2,
+            27.143099999999997,
+            2.6
+          ],
+          "body_names": [
+            "PGCR"
+          ],
+          "height": "3.0",
+          "id": 1005,
+          "name": "PrGasketClipR",
+          "operation": "new_body",
+          "param_names": [
+            "d2009",
+            "d2010"
+          ],
+          "radius": "37.0",
+          "requested_body_names": [
+            "PGCR"
+          ],
+          "suppressed": false,
+          "type": "cylinder"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "id": 1006,
+          "keep_tools": false,
+          "name": "PrGasketTrimR",
+          "operation": "intersect",
+          "suppressed": false,
+          "target": "PGR",
+          "tools": [
+            "PGCR"
+          ],
+          "type": "combine"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "id": 1007,
+          "keep_tools": false,
+          "name": "PrGasketJoinR",
+          "operation": "join",
+          "suppressed": false,
+          "target": "PrR",
+          "tools": [
+            "PGR"
+          ],
+          "type": "combine"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            1.0,
+            0.0,
             0.0
           ],
-          "height": "3.8",
-          "id": 84,
+          "base": [
+            53.2,
+            27.143099999999997,
+            2.6
+          ],
+          "height": "2.5",
+          "id": 1008,
           "name": "PrRingR",
           "operation": "join",
           "param_names": [
-            "d167",
-            "d168"
+            "d2011",
+            "d2012"
           ],
           "participants": [
             "PrR"
           ],
-          "radius": "26",
+          "radius": "24",
           "suppressed": false,
           "type": "cylinder"
         }
@@ -2606,22 +2705,22 @@
             0.0
           ],
           "base": [
-            33.0,
-            30.5,
-            0.0
+            48.7,
+            27.143099999999997,
+            2.6
           ],
-          "height": "20",
-          "id": 85,
-          "name": "PrBasketR",
+          "height": "1.0",
+          "id": 1009,
+          "name": "PrLipR",
           "operation": "join",
           "param_names": [
-            "d169",
-            "d170"
+            "d2013",
+            "d2014"
           ],
           "participants": [
             "PrR"
           ],
-          "radius": "26",
+          "radius": "25",
           "suppressed": false,
           "type": "cylinder"
         }
@@ -2632,29 +2731,31 @@
       "params": {
         "feature": {
           "axis": [
-            1.0,
+            -1.0,
             0.0,
             0.0
           ],
           "base": [
-            25.0,
-            30.5,
-            0.0
+            49.7,
+            27.143099999999997,
+            2.6
           ],
-          "height": "8",
-          "id": 86,
-          "name": "PrWeightR",
+          "height": "13",
+          "id": 1010,
+          "name": "PrBasketAR",
           "operation": "join",
           "param_names": [
-            "d171",
-            "d172"
+            "d2015",
+            "d2016",
+            "d2017"
           ],
           "participants": [
             "PrR"
           ],
-          "radius": "10",
+          "radius": "24.5",
           "suppressed": false,
-          "type": "cylinder"
+          "top_radius": "23.6",
+          "type": "cone"
         }
       }
     },
@@ -2663,29 +2764,574 @@
       "params": {
         "feature": {
           "axis": [
-            1.0,
+            -1.0,
             0.0,
             0.0
           ],
           "base": [
-            53.0,
-            30.5,
-            0.0
+            36.7,
+            27.143099999999997,
+            2.6
           ],
+          "height": "7.5",
+          "id": 1011,
+          "name": "PrBasketBR",
+          "operation": "join",
+          "param_names": [
+            "d2018",
+            "d2019",
+            "d2020"
+          ],
+          "participants": [
+            "PrR"
+          ],
+          "radius": "23.6",
+          "suppressed": false,
+          "top_radius": "20.0",
+          "type": "cone"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
           "body_names": [
-            "PrSweepR"
+            "PrTab1R"
           ],
-          "height": "10",
-          "id": 87,
-          "name": "PrSweepToolR",
+          "corner": [
+            37.7,
+            1.643099999999997,
+            -1.9
+          ],
+          "height": "9",
+          "id": 1012,
+          "length": "4.5",
+          "name": "PrTab1RBox",
           "operation": "new_body",
           "param_names": [
-            "d173",
-            "d174"
+            "d2021",
+            "d2022",
+            "d2023"
           ],
-          "radius": "26",
           "requested_body_names": [
-            "PrSweepR"
+            "PrTab1R"
+          ],
+          "suppressed": false,
+          "type": "box",
+          "width": "51"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "angle": "45 deg",
+          "bodies": [
+            "PrTab1R"
+          ],
+          "id": 1013,
+          "name": "PrTab1RTurn",
+          "origin": [
+            0.0,
+            27.143099999999997,
+            2.6
+          ],
+          "param_names": [
+            "d2024",
+            "d2025",
+            "d2026",
+            "d2027"
+          ],
+          "rotate_axis": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "suppressed": false,
+          "translate": [
+            "0",
+            "0",
+            "0"
+          ],
+          "type": "move"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "id": 1014,
+          "keep_tools": false,
+          "name": "PrTab1RJoin",
+          "operation": "join",
+          "suppressed": false,
+          "target": "PrR",
+          "tools": [
+            "PrTab1R"
+          ],
+          "type": "combine"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "body_names": [
+            "PrTab2R"
+          ],
+          "corner": [
+            37.7,
+            1.643099999999997,
+            -1.9
+          ],
+          "height": "9",
+          "id": 1015,
+          "length": "4.5",
+          "name": "PrTab2RBox",
+          "operation": "new_body",
+          "param_names": [
+            "d2028",
+            "d2029",
+            "d2030"
+          ],
+          "requested_body_names": [
+            "PrTab2R"
+          ],
+          "suppressed": false,
+          "type": "box",
+          "width": "51"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "angle": "-45 deg",
+          "bodies": [
+            "PrTab2R"
+          ],
+          "id": 1016,
+          "name": "PrTab2RTurn",
+          "origin": [
+            0.0,
+            27.143099999999997,
+            2.6
+          ],
+          "param_names": [
+            "d2031",
+            "d2032",
+            "d2033",
+            "d2034"
+          ],
+          "rotate_axis": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "suppressed": false,
+          "translate": [
+            "0",
+            "0",
+            "0"
+          ],
+          "type": "move"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "id": 1017,
+          "keep_tools": false,
+          "name": "PrTab2RJoin",
+          "operation": "join",
+          "suppressed": false,
+          "target": "PrR",
+          "tools": [
+            "PrTab2R"
+          ],
+          "type": "combine"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "base": [
+            57.2,
+            49.8931,
+            25.35
+          ],
+          "height": "2.4",
+          "id": 1018,
+          "name": "PrHead1R",
+          "operation": "join",
+          "param_names": [
+            "d2035",
+            "d2036"
+          ],
+          "participants": [
+            "PrR"
+          ],
+          "radius": "2.8",
+          "suppressed": false,
+          "type": "cylinder"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "base": [
+            45.2,
+            49.8931,
+            25.35
+          ],
+          "height": "4.5",
+          "id": 1019,
+          "name": "PrNut1R",
+          "operation": "join",
+          "param_names": [
+            "d2037",
+            "d2038"
+          ],
+          "participants": [
+            "PrR"
+          ],
+          "radius": "3.2",
+          "suppressed": false,
+          "type": "cylinder"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "base": [
+            57.2,
+            4.393099999999997,
+            25.35
+          ],
+          "height": "2.4",
+          "id": 1020,
+          "name": "PrHead2R",
+          "operation": "join",
+          "param_names": [
+            "d2039",
+            "d2040"
+          ],
+          "participants": [
+            "PrR"
+          ],
+          "radius": "2.8",
+          "suppressed": false,
+          "type": "cylinder"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "base": [
+            45.2,
+            4.393099999999997,
+            25.35
+          ],
+          "height": "4.5",
+          "id": 1021,
+          "name": "PrNut2R",
+          "operation": "join",
+          "param_names": [
+            "d2041",
+            "d2042"
+          ],
+          "participants": [
+            "PrR"
+          ],
+          "radius": "3.2",
+          "suppressed": false,
+          "type": "cylinder"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "base": [
+            57.2,
+            4.393099999999997,
+            -20.15
+          ],
+          "height": "2.4",
+          "id": 1022,
+          "name": "PrHead3R",
+          "operation": "join",
+          "param_names": [
+            "d2043",
+            "d2044"
+          ],
+          "participants": [
+            "PrR"
+          ],
+          "radius": "2.8",
+          "suppressed": false,
+          "type": "cylinder"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "base": [
+            45.2,
+            4.393099999999997,
+            -20.15
+          ],
+          "height": "4.5",
+          "id": 1023,
+          "name": "PrNut3R",
+          "operation": "join",
+          "param_names": [
+            "d2045",
+            "d2046"
+          ],
+          "participants": [
+            "PrR"
+          ],
+          "radius": "3.2",
+          "suppressed": false,
+          "type": "cylinder"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "base": [
+            57.2,
+            49.8931,
+            -20.15
+          ],
+          "height": "2.4",
+          "id": 1024,
+          "name": "PrHead4R",
+          "operation": "join",
+          "param_names": [
+            "d2047",
+            "d2048"
+          ],
+          "participants": [
+            "PrR"
+          ],
+          "radius": "2.8",
+          "suppressed": false,
+          "type": "cylinder"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "base": [
+            45.2,
+            49.8931,
+            -20.15
+          ],
+          "height": "4.5",
+          "id": 1025,
+          "name": "PrNut4R",
+          "operation": "join",
+          "param_names": [
+            "d2049",
+            "d2050"
+          ],
+          "participants": [
+            "PrR"
+          ],
+          "radius": "3.2",
+          "suppressed": false,
+          "type": "cylinder"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "base": [
+            14.700000000000003,
+            27.143099999999997,
+            2.6
+          ],
+          "height": "15.5",
+          "id": 1026,
+          "name": "PrRodR",
+          "operation": "join",
+          "param_names": [
+            "d2051",
+            "d2052"
+          ],
+          "participants": [
+            "PrR"
+          ],
+          "radius": "1.95",
+          "suppressed": false,
+          "type": "cylinder"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "base": [
+            21.700000000000003,
+            27.143099999999997,
+            2.6
+          ],
+          "body_names": [
+            "PrInR"
+          ],
+          "height": "7.5",
+          "id": 1027,
+          "name": "PrInPlugR",
+          "operation": "new_body",
+          "param_names": [
+            "d2053",
+            "d2054"
+          ],
+          "radius": "12.83",
+          "requested_body_names": [
+            "PrInR"
+          ],
+          "suppressed": false,
+          "type": "cylinder"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "base": [
+            7.700000000000003,
+            27.143099999999997,
+            2.6
+          ],
+          "height": "14.5",
+          "id": 1028,
+          "name": "PrInRodR",
+          "operation": "join",
+          "param_names": [
+            "d2055",
+            "d2056"
+          ],
+          "participants": [
+            "PrInR"
+          ],
+          "radius": "1.95",
+          "suppressed": false,
+          "type": "cylinder"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "base": [
+            53.2,
+            27.143099999999997,
+            2.6
+          ],
+          "body_names": [
+            "PrOutR"
+          ],
+          "height": "10.0",
+          "id": 1029,
+          "name": "PrOutEnvR",
+          "operation": "new_body",
+          "param_names": [
+            "d2057",
+            "d2058"
+          ],
+          "radius": "24",
+          "requested_body_names": [
+            "PrOutR"
           ],
           "suppressed": false,
           "type": "cylinder"
@@ -2700,26 +3346,26 @@
             "PrL"
           ],
           "corner": [
-            -54.2,
-            -1.5,
-            -32.0
+            -53.2,
+            -0.8569000000000031,
+            -25.4
           ],
-          "height": "64",
-          "id": 88,
-          "length": "1.2",
+          "height": "56",
+          "id": 1030,
+          "length": "3.5",
           "name": "PrFlangeL",
           "operation": "new_body",
           "param_names": [
-            "d175",
-            "d176",
-            "d177"
+            "d2059",
+            "d2060",
+            "d2061"
           ],
           "requested_body_names": [
             "PrL"
           ],
           "suppressed": false,
           "type": "box",
-          "width": "64"
+          "width": "56"
         }
       }
     },
@@ -2733,22 +3379,22 @@
             0.0
           ],
           "base": [
-            -52.0,
-            30.5,
-            0.0
+            -49.2,
+            27.143099999999997,
+            2.6
           ],
           "body_names": [
             "PFCL"
           ],
-          "height": "3.2",
-          "id": 89,
+          "height": "4.5",
+          "id": 1031,
           "name": "PrFlangeClipL",
           "operation": "new_body",
           "param_names": [
-            "d178",
-            "d179"
+            "d2062",
+            "d2063"
           ],
-          "radius": "37.5",
+          "radius": "38.27",
           "requested_body_names": [
             "PFCL"
           ],
@@ -2761,7 +3407,7 @@
       "command": "timeline.add",
       "params": {
         "feature": {
-          "id": 90,
+          "id": 1032,
           "keep_tools": false,
           "name": "PrFlangeTrimL",
           "operation": "intersect",
@@ -2778,28 +3424,127 @@
       "command": "timeline.add",
       "params": {
         "feature": {
+          "body_names": [
+            "PGL"
+          ],
+          "corner": [
+            -54.2,
+            -0.8569000000000031,
+            -25.4
+          ],
+          "height": "56",
+          "id": 1033,
+          "length": "1.5",
+          "name": "PrGasketL",
+          "operation": "new_body",
+          "param_names": [
+            "d2064",
+            "d2065",
+            "d2066"
+          ],
+          "requested_body_names": [
+            "PGL"
+          ],
+          "suppressed": false,
+          "type": "box",
+          "width": "56"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
           "axis": [
             -1.0,
             0.0,
             0.0
           ],
           "base": [
-            -54.2,
-            30.5,
+            -52.2,
+            27.143099999999997,
+            2.6
+          ],
+          "body_names": [
+            "PGCL"
+          ],
+          "height": "3.0",
+          "id": 1034,
+          "name": "PrGasketClipL",
+          "operation": "new_body",
+          "param_names": [
+            "d2067",
+            "d2068"
+          ],
+          "radius": "37.0",
+          "requested_body_names": [
+            "PGCL"
+          ],
+          "suppressed": false,
+          "type": "cylinder"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "id": 1035,
+          "keep_tools": false,
+          "name": "PrGasketTrimL",
+          "operation": "intersect",
+          "suppressed": false,
+          "target": "PGL",
+          "tools": [
+            "PGCL"
+          ],
+          "type": "combine"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "id": 1036,
+          "keep_tools": false,
+          "name": "PrGasketJoinL",
+          "operation": "join",
+          "suppressed": false,
+          "target": "PrL",
+          "tools": [
+            "PGL"
+          ],
+          "type": "combine"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            -1.0,
+            0.0,
             0.0
           ],
-          "height": "3.8",
-          "id": 91,
+          "base": [
+            -53.2,
+            27.143099999999997,
+            2.6
+          ],
+          "height": "2.5",
+          "id": 1037,
           "name": "PrRingL",
           "operation": "join",
           "param_names": [
-            "d180",
-            "d181"
+            "d2069",
+            "d2070"
           ],
           "participants": [
             "PrL"
           ],
-          "radius": "26",
+          "radius": "24",
           "suppressed": false,
           "type": "cylinder"
         }
@@ -2815,22 +3560,22 @@
             0.0
           ],
           "base": [
-            -33.0,
-            30.5,
-            0.0
+            -48.7,
+            27.143099999999997,
+            2.6
           ],
-          "height": "20",
-          "id": 92,
-          "name": "PrBasketL",
+          "height": "1.0",
+          "id": 1038,
+          "name": "PrLipL",
           "operation": "join",
           "param_names": [
-            "d182",
-            "d183"
+            "d2071",
+            "d2072"
           ],
           "participants": [
             "PrL"
           ],
-          "radius": "26",
+          "radius": "25",
           "suppressed": false,
           "type": "cylinder"
         }
@@ -2841,29 +3586,31 @@
       "params": {
         "feature": {
           "axis": [
-            -1.0,
+            1.0,
             0.0,
             0.0
           ],
           "base": [
-            -25.0,
-            30.5,
-            0.0
+            -49.7,
+            27.143099999999997,
+            2.6
           ],
-          "height": "8",
-          "id": 93,
-          "name": "PrWeightL",
+          "height": "13",
+          "id": 1039,
+          "name": "PrBasketAL",
           "operation": "join",
           "param_names": [
-            "d184",
-            "d185"
+            "d2073",
+            "d2074",
+            "d2075"
           ],
           "participants": [
             "PrL"
           ],
-          "radius": "10",
+          "radius": "24.5",
           "suppressed": false,
-          "type": "cylinder"
+          "top_radius": "23.6",
+          "type": "cone"
         }
       }
     },
@@ -2872,29 +3619,574 @@
       "params": {
         "feature": {
           "axis": [
-            -1.0,
+            1.0,
             0.0,
             0.0
           ],
           "base": [
-            -53.0,
-            30.5,
-            0.0
+            -36.7,
+            27.143099999999997,
+            2.6
           ],
+          "height": "7.5",
+          "id": 1040,
+          "name": "PrBasketBL",
+          "operation": "join",
+          "param_names": [
+            "d2076",
+            "d2077",
+            "d2078"
+          ],
+          "participants": [
+            "PrL"
+          ],
+          "radius": "23.6",
+          "suppressed": false,
+          "top_radius": "20.0",
+          "type": "cone"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
           "body_names": [
-            "PrSweepL"
+            "PrTab1L"
           ],
-          "height": "10",
-          "id": 94,
-          "name": "PrSweepToolL",
+          "corner": [
+            -42.2,
+            1.643099999999997,
+            -1.9
+          ],
+          "height": "9",
+          "id": 1041,
+          "length": "4.5",
+          "name": "PrTab1LBox",
           "operation": "new_body",
           "param_names": [
-            "d186",
-            "d187"
+            "d2079",
+            "d2080",
+            "d2081"
           ],
-          "radius": "26",
           "requested_body_names": [
-            "PrSweepL"
+            "PrTab1L"
+          ],
+          "suppressed": false,
+          "type": "box",
+          "width": "51"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "angle": "45 deg",
+          "bodies": [
+            "PrTab1L"
+          ],
+          "id": 1042,
+          "name": "PrTab1LTurn",
+          "origin": [
+            0.0,
+            27.143099999999997,
+            2.6
+          ],
+          "param_names": [
+            "d2082",
+            "d2083",
+            "d2084",
+            "d2085"
+          ],
+          "rotate_axis": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "suppressed": false,
+          "translate": [
+            "0",
+            "0",
+            "0"
+          ],
+          "type": "move"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "id": 1043,
+          "keep_tools": false,
+          "name": "PrTab1LJoin",
+          "operation": "join",
+          "suppressed": false,
+          "target": "PrL",
+          "tools": [
+            "PrTab1L"
+          ],
+          "type": "combine"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "body_names": [
+            "PrTab2L"
+          ],
+          "corner": [
+            -42.2,
+            1.643099999999997,
+            -1.9
+          ],
+          "height": "9",
+          "id": 1044,
+          "length": "4.5",
+          "name": "PrTab2LBox",
+          "operation": "new_body",
+          "param_names": [
+            "d2086",
+            "d2087",
+            "d2088"
+          ],
+          "requested_body_names": [
+            "PrTab2L"
+          ],
+          "suppressed": false,
+          "type": "box",
+          "width": "51"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "angle": "-45 deg",
+          "bodies": [
+            "PrTab2L"
+          ],
+          "id": 1045,
+          "name": "PrTab2LTurn",
+          "origin": [
+            0.0,
+            27.143099999999997,
+            2.6
+          ],
+          "param_names": [
+            "d2089",
+            "d2090",
+            "d2091",
+            "d2092"
+          ],
+          "rotate_axis": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "suppressed": false,
+          "translate": [
+            "0",
+            "0",
+            "0"
+          ],
+          "type": "move"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "id": 1046,
+          "keep_tools": false,
+          "name": "PrTab2LJoin",
+          "operation": "join",
+          "suppressed": false,
+          "target": "PrL",
+          "tools": [
+            "PrTab2L"
+          ],
+          "type": "combine"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            -1.0,
+            0.0,
+            0.0
+          ],
+          "base": [
+            -57.2,
+            49.8931,
+            25.35
+          ],
+          "height": "2.4",
+          "id": 1047,
+          "name": "PrHead1L",
+          "operation": "join",
+          "param_names": [
+            "d2093",
+            "d2094"
+          ],
+          "participants": [
+            "PrL"
+          ],
+          "radius": "2.8",
+          "suppressed": false,
+          "type": "cylinder"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            -1.0,
+            0.0,
+            0.0
+          ],
+          "base": [
+            -45.2,
+            49.8931,
+            25.35
+          ],
+          "height": "4.5",
+          "id": 1048,
+          "name": "PrNut1L",
+          "operation": "join",
+          "param_names": [
+            "d2095",
+            "d2096"
+          ],
+          "participants": [
+            "PrL"
+          ],
+          "radius": "3.2",
+          "suppressed": false,
+          "type": "cylinder"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            -1.0,
+            0.0,
+            0.0
+          ],
+          "base": [
+            -57.2,
+            4.393099999999997,
+            25.35
+          ],
+          "height": "2.4",
+          "id": 1049,
+          "name": "PrHead2L",
+          "operation": "join",
+          "param_names": [
+            "d2097",
+            "d2098"
+          ],
+          "participants": [
+            "PrL"
+          ],
+          "radius": "2.8",
+          "suppressed": false,
+          "type": "cylinder"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            -1.0,
+            0.0,
+            0.0
+          ],
+          "base": [
+            -45.2,
+            4.393099999999997,
+            25.35
+          ],
+          "height": "4.5",
+          "id": 1050,
+          "name": "PrNut2L",
+          "operation": "join",
+          "param_names": [
+            "d2099",
+            "d2100"
+          ],
+          "participants": [
+            "PrL"
+          ],
+          "radius": "3.2",
+          "suppressed": false,
+          "type": "cylinder"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            -1.0,
+            0.0,
+            0.0
+          ],
+          "base": [
+            -57.2,
+            4.393099999999997,
+            -20.15
+          ],
+          "height": "2.4",
+          "id": 1051,
+          "name": "PrHead3L",
+          "operation": "join",
+          "param_names": [
+            "d2101",
+            "d2102"
+          ],
+          "participants": [
+            "PrL"
+          ],
+          "radius": "2.8",
+          "suppressed": false,
+          "type": "cylinder"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            -1.0,
+            0.0,
+            0.0
+          ],
+          "base": [
+            -45.2,
+            4.393099999999997,
+            -20.15
+          ],
+          "height": "4.5",
+          "id": 1052,
+          "name": "PrNut3L",
+          "operation": "join",
+          "param_names": [
+            "d2103",
+            "d2104"
+          ],
+          "participants": [
+            "PrL"
+          ],
+          "radius": "3.2",
+          "suppressed": false,
+          "type": "cylinder"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            -1.0,
+            0.0,
+            0.0
+          ],
+          "base": [
+            -57.2,
+            49.8931,
+            -20.15
+          ],
+          "height": "2.4",
+          "id": 1053,
+          "name": "PrHead4L",
+          "operation": "join",
+          "param_names": [
+            "d2105",
+            "d2106"
+          ],
+          "participants": [
+            "PrL"
+          ],
+          "radius": "2.8",
+          "suppressed": false,
+          "type": "cylinder"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            -1.0,
+            0.0,
+            0.0
+          ],
+          "base": [
+            -45.2,
+            49.8931,
+            -20.15
+          ],
+          "height": "4.5",
+          "id": 1054,
+          "name": "PrNut4L",
+          "operation": "join",
+          "param_names": [
+            "d2107",
+            "d2108"
+          ],
+          "participants": [
+            "PrL"
+          ],
+          "radius": "3.2",
+          "suppressed": false,
+          "type": "cylinder"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            -1.0,
+            0.0,
+            0.0
+          ],
+          "base": [
+            -14.700000000000003,
+            27.143099999999997,
+            2.6
+          ],
+          "height": "15.5",
+          "id": 1055,
+          "name": "PrRodL",
+          "operation": "join",
+          "param_names": [
+            "d2109",
+            "d2110"
+          ],
+          "participants": [
+            "PrL"
+          ],
+          "radius": "1.95",
+          "suppressed": false,
+          "type": "cylinder"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            -1.0,
+            0.0,
+            0.0
+          ],
+          "base": [
+            -21.700000000000003,
+            27.143099999999997,
+            2.6
+          ],
+          "body_names": [
+            "PrInL"
+          ],
+          "height": "7.5",
+          "id": 1056,
+          "name": "PrInPlugL",
+          "operation": "new_body",
+          "param_names": [
+            "d2111",
+            "d2112"
+          ],
+          "radius": "12.83",
+          "requested_body_names": [
+            "PrInL"
+          ],
+          "suppressed": false,
+          "type": "cylinder"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            -1.0,
+            0.0,
+            0.0
+          ],
+          "base": [
+            -7.700000000000003,
+            27.143099999999997,
+            2.6
+          ],
+          "height": "14.5",
+          "id": 1057,
+          "name": "PrInRodL",
+          "operation": "join",
+          "param_names": [
+            "d2113",
+            "d2114"
+          ],
+          "participants": [
+            "PrInL"
+          ],
+          "radius": "1.95",
+          "suppressed": false,
+          "type": "cylinder"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            -1.0,
+            0.0,
+            0.0
+          ],
+          "base": [
+            -53.2,
+            27.143099999999997,
+            2.6
+          ],
+          "body_names": [
+            "PrOutL"
+          ],
+          "height": "10.0",
+          "id": 1058,
+          "name": "PrOutEnvL",
+          "operation": "new_body",
+          "param_names": [
+            "d2115",
+            "d2116"
+          ],
+          "radius": "24",
+          "requested_body_names": [
+            "PrOutL"
           ],
           "suppressed": false,
           "type": "cylinder"
@@ -2945,7 +4237,7 @@
           "corner": [
             -42.75,
             -14.8,
-            -38.5
+            -34.0
           ],
           "height": "65",
           "id": 96,
@@ -2974,9 +4266,9 @@
             "Plug"
           ],
           "corner": [
-            -7.0,
+            5.41,
             -14.8,
-            -50.0
+            -45.6
           ],
           "height": "11.6",
           "id": 97,
@@ -3007,7 +4299,7 @@
           "corner": [
             -16.0,
             -8.4,
-            27.5
+            32.0
           ],
           "height": "24",
           "id": 98,
@@ -3220,6 +4512,1171 @@
       "command": "timeline.add",
       "params": {
         "feature": {
+          "body_names": [
+            "WireCut"
+          ],
+          "corner": [
+            -5.0,
+            -40.0,
+            64.0
+          ],
+          "height": "30",
+          "id": 1059,
+          "length": "10",
+          "name": "WireCutA",
+          "operation": "new_body",
+          "param_names": [
+            "d2117",
+            "d2118",
+            "d2119"
+          ],
+          "requested_body_names": [
+            "WireCut"
+          ],
+          "suppressed": false,
+          "type": "box",
+          "width": "91.7431"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "body_names": [
+            "WireCutB"
+          ],
+          "corner": [
+            -5.0,
+            48.7431,
+            64.0
+          ],
+          "height": "30",
+          "id": 1060,
+          "length": "10",
+          "name": "WireCutB",
+          "operation": "new_body",
+          "param_names": [
+            "d2120",
+            "d2121",
+            "d2122"
+          ],
+          "requested_body_names": [
+            "WireCutB"
+          ],
+          "suppressed": false,
+          "type": "box",
+          "width": "45"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "angle": "-36.87 deg",
+          "bodies": [
+            "WireCutB"
+          ],
+          "id": 1061,
+          "name": "WireCutBTurn",
+          "origin": [
+            0.0,
+            48.7431,
+            64.0
+          ],
+          "param_names": [
+            "d2123",
+            "d2124",
+            "d2125",
+            "d2126"
+          ],
+          "rotate_axis": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "suppressed": false,
+          "translate": [
+            "0",
+            "0",
+            "0"
+          ],
+          "type": "move"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "id": 1062,
+          "keep_tools": false,
+          "name": "WireCutJoin",
+          "operation": "join",
+          "suppressed": false,
+          "target": "WireCut",
+          "tools": [
+            "WireCutB"
+          ],
+          "type": "combine"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "body_names": [
+            "WireCutIn"
+          ],
+          "corner": [
+            -7.4,
+            -40.0,
+            61.6
+          ],
+          "height": "35",
+          "id": 1063,
+          "length": "14.8",
+          "name": "WireInA",
+          "operation": "new_body",
+          "param_names": [
+            "d2127",
+            "d2128",
+            "d2129"
+          ],
+          "requested_body_names": [
+            "WireCutIn"
+          ],
+          "suppressed": false,
+          "type": "box",
+          "width": "91.7431"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "body_names": [
+            "WireInB"
+          ],
+          "corner": [
+            -7.4,
+            48.7431,
+            61.0
+          ],
+          "height": "35",
+          "id": 1064,
+          "length": "14.8",
+          "name": "WireInB",
+          "operation": "new_body",
+          "param_names": [
+            "d2130",
+            "d2131",
+            "d2132"
+          ],
+          "requested_body_names": [
+            "WireInB"
+          ],
+          "suppressed": false,
+          "type": "box",
+          "width": "45"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "angle": "-36.87 deg",
+          "bodies": [
+            "WireInB"
+          ],
+          "id": 1065,
+          "name": "WireInBTurn",
+          "origin": [
+            0.0,
+            48.7431,
+            61.0
+          ],
+          "param_names": [
+            "d2133",
+            "d2134",
+            "d2135",
+            "d2136"
+          ],
+          "rotate_axis": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "suppressed": false,
+          "translate": [
+            "0",
+            "0",
+            "0"
+          ],
+          "type": "move"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "id": 1066,
+          "keep_tools": false,
+          "name": "WireInJoin",
+          "operation": "join",
+          "suppressed": false,
+          "target": "WireCutIn",
+          "tools": [
+            "WireInB"
+          ],
+          "type": "combine"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "body_names": [
+            "HarnessG"
+          ],
+          "corner": [
+            -4.6,
+            -5.2,
+            64.05
+          ],
+          "height": "1.4",
+          "id": 1067,
+          "length": "9.2",
+          "name": "HarnessTop",
+          "operation": "new_body",
+          "param_names": [
+            "d2137",
+            "d2138",
+            "d2139"
+          ],
+          "requested_body_names": [
+            "HarnessG"
+          ],
+          "suppressed": false,
+          "type": "box",
+          "width": "54.9431"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "body_names": [
+            "HarnessB"
+          ],
+          "corner": [
+            -4.6,
+            48.7431,
+            64.05
+          ],
+          "height": "1.4",
+          "id": 1068,
+          "length": "9.2",
+          "name": "HarnessSlope",
+          "operation": "new_body",
+          "param_names": [
+            "d2140",
+            "d2141",
+            "d2142"
+          ],
+          "requested_body_names": [
+            "HarnessB"
+          ],
+          "suppressed": false,
+          "type": "box",
+          "width": "27.5"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "angle": "-36.87 deg",
+          "bodies": [
+            "HarnessB"
+          ],
+          "id": 1069,
+          "name": "HarnessSlopeTurn",
+          "origin": [
+            0.0,
+            48.7431,
+            64.05
+          ],
+          "param_names": [
+            "d2143",
+            "d2144",
+            "d2145",
+            "d2146"
+          ],
+          "rotate_axis": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "suppressed": false,
+          "translate": [
+            "0",
+            "0",
+            "0"
+          ],
+          "type": "move"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "id": 1070,
+          "keep_tools": false,
+          "name": "HarnessSlopeJoin",
+          "operation": "join",
+          "suppressed": false,
+          "target": "HarnessG",
+          "tools": [
+            "HarnessB"
+          ],
+          "type": "combine"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "angle": "21.2 deg",
+          "bodies": [
+            "WireCut",
+            "WireCutIn",
+            "HarnessG"
+          ],
+          "id": 1071,
+          "name": "WireGrooveTurn",
+          "origin": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "param_names": [
+            "d2147",
+            "d2148",
+            "d2149",
+            "d2150"
+          ],
+          "rotate_axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "suppressed": false,
+          "translate": [
+            "0",
+            "0",
+            "0"
+          ],
+          "type": "move"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "body_names": [
+            "AmpPad"
+          ],
+          "corner": [
+            2.5,
+            63.2431,
+            0.75
+          ],
+          "height": "22.5",
+          "id": 1072,
+          "length": "15.5",
+          "name": "AmpPadPins",
+          "operation": "new_body",
+          "param_names": [
+            "d2151",
+            "d2152",
+            "d2153"
+          ],
+          "requested_body_names": [
+            "AmpPad"
+          ],
+          "suppressed": false,
+          "type": "box",
+          "width": "5.2"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "corner": [
+            -11.5,
+            67.0431,
+            -0.25
+          ],
+          "height": "24.5",
+          "id": 1073,
+          "length": "14.5",
+          "name": "AmpPadRecess",
+          "operation": "join",
+          "param_names": [
+            "d2154",
+            "d2155",
+            "d2156"
+          ],
+          "participants": [
+            "AmpPad"
+          ],
+          "suppressed": false,
+          "type": "box",
+          "width": "1.4"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "corner": [
+            -3.5,
+            63.2431,
+            -1.5
+          ],
+          "height": "7",
+          "id": 1074,
+          "length": "7",
+          "name": "AmpPadScrew1",
+          "operation": "join",
+          "param_names": [
+            "d2157",
+            "d2158",
+            "d2159"
+          ],
+          "participants": [
+            "AmpPad"
+          ],
+          "suppressed": false,
+          "type": "box",
+          "width": "5.2"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "corner": [
+            -3.5,
+            63.2431,
+            18.5
+          ],
+          "height": "7",
+          "id": 1075,
+          "length": "7",
+          "name": "AmpPadScrew2",
+          "operation": "join",
+          "param_names": [
+            "d2160",
+            "d2161",
+            "d2162"
+          ],
+          "participants": [
+            "AmpPad"
+          ],
+          "suppressed": false,
+          "type": "box",
+          "width": "5.2"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "body_names": [
+            "AmpRecess"
+          ],
+          "corner": [
+            -9.5,
+            68.7431,
+            4.5
+          ],
+          "height": "15",
+          "id": 1076,
+          "length": "21.75",
+          "name": "AmpRecessA",
+          "operation": "new_body",
+          "param_names": [
+            "d2163",
+            "d2164",
+            "d2165"
+          ],
+          "requested_body_names": [
+            "AmpRecess"
+          ],
+          "suppressed": false,
+          "type": "box",
+          "width": "3"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "corner": [
+            -9.5,
+            68.7431,
+            1.75
+          ],
+          "height": "20.5",
+          "id": 1077,
+          "length": "6.5",
+          "name": "AmpRecessB",
+          "operation": "join",
+          "param_names": [
+            "d2166",
+            "d2167",
+            "d2168"
+          ],
+          "participants": [
+            "AmpRecess"
+          ],
+          "suppressed": false,
+          "type": "box",
+          "width": "3"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "corner": [
+            3.0,
+            68.7431,
+            1.75
+          ],
+          "height": "20.5",
+          "id": 1078,
+          "length": "9.25",
+          "name": "AmpRecessC",
+          "operation": "join",
+          "param_names": [
+            "d2169",
+            "d2170",
+            "d2171"
+          ],
+          "participants": [
+            "AmpRecess"
+          ],
+          "suppressed": false,
+          "type": "box",
+          "width": "3"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "corner": [
+            4.0,
+            65.2431,
+            2.25
+          ],
+          "height": "19.5",
+          "id": 1079,
+          "length": "12.5",
+          "name": "AmpPinPocket",
+          "operation": "join",
+          "param_names": [
+            "d2172",
+            "d2173",
+            "d2174"
+          ],
+          "participants": [
+            "AmpRecess"
+          ],
+          "suppressed": false,
+          "type": "box",
+          "width": "6.5"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "base": [
+            0.0,
+            64.7431,
+            2.0
+          ],
+          "body_names": [
+            "AmpHoles"
+          ],
+          "height": "7",
+          "id": 1080,
+          "name": "AmpScrew1",
+          "operation": "new_body",
+          "param_names": [
+            "d2175",
+            "d2176"
+          ],
+          "radius": "0.8",
+          "requested_body_names": [
+            "AmpHoles"
+          ],
+          "suppressed": false,
+          "type": "cylinder"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "base": [
+            0.0,
+            64.7431,
+            22.0
+          ],
+          "body_names": [
+            "AmpHoles2"
+          ],
+          "height": "7",
+          "id": 1081,
+          "name": "AmpScrew2",
+          "operation": "new_body",
+          "param_names": [
+            "d2177",
+            "d2178"
+          ],
+          "radius": "0.8",
+          "requested_body_names": [
+            "AmpHoles2"
+          ],
+          "suppressed": false,
+          "type": "cylinder"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "base": [
+            -19.0,
+            66.7431,
+            12.0
+          ],
+          "body_names": [
+            "AmpLead"
+          ],
+          "height": "5",
+          "id": 1082,
+          "name": "AmpLeadHole",
+          "operation": "new_body",
+          "param_names": [
+            "d2179",
+            "d2180"
+          ],
+          "radius": "1.5",
+          "requested_body_names": [
+            "AmpLead"
+          ],
+          "suppressed": false,
+          "type": "cylinder"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "body_names": [
+            "BuckCut"
+          ],
+          "corner": [
+            -17.0,
+            69.9431,
+            -24.5
+          ],
+          "height": "17",
+          "id": 1083,
+          "length": "34",
+          "name": "BuckRecess",
+          "operation": "new_body",
+          "param_names": [
+            "d2181",
+            "d2182",
+            "d2183"
+          ],
+          "requested_body_names": [
+            "BuckCut"
+          ],
+          "suppressed": false,
+          "type": "box",
+          "width": "2"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "body_names": [
+            "J8Window"
+          ],
+          "corner": [
+            6.5,
+            -6.0,
+            14.0
+          ],
+          "height": "9",
+          "id": 1084,
+          "length": "30.5",
+          "name": "J8WindowTool",
+          "operation": "new_body",
+          "param_names": [
+            "d2184",
+            "d2185",
+            "d2186"
+          ],
+          "requested_body_names": [
+            "J8Window"
+          ],
+          "suppressed": false,
+          "type": "box",
+          "width": "6"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "body_names": [
+            "HeaderCup"
+          ],
+          "corner": [
+            3.5,
+            -1.9,
+            11.0
+          ],
+          "height": "15",
+          "id": 1085,
+          "length": "36.5",
+          "name": "CupFlange",
+          "operation": "new_body",
+          "param_names": [
+            "d2187",
+            "d2188",
+            "d2189"
+          ],
+          "requested_body_names": [
+            "HeaderCup"
+          ],
+          "suppressed": false,
+          "type": "box",
+          "width": "1.2"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "corner": [
+            5.3,
+            -1.9,
+            12.8
+          ],
+          "height": "11.4",
+          "id": 1086,
+          "length": "32.9",
+          "name": "CupWall",
+          "operation": "join",
+          "param_names": [
+            "d2190",
+            "d2191",
+            "d2192"
+          ],
+          "participants": [
+            "HeaderCup"
+          ],
+          "suppressed": false,
+          "type": "box",
+          "width": "3.1"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "corner": [
+            6.5,
+            -3.0,
+            14.0
+          ],
+          "height": "9",
+          "id": 1087,
+          "length": "30.5",
+          "name": "CupCavity",
+          "operation": "cut",
+          "param_names": [
+            "d2193",
+            "d2194",
+            "d2195"
+          ],
+          "participants": [
+            "HeaderCup"
+          ],
+          "suppressed": false,
+          "type": "box",
+          "width": "3.0"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "body_names": [
+            "CupSolid"
+          ],
+          "corner": [
+            3.5,
+            -1.9,
+            11.0
+          ],
+          "height": "15",
+          "id": 1088,
+          "length": "36.5",
+          "name": "CupSolidBox",
+          "operation": "new_body",
+          "param_names": [
+            "d2196",
+            "d2197",
+            "d2198"
+          ],
+          "requested_body_names": [
+            "CupSolid"
+          ],
+          "suppressed": false,
+          "type": "box",
+          "width": "3.1"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "body_names": [
+            "Amp"
+          ],
+          "corner": [
+            -12.0,
+            70.7431,
+            2.0
+          ],
+          "height": "20",
+          "id": 1089,
+          "length": "24",
+          "name": "AmpBoard",
+          "operation": "new_body",
+          "param_names": [
+            "d2199",
+            "d2200",
+            "d2201"
+          ],
+          "requested_body_names": [
+            "Amp"
+          ],
+          "suppressed": false,
+          "type": "box",
+          "width": "1.6"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "corner": [
+            -12.0,
+            72.34309999999999,
+            7.0
+          ],
+          "height": "10",
+          "id": 1090,
+          "length": "7.5",
+          "name": "AmpTerminal",
+          "operation": "join",
+          "param_names": [
+            "d2202",
+            "d2203",
+            "d2204"
+          ],
+          "participants": [
+            "Amp"
+          ],
+          "suppressed": false,
+          "type": "box",
+          "width": "10"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "corner": [
+            6.4,
+            66.7431,
+            3.0
+          ],
+          "height": "18",
+          "id": 1091,
+          "length": "4",
+          "name": "AmpPins",
+          "operation": "join",
+          "param_names": [
+            "d2205",
+            "d2206",
+            "d2207"
+          ],
+          "participants": [
+            "Amp"
+          ],
+          "suppressed": false,
+          "type": "box",
+          "width": "4"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "corner": [
+            -9.0,
+            69.2431,
+            5.0
+          ],
+          "height": "14",
+          "id": 1092,
+          "length": "20.5",
+          "name": "AmpParts",
+          "operation": "join",
+          "param_names": [
+            "d2208",
+            "d2209",
+            "d2210"
+          ],
+          "participants": [
+            "Amp"
+          ],
+          "suppressed": false,
+          "type": "box",
+          "width": "1.5"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "body_names": [
+            "Buck"
+          ],
+          "corner": [
+            -16.5,
+            69.9431,
+            -24.0
+          ],
+          "height": "16",
+          "id": 1093,
+          "length": "33",
+          "name": "BuckBody",
+          "operation": "new_body",
+          "param_names": [
+            "d2211",
+            "d2212",
+            "d2213"
+          ],
+          "requested_body_names": [
+            "Buck"
+          ],
+          "suppressed": false,
+          "type": "box",
+          "width": "6.7"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "body_names": [
+            "J8Plug"
+          ],
+          "corner": [
+            7.7,
+            -5.3,
+            15.9
+          ],
+          "height": "5.2",
+          "id": 1094,
+          "length": "7.63",
+          "name": "J8PlugA",
+          "operation": "new_body",
+          "param_names": [
+            "d2214",
+            "d2215",
+            "d2216"
+          ],
+          "requested_body_names": [
+            "J8Plug"
+          ],
+          "suppressed": false,
+          "type": "box",
+          "width": "5.0"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "body_names": [
+            "J8PlugB"
+          ],
+          "corner": [
+            28.0,
+            -5.3,
+            15.9
+          ],
+          "height": "5.2",
+          "id": 1095,
+          "length": "7.7",
+          "name": "J8PlugB",
+          "operation": "new_body",
+          "param_names": [
+            "d2217",
+            "d2218",
+            "d2219"
+          ],
+          "requested_body_names": [
+            "J8PlugB"
+          ],
+          "suppressed": false,
+          "type": "box",
+          "width": "5.0"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "body_names": [
+            "Harness"
+          ],
+          "corner": [
+            19.5,
+            -5.2,
+            23.2
+          ],
+          "height": "37.5",
+          "id": 1096,
+          "length": "9.2",
+          "name": "HarnessLid",
+          "operation": "new_body",
+          "param_names": [
+            "d2220",
+            "d2221",
+            "d2222"
+          ],
+          "requested_body_names": [
+            "Harness"
+          ],
+          "suppressed": false,
+          "type": "box",
+          "width": "0.9"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "body_names": [
+            "HarnessBk"
+          ],
+          "corner": [
+            13.5,
+            70.7431,
+            14.0
+          ],
+          "height": "30.5",
+          "id": 1097,
+          "length": "7.5",
+          "name": "HarnessBack",
+          "operation": "new_body",
+          "param_names": [
+            "d2223",
+            "d2224",
+            "d2225"
+          ],
+          "requested_body_names": [
+            "HarnessBk"
+          ],
+          "suppressed": false,
+          "type": "box",
+          "width": "1.4"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
           "angle": "-tilt",
           "bodies": [
             "Orb",
@@ -3237,14 +5694,34 @@
             "PrHoles",
             "PrR",
             "PrL",
-            "PrSweepR",
-            "PrSweepL",
             "Glass",
             "PCB",
             "Plug",
             "Adapter",
             "Head",
-            "FOV"
+            "FOV",
+            "PrInR",
+            "PrInL",
+            "PrOutR",
+            "PrOutL",
+            "WireCut",
+            "WireCutIn",
+            "AmpPad",
+            "AmpRecess",
+            "AmpHoles",
+            "AmpHoles2",
+            "AmpLead",
+            "BuckCut",
+            "J8Window",
+            "HeaderCup",
+            "CupSolid",
+            "Amp",
+            "Buck",
+            "J8Plug",
+            "J8PlugB",
+            "Harness",
+            "HarnessG",
+            "HarnessBk"
           ],
           "id": 105,
           "name": "TiltToDesk",
@@ -3508,13 +5985,13 @@
       "params": {
         "feature": {
           "corner": [
-            -23.5,
+            -24.0,
             -47.6,
             -57.8
           ],
-          "height": "5",
+          "height": "12.1",
           "id": 116,
-          "length": "7",
+          "length": "8",
           "name": "WallCableNotch",
           "operation": "cut",
           "param_names": [
@@ -3917,7 +6394,7 @@
             0.0,
             -57.800000000000004
           ],
-          "height": "5",
+          "height": "2.5",
           "id": 129,
           "name": "Deflector",
           "operation": "join",
@@ -3941,13 +6418,13 @@
       "params": {
         "feature": {
           "axis": [
-            0.0,
-            1.0,
+            0.845986425919841,
+            -0.5332044328016914,
             0.0
           ],
           "base": [
-            0.0,
-            49.0,
+            41.453334870072204,
+            -26.12701720728288,
             -54.2
           ],
           "height": "16",
@@ -3981,18 +6458,54 @@
             "d262"
           ],
           "pattern": {
-            "alignment": "center",
-            "angle": "220 deg",
+            "angle": "244.4444 deg",
             "axis": [
               0.0,
               0.0,
               1.0
             ],
-            "count": "46",
+            "count": "51",
             "origin": [
               0.0,
               0.0,
               0.0
+            ],
+            "skip": [
+              [
+                [
+                  0,
+                  23,
+                  0
+                ]
+              ],
+              [
+                [
+                  0,
+                  24,
+                  0
+                ]
+              ],
+              [
+                [
+                  0,
+                  25,
+                  0
+                ]
+              ],
+              [
+                [
+                  0,
+                  26,
+                  0
+                ]
+              ],
+              [
+                [
+                  0,
+                  27,
+                  0
+                ]
+              ]
             ],
             "type": "circular"
           },
@@ -4006,13 +6519,13 @@
       "params": {
         "feature": {
           "axis": [
-            0.0427,
-            0.9991,
+            0.8679581399162006,
+            -0.49663736000547637,
             0.0
           ],
           "base": [
-            2.0899,
-            48.9554,
+            42.52994885589383,
+            -24.335230640268342,
             -49.6
           ],
           "height": "16",
@@ -4046,18 +6559,47 @@
             "d266"
           ],
           "pattern": {
-            "alignment": "center",
-            "angle": "215.1 deg",
+            "angle": "239.5556 deg",
             "axis": [
               0.0,
               0.0,
               1.0
             ],
-            "count": "45",
+            "count": "50",
             "origin": [
               0.0,
               0.0,
               0.0
+            ],
+            "skip": [
+              [
+                [
+                  0,
+                  23,
+                  0
+                ]
+              ],
+              [
+                [
+                  0,
+                  24,
+                  0
+                ]
+              ],
+              [
+                [
+                  0,
+                  25,
+                  0
+                ]
+              ],
+              [
+                [
+                  0,
+                  26,
+                  0
+                ]
+              ]
             ],
             "type": "circular"
           },
@@ -4070,27 +6612,323 @@
       "command": "timeline.add",
       "params": {
         "feature": {
-          "corner": [
-            -24.0,
-            30.0,
-            -59.0
+          "body_names": [
+            "MouthCut"
           ],
-          "height": "7.2",
-          "id": 134,
-          "length": "8",
-          "name": "CableNotchBack",
-          "operation": "cut",
+          "corner": [
+            -7.0,
+            46.0,
+            -54.0
+          ],
+          "height": "3.0",
+          "id": 1098,
+          "length": "14",
+          "name": "MouthA",
+          "operation": "new_body",
           "param_names": [
-            "d267",
-            "d268",
-            "d269"
+            "d2226",
+            "d2227",
+            "d2228"
+          ],
+          "requested_body_names": [
+            "MouthCut"
+          ],
+          "suppressed": false,
+          "type": "box",
+          "width": "26"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "corner": [
+            -4.5,
+            46.0,
+            -56.5
+          ],
+          "height": "8.0",
+          "id": 1099,
+          "length": "9",
+          "name": "MouthB",
+          "operation": "join",
+          "param_names": [
+            "d2229",
+            "d2230",
+            "d2231"
+          ],
+          "participants": [
+            "MouthCut"
+          ],
+          "suppressed": false,
+          "type": "box",
+          "width": "26"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "base": [
+            -4.5,
+            46.0,
+            -54.0
+          ],
+          "height": "26",
+          "id": 1100,
+          "name": "MouthCorner1",
+          "operation": "join",
+          "param_names": [
+            "d2232",
+            "d2233"
+          ],
+          "participants": [
+            "MouthCut"
+          ],
+          "radius": "2.5",
+          "suppressed": false,
+          "type": "cylinder"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "base": [
+            4.5,
+            46.0,
+            -54.0
+          ],
+          "height": "26",
+          "id": 1101,
+          "name": "MouthCorner2",
+          "operation": "join",
+          "param_names": [
+            "d2234",
+            "d2235"
+          ],
+          "participants": [
+            "MouthCut"
+          ],
+          "radius": "2.5",
+          "suppressed": false,
+          "type": "cylinder"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "base": [
+            -4.5,
+            46.0,
+            -51.0
+          ],
+          "height": "26",
+          "id": 1102,
+          "name": "MouthCorner3",
+          "operation": "join",
+          "param_names": [
+            "d2236",
+            "d2237"
+          ],
+          "participants": [
+            "MouthCut"
+          ],
+          "radius": "2.5",
+          "suppressed": false,
+          "type": "cylinder"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "base": [
+            4.5,
+            46.0,
+            -51.0
+          ],
+          "height": "26",
+          "id": 1103,
+          "name": "MouthCorner4",
+          "operation": "join",
+          "param_names": [
+            "d2238",
+            "d2239"
+          ],
+          "participants": [
+            "MouthCut"
+          ],
+          "radius": "2.5",
+          "suppressed": false,
+          "type": "cylinder"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "id": 1104,
+          "keep_tools": false,
+          "name": "UsbMouth",
+          "operation": "cut",
+          "suppressed": false,
+          "target": "Orb",
+          "tools": [
+            "MouthCut"
+          ],
+          "type": "combine"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "base": [
+            -7.62,
+            46.96,
+            -57.8
+          ],
+          "height": "2.1",
+          "id": 1105,
+          "name": "TrigPost1",
+          "operation": "join",
+          "param_names": [
+            "d2240",
+            "d2241"
           ],
           "participants": [
             "Orb"
           ],
+          "radius": "2.75",
           "suppressed": false,
-          "type": "box",
-          "width": "50"
+          "type": "cylinder"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "base": [
+            -7.62,
+            46.96,
+            -59.2
+          ],
+          "height": "3.6",
+          "id": 1106,
+          "name": "TrigPilot1",
+          "operation": "cut",
+          "param_names": [
+            "d2242",
+            "d2243"
+          ],
+          "participants": [
+            "Orb"
+          ],
+          "radius": "1.0",
+          "suppressed": false,
+          "type": "cylinder"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "base": [
+            7.62,
+            46.96,
+            -57.8
+          ],
+          "height": "2.1",
+          "id": 1107,
+          "name": "TrigPost2",
+          "operation": "join",
+          "param_names": [
+            "d2244",
+            "d2245"
+          ],
+          "participants": [
+            "Orb"
+          ],
+          "radius": "2.75",
+          "suppressed": false,
+          "type": "cylinder"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "base": [
+            7.62,
+            46.96,
+            -59.2
+          ],
+          "height": "3.6",
+          "id": 1108,
+          "name": "TrigPilot2",
+          "operation": "cut",
+          "param_names": [
+            "d2246",
+            "d2247"
+          ],
+          "participants": [
+            "Orb"
+          ],
+          "radius": "1.0",
+          "suppressed": false,
+          "type": "cylinder"
         }
       }
     },
@@ -4544,6 +7382,106 @@
           "radius": "7.9",
           "suppressed": false,
           "type": "cylinder"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "id": 1109,
+          "keep_tools": false,
+          "name": "BoxInWire",
+          "operation": "cut",
+          "suppressed": false,
+          "target": "BoxIn",
+          "tools": [
+            "WireCutIn"
+          ],
+          "type": "combine"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "id": 1110,
+          "keep_tools": false,
+          "name": "BoxInAmpPad",
+          "operation": "cut",
+          "suppressed": false,
+          "target": "BoxIn",
+          "tools": [
+            "AmpPad"
+          ],
+          "type": "combine"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "bodies": [
+            "BoxIn"
+          ],
+          "body_names": [
+            "BoxAir"
+          ],
+          "copy": true,
+          "copy_frames": [
+            [
+              [
+                1.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                1.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                1.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            ]
+          ],
+          "id": 1111,
+          "name": "BoxAirCopy",
+          "origin": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "param_names": [
+            "d2248",
+            "d2249",
+            "d2250"
+          ],
+          "rotate_axis": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "suppressed": false,
+          "translate": [
+            "0",
+            "0",
+            "0"
+          ],
+          "type": "move"
         }
       }
     },
@@ -5592,6 +8530,61 @@
       "command": "timeline.add",
       "params": {
         "feature": {
+          "id": 1112,
+          "keep_tools": false,
+          "name": "WireGroove",
+          "operation": "cut",
+          "suppressed": false,
+          "target": "Box",
+          "tools": [
+            "WireCut"
+          ],
+          "type": "combine"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "id": 1113,
+          "keep_tools": false,
+          "name": "AmpMount",
+          "operation": "cut",
+          "suppressed": false,
+          "target": "Box",
+          "tools": [
+            "AmpRecess",
+            "AmpHoles",
+            "AmpHoles2",
+            "AmpLead",
+            "BuckCut"
+          ],
+          "type": "combine"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "id": 1114,
+          "keep_tools": false,
+          "name": "J8WindowCut",
+          "operation": "cut",
+          "suppressed": false,
+          "target": "Box",
+          "tools": [
+            "J8Window"
+          ],
+          "type": "combine"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
           "body": "Box",
           "body_names": [
             "BoxLid",
@@ -5640,7 +8633,7 @@
           "base": [
             0.0,
             0.0,
-            -47.8
+            -53.0
           ],
           "body_names": [
             "Driver"
@@ -5672,9 +8665,9 @@
           "corner": [
             -32.0,
             -32.0,
-            -42.8
+            -48.0
           ],
-          "height": "1.2",
+          "height": "2.2",
           "id": 194,
           "length": "64",
           "name": "DrvFlange",
@@ -5705,12 +8698,12 @@
           "base": [
             0.0,
             0.0,
-            -43.8
+            -49.0
           ],
           "body_names": [
             "DFC"
           ],
-          "height": "3.2",
+          "height": "4.2",
           "id": 195,
           "name": "DrvFlangeClipTool",
           "operation": "new_body",
@@ -5773,7 +8766,7 @@
           "base": [
             0.0,
             0.0,
-            -41.6
+            -46.8
           ],
           "height": "20",
           "id": 198,
@@ -5804,7 +8797,7 @@
           "base": [
             0.0,
             0.0,
-            -21.6
+            -26.8
           ],
           "height": "22",
           "id": 199,
@@ -5820,6 +8813,627 @@
           "radius": "19",
           "suppressed": false,
           "type": "cylinder"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "base": [
+            23.335,
+            23.335,
+            -50.4
+          ],
+          "height": "2.4",
+          "id": 1115,
+          "name": "DrvScrewHead1",
+          "operation": "join",
+          "param_names": [
+            "d2251",
+            "d2252"
+          ],
+          "participants": [
+            "Driver"
+          ],
+          "radius": "3.0",
+          "suppressed": false,
+          "type": "cylinder"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "base": [
+            23.335,
+            23.335,
+            -42.8
+          ],
+          "height": "2.8",
+          "id": 1116,
+          "name": "DrvNut1",
+          "operation": "join",
+          "param_names": [
+            "d2253",
+            "d2254"
+          ],
+          "participants": [
+            "Driver"
+          ],
+          "radius": "3.2",
+          "suppressed": false,
+          "type": "cylinder"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "base": [
+            -23.335,
+            23.335,
+            -50.4
+          ],
+          "height": "2.4",
+          "id": 1117,
+          "name": "DrvScrewHead2",
+          "operation": "join",
+          "param_names": [
+            "d2255",
+            "d2256"
+          ],
+          "participants": [
+            "Driver"
+          ],
+          "radius": "3.0",
+          "suppressed": false,
+          "type": "cylinder"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "base": [
+            -23.335,
+            23.335,
+            -42.8
+          ],
+          "height": "2.8",
+          "id": 1118,
+          "name": "DrvNut2",
+          "operation": "join",
+          "param_names": [
+            "d2257",
+            "d2258"
+          ],
+          "participants": [
+            "Driver"
+          ],
+          "radius": "3.2",
+          "suppressed": false,
+          "type": "cylinder"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "base": [
+            -23.335,
+            -23.335,
+            -50.4
+          ],
+          "height": "2.4",
+          "id": 1119,
+          "name": "DrvScrewHead3",
+          "operation": "join",
+          "param_names": [
+            "d2259",
+            "d2260"
+          ],
+          "participants": [
+            "Driver"
+          ],
+          "radius": "3.0",
+          "suppressed": false,
+          "type": "cylinder"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "base": [
+            -23.335,
+            -23.335,
+            -42.8
+          ],
+          "height": "2.8",
+          "id": 1120,
+          "name": "DrvNut3",
+          "operation": "join",
+          "param_names": [
+            "d2261",
+            "d2262"
+          ],
+          "participants": [
+            "Driver"
+          ],
+          "radius": "3.2",
+          "suppressed": false,
+          "type": "cylinder"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "base": [
+            23.335,
+            -23.335,
+            -50.4
+          ],
+          "height": "2.4",
+          "id": 1121,
+          "name": "DrvScrewHead4",
+          "operation": "join",
+          "param_names": [
+            "d2263",
+            "d2264"
+          ],
+          "participants": [
+            "Driver"
+          ],
+          "radius": "3.0",
+          "suppressed": false,
+          "type": "cylinder"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "base": [
+            23.335,
+            -23.335,
+            -42.8
+          ],
+          "height": "2.8",
+          "id": 1122,
+          "name": "DrvNut4",
+          "operation": "join",
+          "param_names": [
+            "d2265",
+            "d2266"
+          ],
+          "participants": [
+            "Driver"
+          ],
+          "radius": "3.2",
+          "suppressed": false,
+          "type": "cylinder"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "body_names": [
+            "Trigger"
+          ],
+          "corner": [
+            -10.16,
+            26.0,
+            -55.7
+          ],
+          "height": "1.6",
+          "id": 1123,
+          "length": "20.32",
+          "name": "TrigBoardA",
+          "operation": "new_body",
+          "param_names": [
+            "d2267",
+            "d2268",
+            "d2269"
+          ],
+          "requested_body_names": [
+            "Trigger"
+          ],
+          "suppressed": false,
+          "type": "box",
+          "width": "20.96"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "corner": [
+            -7.62,
+            46.96,
+            -55.7
+          ],
+          "height": "1.6",
+          "id": 1124,
+          "length": "15.24",
+          "name": "TrigBoardB",
+          "operation": "join",
+          "param_names": [
+            "d2270",
+            "d2271",
+            "d2272"
+          ],
+          "participants": [
+            "Trigger"
+          ],
+          "suppressed": false,
+          "type": "box",
+          "width": "2.54"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "base": [
+            -7.62,
+            46.96,
+            -55.7
+          ],
+          "height": "1.6",
+          "id": 1125,
+          "name": "TrigCorner1",
+          "operation": "join",
+          "param_names": [
+            "d2273",
+            "d2274"
+          ],
+          "participants": [
+            "Trigger"
+          ],
+          "radius": "2.54",
+          "suppressed": false,
+          "type": "cylinder"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "base": [
+            7.62,
+            46.96,
+            -55.7
+          ],
+          "height": "1.6",
+          "id": 1126,
+          "name": "TrigCorner2",
+          "operation": "join",
+          "param_names": [
+            "d2275",
+            "d2276"
+          ],
+          "participants": [
+            "Trigger"
+          ],
+          "radius": "2.54",
+          "suppressed": false,
+          "type": "cylinder"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "corner": [
+            -4.47,
+            43.0,
+            -54.1
+          ],
+          "height": "3.2",
+          "id": 1127,
+          "length": "8.94",
+          "name": "TrigSocket",
+          "operation": "join",
+          "param_names": [
+            "d2277",
+            "d2278",
+            "d2279"
+          ],
+          "participants": [
+            "Trigger"
+          ],
+          "suppressed": false,
+          "type": "box",
+          "width": "7.4"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "body_names": [
+            "PlugC"
+          ],
+          "corner": [
+            -6.175,
+            50.4,
+            -55.75
+          ],
+          "height": "6.5",
+          "id": 1128,
+          "length": "12.35",
+          "name": "PlugCBody",
+          "operation": "new_body",
+          "param_names": [
+            "d2280",
+            "d2281",
+            "d2282"
+          ],
+          "requested_body_names": [
+            "PlugC"
+          ],
+          "suppressed": false,
+          "type": "box",
+          "width": "25"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "id": 1129,
+          "keep_tools": false,
+          "name": "BoxAirCup",
+          "operation": "cut",
+          "suppressed": false,
+          "target": "BoxAir",
+          "tools": [
+            "CupSolid"
+          ],
+          "type": "combine"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "base": [
+            38.0,
+            20.0,
+            -43.5
+          ],
+          "height": "6.5",
+          "id": 1130,
+          "name": "BoxAirPilot1",
+          "operation": "cut",
+          "param_names": [
+            "d2283",
+            "d2284"
+          ],
+          "participants": [
+            "BoxAir"
+          ],
+          "radius": "1.3",
+          "suppressed": false,
+          "type": "cylinder"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "base": [
+            -38.0,
+            20.0,
+            -43.5
+          ],
+          "height": "6.5",
+          "id": 1131,
+          "name": "BoxAirPilot2",
+          "operation": "cut",
+          "param_names": [
+            "d2285",
+            "d2286"
+          ],
+          "participants": [
+            "BoxAir"
+          ],
+          "radius": "1.3",
+          "suppressed": false,
+          "type": "cylinder"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "base": [
+            -33.0,
+            -33.0,
+            -43.5
+          ],
+          "height": "6.5",
+          "id": 1132,
+          "name": "BoxAirPilot3",
+          "operation": "cut",
+          "param_names": [
+            "d2287",
+            "d2288"
+          ],
+          "participants": [
+            "BoxAir"
+          ],
+          "radius": "1.3",
+          "suppressed": false,
+          "type": "cylinder"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "base": [
+            33.0,
+            -33.0,
+            -43.5
+          ],
+          "height": "6.5",
+          "id": 1133,
+          "name": "BoxAirPilot4",
+          "operation": "cut",
+          "param_names": [
+            "d2289",
+            "d2290"
+          ],
+          "participants": [
+            "BoxAir"
+          ],
+          "radius": "1.3",
+          "suppressed": false,
+          "type": "cylinder"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "id": 1134,
+          "keep_tools": true,
+          "name": "BoxAirTrim",
+          "operation": "cut",
+          "suppressed": false,
+          "target": "BoxAir",
+          "tools": [
+            "Box",
+            "BoxLid"
+          ],
+          "type": "combine"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "id": 1135,
+          "keep_tools": false,
+          "name": "HarnessJoin1",
+          "operation": "join",
+          "suppressed": false,
+          "target": "Harness",
+          "tools": [
+            "HarnessG"
+          ],
+          "type": "combine"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "id": 1136,
+          "keep_tools": false,
+          "name": "HarnessJoin2",
+          "operation": "join",
+          "suppressed": false,
+          "target": "Harness",
+          "tools": [
+            "HarnessBk"
+          ],
+          "type": "combine"
         }
       }
     },
@@ -6333,6 +9947,74 @@
             "0",
             "0",
             "-20.6431"
+          ],
+          "type": "move"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "angle": "114 deg",
+          "bodies": [
+            "HeaderCup"
+          ],
+          "body_names": [
+            "HeaderCup print"
+          ],
+          "copy": true,
+          "copy_frames": [
+            [
+              [
+                1.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                1.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                1.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            ]
+          ],
+          "id": 1137,
+          "name": "PrintCup",
+          "origin": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "param_names": [
+            "d2291",
+            "d2292",
+            "d2293",
+            "d2294"
+          ],
+          "rotate_axis": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "suppressed": false,
+          "translate": [
+            "0",
+            "0",
+            "20.6431"
           ],
           "type": "move"
         }
