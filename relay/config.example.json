@@ -29,7 +29,7 @@
   },
   "stt": {
     "command": ["/Applications/Hex.app/Contents/MacOS/hex", "service", "--embedded"],
-    "model": "cohere_transcribe_2",
+    "model": "parakeet_v3",
     "language": "auto",
     "timeoutSeconds": 20,
     "pool": 0

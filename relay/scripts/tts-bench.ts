@@ -7,7 +7,7 @@
 // stand-in for listening (lower = clearer pronunciation). --speakers instead ranks every Qwen preset speaker (0.6B) by
 // that word error rate. Last, two devices speaking at once: two Qwen helpers against one shared helper.
 // Needs the Qwen voice installed (scripts/install-qwen.sh; OPENHOMEHUB_DATA as for the relay), swiftc, and Hex with
-// the stt.model of the defaults (cohere_transcribe_2). Uses temporary files only. Prints JSON.
+// parakeet_v3. Uses temporary files only. Prints JSON.
 import { execSync, spawnSync } from "node:child_process";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";

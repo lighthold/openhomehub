@@ -2,7 +2,7 @@
 // second device speaks at the same moment? Measures Hex (speech to text) and the speech helper (speechd, text to
 // speech) with one helper and with a pool of two, and the memory each helper takes. Optionally the memory of one more
 // agent process (one per device), as the relay starts it (agent.mcpScope device-only): `node scripts/speech-bench.ts [rounds] [--agent]`.
-// Needs Hex with the stt.model of the defaults (cohere_transcribe_2) in /Applications and swiftc; uses temporary files only. Prints JSON.
+// Needs Hex with parakeet_v3 in /Applications and swiftc; uses temporary files only. Prints JSON.
 import { execSync, spawn, spawnSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
