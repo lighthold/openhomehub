@@ -3,6 +3,7 @@
 
 // Microphone, speaker, volume and wake word (audio.cpp). Call audio_init() once at boot, before wake_begin().
 void audio_init();
+void audio_loop();                                 // from loop(): on the P4 boards, watches the external amplifier's rail and faults
 
 // --- microphone: MIC_RATE mono PCM16 for the relay ---
 void   audio_mic_stream(bool on);                  // on: start filling the relay ring (emptied first); off: stop

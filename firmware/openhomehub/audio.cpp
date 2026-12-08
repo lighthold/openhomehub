@@ -5,7 +5,9 @@
 // P4 boards: plain stereo I2S; the amplifier's enable is a GPIO (PIN_PA_EN). Everything played goes through the
 // speaker chain of speaker_dsp.cpp (driver profile, box EQ, loudness, excursion and peak limits); the volume is a
 // digital gain inside that chain while the DAC keeps a fixed level per profile (docs/sound.md). The ES7210's third
-// input (the speaker loopback) only comes out in TDM mode and is not used there.
+// input (the speaker loopback) only comes out in TDM mode and is not used there. The Music devices may carry a
+// second amplifier on a 9 V rail (TAS2780, amp_tas2780.cpp): when it answers on I2C it gets the same I2S signals on
+// three header pins and plays instead of the NS4150B, and the chain is staged for its volts and its measured supply.
 // Minis (Waveshare ESP32-S3-CAM, AUDIO_ECHO_REF): the port runs in TDM mode with four 16-bit slots, so the ES7210 also
 // delivers its third input, the DAC's output (the ES8311's OUTP/OUTN, which also feed the amplifier). Espressif's echo
 // canceller (esp-sr's esp_aec, in the core's libraries) takes that reference out of the first microphone while
@@ -64,6 +66,12 @@ static es7210_dev_handle_t adc = nullptr;
 #define SPEAKER_DSP 1
 #include "speaker_dsp.h"
 #include "esp_cpu.h"
+#include "amp_tas2780.h"
+#include "esp_private/gpio.h"                       // gpio_func_sel
+#include "esp_rom_gpio.h"
+#include "soc/gpio_sig_map.h"
+#include "soc/gpio_struct.h"
+#include "soc/io_mux_reg.h"
 static_assert(sizeof spk::VOLUME_DB / sizeof spk::VOLUME_DB[0] == kLevels, "speaker_dsp.h needs a gain per level");
 static float spkDacGainDb = 0;                     // the DAC level the active speaker profile asks for
 #else
@@ -429,6 +437,28 @@ static void play_task(void*) {
   }
 }
 
+// ---- amplifier in use (docs/sound.md, External amplifier) ----
+// SPK AMP auto|int|ext is stored in NVS "spk"/"amp" (not per profile) and read once at start: auto and ext look for the
+// TAS2780, int never does. Whatever goes wrong on the way, the board's own amplifier plays as it always did.
+static char ampSetting[5] = "auto";                // as stored when the device started
+static char ampStored[5] = "auto";                 // as stored now (SPK AMP changes apply at the next start)
+static bool ampExt = false;                        // the TAS2780 plays; false: the board's NS4150B
+static const char* ampWhy = "";                    // for SPK?: found, forced, not found
+static float ampRailV = 0;                         // rail the profile is staged for, V; 0: never read, the nominal rail
+static float ampRailRead = -1;                     // the last reading, V; below 0: the chip gave none
+static uint16_t ampFaults = 0;                     // tas2780::Fault bits seen since the last SPK?
+static uint32_t ampRecoveries = 0;                 // times the chip was restarted (a fault, or a lost set-up), since start
+// Restarts back off and give up (amp_service): try n waits 3 s x 2^(n-2) after try n-1, and when the trouble is still
+// there AMP_TRY_WAIT_MS << (AMP_MAX_TRIES - 1) after the last of AMP_MAX_TRIES tries, the chip stays in software
+// shutdown (silent) until the next playback start or a power cycle. Ten minutes without trouble forget the tries.
+static const uint8_t AMP_MAX_TRIES = 5;
+static const uint32_t AMP_TRY_WAIT_MS = 3000, AMP_TRIES_FORGOTTEN_MS = 600000;
+static uint8_t ampTries = 0;                       // tries in the current run of trouble
+static uint32_t ampLastTry = 0;
+static std::atomic<bool> ampNeedRestart{false};    // the chip is in shutdown or lost its set-up: amp_service restarts it
+static std::atomic<bool> ampGaveUp{false};         // AMP_MAX_TRIES did not help: silent until the next playback start
+static const spk::Amp& spk_amp() { return *spk::find_amp(ampExt ? "ext" : "int"); }
+
 static void spk_store_load() {   // profile name + this profile's overrides from NVS
   Preferences p; p.begin("spk", true);
   String id = p.getString("profile", "frs5x");
@@ -445,6 +475,14 @@ static void spk_store_load() {   // profile name + this profile's overrides from
     for (int i = 0; i < 6; i++) { spkOv.peq[i] = peq.b[i]; spkOv.peqSet[i] = peq.set[i]; }
   }
   p.end();
+  // A stored tuning the model refuses (SPK FB, SPK VB; an older firmware took it): play the built-in one instead.
+  const spk::Profile& base = *spk::find_profile(BOARD_NAME, spkProfile);
+  if (!spk::tuning_supported(spk::apply_overrides(base, spkOv))) {
+    Serial.printf("[spk] stored box %.2f l tuned to %.1f Hz is outside what the model takes: using the built-in tuning\n",
+                  spkOv.vbL > 0 ? spkOv.vbL : base.vbL, spkOv.fbHz > 0 ? spkOv.fbHz : base.fbHz);
+    spkOv.fbHz = 0;
+    if (!spk::tuning_supported(spk::apply_overrides(base, spkOv))) spkOv.vbL = 0;
+  }
 }
 static void spk_store_save() {
   Preferences p; p.begin("spk", false);
@@ -461,7 +499,7 @@ static void spk_store_save() {
 }
 // Designs the chain for the stored profile and hands it over. boot: before play_task runs (applied directly).
 static void spk_reload(bool boot) {
-  spk::Profile p = spk::apply_overrides(*spk::find_profile(BOARD_NAME, spkProfile), spkOv);
+  spk::Profile p = spk::with_amp(spk::apply_overrides(*spk::find_profile(BOARD_NAME, spkProfile), spkOv), spk_amp(), ampRailV);
   if (boot) {
     spk::make_design(S->boot, p, CODEC_RATE);
     dsp().apply(S->boot);
@@ -482,8 +520,171 @@ static void spk_reload(bool boot) {
       slotState[w] = SLOT_READY;
     }
   }
-  float g = spkOv.dacGainDb > -100 ? spkOv.dacGainDb : p.dacGainDb;
+  float g = p.dacGainDb;                             // the staged value: 0 dB when the ES8311 is not in the speaker's path
   if (g != spkDacGainDb || boot) { spkDacGainDb = g; if (dac) es8311_dac_gain_db_set(dac, g); }
+}
+
+// ---- external amplifier: start-up, supply rail, faults ----
+static void amp_setting_load() {
+  Preferences p; p.begin("spk", true);
+  String v = p.getString("amp", "auto");
+  p.end();
+  if (v != "int" && v != "ext") v = "auto";
+  strncpy(ampSetting, v.c_str(), sizeof ampSetting - 1);
+  strncpy(ampStored, v.c_str(), sizeof ampStored - 1);
+}
+
+// Before I2S starts: look for the amplifier and write its registers. It stays in software shutdown (it must not leave
+// that without clocks), but from here on the chain is staged for it.
+static void amp_prepare() {
+  ampExt = false;
+  if (!strcmp(ampSetting, "int")) { ampWhy = "forced"; return; }
+  bool forced = !strcmp(ampSetting, "ext");
+  bool found = tas2780::probe(AMP_TAS2780_ADDR);
+  if (!found && forced && tas2780::answers(AMP_TAS2780_ADDR)) {
+    Serial.printf("[amp] SPK AMP ext: taking the device at 0x%02X for the TAS2780 although its registers read differently\n", AMP_TAS2780_ADDR);
+    found = true;
+  }
+  if (!found) {
+    ampWhy = "not found";
+    if (forced) Serial.printf("[amp] SPK AMP ext, but no TAS2780 answers at 0x%02X: playing through the board's amplifier\n", AMP_TAS2780_ADDR);
+    return;
+  }
+  if (!tas2780::begin(AMP_TAS2780_ADDR)) {
+    ampWhy = "found, but its setup failed";
+    Serial.printf("[amp] TAS2780 at 0x%02X did not take its setup: playing through the board's amplifier\n", AMP_TAS2780_ADDR);
+    return;
+  }
+  ampExt = true;
+  ampWhy = forced ? "forced, found" : "found";
+}
+
+// Puts the peripheral signal that drives pin `from` out on pin `to` as well: the GPIO matrix lets one output signal
+// feed any number of pads (ESP32-P4 TRM, IO MUX and GPIO matrix). The signal number is read back from the pad I2S
+// already drives instead of being assumed: in full duplex the driver connects the pins for TX and then for RX, and the
+// RX side's clock signals are the ones left on BCK and WS. No pinMode() on `to` afterwards: it would hand the pad back
+// to plain GPIO.
+static bool mirror_output(int from, int to) {
+  uint32_t signal = GPIO.func_out_sel_cfg[from].out_sel;
+  if (signal >= SIG_GPIO_OUT_IDX) return false;      // `from` is a plain GPIO output: nothing to copy
+  bool inverted = GPIO.func_out_sel_cfg[from].out_inv_sel;
+  if (gpio_func_sel((gpio_num_t)to, PIN_FUNC_GPIO) != ESP_OK) return false;
+  esp_rom_gpio_connect_out_signal(to, signal, inverted, false);
+  return true;
+}
+
+// A reading the chip can be running on: it works from 3 V and must not see more than 26 V (datasheet 6.1, 6.3). Less
+// means no supply on the amplifier's rail (the board alone on USB, say), not a rail to stage for.
+static bool amp_rail_plausible(float volts) { return volts >= 2.5f && volts <= 26.0f; }
+// The rail in the 0.5 V steps the staging uses. Above the amplifier's nominal rail nothing changes (the gain is fixed
+// in volts), so everything from there up is the nominal value.
+static float amp_rail_step(float volts) {
+  float nominal = spk_amp().railNominalV, q = roundf(volts * 2) / 2;
+  return q > nominal ? nominal : q;
+}
+
+// After I2S and the codecs run: the same bit clock, word clock and data on the amplifier's pins (sample-exact with the
+// codec and the microphones, no second stream), out of shutdown but muted, one reading of the idle rail, then sound.
+static void amp_start() {
+  bool ok = mirror_output(PIN_I2S_BCK, PIN_AMP_BCK) && mirror_output(PIN_I2S_LRCK, PIN_AMP_LRCK) &&
+            mirror_output(PIN_I2S_DOUT, PIN_AMP_DOUT);
+  if (!ok) Serial.println("[amp] the I2S signals could not be put on the amplifier pins");
+  if (ok) {
+    delay(10);                                       // some hundred frames of clock before the amplifier looks at them
+    ok = tas2780::start();
+    if (!ok) Serial.println("[amp] TAS2780 did not leave shutdown");
+  }
+  if (!ok) {                                         // back to the board's amplifier, staged as always
+    ampExt = false;
+    ampWhy = "found, but it did not start";
+    Serial.println("[amp] playing through the board's amplifier");
+    spk_reload(true);
+    digitalWrite(PIN_PA_EN, HIGH);
+    return;
+  }
+  delay(30);                                         // the output stage settles and the SAR converter has run
+  float v = 0;
+  if (tas2780::read_pvdd(&v)) {
+    ampRailRead = v;
+    if (amp_rail_plausible(v)) {
+      ampRailV = amp_rail_step(v);
+      if (ampRailV < spk_amp().railNominalV) spk_reload(true);   // a weak supply: lower ceiling and gains before the first sound
+    }
+  }
+  if (!tas2780::set_mute(output_silenced())) { Serial.println("[amp] TAS2780 did not take the mute state"); ampNeedRestart = true; }
+  int bclk = 0, rate = 0;
+  if (tas2780::read_clocks(&bclk, &rate) && (!bclk || !rate))
+    Serial.println("[amp] TAS2780 sees no valid I2S clocks: check the BCLK and FSYNC wires");
+  if (ampRailV > 0) Serial.printf("[amp] TAS2780 plays (%s), rail %.2f V, staged for %.1f V\n", ampWhy, ampRailRead, ampRailV);
+  else if (ampRailRead >= 0) Serial.printf("[amp] TAS2780 plays (%s), but its rail reads %.2f V (no supply?): %.1f V assumed\n", ampWhy, ampRailRead, spk_amp().railNominalV);
+  else Serial.printf("[amp] TAS2780 plays (%s), rail not readable: %.1f V assumed\n", ampWhy, spk_amp().railNominalV);
+}
+
+// From loop(), every 3 s. Faults are read at any time, and the set-up is read back (tas2780::config_ok): an AVDD dip
+// resets every register without a fault bit to show for it (datasheet 8.6). Either way the chip is in software
+// shutdown or would play with the wrong gain, so it is restarted: recover() after a stopping fault when the set-up
+// still reads back (the chip itself waits 1.5 s after an over-current or over-temperature event before it lets that
+// happen), else restore() (the whole set-up again). Restarts back off and give up (AMP_MAX_TRIES above); the next
+// playback start tries again. The rail is read only after a second without sound: it sags under load, and a reading
+// taken then would retune the device to its own music. A new 0.5 V step has to show in two readings in a row, and to
+// be more than 0.35 V from the staged value (just past the rounding step, so a rail sitting on a step does not flip),
+// before the chain is restaged.
+static void amp_service() {
+  if (!ampExt) return;
+  static uint32_t lastSound = 0, lastPoll = 0;
+  static float pending = 0;
+  static int pendingCount = 0;
+  static bool wasSounding = false;
+  auto sounding = [] { return playBusy || queuedBytes.load() > 0 || music_wanted(); };
+  uint32_t now = millis();
+  bool s = sounding();
+  if (s) lastSound = now;
+  if (s && !wasSounding && ampGaveUp) {               // a playback start after giving up: one more run of tries
+    Serial.println("[amp] playback starts: trying the TAS2780 again");
+    ampGaveUp = false; ampTries = 0; ampNeedRestart = true; lastPoll = now - 3000;
+  }
+  wasSounding = s;
+  if (ampGaveUp || now - lastPoll < 3000) return;
+  lastPoll = now;
+  uint16_t f = 0;
+  bool read = tas2780::read_faults(&f, true);
+  if (read && f) {
+    if (f & ~ampFaults) { char buf[160]; Serial.printf("[amp] TAS2780 reports: %s\n", tas2780::fault_text(f, buf, sizeof buf)); }
+    ampFaults |= f;
+  }
+  bool stopped = read && (f & tas2780::FAULTS_STOPPING), lost = !tas2780::config_ok();
+  if (lost && !ampNeedRestart) Serial.println("[amp] TAS2780 lost its set-up (a register reset, or no answer on I2C)");
+  if (stopped || lost || ampNeedRestart) {
+    ampNeedRestart = true;
+    if (ampTries && now - ampLastTry < (AMP_TRY_WAIT_MS << (ampTries - 1))) return;   // backing off
+    if (ampTries >= AMP_MAX_TRIES) {
+      tas2780::shutdown();
+      ampGaveUp = true;
+      Serial.printf("[amp] TAS2780 still fails after %u restarts: silent until the next playback start or a power cycle\n", AMP_MAX_TRIES);
+      return;
+    }
+    ampTries++; ampLastTry = now; ampRecoveries++;
+    bool ok = !lost && tas2780::recover();
+    if (!ok) ok = tas2780::restore();
+    if (ok) ok = tas2780::set_mute(output_silenced());   // the mute state may have changed while it was down
+    ampNeedRestart = !ok;
+    Serial.printf("[amp] TAS2780 restart %u of %u: %s\n", ampTries, AMP_MAX_TRIES, ok ? "plays again" : "failed");
+    return;                                          // the rail right after a fault says nothing
+  }
+  if (ampTries && now - ampLastTry > AMP_TRIES_FORGOTTEN_MS) ampTries = 0;
+  if (now - lastSound < 1000) return;
+  float v = 0;
+  if (!tas2780::read_pvdd(&v) || sounding()) return;
+  ampRailRead = v;
+  if (!amp_rail_plausible(v)) { pendingCount = 0; return; }
+  float nominal = spk_amp().railNominalV, staged = ampRailV > 0 ? ampRailV : nominal, q = amp_rail_step(v);
+  if (q == staged || fabsf((v > nominal ? nominal : v) - staged) <= 0.35f) { pendingCount = 0; return; }
+  if (q == pending) pendingCount++; else { pending = q; pendingCount = 1; }
+  if (pendingCount < 2) return;
+  pendingCount = 0;
+  ampRailV = q;
+  spk_reload(false);
+  Serial.printf("[amp] rail %.2f V: staged for %.1f V\n", v, q);
 }
 
 // ---- SPK serial commands (docs/sound.md) ----
@@ -494,16 +695,48 @@ static const char* band_name(spk::BandType t) {
 static void spk_status() {
   const spk::Design& d = dsp().design();
   const spk::Profile& p = d.prof;
-  float vfs = p.vfsPeak * powf(10, spkDacGainDb / 20), vc = vfs * d.ceiling;
+  float vfs = p.vfsPeak * powf(10, p.dacGainDb / 20), vc = vfs * d.ceiling;
   Serial.printf("[spk] board %s, profile %s (%s), mode %s; profiles: %s\n", BOARD_NAME, p.id, p.desc,
                 dsp().get_mode() == spk::MODE_FULL ? "full" : dsp().get_mode() == spk::MODE_FLAT ? "flat" : "raw", spk::profile_ids());
-  if (p.pr) Serial.printf("[spk] box %.2f l, %dx %s tuned to %.1f Hz (%.1f g added to each)\n", p.vbL, p.prCount, p.pr->name, p.fbHz, spk::pr_added_mass_g(p));
+  double added = spk::pr_added_mass_g(p);
+  if (fabs(added) < 0.05) added = 0;                 // the bare radiators: no "-0.0 g"
+  if (p.pr) Serial.printf("[spk] box %.2f l, %dx %s tuned to %.1f Hz (%.1f g added to each)\n", p.vbL, p.prCount, p.pr->name, p.fbHz, added);
   else Serial.printf("[spk] closed box %.2f l, %s\n", p.vbL, p.drv->name);
-  Serial.printf("[spk] gain staging: DAC volume %+.1f dB, full scale %.2f V peak at the speaker, ceiling %.1f dBFS = %.2f V peak (%.2f W sine into %.1f ohm)\n",
-                spkDacGainDb, vfs, p.ceilingDb, vc, vc * vc / 2 / p.drv->re, p.drv->re);
+  Serial.printf("[spk] amplifier: %s (SPK AMP %s: %s)", spk_amp().name, ampSetting, ampWhy);
+  if (strcmp(ampStored, ampSetting)) Serial.printf("; SPK AMP %s is stored and applies at the next start", ampStored);
+  if (ampExt) {
+    float t = 0;
+    char buf[160];
+    float stagedV = ampRailV > 0 ? ampRailV : spk_amp().railNominalV;
+    if (ampRailRead < 0) Serial.printf("; rail not readable, %.1f V assumed", stagedV);
+    else if (!amp_rail_plausible(ampRailRead)) Serial.printf("; rail reads %.2f V (no supply on the amplifier?), staged for %.1f V", ampRailRead, stagedV);
+    else Serial.printf("; rail %.2f V measured, staged for %.1f V%s", ampRailRead, stagedV, ampRailV > 0 ? "" : " (assumed)");
+    if (tas2780::read_temp(&t)) Serial.printf("; %.0f C", t);
+    int bclk = 0, rate = 0;
+    if (tas2780::read_clocks(&bclk, &rate)) {
+      if (bclk && rate) Serial.printf("; it sees %d bit clocks per frame at %s kHz", bclk, rate == 48 ? "44.1/48" : "88.2/96");
+      else Serial.printf("; it sees no valid I2S clocks");
+    }
+    Serial.printf("; faults since the last SPK?: %s (restarted %lu times since start)", tas2780::fault_text(ampFaults, buf, sizeof buf),
+                  (unsigned long)ampRecoveries);
+    if (ampGaveUp) Serial.printf("; GAVE UP after %u restarts: silent until the next playback start or a power cycle", AMP_MAX_TRIES);
+    else if (ampNeedRestart) Serial.printf("; in shutdown, restart %u of %u pending", ampTries + 1, AMP_MAX_TRIES);
+    else if (ampTries) Serial.printf("; %u of %u restarts used (forgotten after 10 min without trouble)", ampTries, AMP_MAX_TRIES);
+    ampFaults = 0;
+  }
+  Serial.println();
+  Serial.printf("[spk] gain staging: ");
+  if (spk_amp().dacGain) Serial.printf("DAC volume %+.1f dB, ", p.dacGainDb);
+  else Serial.printf("fixed amplifier gain (the DAC volume is not in this path), ");
+  Serial.printf("full scale %.2f V peak at the speaker, ceiling %.1f dBFS = %.2f V peak (%.2f W sine into %.1f ohm; the model's passband: "
+                "%.1f dB SPL at 1 m, half space), music %+.1f dB, speech %+.1f dB\n",
+                vfs, p.ceilingDb, vc, vc * vc / 2 / p.drv->re, p.drv->re, spk::passband_spl_db(*p.drv, vc / sqrtf(2)), p.musicGainDb, p.speechGainDb);
   Serial.printf("[spk] protection: high-pass %.0f Hz (order %d), bass band below %.0f Hz limited to %.2f mm driver%s",
                 p.hpHz, p.hpOrder, p.xoverHz, d.xLimD, d.hasPr ? "" : "\n");
   if (d.hasPr) Serial.printf(", %.2f mm radiator\n", d.xLimP);
+  Serial.printf("[spk] excursion models:");
+  for (int k = 0; k < d.exN; k++) Serial.printf(" %s%s", k ? "; " : "", spk::tolerance_name(d.exIdx[k]));
+  Serial.printf(" (the tolerance set's worst box, as designed: %.0f %% of Xmax)\n", d.exWorst * 100);
   Serial.printf("[spk] music: box EQ fitted to %.0f Hz (rms %.2f dB): %s %.1f Hz Q %.2f %+.1f dB, %s %.1f Hz Q %.2f %+.1f dB; %+.1f dB; loudness %+.1f dB now (band %.0f Hz, max %+.0f)\n",
                 p.targetHz, d.fitErrDb, band_name(d.musicEq[0].type), d.musicEq[0].hz, d.musicEq[0].q, d.musicEq[0].db,
                 band_name(d.musicEq[1].type), d.musicEq[1].hz, d.musicEq[1].q, d.musicEq[1].db, p.musicGainDb, dsp().loud_db(), p.loudHz, p.loudMaxDb);
@@ -543,6 +776,15 @@ static void spk_command(const String& c) {
     { Preferences p; p.begin("spk", false); p.putString("profile", a); p.end(); }
     spk_store_load(); spk_reload(false);
     Serial.printf("[spk] OK profile %s: %s\n", spkProfile, spk::find_profile(BOARD_NAME, spkProfile)->desc);
+  } else if (c == "SPK AMP" || sscanf(c.c_str(), "SPK AMP %15s", a) == 1) {
+    if (*a) {
+      if (strcmp(a, "auto") && strcmp(a, "int") && strcmp(a, "ext")) { Serial.println("[spk] ERR SPK AMP <auto|int|ext>"); return; }
+      { Preferences p; p.begin("spk", false); p.putString("amp", a); p.end(); }
+      strncpy(ampStored, a, sizeof ampStored - 1);
+    }
+    // Not switched while running: the amplifier is set up around the start of I2S, and the speaker hangs on one of the two.
+    Serial.printf("[spk] OK amplifier %s stored, in use: %s (%s)%s\n", ampStored, spk_amp().name, ampWhy,
+                  strcmp(ampStored, ampSetting) ? "; takes effect after a restart" : "");
   } else if (sscanf(c.c_str(), "SPK MODE %15s", a) == 1) {
     spk::Mode m = !strcmp(a, "flat") ? spk::MODE_FLAT : !strcmp(a, "raw") ? spk::MODE_RAW : spk::MODE_FULL;
     dsp().set_mode(m);
@@ -551,13 +793,28 @@ static void spk_command(const String& c) {
   } else if (sscanf(c.c_str(), "SPK FB %f", &x) == 1) {
     if (!spk::find_profile(BOARD_NAME, spkProfile)->pr) { Serial.println("[spk] ERR this profile is a closed box"); return; }
     if (x < 30 || x > 150) { Serial.println("[spk] ERR 30..150 Hz"); return; }
+    spk::Overrides o = spkOv; o.fbHz = x;
+    spk::Profile t = spk::apply_overrides(*spk::find_profile(BOARD_NAME, spkProfile), o);
+    if (!spk::tuning_supported(t)) {
+      Serial.printf("[spk] ERR above %.1f Hz in %.2f l: the bare radiators give %.1f Hz there, and the model takes their "
+                    "suspensions as at most %.0fx the sheet's stiffness. Check the measurement; if the box has less air than "
+                    "%.2f l, set SPK VB first\n", spk::max_tuning_hz(t), t.vbL, spk::bare_tuning_hz(t), spk::PR_STIFF_MAX, t.vbL);
+      return;
+    }
     spkOv.fbHz = x; spk_store_save(); spk_reload(false); Serial.printf("[spk] OK %s tuned to %.1f Hz\n", spkProfile, x);
   } else if (sscanf(c.c_str(), "SPK VB %f", &x) == 1) {
     if (x < 0.05f || x > 10) { Serial.println("[spk] ERR 0.05..10 litres"); return; }
+    spk::Overrides o = spkOv; o.vbL = x;
+    spk::Profile t = spk::apply_overrides(*spk::find_profile(BOARD_NAME, spkProfile), o);
+    if (!spk::tuning_supported(t)) {
+      Serial.printf("[spk] ERR %.2f l with the tuning at %.1f Hz: the model takes at most %.1f Hz in that volume\n", x, t.fbHz, spk::max_tuning_hz(t));
+      return;
+    }
     spkOv.vbL = x; spk_store_save(); spk_reload(false); Serial.printf("[spk] OK %s box %.2f l\n", spkProfile, x);
   } else if (sscanf(c.c_str(), "SPK DACGAIN %f", &x) == 1) {
     if (x < -24 || x > 12) { Serial.println("[spk] ERR -24..12 dB"); return; }
-    spkOv.dacGainDb = x; spk_store_save(); spk_reload(false); Serial.printf("[spk] OK DAC volume %+.1f dB\n", x);
+    spkOv.dacGainDb = x; spk_store_save(); spk_reload(false);
+    Serial.printf("[spk] OK DAC volume %+.1f dB%s\n", x, spk_amp().dacGain ? "" : " stored; no effect with the external amplifier, which has a fixed gain");
   } else if (sscanf(c.c_str(), "SPK PEQ %f %15s %f %f %f", &x, a, &y, &z, &w) >= 2) {
     int i = (int)x - 1;
     if (i < 0 || i > 5) { Serial.println("[spk] ERR band 1..6"); return; }
@@ -584,7 +841,7 @@ static void spk_command(const String& c) {
   } else if (c == "SPK STOP") {
     testOn = false; testReq = false; Serial.println("[spk] OK stopped");
   } else {
-    Serial.println("[spk] commands: SPK? | SPK PROFILE <frs5x|nd65> | SPK MODE <full|flat|raw> | SPK FB <Hz> | SPK VB <l> | "
+    Serial.println("[spk] commands: SPK? | SPK PROFILE <frs5x|nd65> | SPK AMP <auto|int|ext> | SPK MODE <full|flat|raw> | SPK FB <Hz> | SPK VB <l> | "
                    "SPK DACGAIN <dB> | SPK PEQ <1-6> <pk|ls|hs|lp|hp|off> <Hz> <Q> <dB> | SPK RESET | SPK TONE <Hz> <dBFS> [s] | "
                    "SPK SWEEP <dBFS> [s] [Hz from] [Hz to] | SPK STOP");
   }
@@ -846,6 +1103,9 @@ static float level_db(int level) {
 static void push_output_state() {
 #if SPEAKER_DSP
   if (S) dsp().set_volume_db(spk::VOLUME_DB[volLevel]);
+  // A chip that is restarting or was given up on stays in shutdown (set_mute would take it out); a chip that refuses
+  // the mute state has lost its set-up, and amp_service restarts it.
+  if (ampExt && !ampGaveUp && !ampNeedRestart && !tas2780::set_mute(output_silenced())) ampNeedRestart = true;
 #else
   apply_mini_gain();
 #endif
@@ -908,9 +1168,11 @@ void audio_init() {
   if (!mem) mem = heap_caps_calloc(1, sizeof(SpkState), MALLOC_CAP_8BIT);
   S = new (mem) SpkState();
   spk_store_load();
+  amp_setting_load();
+  amp_prepare();                                     // an external amplifier, if one answers: decides the staging
   spk_reload(true);                                  // fits the box EQ (a few ms) and picks the DAC level used below
   dsp().set_volume_db(spk::VOLUME_DB[volLevel]);
-  Serial.printf("[spk] profile %s: %s\n", spkProfile, dsp().design().prof.desc);
+  Serial.printf("[spk] profile %s: %s; amplifier: %s\n", spkProfile, dsp().design().prof.desc, spk_amp().name);
 #else
   speechEq.design(CODEC_RATE);
   musicEq.design(CODEC_RATE);
@@ -937,6 +1199,9 @@ void audio_init() {
   delay(50);
 #if AUDIO_ECHO_REF
   expander_write(EXIO_PA_EN, true);
+#elif SPEAKER_DSP
+  if (ampExt) amp_start();                           // the NS4150B stays off; amp_start turns it on if the TAS2780 does not start
+  else digitalWrite(PIN_PA_EN, HIGH);
 #else
   digitalWrite(PIN_PA_EN, HIGH);
 #endif
@@ -947,6 +1212,12 @@ void audio_init() {
   xTaskCreatePinnedToCore(mic_task, "mic", kMicStackBytes, nullptr, 4, nullptr, 1);
 #else
   xTaskCreatePinnedToCore(mic_task, "mic", 6144, nullptr, 4, nullptr, 1);   // decimator and wake feed only
+#endif
+}
+
+void audio_loop() {
+#if SPEAKER_DSP
+  amp_service();
 #endif
 }
 
@@ -1166,7 +1437,9 @@ static void diag_tone() {
   while (audio_playing() && millis() - start < 3000) delay(10);
   Serial.printf("[audio] TONE took %lu ms, %lu bytes to I2S, %ld still queued", (unsigned long)(millis() - start),
                 (unsigned long)(i2sWritten - before), (long)queuedBytes.load());
-#ifdef PIN_PA_EN
+#if SPEAKER_DSP
+  Serial.printf(", amplifier %s, board amplifier enable %d", ampExt ? "TAS2780" : "NS4150B", digitalRead(PIN_PA_EN));
+#elif defined(PIN_PA_EN)
   Serial.printf(", amplifier enable %d", digitalRead(PIN_PA_EN));
 #endif
   Serial.println();
@@ -1229,7 +1502,7 @@ void audio_debug_command(const String& c) {
     Serial.printf("[audio] %lu bytes to I2S, %ld queued, %s", (unsigned long)i2sWritten.load(), (long)queuedBytes.load(),
                   playBusy ? "playing" : "idle");
 #if SPEAKER_DSP
-    Serial.printf(", amplifier enable %d, speaker profile %s", digitalRead(PIN_PA_EN), spkProfile);
+    Serial.printf(", amplifier %s, board amplifier enable %d, speaker profile %s", spk_amp().name, digitalRead(PIN_PA_EN), spkProfile);
 #endif
 #if AUDIO_ECHO_REF
     Serial.printf(", echo canceller %s, %lu chunks cancelled, last chunk mean |x| microphone %u, reference %u, "

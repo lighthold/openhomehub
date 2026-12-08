@@ -431,6 +431,7 @@ void loop() {
   sync_wake_models();
   install_update();
   duck_music();
+  audio_loop();
   ui_loop();
   touch_input();
   matter_loop();

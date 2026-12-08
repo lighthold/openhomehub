@@ -1,9 +1,10 @@
 # Render preview images of the Orb Music case with Blender (headless):
-#   /Applications/Blender.app/Contents/MacOS/Blender -b -P case/orb-music/tools/render.py -- <assembly.stl> <out_dir> \
-#       [<half.stl> <driver_half.stl> <radiator.stl>]
-# The STLs are in the standing pose as SolidCraft exports them (mm, up +Z, the ball's centre at the origin, the desk at
-# z = FLOOR, the face looking toward -Y and leaning back by TILT). The board stand-ins are placed in device coordinates
-# (screen faces -Y, the ball's centre CTR behind the device origin) and tilted the same way.
+#   /Applications/Blender.app/Contents/MacOS/Blender -b -P case/orb-music/tools/render.py -- <stl_dir> <out_dir>
+# <stl_dir> holds STLs exported from SolidCraft in the standing pose (mm, up +Z, the ball's centre at the origin, the
+# desk at z = FLOOR, the face looking toward -Y and leaning back by TILT); the README lists which bodies go in which
+# file. asm.stl alone gives the four outside views; the cutaway and the electronics view are rendered when their files
+# are there. The board stand-ins are placed in device coordinates (screen faces -Y, the ball's centre CTR behind the
+# device origin) and tilted the same way.
 import math
 import os
 import sys
@@ -15,11 +16,12 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 import crescent_face  # noqa: E402  (case/crescent_face.py)
 
 argv = sys.argv[sys.argv.index("--") + 1:]
-stl, out_dir = argv[0], argv[1]
+stl_dir, out_dir = argv[0], argv[1]
 TILT = math.radians(24)
 # Waveshare ESP32-P4-WIFI6-Touch-LCD-3.4C: glass D115 x 6 mm whose front sits at GLASS_Y, centred GLASS_Z below the
-# ball's centre, 87.6 mm picture, PCB 85.5 x 65 mm in the 9.5 mm behind it.
-GLASS_Y, GLASS_Z, GLASS_R, GLASS_T, ACTIVE_R = -20.8, -6.0, 57.5, 6.0, 43.8
+# ball's centre, 87.6 mm picture, PCB 85.5 x 65 mm in the 9.5 mm behind it, PCB_UP above the glass's centre (the
+# USB-C edge is 28 mm below the centre, the header edge 37 mm above it).
+GLASS_Y, GLASS_Z, GLASS_R, GLASS_T, ACTIVE_R, PCB_UP = -20.8, -6.0, 57.5, 6.0, 43.8, 4.5
 LENS = (0.0, -20.5, 58.0)   # front of the camera lens, device coordinates
 CTR = 18.7431               # the ball's centre lies this far behind the device origin (R 77.5, face circle of the Orb)
 FLOOR = -60.2
@@ -58,8 +60,12 @@ def material(name, color, rough=0.35, emit=None):
     return m
 
 
-def import_stl(path, mat):
-    bpy.ops.wm.stl_import(filepath=path)
+def have(name):
+    return os.path.exists(os.path.join(stl_dir, name + ".stl"))
+
+
+def import_stl(name, mat):
+    bpy.ops.wm.stl_import(filepath=os.path.join(stl_dir, name + ".stl"))
     o = bpy.context.selected_objects[0]
     bpy.context.view_layer.objects.active = o
     bpy.ops.object.mode_set(mode="EDIT")
@@ -79,9 +85,19 @@ def disc(radius, depth, y, z, mat):
     return o
 
 
+def show(objs, on):
+    for o in objs:
+        o.hide_render = not on
+
+
 pla = material("PLA", (0.008, 0.008, 0.009), 0.38)
 glass_mat = material("Glass", (0.0, 0.0, 0.0), 0.05)
-case = import_stl(stl, pla)
+driver_mat = material("Driver", (0.35, 0.35, 0.37), 0.4)
+radiator_mat = material("Radiator", (0.55, 0.42, 0.18), 0.35)
+board_mat = material("Boards", (0.05, 0.30, 0.12), 0.5)
+wire_mat = material("Wires", (0.75, 0.25, 0.05), 0.5)
+plug_mat = material("Plug", (0.80, 0.80, 0.82), 0.3)
+case = import_stl("asm", pla)
 
 # Stand-ins in device coordinates, parented to a pivot that tilts them into the standing pose.
 pivot = bpy.data.objects.new("Pivot", None)
@@ -123,26 +139,43 @@ def shot(name, loc, target=(0, 0, -3)):
     bpy.ops.render.render(write_still=True)
 
 
-shot("front", (0, -430, 40))
-shot("three_quarter", (-300, -320, 120))
-shot("back", (260, 360, 120))
-shot("base", (-330, 300, -20), target=(0, 0, -25))
+only = argv[2].split(",") if len(argv) > 2 else None   # optional: a comma-separated list of the views to render
 
-# Cutaway (optional: Bezel, Dome, speaker box and lid cut at x = 0, the x >= 0 half, the driver cut the same way and
-# the +x passive radiator): the case cut in half with stand-ins for the glass and the PCB in place.
-if len(argv) > 3:
-    case.hide_render = True
-    for o in [picture, lens] + eyes:
-        o.hide_render = True
-    import_stl(argv[2], pla)
-    import_stl(argv[3], material("Driver", (0.35, 0.35, 0.37), 0.4))
-    if len(argv) > 4:
-        import_stl(argv[4], material("Radiator", (0.55, 0.42, 0.18), 0.35))
-    bpy.ops.mesh.primitive_cube_add(size=1, location=(0, GLASS_Y - CTR + GLASS_T + 4.75, GLASS_Z))
+
+def want(name):
+    return only is None or name in only
+
+
+if want("front"):
+    shot("front", (0, -430, 40))
+if want("three_quarter"):
+    shot("three_quarter", (-300, -320, 120))
+if want("back"):
+    shot("back", (260, 360, 120))
+if want("base"):
+    shot("base", (-330, 300, -20), target=(0, 0, -25))
+# The USB-C mouth from straight behind, at desk height.
+if want("usb"):
+    shot("usb", (0, 330, -22), target=(0, 0, -34))
+
+# Cutaway: the case cut in half at x = 0 (the x >= 0 half) with stand-ins for the glass, the PCB, the driver, the
+# right-hand radiator, the boards, a USB-C plug and the wires in place.
+if have("half") and want("cutaway"):
+    show([case, picture, lens] + eyes, False)
+    cut = [import_stl("half", pla), import_stl("driver_half", driver_mat)]
+    for name, mat in (("radiator", radiator_mat), ("boards_half", board_mat), ("plug_half", plug_mat),
+                      ("wires", wire_mat), ("j8", plug_mat)):
+        if have(name):
+            cut.append(import_stl(name, mat))
+    bpy.ops.mesh.primitive_cube_add(size=1, location=(0, GLASS_Y - CTR + GLASS_T + 4.75, GLASS_Z + PCB_UP))
     pcb = bpy.context.object
     pcb.scale = (85.5, 9.5, 65)
     pcb.data.materials.append(material("Board", (0.12, 0.35, 0.75), 0.5))
-    for part in (glass, pcb):
+    bpy.ops.object.select_all(action="DESELECT")
+    glass_half = glass.copy()
+    glass_half.data = glass.data.copy()
+    scene.collection.objects.link(glass_half)
+    for part in (glass_half, pcb):
         part.parent = None
         bpy.context.view_layer.objects.active = part
         bpy.ops.object.select_all(action="DESELECT")
@@ -151,4 +184,19 @@ if len(argv) > 3:
         for v in part.data.vertices:  # keep the x >= 0 half so it matches the cut case
             v.co.x = max(v.co.x, 0.0)
         part.rotation_euler = (-TILT, 0, 0)
+    show([glass], False)
     shot("cutaway", (-430, -60, 30))
+    show(cut + [glass_half, pcb], False)
+    show([glass], True)
+
+# Electronics: the back of the dome taken away above the base, seen from behind: the amplifier and the buck converter
+# on the box's flat back, the wires in their groove over the top, the trigger board and a USB-C plug in the base.
+if have("open") and want("electronics"):
+    show([case, picture, lens] + eyes, False)
+    import_stl("open", pla)
+    import_stl("box", material("Box", (0.10, 0.10, 0.11), 0.45))
+    for name, mat in (("driver", driver_mat), ("radiators", radiator_mat), ("boards", board_mat), ("plug", plug_mat),
+                      ("wires", wire_mat)):
+        if have(name):
+            import_stl(name, mat)
+    shot("electronics", (170, 330, 190), target=(0, 22, -8))

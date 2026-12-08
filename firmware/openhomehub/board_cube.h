@@ -35,6 +35,15 @@
 #define PIN_I2S_DIN  11     // ES7210 SDOUT -> ESP
 #define PIN_I2S_DOUT  9     // ESP -> ES8311 DSDIN
 #define PIN_PA_EN    53     // amplifier enable (HIGH = on)
+// Optional external amplifier of the Cube Music (amp_tas2780.cpp, docs/sound.md): a TAS2780 module on the shared I2C bus.
+// When it answers, the I2S clocks and data of the codec bus are also put out on three free pins of the 2 x 7 header P3
+// (2.0 mm pitch, on the module's back): GPIO2 = P3 pin 7, GPIO3 = pin 9, GPIO4 = pin 11; SDA GPIO7 = pin 3,
+// SCL GPIO8 = pin 5, 3V3 = pin 1, GND = pin 4 (ESP32-P4-WIFI6-Touch-LCD-4B schematic). Without the module these three
+// pins are left alone.
+#define PIN_AMP_BCK   2     // -> module BCLK
+#define PIN_AMP_LRCK  3     // -> module FSYNC
+#define PIN_AMP_DOUT  4     // -> module DIN
+#define AMP_TAS2780_ADDR 0x38   // ADDR pin to GND on the module
 // Wi-Fi: the ESP32-C6 on SDIO is the core's default for esp32p4, as on the 3.4C.
 
 #define SCREEN_W 720
