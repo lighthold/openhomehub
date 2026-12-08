@@ -168,7 +168,12 @@ HATCH_X, Y_H1 = 17.2, 24.0     # hatch half width and back edge (its front edge 
 ROOF_XU = HATCH_X              # flat part of the roof's underside: the hatch's width, so no ledge is left to print
 W_RT = 18.3                    # the roof's back falls at 45 degrees, parallel to the board: its top, board w
 W_RU = (Y_H1 + ROOF_U) / math.sqrt(2)   # and its underside, which starts at the hatch's back edge: no ledge to print
-COL_X, COL_Y = 20.5, -1.0      # lid screw columns
+COL_X, COL_Y = 20.5, -3.0      # lid screw columns: far enough forward that a screwdriver held straight up passes in
+                               # front of the shell's top (0.9 mm to spare round a D5 shaft), and no further, or they
+                               # would reach into the lid's panel
+SPK_HOLES = ((12.25, YS - 12.25), (-12.25, YS - 12.25))   # the speaker's two front flange holes: straight up from them
+                               # a screwdriver passes through the open hatch and the open front (the back ones lie
+                               # under the closed top of the shell)
 LID_Y = 26.0                   # lid back edge
 Y_WR = 10.0                    # the lid's two wedges under the board start here and rise at 20 degrees
 TAB_X, TAB_Y = 17.5, -13.0     # the bezel's two tabs: a countersunk M2 x 6 from under the foot into each
@@ -423,6 +428,14 @@ brd("BoardMicR", 33.84, 36.49, 18.59, 22.09, 0.98, mic=True)
 # the speaker lead's plug in its upright socket, and its first 3 mm of wire
 brd("SpkPlugPart", 0.6, 4.3, 22.2, 28.8, 4.68 + 4.5, new="SpkPlug")
 box("SpkPlugTrim", [-19, TAU_U - 30, W_E - 4.0], [-13, TAU_U - 21, W_E + 1], "cut", "SpkPlug")
+# the pocket in the lid's block under the plug (0.4 mm round it, 3 mm below it): the plug and the bend of its wire,
+# which goes on straight down through a hole in the lid into the box
+X_LEAD, T_LEAD = -16.05, TAU_U - 25.5        # the plug's middle
+W_PLUG = W_E - 9.18                          # its wire end
+LEAD_R = 0.8                                 # the lead: two wires, D1.6 together
+Y_LEAD, Z_LEAD_TOP = brd2world(T_LEAD, W_PLUG - 1.2)   # where the wire turns down: the hole's axis and top
+X_HOLE = -14.3                               # the hole: 1.6 mm of the block left beside it
+box("LeadPocketBox", [-18.3, TAU_U - 29.2, W_PLUG - 3.0], [-12.3, TAU_U - 21.8, W_E - 4.0], "new_body", new="LeadPocket")
 # a USB-C plug with the largest overmould the standard allows (12.35 x 6.5), 30 mm long with its strain relief
 box("UsbPlugPart", [-6.175, TAU_F + 0.3, W_USB - 3.25], [6.175, TAU_F + 30.3, W_USB + 3.25], "new_body", new="UsbPlug")
 c("solid.fillet", name="UsbPlugRound", body="UsbPlug", radius=1.5,
@@ -463,7 +476,7 @@ CABLE_LEN = CABLE_DEV + 3.0 + CABLE_BRD + PACK_N * PACK_L      # + 3 mm for the 
 
 BOARD = ["AboveRoofTop", "AboveRoofUnder", "AboveBoard", "Collar", "UsbCut", "MicBossR", "MicBossL", "MicHoleR",
          "MicHoleL", "MicFoamR", "MicFoamL", "Board", "SpkPlug", "UsbPlug", "Flex", "FlexMid", "FlexLow", "CableD",
-         "CableE", "CablePack", "AboveRest", "AbovePack", "AboveSide", "AboveRibs"] + [f"{b}{i + 1}" for i in range(len(HOLES)) for b in ("SupPilot", "BoardScrew")]
+         "CableE", "CablePack", "AboveRest", "AbovePack", "AboveSide", "AboveRibs", "LeadPocket"] + [f"{b}{i + 1}" for i in range(len(HOLES)) for b in ("SupPilot", "BoardScrew")]
 move("BoardTilt", BOARD, -PHI, [1, 0, 0], [0, 0, 0])
 
 # ---------------------------------------------------------------- world frame
@@ -514,11 +527,11 @@ for i, psi in enumerate(FIN_PSI):
     comb(f"FinTrim{i + 1}", f"Fin{i + 1}", ["InnerBall"], "intersect", keep=True)
     comb(f"FinJoin{i + 1}", "Base", [f"Fin{i + 1}"], "join", keep=False)
 # the speaker: two stops in front of its flange, one at each side, and two bosses under the baffle for the two
-# screws through its back holes (the front ones are under the leaning wall, out of a screwdriver's reach)
+# screws through its front holes
 for s, n in ((1, "R"), (-1, "L")):
     box(f"StopSide{n}", [min(s * 16.4, s * 18.0), YS - 4, Z_BAF - 0.05], [max(s * 16.4, s * 18.0), YS + 4, Z_BAF + 2.0], "join", "Base")
     box(f"StopFront{n}", [s * 9.0 - 2.5, YS - 18.0, Z_BAF - 0.05], [s * 9.0 + 2.5, YS - 16.4, Z_BAF + 2.0], "join", "Base")
-    cyl(f"SpkBoss{n}", [s * 12.25, YS + 12.25, Z_FLOOR - 0.05], 3.2, Z_BAF_B - Z_FLOOR + 0.1, "Z", "join", "Base")
+    cyl(f"SpkBoss{n}", [*SPK_HOLES[s < 0], Z_FLOOR - 0.05], 3.2, Z_BAF_B - Z_FLOOR + 0.1, "Z", "join", "Base")
 comb("BaseJoin", "Dome", ["Base"], "join", keep=False)
 
 
@@ -576,8 +589,7 @@ box("HatchBox", [-HATCH_X, -32, Z_NOTCH], [HATCH_X, Y_H1, ROOF_T + 0.5], "cut", 
 for s, n in ((1, "R"), (-1, "L")):
     cyl(f"Column{n}", [s * COL_X, COL_Y, Z_BAF - 0.05], 2.7, ROOF_T - Z_BAF + 0.05 - 0.01, "Z", "join", "Dome")
     cyl(f"LidPilot{n}", [s * COL_X, COL_Y, ROOF_T + 0.1], 0.8, 8.1, [0, 0, -1], "cut", "Dome")
-    cyl(f"SpkPilot{n}", [s * 12.25, YS + 12.25, Z_BAF + 0.1], 0.8, 6.0, [0, 0, -1], "cut", "Dome")
-box("WireNotch", [-15.0, Y_H1 - 0.1, ROOF_T - 1.0], [-13.0, Y_H1 + 2.6, ROOF_T + 0.1], "cut", "Dome")
+    cyl(f"SpkPilot{n}", [*SPK_HOLES[s < 0], Z_BAF + 0.1], 0.8, 6.0, [0, 0, -1], "cut", "Dome")
 
 # sound slots round the base: 18 holes, 3.0 x 3.05, radial from the ball's axis, 9 degrees apart, skipping the fins;
 # none in the front, where the base is solid
@@ -651,6 +663,9 @@ box("RampBox", [-30, Y_WR - 40, LID_T], [30, Y_WR + 60, LID_T + 60], "new_body",
 move("RampLean", ["Ramp"], 20, [1, 0, 0], [0, Y_WR, LID_T])
 for s, n in ((1, "R"), (-1, "L")):
     cyl(f"LidHole{n}", [s * COL_X, COL_Y, LID_B - 0.1], 1.2, LID_T - LID_B + 0.2, "Z", "cut", "Lid")
+    # M2 x 8 pan head through the lid into the column
+    cyl(f"LidScrewHead{n}", [s * COL_X, COL_Y, LID_T], 1.9, 1.3, "Z", "new_body", new=f"LidScrew{n}")
+    cyl(f"LidScrewShank{n}", [s * COL_X, COL_Y, LID_T + 0.01], 0.8, 8.0, [0, 0, -1], "join", f"LidScrew{n}")
     box(f"Finger{n}", [min(s * 13.55, s * 19.05), LID_Y - 6, LID_B], [max(s * 13.55, s * 19.05), 31.6, LID_T], "join", "Lid")
     box(f"Wedge{n}", [min(s * 13.55, s * 19.05), Y_WR, LID_T - 0.01], [max(s * 13.55, s * 19.05), 31.6, LID_T + 8.5],
         "new_body", new=f"Wedge{n}")
@@ -659,24 +674,50 @@ for s, n in ((1, "R"), (-1, "L")):
 comb("LidInBall", "Lid", ["InnerTight"], "intersect", keep=False)
 comb("SupportTrim", "Lid", ["AboveBoard"], "cut", keep=False)
 comb("SupportPilots", "Lid", ["SupPilot1", "SupPilot2"], "cut", keep=False)
+comb("LeadPocketCut", "Lid", ["LeadPocket"], "cut", keep=False)
+cyl("LeadHole", [X_HOLE, Y_LEAD, LID_B - 0.1], LEAD_R + 0.1, Z_LEAD_TOP - LID_B + 0.1, "Z", "cut", "Lid")
 
 # Stand-ins (world): Visaton BF 32 on a 1 mm gasket (0.6 squeezed): flange 32 x 32 x 1.7, body 11 behind the flange,
-# lugs to 15; two M2 x 6 pan heads through its back holes
+# lugs to 15; two M2 x 6 pan heads through its front holes
 box("SpkFlange", [-16, YS - 16, FL_B], [16, YS + 16, FL_B + 1.7], "new_body", new="Speaker")
 cyl("SpkFrame", [0, YS, FL_B + 1.7 - 0.01], 13.5, 6.0, "Z", "join", "Speaker")
 cyl("SpkMagnet", [0, YS, FL_B + 7.69], 8.5, 5.01, "Z", "join", "Speaker")
 box("SpkLugs", [-6, YS - 2, FL_B + 12.6], [6, YS + 2, FL_B + 15.0], "join", "Speaker")
 cyl("SpkCone", [0, YS, FL_B - 1.2], 14.5, 1.21, "Z", "join", "Speaker")
 for s, n in ((1, "R"), (-1, "L")):
-    cyl(f"SpkFlangeHole{n}", [s * 12.25, YS + 12.25, FL_B - 0.1], 1.1, 1.9, "Z", "cut", "Speaker")
-    cyl(f"SpkScrewHead{n}", [s * 12.25, YS + 12.25, FL_B + 1.7], 1.9, 1.3, "Z", "new_body", new=f"SpkScrew{n}")
-    cyl(f"SpkScrewShank{n}", [s * 12.25, YS + 12.25, FL_B + 1.71], 0.8, 6.0, [0, 0, -1], "join", f"SpkScrew{n}")
+    cyl(f"SpkFlangeHole{n}", [*SPK_HOLES[s < 0], FL_B - 0.1], 1.1, 1.9, "Z", "cut", "Speaker")
+    cyl(f"SpkScrewHead{n}", [*SPK_HOLES[s < 0], FL_B + 1.7], 1.9, 1.3, "Z", "new_body", new=f"SpkScrew{n}")
+    cyl(f"SpkScrewShank{n}", [*SPK_HOLES[s < 0], FL_B + 1.71], 0.8, 6.0, [0, 0, -1], "join", f"SpkScrew{n}")
+
+# the speaker's lead (D1.6): out of the plug, down through the lid's hole into the box, a loop of spare length beside
+# and behind the speaker, over the magnet to the lugs. LEAD_LEN is the wire from the plug to the lugs; LEAD_MIN the
+# shortest way it could take, plug to hole to lugs: the rest lets the lid be held out of the box while it is plugged
+LEAD_PTS = [[X_LEAD, *brd2world(T_LEAD, W_PLUG)], [X_LEAD, Y_LEAD, Z_LEAD_TOP], [X_HOLE, Y_LEAD, Z_LEAD_TOP - 1.5],
+            [X_HOLE, Y_LEAD, LID_B - 1.5], [X_LEAD, Y_LEAD, -12.0], [X_LEAD, 20.0, -12.0], [X_LEAD, 20.0, -3.5],
+            [-6.0 - LEAD_R - 0.05, YS, FL_B + 13.8]]
+for i in range(len(LEAD_PTS) - 1):
+    a, b = LEAD_PTS[i], LEAD_PTS[i + 1]
+    d = [b[k] - a[k] for k in range(3)]
+    n = math.sqrt(sum(v * v for v in d))
+    cyl(f"SpkLeadRun{i + 1}", a, LEAD_R, n, [round(v / n, 6) for v in d], "new_body", new="SpkLead" if i == 0 else f"SpkLead{i + 1}")
+    if i:
+        c("solid.sphere", name=f"SpkLeadBend{i}", center=r4(a), radius=LEAD_R + 0.03, operation="new_body", body_name=f"SpkLeadB{i}")
+        comb(f"SpkLeadJoin{i}", "SpkLead", [f"SpkLead{i + 1}", f"SpkLeadB{i}"], "join", keep=False)
+
+
+def _dist(a, b):
+    return math.sqrt(sum((a[k] - b[k]) ** 2 for k in range(3)))
+
+
+LEAD_LEN = 3.0 + sum(_dist(LEAD_PTS[i], LEAD_PTS[i + 1]) for i in range(len(LEAD_PTS) - 1))   # + 3 mm in the plug
+LEAD_MIN = 3.0 + _dist(LEAD_PTS[0], LEAD_PTS[1]) + _dist(LEAD_PTS[1], LEAD_PTS[2]) + (LEAD_PTS[2][2] - LID_B) + \
+    _dist([X_HOLE, Y_LEAD, LID_B], LEAD_PTS[-1])
 
 PRINTED = ["Bezel", "Ring", "Dome", "Lid"]
 DISPLAY = ["Glass", "LCM", "PCB", "PcbBack", "Standoff1", "Standoff2", "Standoff3", "Header", "FpcSocket"]
 SCREWS = ["BoardScrew1", "BoardScrew2", "SpkScrewR", "SpkScrewL", "RingScrew1", "RingScrew2", "RingScrew3", "TabScrewR",
-          "TabScrewL"]
-CABLES = ["CableA", "CableTurn", "CableB", "CableC", "CableD", "CableE", "CablePack", "Flex", "FlexMid", "FlexLow"]
+          "TabScrewL", "LidScrewR", "LidScrewL"]
+CABLES = ["CableA", "CableTurn", "CableB", "CableC", "CableD", "CableE", "CablePack", "Flex", "FlexMid", "FlexLow", "SpkLead"]
 BOUGHT = DISPLAY + ["Camera", "Board", "SpkPlug", "MicFoamR", "MicFoamL", "UsbPlug", "Speaker"] + SCREWS
 
 if __name__ == "__main__":
@@ -684,4 +725,4 @@ if __name__ == "__main__":
         json.dump({"commands": cmds}, f, indent=1)
     print(f"{len(cmds)} commands; RF = {RF:.3f}, DZ = {DZ:.3f}, F = {F:.3f}, S = {S:.3f}, GF = {GF:.3f}, ZC = {ZC:.3f}, "
           f"ZF = {ZF:.3f}, spigot {SPIG_I:.2f}..{SPIG_O:.2f}, T_B = {T_B:.2f}, PACK_L = {PACK_L}, cable {CABLE_LEN:.1f} mm, "
-          f"flex {FLEX_LEN:.0f} mm")
+          f"flex {FLEX_LEN:.0f} mm, speaker lead {LEAD_LEN:.1f} mm (shortest {LEAD_MIN:.1f})")

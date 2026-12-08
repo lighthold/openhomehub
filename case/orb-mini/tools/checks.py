@@ -1,7 +1,8 @@
 # Physical checks of the Orb Mini case, all run by SolidCraft on the model gen_mini.py builds: collisions, wall
 # thickness, clearances (display seat, USB-C plug, camera, board), the camera's view cone, the assembly order (each
 # group of parts taken out the way it went in, checked for collisions at every step), the speaker box's air volume,
-# the cable lengths and the parts' volumes and centres of mass for stability.py.
+# the cable lengths, the parts' volumes and centres of mass for stability.py, and tool access (access.py: every screw
+# driven and every connector plugged at its step of the assembly order).
 #
 # Usage: python3 checks.py <work_dir> [solidcraft-cli]
 #   builds work_dir/mini.sc from gen_mini.py's script if it is missing, runs every check and writes
@@ -12,6 +13,7 @@ import os
 import subprocess
 import sys
 
+import access
 import gen_mini as g
 
 WORK = sys.argv[1] if len(sys.argv) > 1 else "work"
@@ -74,7 +76,9 @@ if not os.path.exists(MODEL):
     subprocess.run([SC, "run", os.path.join(WORK, "mini.json"), "--save", MODEL, "--quiet"], check=True)
 
 report = {"lengths_mm": {"flat cable path": round(g.CABLE_LEN, 1), "flat cable": 200.0,
-                         "camera flex path": round(g.FLEX_LEN, 1), "camera flex, head to end": 62.0}}
+                         "camera flex path": round(g.FLEX_LEN, 1), "camera flex, head to end": 62.0,
+                         "speaker lead, plug to lugs": round(g.LEAD_LEN, 1),
+                         "speaker lead, shortest way": round(g.LEAD_MIN, 1)}}
 
 # 1. collisions in the assembled state
 r = run([interf(PRINTED, g.BOUGHT), {"command": "inspect.interference", "params": {"bodies": PRINTED}},
@@ -115,7 +119,8 @@ PAIRS = [["Glass", "Bezel"], ["LCM", "Bezel"], ["PCB", "Bezel"], ["PcbBack", "Ri
          ["CableB", "Ring"], ["CableB", "Dome"], ["CableC", "Lid"], ["CableD", "Board"], ["CablePack", "Lid"],
          ["CablePack", "Board"], ["CableE", "Dome"], ["CableTurn", "Bezel"], ["Glass", "Dome"], ["LCM", "Dome"],
          ["PCB", "Dome"], ["Ring", "Dome"], ["RingScrew3", "Dome"], ["CableC", "Dome"], ["CableC", "Board"],
-         ["Flex", "Board"], ["TabScrewR", "Bezel"]]
+         ["Flex", "Board"], ["TabScrewR", "Bezel"], ["SpkLead", "Lid"], ["SpkLead", "Speaker"], ["SpkLead", "Dome"],
+         ["LidScrewR", "Board"]]
 r = run([{"command": "inspect.clearance", "params": {"pairs": PAIRS, "clearance": 40}}], "chk_clearance")
 near = {(x["a"], x["b"]): round(x["distance_mm"], 3) for x in r[0].get("near", [])}
 near.update({(x["a"], x["b"]): 0.0 for x in r[0].get("overlaps", [])})
@@ -171,8 +176,8 @@ r = run(cmds, "chk_glass")
 report["clearance"]["glass edge / bezel seat (radial)"] = round(r[-1]["near"][0]["distance_mm"], 3)
 
 # 5. the speaker box's air: the void behind the leaning wall, under the roof and its 45-degree sides and back, and
-# the hatch up to the lid, less the columns, the stops, the speaker and its screws (the 0.6 mm gasket gap under the
-# flange is counted as air)
+# the hatch up to the lid, less the columns, the stops, the speaker, its screws and its lead (the 0.6 mm gasket gap
+# under the flange is counted as air)
 B = [bx("AirBlock", [-45, -45, g.Z_BAF], [45, 45, g.ROOF_U], "Air"),
      bx("AirFrontBox", [-70, -70, -70], [70, -g.N_WI, 70], "AirFront"),
      bx("AirPanelBox", [-70, -70, -70], [70, -g.N_P0, 70], "AirPanel"),
@@ -192,7 +197,7 @@ B = [bx("AirBlock", [-45, -45, g.Z_BAF], [45, 45, g.ROOF_U], "Air"),
      cb("AirHatchFront", "AirH", ["AirPanel"], "cut"),
      cb("AirJoinHatch", "Air", ["AirH"], "join"),
      {"command": "inspect.measure", "params": {"body": "Air"}},
-     cb("AirLessParts", "Air", ["Dome", "Lid", "Speaker", "SpkScrewR", "SpkScrewL"], "cut", keep=True),
+     cb("AirLessParts", "Air", ["Dome", "Lid", "Speaker", "SpkScrewR", "SpkScrewL", "SpkLead"], "cut", keep=True),
      {"command": "inspect.measure", "params": {"body": "Air"}}]
 r = run(B, "chk_box")
 
@@ -254,6 +259,9 @@ report["face_mm"] = {"lean (deg)": g.TILT, "lowest point above the desk": round(
 report["mic_hole_mm"] = {"microphone top to the surface": round(math.sqrt(g.R ** 2 - r_m ** 2) - (g.D_B + 0.98), 2),
                          "of that in plastic (boss and shell)": round(math.sqrt(g.R ** 2 - r_m ** 2) - g.BOSS_W, 2)}
 
+# 8. tool access: every screw driven and every connector plugged at its step, with the parts then in place
+report["access"] = access.check(WORK, SC, MODEL)
+
 with open(os.path.join(WORK, "checks.json"), "w") as f:
     json.dump(report, f, indent=1)
 
@@ -280,3 +288,4 @@ print(f"bezel screw path: {report['bezel_screw_path_open']}")
 print(f"face: {report['face_mm']}")
 print(f"lengths: {report['lengths_mm']}; mic holes: {report['mic_hole_mm']}; "
       f"USB plug's lowest point {report['usb_plug_lowest_above_desk_mm']} mm above the desk")
+print(access.summary(report["access"]))
