@@ -94,10 +94,11 @@ right; set 180 if the picture comes out upside down).
 ## Speaker processing (orb, cube)
 
 Everything the P4 boards play goes through `speaker_dsp.cpp`: a per-speaker profile (`frs5x`, the default, for the
-Visaton FRS 5 X; `nd65` for the Orb Music / Cube Music with a Dayton ND65-4 and two ND65-PR radiators), a box EQ fitted
+Visaton FRS 5 X; `nd65` for the Orb Music / Cube Music with a Dayton ND65-4 and two DMA58-PR radiators), a box EQ fitted
 from a model of driver and box, loudness, a protective high-pass, an excursion limiter and a peak limiter, with the
 volume as a digital gain and the ES8311 DAC volume fixed. The profile is stored in NVS and set over USB with
-`SPK PROFILE frs5x|nd65`; `SPK?` shows it. Chain, profiles, gain staging, serial commands, host tests
+`SPK PROFILE frs5x|nd65`; `SPK?` shows it. A TAS2780 amplifier module on the Music devices' 9 V rail is found at start
+and used instead of the board's amplifier (`SPK AMP auto|int|ext`, `amp_tas2780.cpp`). Chain, profiles, gain staging, serial commands, host tests
 (`dsp_host/build.sh`) and how to retune after measuring: [docs/sound.md](../../docs/sound.md).
 
 ## Camera (look)

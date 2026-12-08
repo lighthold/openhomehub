@@ -33,6 +33,15 @@
 #define PIN_I2S_DIN  11     // ES7210 SDOUT1 (MIC1 left, MIC2 right) -> ESP
 #define PIN_I2S_DOUT  9     // ESP -> ES8311 DSDIN
 #define PIN_PA_EN    53     // NS4150B amp enable (HIGH = on, 10k pull-down)
+// Optional external amplifier of the Orb Music (amp_tas2780.cpp, docs/sound.md): a TAS2780 module on the shared I2C bus.
+// When it answers, the I2S clocks and data of the codec bus are also put out on three free pins of the 2 x 20 header J8
+// (Waveshare's own pin count, not a Raspberry Pi's: go by the GPIO names on the silk): GPIO2 = J8 pin 19, GPIO3 = pin 21,
+// GPIO4 = pin 24; SDA GPIO7 = pin 37, SCL GPIO8 = pin 35, 3V3 = pin 23, GND = pin 22 (ESP32-P4-WIFI6-Touch-LCD-XC
+// schematic). Without the module these three pins are left alone.
+#define PIN_AMP_BCK   2     // -> module BCLK
+#define PIN_AMP_LRCK  3     // -> module FSYNC
+#define PIN_AMP_DOUT  4     // -> module DIN
+#define AMP_TAS2780_ADDR 0x38   // ADDR pin to GND on the module
 // Wi-Fi: the ESP32-C6 on SDIO 1 (CLK 18, CMD 19, D0-D3 14-17, C6 CHIP_PU 54) is the core's default for esp32p4
 // (variants/esp32p4/pins_arduino.h, BOARD_SDIO_ESP_HOSTED_*), so nothing to set here.
 

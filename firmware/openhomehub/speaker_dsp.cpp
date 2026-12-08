@@ -68,18 +68,37 @@ Biquad bilinear(double n2, double n1, double n0, double d2, double d1, double d0
 // The ±2 mm Visaton lists is the mechanical excursion limit (xlim). The linear Xmax is an ESTIMATE, not a datasheet
 // value: (winding height 3 mm - plate 2.5 mm) / 2 = 0.25 mm of pure overhang, plus the usual fringe-field allowance,
 // gives 0.5 mm. Measure it (Klippel, or the excursion at which THD at fs reaches 10 %) and correct it here.
-static const Driver FRS5X = { "Visaton FRS 5 X 8 ohm", 7.7f, 2.67f, 0.70e-3f, 190.f, 3.49f, 12.5e-4f, 0.5e-3f, 2.0e-3f };
+// Rated power 5 W (maximum power 8 W), same page.
+static const Driver FRS5X = { "Visaton FRS 5 X 8 ohm", 7.7f, 2.67f, 0.70e-3f, 190.f, 3.49f, 12.5e-4f, 0.5e-3f, 2.0e-3f, 5.f };
 // Dayton Audio ND65-4: spec sheet 290-204 (daytonaudio.com). Xmax 3.5 mm is Dayton's linear Xmax (Vd 5.4 cm³ =
 // Sd x Xmax). The sheet states no mechanical limit, so xlim is set to Xmax: the limiter never goes beyond it anyway.
-static const Driver ND65_4 = { "Dayton Audio ND65-4", 3.5f, 2.68f, 2.5e-3f, 89.5f, 5.56f, 15.6e-4f, 3.5e-3f, 3.5e-3f };
-// Dayton Audio ND65-PR: Parts Express spec sheet 290-205 (no added mass; Xmax is the 5 mm mechanical limit).
-static const Radiator ND65_PR = { "Dayton Audio ND65-PR", 3.2e-3f, 73.f, 2.69f, 15.6e-4f, 5.0e-3f };
+// RMS power handling 15 W, same sheet.
+static const Driver ND65_4 = { "Dayton Audio ND65-4", 3.5f, 2.68f, 2.5e-3f, 89.5f, 5.56f, 15.6e-4f, 3.5e-3f, 3.5e-3f, 15.f };
+// Dayton Audio DMA58-PR: spec sheet 295-593 (daytonaudio.com), "for the passive only with no additional mass added":
+// Mms 6.7 g, Fs 39.8 Hz, Qms 3.93, Sd 14.5 cm², Xmax 7 mm (Vd 10.2 cm³ = Sd x Xmax). Cms 2.4 mm/N and Rms 0.43 kg/s on
+// the sheet follow from these three (2.39 mm/N, 0.426 kg/s). Dayton's product page calls the 7 mm Xmech as well, so it
+// is the mechanical limit and the limiter stays at xmaxUse of it.
+static const Radiator DMA58_PR = { "Dayton Audio DMA58-PR", 6.7e-3f, 39.8f, 3.93f, 14.5e-4f, 7.0e-3f };
 
 // Gain staging (docs/sound.md): ES8311 full-scale output 0.9 Vrms per output pin at AVDD 3.3 V (datasheet rev 10),
 // 1.8 Vrms between OUTP and OUTN; NS4150B gain 240k / 150k = 1.6 (Waveshare XC schematic R102/R103). So digital full
 // scale with the DAC volume at 0 dB is 1.8 * 1.6 * sqrt(2) = 4.07 V peak at the speaker, about the NS4150B's clip point
 // at 5 V (2.0 W into 4 ohm at 1 % THD = 4.0 V peak; 1.3 W into 8 ohm = 4.6 V peak).
 static const float VFS = 1.8f * 1.6f * 1.41421356f;
+// External amplifier (amp_tas2780.cpp): TI TAS2780 with AMP_LEVEL 15.5 dBV, which is the rms output for a full-scale
+// sine (datasheet SLOSE75B 8.4.2.3: VAMP = input dBFS + digital volume + amplifier level), so 5.957 Vrms = 8.42 V peak
+// at digital full scale, whatever the supply: the gain is fixed in volts, and that is the power ceiling (8.1 W of sine
+// into the ND65-4's 3.5 ohm at the -1 dBFS ceiling). The supply only decides how much of it comes out unclipped
+// (8.4.2.3, equation 2): VPK = PVDD x RL / (RL + RP + RFET) with RFET 0.25 ohm for the PVDD supply and 0.1 ohm allowed
+// for the wires gives 0.909 for 3.5 ohm; times 0.93 for supply tolerance and sag under load: 0.845 x PVDD (7.61 V at
+// 9 V, so the -1 dBFS ceiling of 7.51 V stands; 4.23 V at 5 V). A driver of higher impedance loses less, so 0.845 is on
+// the safe side for it.
+static const float VFS_EXT = 5.9566f * 1.41421356f;
+static const Amp AMPS[] = {
+  // id, name, full scale V peak, DAC volume in the path, nominal rail V, unclipped peak / rail
+  { "int", "ES8311 + NS4150B on the board (5 V)", VFS, true, 0, 0 },
+  { "ext", "TAS2780 on I2S (9 V rail)", VFS_EXT, false, 9.0f, 0.845f },
+};
 
 #define SPEECH_FRS { { BAND_HIGHPASS, 150, 0.7071f, 0 }, { BAND_HIGHSHELF, 2800, 0.7071f, 6 }, { BAND_OFF, 0, 0, 0 } }
 #define SPEECH_ND65 { { BAND_HIGHPASS, 100, 0.7071f, 0 }, { BAND_HIGHSHELF, 3000, 0.7071f, 3 }, { BAND_OFF, 0, 0, 0 } }
@@ -92,13 +111,12 @@ static const Profile PROFILES[] = {
     120, 4, 500, 170, 6, 0, 0, 200, 0.25f, 5, 10, -3, SPEECH_FRS, -4.4f, NO_PEQ },
   { "frs5x", "cube", "Visaton FRS 5 X, closed 0.14 l (case/cube)", &FRS5X, nullptr, 0, 0.14f, 0, VFS, 0, -1, 0.9f,
     140, 4, 500, 200, 6, 0, 0, 230, 0.25f, 5, 10, -3, SPEECH_FRS, -4.4f, NO_PEQ },
-  // Orb Music (case/orb-music): 0.59 l net, both radiators with their 4.3 g weights plus the ~1 g wing nut (5.3 g),
-  // fb 74 Hz (121 Hz without them); the high-pass follows at 0.8 x fb = 59 Hz.
-  { "nd65", "orb", "Dayton ND65-4 + 2x ND65-PR (Orb Music, 0.59 l)", &ND65_4, &ND65_PR, 2, 0.59f, 74, VFS, 0, -1, 0.9f,
+  // Orb Music (case/orb-music): 0.59 l net and two DMA58-PR as they come, with nothing on their rods: this model puts
+  // the box at 73.5 Hz (pr_added_mass_g() is 0 there); the high-pass follows at 0.8 x fb = 59 Hz.
+  { "nd65", "orb", "Dayton ND65-4 + 2x DMA58-PR (Orb Music, 0.59 l)", &ND65_4, &DMA58_PR, 2, 0.59f, 73.5f, VFS, 0, -1, 0.9f,
     52, 4, 150, 58, 8, 0.8f, 0.9f, 90, 0.3f, 8, 10, -4, SPEECH_ND65, -3, NO_PEQ },
-  // Cube Music (case/cube-music): 0.70 l net, both radiators with their 4.3 g weights plus the ~1 g wing nut,
-  // fb 70 Hz (115 Hz without them).
-  { "nd65", "cube", "Dayton ND65-4 + 2x ND65-PR (Cube Music, 0.70 l)", &ND65_4, &ND65_PR, 2, 0.70f, 70, VFS, 0, -1, 0.9f,
+  // Cube Music (case/cube-music): 0.70 l net, the same two bare radiators: 69.3 Hz.
+  { "nd65", "cube", "Dayton ND65-4 + 2x DMA58-PR (Cube Music, 0.70 l)", &ND65_4, &DMA58_PR, 2, 0.70f, 69.3f, VFS, 0, -1, 0.9f,
     52, 4, 150, 58, 8, 0.8f, 0.9f, 90, 0.3f, 8, 10, -4, SPEECH_ND65, -3, NO_PEQ },
 };
 
@@ -120,6 +138,37 @@ Profile apply_overrides(const Profile& base, const Overrides& o) {
   if (o.dacGainDb > -100) p.dacGainDb = o.dacGainDb;
   for (int i = 0; i < 6; i++) if (o.peqSet[i]) p.peq[i] = o.peq[i];
   return p;
+}
+
+// ---------------- amplifier staging ----------------
+const Amp* find_amp(const char* id) {
+  for (const Amp& a : AMPS)
+    if (!strcmp(a.id, id)) return &a;
+  return nullptr;
+}
+
+Profile with_amp(const Profile& in, const Amp& a, float railV) {
+  Profile p = in;
+  p.vfsPeak = a.vfsPeak;
+  if (!a.dacGain) p.dacGainDb = 0;
+  double ceilV = p.vfsPeak * pow(10.0, (p.dacGainDb + p.ceilingDb) / 20.0);   // the profile's own ceiling in volts
+  double railCut = 0, powerCut = 0;                                           // dB each limit takes off the ceiling
+  if (a.railK > 0) {
+    double railCeil = a.railK * (railV > 0 ? railV : a.railNominalV);
+    if (railCeil < ceilV) { railCut = 20 * log10(ceilV / railCeil); ceilV = railCeil; }
+  }
+  double ratedV = sqrt(2.0 * p.drv->pRms * p.drv->re);                        // peak of a sine of the rated power into Re
+  if (ratedV < ceilV) powerCut = 20 * log10(ceilV / ratedV);
+  // Untouched when no limit binds, so the board's own amplifier keeps the table's values bit for bit.
+  if (railCut > 0 || powerCut > 0) p.ceilingDb -= (float)(railCut + powerCut);
+  if (railCut > 0) { p.musicGainDb -= (float)railCut; p.speechGainDb -= (float)railCut; }
+  return p;
+}
+
+double passband_spl_db(const Driver& d, double vrms) {
+  // Mass-controlled piston in a half space: p = rho x Sd x (Bl / Re) / Mms x V / (2 pi r), r = 1 m, re 20 uPa.
+  double pa = 1.204 * d.sd * d.bl / (d.re * d.mms) * vrms / (2 * PI);
+  return 20 * log10(pa / 20e-6 + 1e-300);
 }
 
 // ---------------- loudspeaker model ----------------

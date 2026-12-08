@@ -9,6 +9,8 @@
 //   mix -> PEQ (measured corrections) -> protective high-pass -> volume -> bass split (LR4)
 //       -> excursion limiter (bass band gain from a driver + passive-radiator model, look-ahead)
 //       -> peak limiter (look-ahead, ceiling) -> out
+// Every limit is in volts at the speaker: a profile is staged for the amplifier that plays it (with_amp), the board's own
+// or an external one on a measured supply rail, and the model, the excursion limiter and the ceiling follow.
 // Biquads: RBJ Audio EQ Cookbook (Bristow-Johnson), Direct Form I. Box model: Small, "Passive-Radiator Loudspeaker
 // Systems", JAES 22 (1974), lumped driver + box + radiator equations, mapped to z with the bilinear transform.
 #include <stdint.h>
@@ -43,6 +45,7 @@ struct Driver {          // Thiele-Small, SI units (datasheet values; Cms and Rm
   float re, bl, mms, fs, qms, sd;          // ohm, T*m, kg, Hz, -, m^2
   float xmax;                              // linear excursion, m (one way): the limiter's target (times xmaxUse)
   float xlim;                              // mechanical limit, m (one way): never to be reached
+  float pRms;                              // rated continuous power, W: a sine at the ceiling stays at or under it
 };
 struct Radiator {        // one passive radiator without added mass
   const char* name;
@@ -57,7 +60,8 @@ struct Profile {
   int prCount;
   float vbL;                      // net box volume, litres
   float fbHz;                     // passive-radiator box tuning (ignored for a closed box)
-  // gain staging: speaker peak volts at digital full scale with the ES8311 DAC volume at dacGainDb
+  // gain staging: speaker peak volts at digital full scale with the DAC volume at 0 dB, and the fixed DAC volume. The
+  // table holds the board's own amplifier; with_amp() stages a profile for another one.
   float vfsPeak, dacGainDb;
   float ceilingDb;                // peak limiter ceiling, dBFS
   float xmaxUse;                  // fraction of Xmax the limiter allows (driver and radiator)
@@ -76,6 +80,25 @@ struct Profile {
 const Profile* find_profile(const char* board, const char* id);   // nullptr if unknown
 const Profile* default_profile(const char* board);                // "frs5x" for the board
 const char* profile_ids();                                         // "frs5x nd65"
+
+// ---------------- amplifier ----------------
+struct Amp {
+  const char* id;                 // "int", "ext" (serial name)
+  const char* name;
+  float vfsPeak;                  // speaker peak volts at digital full scale
+  bool dacGain;                   // the profile's DAC volume sits in this path (false: fixed gain, dacGainDb becomes 0)
+  float railNominalV;             // supply the full level needs, V; 0: the rail is not measured and sets no limit
+  float railK;                    // highest unclipped peak as a fraction of the rail
+};
+const Amp* find_amp(const char* id);                               // nullptr if unknown
+// The profile staged for an amplifier on a supply rail (railV <= 0: the amplifier's nominal rail). Full scale comes from
+// the amplifier. The ceiling is the lowest of the profile's own, what the rail passes without clipping and the driver's
+// rated power as a sine. When the rail lowers the ceiling, the music and speech gains come down by the same amount: a
+// weak supply makes the device quieter instead of pushing everything into the peak limiter.
+Profile with_amp(const Profile& p, const Amp& amp, float railV);
+// Half-space sound pressure level at 1 m in the model's passband (where model_at().splDb is 0) for vrms at the
+// terminals: add model_at().splDb for the level at a frequency.
+double passband_spl_db(const Driver& d, double vrms);
 
 // Complex response of the model at hz (driver and radiator displacement per volt, SPL normalised to the
 // mass-controlled passband = 0 dB). Used by the design, the tests and SPK? .
@@ -115,7 +138,7 @@ struct Overrides {                // NVS-stored per profile (SPK FB/VB/DACGAIN/P
 Profile apply_overrides(const Profile& base, const Overrides& o);
 void make_design(Design& d, const Profile& p, float fs);   // tens of ms (the box EQ fit): not on the audio task
 
-// Device volume levels 1..10 on the P4 boards, dB before the limiters (the DAC volume stays at dacGainDb).
+// Device volume levels 1..10 on the P4 boards, dB before the limiters (the amplifier's gain stays fixed).
 static const float VOLUME_DB[10] = { -50, -43, -36, -29, -23, -17, -12, -8, -4, 0 };
 
 // ---------------- the running chain ----------------
