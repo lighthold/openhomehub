@@ -396,7 +396,16 @@ static const char* ampWhy = "";                    // for SPK?: found, forced, n
 static float ampRailV = 0;                         // rail the profile is staged for, V; 0: never read, the nominal rail
 static float ampRailRead = -1;                     // the last reading, V; below 0: the chip gave none
 static uint16_t ampFaults = 0;                     // tas2780::Fault bits seen since the last SPK?
-static uint32_t ampRecoveries = 0;                 // times the output stage was restarted after a fault
+static uint32_t ampRecoveries = 0;                 // times the chip was restarted (a fault, or a lost set-up), since start
+// Restarts back off and give up (amp_service): try n waits 3 s x 2^(n-2) after try n-1, and when the trouble is still
+// there AMP_TRY_WAIT_MS << (AMP_MAX_TRIES - 1) after the last of AMP_MAX_TRIES tries, the chip stays in software
+// shutdown (silent) until the next playback start or a power cycle. Ten minutes without trouble forget the tries.
+static const uint8_t AMP_MAX_TRIES = 5;
+static const uint32_t AMP_TRY_WAIT_MS = 3000, AMP_TRIES_FORGOTTEN_MS = 600000;
+static uint8_t ampTries = 0;                       // tries in the current run of trouble
+static uint32_t ampLastTry = 0;
+static std::atomic<bool> ampNeedRestart{false};    // the chip is in shutdown or lost its set-up: amp_service restarts it
+static std::atomic<bool> ampGaveUp{false};         // AMP_MAX_TRIES did not help: silent until the next playback start
 static const spk::Amp& spk_amp() { return *spk::find_amp(ampExt ? "ext" : "int"); }
 
 static void spk_store_load() {   // profile name + this profile's overrides from NVS
@@ -415,6 +424,14 @@ static void spk_store_load() {   // profile name + this profile's overrides from
     for (int i = 0; i < 6; i++) { spkOv.peq[i] = peq.b[i]; spkOv.peqSet[i] = peq.set[i]; }
   }
   p.end();
+  // A stored tuning the model refuses (SPK FB, SPK VB; an older firmware took it): play the built-in one instead.
+  const spk::Profile& base = *spk::find_profile(BOARD_NAME, spkProfile);
+  if (!spk::tuning_supported(spk::apply_overrides(base, spkOv))) {
+    Serial.printf("[spk] stored box %.2f l tuned to %.1f Hz is outside what the model takes: using the built-in tuning\n",
+                  spkOv.vbL > 0 ? spkOv.vbL : base.vbL, spkOv.fbHz > 0 ? spkOv.fbHz : base.fbHz);
+    spkOv.fbHz = 0;
+    if (!spk::tuning_supported(spk::apply_overrides(base, spkOv))) spkOv.vbL = 0;
+  }
 }
 static void spk_store_save() {
   Preferences p; p.begin("spk", false);
@@ -543,7 +560,7 @@ static void amp_start() {
       if (ampRailV < spk_amp().railNominalV) spk_reload(true);   // a weak supply: lower ceiling and gains before the first sound
     }
   }
-  if (!tas2780::set_mute(output_silenced())) Serial.println("[amp] TAS2780 did not take the mute state");
+  if (!tas2780::set_mute(output_silenced())) { Serial.println("[amp] TAS2780 did not take the mute state"); ampNeedRestart = true; }
   int bclk = 0, rate = 0;
   if (tas2780::read_clocks(&bclk, &rate) && (!bclk || !rate))
     Serial.println("[amp] TAS2780 sees no valid I2S clocks: check the BCLK and FSYNC wires");
@@ -552,31 +569,58 @@ static void amp_start() {
   else Serial.printf("[amp] TAS2780 plays (%s), rail not readable: %.1f V assumed\n", ampWhy, spk_amp().railNominalV);
 }
 
-// From loop(), every 3 s. Faults are read at any time; one that stopped the output stage is cleared and the stage
-// restarted (the chip itself waits 1.5 s after an over-current or over-temperature event before it lets that happen).
-// The rail is read only after a second without sound: it sags under load, and a reading taken then would retune the
-// device to its own music. A new 0.5 V step has to show in two readings in a row, and to be more than 0.35 V from the
-// staged value (just past the rounding step, so a rail sitting on a step does not flip), before the chain is restaged.
+// From loop(), every 3 s. Faults are read at any time, and the set-up is read back (tas2780::config_ok): an AVDD dip
+// resets every register without a fault bit to show for it (datasheet 8.6). Either way the chip is in software
+// shutdown or would play with the wrong gain, so it is restarted: recover() after a stopping fault when the set-up
+// still reads back (the chip itself waits 1.5 s after an over-current or over-temperature event before it lets that
+// happen), else restore() (the whole set-up again). Restarts back off and give up (AMP_MAX_TRIES above); the next
+// playback start tries again. The rail is read only after a second without sound: it sags under load, and a reading
+// taken then would retune the device to its own music. A new 0.5 V step has to show in two readings in a row, and to
+// be more than 0.35 V from the staged value (just past the rounding step, so a rail sitting on a step does not flip),
+// before the chain is restaged.
 static void amp_service() {
   if (!ampExt) return;
   static uint32_t lastSound = 0, lastPoll = 0;
   static float pending = 0;
   static int pendingCount = 0;
+  static bool wasSounding = false;
   auto sounding = [] { return playBusy || queuedBytes.load() > 0 || music_wanted(); };
   uint32_t now = millis();
-  if (sounding()) lastSound = now;
-  if (now - lastPoll < 3000) return;
+  bool s = sounding();
+  if (s) lastSound = now;
+  if (s && !wasSounding && ampGaveUp) {               // a playback start after giving up: one more run of tries
+    Serial.println("[amp] playback starts: trying the TAS2780 again");
+    ampGaveUp = false; ampTries = 0; ampNeedRestart = true; lastPoll = now - 3000;
+  }
+  wasSounding = s;
+  if (ampGaveUp || now - lastPoll < 3000) return;
   lastPoll = now;
   uint16_t f = 0;
-  if (tas2780::read_faults(&f, true) && f) {
+  bool read = tas2780::read_faults(&f, true);
+  if (read && f) {
     if (f & ~ampFaults) { char buf[160]; Serial.printf("[amp] TAS2780 reports: %s\n", tas2780::fault_text(f, buf, sizeof buf)); }
     ampFaults |= f;
-    if (f & tas2780::FAULTS_STOPPING) {
-      ampRecoveries++;
-      if (!tas2780::recover()) Serial.println("[amp] TAS2780 did not restart");
-      return;                                        // the rail right after a fault says nothing
-    }
   }
+  bool stopped = read && (f & tas2780::FAULTS_STOPPING), lost = !tas2780::config_ok();
+  if (lost && !ampNeedRestart) Serial.println("[amp] TAS2780 lost its set-up (a register reset, or no answer on I2C)");
+  if (stopped || lost || ampNeedRestart) {
+    ampNeedRestart = true;
+    if (ampTries && now - ampLastTry < (AMP_TRY_WAIT_MS << (ampTries - 1))) return;   // backing off
+    if (ampTries >= AMP_MAX_TRIES) {
+      tas2780::shutdown();
+      ampGaveUp = true;
+      Serial.printf("[amp] TAS2780 still fails after %u restarts: silent until the next playback start or a power cycle\n", AMP_MAX_TRIES);
+      return;
+    }
+    ampTries++; ampLastTry = now; ampRecoveries++;
+    bool ok = !lost && tas2780::recover();
+    if (!ok) ok = tas2780::restore();
+    if (ok) ok = tas2780::set_mute(output_silenced());   // the mute state may have changed while it was down
+    ampNeedRestart = !ok;
+    Serial.printf("[amp] TAS2780 restart %u of %u: %s\n", ampTries, AMP_MAX_TRIES, ok ? "plays again" : "failed");
+    return;                                          // the rail right after a fault says nothing
+  }
+  if (ampTries && now - ampLastTry > AMP_TRIES_FORGOTTEN_MS) ampTries = 0;
   if (now - lastSound < 1000) return;
   float v = 0;
   if (!tas2780::read_pvdd(&v) || sounding()) return;
@@ -622,8 +666,11 @@ static void spk_status() {
       if (bclk && rate) Serial.printf("; it sees %d bit clocks per frame at %s kHz", bclk, rate == 48 ? "44.1/48" : "88.2/96");
       else Serial.printf("; it sees no valid I2S clocks");
     }
-    Serial.printf("; faults since the last SPK?: %s (output stage restarted %lu times)", tas2780::fault_text(ampFaults, buf, sizeof buf),
+    Serial.printf("; faults since the last SPK?: %s (restarted %lu times since start)", tas2780::fault_text(ampFaults, buf, sizeof buf),
                   (unsigned long)ampRecoveries);
+    if (ampGaveUp) Serial.printf("; GAVE UP after %u restarts: silent until the next playback start or a power cycle", AMP_MAX_TRIES);
+    else if (ampNeedRestart) Serial.printf("; in shutdown, restart %u of %u pending", ampTries + 1, AMP_MAX_TRIES);
+    else if (ampTries) Serial.printf("; %u of %u restarts used (forgotten after 10 min without trouble)", ampTries, AMP_MAX_TRIES);
     ampFaults = 0;
   }
   Serial.println();
@@ -636,6 +683,9 @@ static void spk_status() {
   Serial.printf("[spk] protection: high-pass %.0f Hz (order %d), bass band below %.0f Hz limited to %.2f mm driver%s",
                 p.hpHz, p.hpOrder, p.xoverHz, d.xLimD, d.hasPr ? "" : "\n");
   if (d.hasPr) Serial.printf(", %.2f mm radiator\n", d.xLimP);
+  Serial.printf("[spk] excursion models:");
+  for (int k = 0; k < d.exN; k++) Serial.printf(" %s%s", k ? "; " : "", spk::tolerance_name(d.exIdx[k]));
+  Serial.printf(" (the tolerance set's worst box, as designed: %.0f %% of Xmax)\n", d.exWorst * 100);
   Serial.printf("[spk] music: box EQ fitted to %.0f Hz (rms %.2f dB): %s %.1f Hz Q %.2f %+.1f dB, %s %.1f Hz Q %.2f %+.1f dB; %+.1f dB; loudness %+.1f dB now (band %.0f Hz, max %+.0f)\n",
                 p.targetHz, d.fitErrDb, band_name(d.musicEq[0].type), d.musicEq[0].hz, d.musicEq[0].q, d.musicEq[0].db,
                 band_name(d.musicEq[1].type), d.musicEq[1].hz, d.musicEq[1].q, d.musicEq[1].db, p.musicGainDb, dsp().loud_db(), p.loudHz, p.loudMaxDb);
@@ -692,9 +742,23 @@ static void spk_command(const String& c) {
   } else if (sscanf(c.c_str(), "SPK FB %f", &x) == 1) {
     if (!spk::find_profile(BOARD_NAME, spkProfile)->pr) { Serial.println("[spk] ERR this profile is a closed box"); return; }
     if (x < 30 || x > 150) { Serial.println("[spk] ERR 30..150 Hz"); return; }
+    spk::Overrides o = spkOv; o.fbHz = x;
+    spk::Profile t = spk::apply_overrides(*spk::find_profile(BOARD_NAME, spkProfile), o);
+    if (!spk::tuning_supported(t)) {
+      Serial.printf("[spk] ERR above %.1f Hz in %.2f l: the bare radiators give %.1f Hz there, and the model takes their "
+                    "suspensions as at most %.0fx the sheet's stiffness. Check the measurement; if the box has less air than "
+                    "%.2f l, set SPK VB first\n", spk::max_tuning_hz(t), t.vbL, spk::bare_tuning_hz(t), spk::PR_STIFF_MAX, t.vbL);
+      return;
+    }
     spkOv.fbHz = x; spk_store_save(); spk_reload(false); Serial.printf("[spk] OK %s tuned to %.1f Hz\n", spkProfile, x);
   } else if (sscanf(c.c_str(), "SPK VB %f", &x) == 1) {
     if (x < 0.05f || x > 10) { Serial.println("[spk] ERR 0.05..10 litres"); return; }
+    spk::Overrides o = spkOv; o.vbL = x;
+    spk::Profile t = spk::apply_overrides(*spk::find_profile(BOARD_NAME, spkProfile), o);
+    if (!spk::tuning_supported(t)) {
+      Serial.printf("[spk] ERR %.2f l with the tuning at %.1f Hz: the model takes at most %.1f Hz in that volume\n", x, t.fbHz, spk::max_tuning_hz(t));
+      return;
+    }
     spkOv.vbL = x; spk_store_save(); spk_reload(false); Serial.printf("[spk] OK %s box %.2f l\n", spkProfile, x);
   } else if (sscanf(c.c_str(), "SPK DACGAIN %f", &x) == 1) {
     if (x < -24 || x > 12) { Serial.println("[spk] ERR -24..12 dB"); return; }
@@ -918,7 +982,9 @@ static void push_output_state() {
 #if SPEAKER_DSP
   if (S) dsp().set_volume_db(spk::VOLUME_DB[volLevel]);
   if (dac) es8311_voice_mute(dac, output_silenced());
-  if (ampExt) tas2780::set_mute(output_silenced());
+  // A chip that is restarting or was given up on stays in shutdown (set_mute would take it out); a chip that refuses
+  // the mute state has lost its set-up, and amp_service restarts it.
+  if (ampExt && !ampGaveUp && !ampNeedRestart && !tas2780::set_mute(output_silenced())) ampNeedRestart = true;
 #else
   apply_mini_gain();
 #endif
