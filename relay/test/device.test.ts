@@ -219,6 +219,56 @@ describe("voice turns", () => {
     expect(h.ws.states().filter(s => s === "idle").length).toBe(1);   // no second idle from the cancelled turn
   });
 
+  // The firmware drops states, {"listen"} and speech from its cancel until {"cancelled":seq} arrives, so whatever
+  // the relay sends after that answer must belong to what comes next, and nothing of the cancelled turn may follow it.
+  it("a cancel with a sequence number is answered with {cancelled}, never with an idle, and nothing of the turn follows", async () => {
+    const h = harness();
+    h.brain.script = (_i, hk, sig) => new Promise((_, rej) => { hk.onText("Erster Satz ist hier. Zweiter Satz kommt gleich. "); sig.addEventListener("abort", () => rej(sig.reason)); });
+    await h.speak(tone(500));
+    await h.until(() => h.ws.states().includes("speaking"));
+    await h.text({ t: "cancel", seq: 7 });
+    const ack = h.ws.sent.findIndex(m => !(m instanceof Uint8Array) && (m as { cancelled?: number }).cancelled !== undefined);
+    expect(h.ws.sent[ack]).toEqual({ cancelled: 7 });
+    expect(h.brain.aborted).toBe(1);
+    expect(h.dev.inTurn()).toBe(false);
+    await sleep(300);                                                // the pacer's ticks and the aborted voice would show here
+    expect(h.ws.sent.slice(ack + 1)).toEqual([]);
+    expect(h.ws.states()).not.toContain("idle");                      // the device went idle itself; an idle now would end its next turn
+  });
+
+  it("the wake word over a reply: the new turn's messages all come after the answer to the cancel, and it is answered", async () => {
+    const h = harness();
+    h.stt.next = ["Erzähl mir etwas Langes.", "Wie spät ist es?"];
+    let call = 0;
+    h.brain.script = (_i, hk, sig) => {
+      if (call++ === 0) return new Promise((_, rej) => { hk.onText("Es war einmal ein langer Satz. "); sig.addEventListener("abort", () => rej(sig.reason)); });
+      hk.onText("Es ist zwölf Uhr."); return Promise.resolve({ stopReason: "end_turn" });
+    };
+    await h.speak(tone(500));
+    await h.until(() => h.ws.states().includes("speaking"));
+    // What firmware/openhomehub/openhomehub.ino does on the wake word while it speaks: cancel, then the new mic stream.
+    await h.text({ t: "cancel", seq: 1 });
+    const ack = h.ws.sent.length - 1;
+    expect(h.ws.sent[ack]).toEqual({ cancelled: 1 });
+    await h.speak(tone(500));
+    await h.until(() => h.ws.states().filter(s => s === "idle").length === 1, 5000);
+    const after = h.ws.sent.slice(ack + 1).filter((m): m is Record<string, unknown> => !(m instanceof Uint8Array) && "state" in m).map(m => m.state);
+    expect(after).toEqual(["listening", "thinking", "speaking", "idle"]);   // the device acts on these; none is the old turn's
+    expect(h.got.transcript).toBe("Wie spät ist es?");
+    expect(h.got.answer).toBe("Es ist zwölf Uhr.");
+  });
+
+  it("a cancel with nothing running is answered all the same; one without seq keeps the old answer", async () => {
+    const h = harness();
+    await h.text({ t: "cancel", seq: 3 });
+    expect(h.ws.json()).toEqual([{ cancelled: 3 }]);
+    await h.text({ t: "cancel" });                                    // firmware before the sequence numbers: nothing ran, no answer
+    await h.text({ t: "cancel", seq: -1 });                           // not a sequence number: treated like none
+    expect(h.ws.json()).toEqual([{ cancelled: 3 }]);
+    await h.text({ t: "hello", fw: "0.9", board: "orb-mini" });
+    expect(h.ws.json()[1]).toEqual({ proto: 2 });                     // the first answer to hello
+  });
+
   it("a tap while still listening drops the turn before Hex", async () => {
     const h = harness();
     for (const f of frames(new Uint8Array([...silence(100), ...tone(300)]))) await h.dev.onMessage(f);

@@ -15,7 +15,10 @@ and an Orb Mini in the kids' room, each with its own conversation ([Several devi
    voice) and streams the audio (PCM16, 24 kHz) to the device while the sentence is still being made ([Voice](#voice)).
 
 The device sees the same protocol as before: `listening`, `thinking`, `speaking` and `idle` states, a tap cancels,
-a new wake interrupts an answer, and the relay starts the good-morning turn after an alarm. On top of that it works
+a new wake interrupts an answer, and the relay starts the good-morning turn after an alarm. A cancel carries a
+sequence number and the relay answers it with `{"cancelled":n}` rather than `idle`, so a turn the device opens right
+after it (the wake word said over a reply on the minis) is not ended by the stopped turn's late messages
+(`src/device.ts`, `firmware/openhomehub/cancel_gate.h`); firmware without the number gets `idle` as before. On top of that it works
 as a companion to the agent, through ACP and the relay's MCP tools:
 
 - **Notifications:** the agent calls `notify(title, body, priority)`. The device shows a card; `normal` adds a chime,

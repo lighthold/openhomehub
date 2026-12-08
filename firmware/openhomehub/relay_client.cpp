@@ -6,7 +6,7 @@
 // Frames (the relay's side is relay/src/device.ts):
 //   up, binary    the microphone: PCM16 LE mono 16 kHz, 20 ms (640 bytes) per frame; or one picture:
 //                 "SNAP" + the request id (uint32 LE) + the JPEG
-//   up, text      {"t":"hello","fw","board","cam","matter","home","touch","ww":{"slots","loaded"}}, {"t":"cancel"},
+//   up, text      {"t":"hello","fw","board","cam","matter","home","touch","ww":{"slots","loaded"}}, {"t":"cancel","seq"},
 //                 {"t":"greet","reason":"alarm","label"}, {"t":"alarms","list"}, {"t":"timer","left"},
 //                 {"t":"snap_error","id","err"}, {"t":"home",...} (Home Assistant's answer, home.cpp),
 //                 {"t":"approve","id","allow"}, {"t":"notify_seen","id"}, {"t":"meeting_stop"},
@@ -14,7 +14,10 @@
 //   down, binary  the assistant's voice: PCM16 LE mono 24 kHz
 //   down, text    one JSON object; each key present is one command: state, chime, volume, alarm, timer, ww, ota,
 //                 snap, home, usage, card, matter, wx (+f), status, notify, notify_seen, approve, approve_done,
-//                 listen, meeting, look, busy. The handlers below say what each does.
+//                 listen, meeting, look, busy, proto, cancelled. The handlers below say what each does.
+// A cancel (a tap, the wake word over a reply, an alarm) carries a sequence number, and the relay answers it with
+// {"cancelled":seq}. Until that answer arrives, speech and the turn messages (state, listen) still belong to the turn
+// that was stopped and are dropped (cancel_gate.h says why and how an older relay is handled).
 // While the relay records a meeting the mic streams whenever no turn runs, and the REC mark stays up (ui_agent.cpp)
 // until {"meeting":{"on":false}} or the connection drops. A picture is taken only when asked for, shown on the
 // screen while it is taken (ui_camera_mark), sent once and freed.
@@ -26,6 +29,7 @@
 #include "alarms.h"
 #include "audio.h"
 #include "camera.h"
+#include "cancel_gate.h"
 #include "config.h"
 #include "faces.h"
 #include "home.h"
@@ -53,12 +57,8 @@ volatile bool meeting = false;            // the relay records a meeting
 volatile bool askListen = false;          // {"listen":true}: open the mic once the question has been spoken
 volatile uint32_t pictureId = 0;          // a picture the relay asked for, taken in relay_loop()
 
-// After a cancel, speech that is still on its way is dropped until the relay says idle. A cancel with nothing running
-// gets no idle back, so the drop also ends after 3 s; otherwise it would swallow the next reply the relay starts on
-// its own (an alarm greeting, a finished job).
-volatile bool muteIncoming = false;
-uint32_t mutedAt = 0;
-constexpr uint32_t kMuteMaxMs = 3000;
+// What still counts after a cancel. Used only from the loop task (the socket's callbacks run inside sock.loop()).
+CancelGate gate;
 
 bool send_text(String text) { return sock.isConnected() && sock.sendTXT(text); }
 
@@ -103,9 +103,16 @@ struct Command { const char* key; CommandFn run; };
 
 void cmd_state(JsonVariantConst v, JsonObjectConst) {      // listening | thinking | speaking | idle
   const char* state = v.as<const char*>();
-  if (!state) return;
-  if (!strcmp(state, "idle")) muteIncoming = false;
+  if (!state || !gate.turn_message(!strcmp(state, "idle"), millis())) return;
   onRelayState(state);
+}
+
+void cmd_proto(JsonVariantConst v, JsonObjectConst) {      // the relay's protocol version, after hello
+  if (v.is<int>()) gate.relay_protocol(v.as<int>());
+}
+
+void cmd_cancelled(JsonVariantConst v, JsonObjectConst) {  // the answer to {"t":"cancel","seq"}
+  if (v.is<uint32_t>()) gate.answered(v.as<uint32_t>());
 }
 
 void cmd_chime(JsonVariantConst v, JsonObjectConst) {
@@ -206,7 +213,7 @@ void cmd_approve_done(JsonVariantConst v, JsonObjectConst) {
 }
 
 void cmd_listen(JsonVariantConst v, JsonObjectConst) {      // the relay asked a yes/no question
-  if (!v.is<bool>() || !v.as<bool>()) return;
+  if (!v.is<bool>() || !v.as<bool>() || !gate.turn_message(false, millis())) return;
   audio_stream_end();
   askListen = true;
 }
@@ -224,6 +231,7 @@ void cmd_look(JsonVariantConst v, JsonObjectConst) {
 }
 
 const Command kCommands[] = {
+  {"proto", cmd_proto},     {"cancelled", cmd_cancelled},   // before "state": they decide what still counts
   {"state", cmd_state},     {"chime", cmd_chime},         {"volume", cmd_volume},       {"alarm", cmd_alarm},
   {"timer", cmd_timer},
 #if !WAKE_ESPSR
@@ -270,6 +278,7 @@ void on_lost() {
     onRelayState("idle");                  // a turn cannot go on without the relay
   }
   g_ws_connected = false;
+  gate.reset();                            // nothing of the old connection is still on its way
   micUp = false;
   askListen = false;
   if (meeting) {                           // the recording is the relay's; hello brings the mark back
@@ -289,8 +298,7 @@ void on_socket(WStype_t type, uint8_t* payload, size_t len) {
       break;
     case WStype_BIN:
       g_ws_rx_bin += len;
-      if (muteIncoming && millis() - mutedAt > kMuteMaxMs) muteIncoming = false;
-      if (!muteIncoming) audio_play((const int16_t*)payload, len / 2);
+      if (gate.speech(millis())) audio_play((const int16_t*)payload, len / 2);
       break;
     case WStype_FRAGMENT_BIN_START:
     case WStype_FRAGMENT:
@@ -410,9 +418,9 @@ void relay_init(const String& url, const String& token) {
   sock.enableHeartbeat(15000, 3000, 2);
 }
 
+// Speech still muted after a cancel stays muted: the turn opening now is not what it belongs to.
 void relay_begin_turn() {
   wake_pause();
-  muteIncoming = false;
   audio_mic_stream(true);
   micUp = true;
 }
@@ -424,10 +432,14 @@ void relay_end_turn() {
 
 void relay_cancel() {
   relay_end_turn();
-  mutedAt = millis();
-  muteIncoming = true;
-  bool sent = sock.isConnected() && sock.sendTXT("{\"t\":\"cancel\"}");
-  Serial.printf("[relay] cancel sent=%d\n", sent);
+  if (!sock.isConnected()) {
+    Serial.println("[relay] cancel: not connected");
+    return;
+  }
+  uint32_t seq = gate.cancel(millis());
+  bool sent = send_text("{\"t\":\"cancel\",\"seq\":" + String(seq) + "}");
+  if (!sent) gate.reset();                 // no answer will come
+  Serial.printf("[relay] cancel %lu sent=%d\n", (unsigned long)seq, sent);
 }
 
 void relay_send_alarms() {
@@ -442,7 +454,8 @@ void relay_send_timer() {                 // seconds left on the countdown, 0 wh
 
 void relay_greet(const String& label) {
   if (!sock.isConnected()) return;
-  muteIncoming = false;                    // the greeting is a new reply, even right after a cancel
+  // The greeting comes after the answer to any earlier cancel (the relay handles messages in order), so the gate lets
+  // it through by itself.
   JsonDocument g;
   g["t"] = "greet";
   g["reason"] = "alarm";
