@@ -1,13 +1,9 @@
 # Render preview images of the Cube Mini with Blender (headless), in the Cube's light and materials:
-#   /Applications/Blender.app/Contents/MacOS/Blender -b -P case/cube-mini/tools/render.py -- <mesh_dir> <out_dir>
-# <mesh_dir> holds STLs exported from SolidCraft in place (mm, up +Z, the pod's foot at z = 0 and the desk under
-# the plinth at z = DESK, the screen looking toward -Y),
-# written by the export script `gen_cube_mini.py <dir>/ renders <mesh_dir>/` makes:
-#   case.stl     the five printed parts          hw.stl          the eleven M2 screws
-#   half_case.stl, half_hw.stl, half_parts.stl   the same and the bought parts (module, camera, XIAO, amp, driver),
-#   half_flex.stl                                cut at x = 0, the x >= 0 half; the flex and the wires
-# Stand-ins for the glass, the picture and the camera lens are placed in head coordinates (glass front y = 0, glass
-# centre x = z = 0), tilted back 15 degrees and lifted by LIFT, as gen_cube_mini.py places the head.
+#   /Applications/Blender.app/Contents/MacOS/Blender -b -P case/cube-mini/tools/render.py -- <assembly.stl> <out_dir> [<half.stl> <parts_half.stl> [<cables_half.stl>]]
+# The STLs are in place as export.py writes them from SolidCraft (mm, up +Z, the body's underside at z = 0, the
+# screen looking toward -Y and leaning back by TILT). The glass, the picture and the lens are placed in face
+# coordinates and tilted the same way, with gen_cube_mini.py's numbers; the cutaway shows SolidCraft's stand-ins for
+# the bought parts (blue) and the two cables (orange).
 import math
 import os
 import sys
@@ -15,19 +11,24 @@ import sys
 import bpy
 from mathutils import Matrix, Vector
 
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, "..", ".."))
+sys.path.insert(0, HERE)
 import crescent_face  # noqa: E402  (case/crescent_face.py)
 
 argv = sys.argv[sys.argv.index("--") + 1:]
-mesh_dir, out_dir = argv[0], argv[1]
-TILT = math.radians(15)
-LIFT = 44.976             # gen_cube_mini.py's Z0
-DESK = -6.0               # the plinth's underside (gen_cube_mini.py: -T_PL)
-CY, CZ = 31.0, 38.0       # aim point: the middle of the device
-# Waveshare 1.54" Touch LCD Module: 40.2 mm glass, 27.72 mm picture whose lower edge is 6.0 mm above the glass's
-GLASS, GLASS_T = 40.2, 1.0
-PIC, PIC_Z = 27.72, -20.1 + 6.0 + 27.72 / 2
-LENS = (0.0, 0.0, 26.35)  # front of the camera lens, head coordinates
+sys.argv = sys.argv[:1]     # gen_cube_mini reads its own arguments
+import gen_cube_mini as g  # noqa: E402  (the case's numbers)
+
+stl, out_dir = argv[0], argv[1]
+TILT = math.radians(g.TILT)
+DESK = -(1.0 - g.PAD_T)   # under the silicone strips
+CY, CZ = g.DEPTH / 2, 26.0   # aim point: the middle of the device
+# Waveshare 1.54" Touch LCD Module, upside down: 40.2 mm glass, 27.72 mm picture whose upper edge is 6.0 mm below
+# the glass's
+GLASS, GLASS_T = 2 * g.G, 0.7
+PIC, PIC_Z = 27.72, g.Z_G0 + 2 * g.G - 6.0 - 27.72 / 2
+LENS = (0.0, g.GF, g.CAM_Z)  # front of the camera lens, face coordinates
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
@@ -63,7 +64,7 @@ def material(name, color, rough=0.35, emit=None, metal=0.0):
     return m
 
 
-HEAD = Matrix.Translation((0, 0, LIFT)) @ Matrix.Rotation(-TILT, 4, "X")
+FACE = Matrix.Rotation(-TILT, 4, "X")
 
 
 def box(center, size, mat):
@@ -82,8 +83,8 @@ def cylinder(center, radius, depth, mat):
     return o
 
 
-def import_stl(name, mat):
-    bpy.ops.wm.stl_import(filepath=os.path.join(mesh_dir, name))
+def import_stl(path, mat):
+    bpy.ops.wm.stl_import(filepath=path)
     o = bpy.context.selected_objects[0]
     bpy.context.view_layer.objects.active = o
     bpy.ops.object.mode_set(mode="EDIT")
@@ -98,13 +99,11 @@ def import_stl(name, mat):
 def place(objs):
     bpy.context.view_layer.update()  # matrix_world is stale for an object scaled since the last update
     for o in objs:
-        o.matrix_world = HEAD @ o.matrix_world
+        o.matrix_world = FACE @ o.matrix_world
     return objs
 
 
 pla = material("PLA", (0.008, 0.008, 0.009), 0.38)  # black, as the Orb and the Cube
-steel = material("Steel", (0.03, 0.03, 0.035), 0.3, metal=1.0)  # black-oxide screws
-steel_cut = material("SteelCut", (0.55, 0.56, 0.58), 0.3, metal=1.0)  # light, so the cutaway shows them
 parts_mat = material("Parts", (0.12, 0.35, 0.75), 0.5)
 flex_mat = material("Flex", (0.85, 0.45, 0.05), 0.5)
 glass_mat = material("Glass", (0.0, 0.0, 0.0), 0.05)
@@ -114,37 +113,24 @@ lens_mat = material("Lens", (0.01, 0.012, 0.02), 0.05)
 groups = {}
 
 
-def group(key, build):
-    if key not in groups:
-        groups[key] = build()
-    return groups[key]
-
-
 def show(*keys):
     for k, objs in groups.items():
         for o in objs:
             o.hide_render = k not in keys
 
 
-def front_standins():
-    objs = [box((0, GLASS_T / 2, 0), (GLASS, GLASS_T, GLASS), glass_mat),
-            box((0, -0.05, PIC_Z), (PIC, 0.1, PIC), picture_mat),
-            cylinder((LENS[0], LENS[1] + 0.5, LENS[2]), 1.7, 1.0, lens_mat)]
-    objs += crescent_face.add_idle_face(PIC, (0, -0.15, PIC_Z))  # the idle face, amber on warm black
+def front_standins(with_picture=True):
+    gz = g.Z_G0 + g.G
+    objs = [box((0, g.GF + GLASS_T / 2, gz), (GLASS, GLASS_T, GLASS), glass_mat)]
+    if with_picture:
+        objs += [box((0, g.GF - 0.05, PIC_Z), (PIC, 0.1, PIC), picture_mat),
+                 cylinder((LENS[0], LENS[1] + 0.3, LENS[2]), 1.5, 0.6, lens_mat)]
+        objs += crescent_face.add_idle_face(PIC, (0, g.GF - 0.15, PIC_Z))  # the idle face, amber on warm black
     return place(objs)
 
 
-def whole():
-    group("case", lambda: [import_stl("case.stl", pla), import_stl("hw.stl", steel)])
-    group("front", front_standins)
-    return "case", "front"
-
-
-def cut():
-    group("half", lambda: [import_stl("half_case.stl", pla), import_stl("half_hw.stl", steel_cut),
-                           import_stl("half_parts.stl", parts_mat), import_stl("half_flex.stl", flex_mat)])
-    return ("half",)
-
+groups["case"] = [import_stl(stl, pla)]
+groups["front"] = front_standins()
 
 bpy.ops.mesh.primitive_plane_add(size=2000, location=(0, 0, DESK))
 bpy.context.object.data.materials.append(material("Desk", (0.75, 0.72, 0.68), 0.6))
@@ -175,9 +161,24 @@ def shot(name, keys, loc, target=(0, CY, CZ), lens=85):
     bpy.ops.render.render(write_still=True)
 
 
-shot("front", whole(), (0, -420, 130))
-shot("three_quarter", whole(), (-290, -310, 185))
-shot("back", whole(), (-300, 380, 165))
-shot("base", whole(), (360, 300, 46), target=(0, CY + 8, 30))  # from the right, the USB-C side
-shot("side", whole(), (-450, CY, 40))
-shot("cutaway", cut(), (-420, CY, 42))
+whole = ("case", "front")
+shot("front", whole, (0, -330, 105))
+shot("three_quarter", whole, (-230, -225, 150))
+shot("side", whole, (-360, CY, 34))
+shot("back", whole, (190, 330, 135))
+shot("base", whole, (290, 270, 40), target=(0, CY + 6, 18))  # low from behind: the sound slots and the USB-C opening
+# Cutaway (optional: the printed parts cut at x = 0, the x >= 0 half, and the bought parts' stand-ins cut the same
+# way): the case cut in half with the display, the camera, the board, the speaker and the two cables in place.
+if len(argv) > 3:
+    half = [import_stl(argv[2], pla), import_stl(argv[3], parts_mat)]
+    if len(argv) > 4:
+        half.append(import_stl(argv[4], flex_mat))
+    glass = front_standins(with_picture=False)
+    bpy.context.view_layer.objects.active = glass[0]
+    bpy.ops.object.select_all(action="DESELECT")
+    glass[0].select_set(True)
+    bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+    for v in glass[0].data.vertices:  # keep the x >= 0 half so it matches the cut case
+        v.co.x = max(v.co.x, 0.0)
+    groups["half"] = half + glass
+    shot("cutaway", ("half",), (-340, CY, 36))

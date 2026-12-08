@@ -1,19 +1,14 @@
-# OpenHomeHub minis on the Seeed XIAO ESP32-S3 Sense (8 MB flash). build.sh copies this to partitions.csv; the core takes
-# the sketch's partitions.csv over the board's PartitionScheme menu (platform.txt recipe.hooks.prebuild.3).
-# With Matter the firmware is about 4.1 MB, and two copies of it (OTA with rollback, as on the P4) no longer fit in
-# 8 MB. So: one 6.2 MB firmware slot (ota_0) and a 1.1 MB updater in the factory slot (firmware/updater), which
-# installs OTA images into ota_0 and is where a failed update rolls back to (README_BUILD.md, docs/matter.md).
-# nvs grew from 20 KB to 60 KB (0xF000) for Matter's fabrics (certificates, ACLs and keys of up to 5 ecosystems), so
-# otadata moved to 0x18000 and the updater to 0x20000. nvs keeps its start, model, app0 and coredump their places.
-# Moving from the older table: erase-region 0xe000 0xa000 first (the old otadata and updater bytes that now lie in
-# the grown nvs; nvs would otherwise see them as corrupt pages and wipe itself), then write all files
-# (README_BUILD.md). Saved Wi-Fi and settings survive.
-# The 512 KB "model" partition holds the bots' wake-word models (wake_store.cpp; build/wakewords.bin to start with,
-# five 96 KB slots), or, in the WAKE_ESPSR=1 fallback build, esp-sr WakeNet "Hi ESP" (trim_srmodels.py: 0.29 MB).
+# OpenHomeHub minis on the Waveshare ESP32-S3-CAM (16 MB flash). build.sh copies this to partitions.csv, which the core's
+# PartitionScheme=custom takes (arduino_env.sh).
+# Two 6 MB app slots for OTA with rollback, as on the P4 boards (with Matter the firmware is about 2.8 MB); nvs is
+# 60 KB (0xF000) for Matter's fabrics (certificates, ACLs and keys of up to 5 ecosystems), so otadata sits at 0x18000
+# and app0 at 0x20000, not at the core's usual 0xe000 and 0x10000: flash with the offsets in build/<board>/FLASH.txt.
+# The "model" partition holds the bots' wake-word models (wake_store.cpp; build/wakewords.bin to start with), or, in
+# the WAKE_ESPSR=1 fallback build, the core's esp-sr models (srmodels.bin, 3.3 MB).
 # Name,   Type, SubType, Offset,   Size,     Flags
 nvs,      data, nvs,      0x9000,   0xF000,
 otadata,  data, ota,      0x18000,  0x2000,
-factory,  app,  factory,  0x20000,  0x120000,
-app0,     app,  ota_0,    0x140000, 0x630000,
-model,    data, spiffs,   0x770000, 0x80000,
-coredump, data, coredump, 0x7F0000, 0x10000,
+app0,     app,  ota_0,    0x20000,  0x600000,
+app1,     app,  ota_1,    0x620000, 0x600000,
+model,    data, spiffs,   0xC20000, 0x3D0000,
+coredump, data, coredump, 0xFF0000, 0x10000,

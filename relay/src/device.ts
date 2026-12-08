@@ -6,7 +6,12 @@
 // meeting mode, name, colours, voice) or the agent (brain.ts) answers. Each finished sentence of an answer is rendered
 // with a macOS voice (tts.ts) as soon as it is complete, so the next sentence renders while the one before plays, and
 // the audio is paced to the device; "speaking" goes out with the first audio and "idle" after the last. A tap sends
-// {"t":"cancel"}: everything stops.
+// {"t":"cancel","seq":n}: everything stops, and the relay answers {"cancelled":n} instead of a state. The socket keeps
+// the order, so everything the device receives before that answer was sent before the relay saw the cancel: the device
+// drops states, {"listen"} and speech until it arrives (relay_client.cpp), and a turn it opens right after the cancel
+// (the wake word said over a reply) is not ended by the cancelled turn's late "idle". Hello is answered with
+// {"proto":2} so the device knows to wait for the answer. A cancel without seq (firmware before this change) gets the
+// old answer: "idle" when something ran.
 // Turns the relay starts itself (the good-morning greeting after an alarm, a high-priority notification read out, the
 // meeting summary) skip the listening part.
 //
@@ -167,6 +172,12 @@ export function wakeReport(v: unknown): WakeReport | null {
   return { ...(Number.isInteger(r.slots) ? { slots: r.slots as number } : {}), loaded: ids(r.loaded), failed };
 }
 const WAKE_BOT_MS = 3000;               // a wake event names the bot of the mic stream that starts within this
+// 2: a cancel that carries "seq" is answered with {"cancelled":seq} (see the top of this file). Sent after every hello.
+export const PROTOCOL = 2;
+// The sequence number of a device's cancel: a positive integer, or null for firmware that sends none.
+export function cancelSeq(v: unknown): number | null {
+  return typeof v === "number" && Number.isSafeInteger(v) && v > 0 ? v : null;
+}
 
 type Turn = {
   bot?: string; botName?: string;       // the bot that was woken (bots.ts) and its wake word; absent: the default bot
@@ -414,6 +425,7 @@ export class DeviceSession implements DeviceLink {
     let m: Record<string, unknown>; try { m = JSON.parse(msg); } catch { return; }
     const str = (v: unknown, max: number) => (typeof v === "string" && v ? v.slice(0, max) : undefined);
     if (m.t === "hello") {
+      this.send({ proto: PROTOCOL });
       this.d.store.update(s => {
         s.device = { fw: typeof m.fw === "string" ? m.fw.slice(0, 16) : s.device.fw, board: deviceBoard(m.board),   // no board: an orb (firmware 0.6)
                      cam: m.cam === true, matter: m.matter === true, home: m.home === true, touch: m.touch === true };
@@ -438,9 +450,14 @@ export class DeviceSession implements DeviceLink {
       if (dropped) this.log({ ev: "alarms_dropped", count: dropped });
       this.d.store.update(s => { s.alarms = alarms; });
     }
-    else if (m.t === "cancel") {                                           // tap: stop now (the device stopped its mic first)
+    else if (m.t === "cancel") {                                           // tap or wake word: stop now (the device stopped its mic first)
       if (this.meetingStarting) this.meetingStarting.cancelled ||= "tap";
-      if (this.turn || this.pacer.busy) { this.stopTurn("cancelled"); this.state("idle"); }
+      const seq = cancelSeq(m.seq), running = !!this.turn || this.pacer.busy;
+      if (running) this.stopTurn("cancelled");
+      // The answer goes out after everything of the stopped turn (stopTurn is synchronous) and before anything of a turn
+      // the device opens next (its mic frames come after the cancel).
+      if (seq !== null) this.send({ cancelled: seq });
+      else if (running) this.state("idle");
       this.dropMic = false;
     }
     else if (m.t === "approve") { if (this.approval && this.approval.id === Number(m.id)) this.approval.done(m.allow === true, "touch"); }

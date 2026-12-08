@@ -29,7 +29,7 @@ body:
     id: board
     attributes:
       label: Board
-      options: [Orb (ESP32-P4 3.4C), Cube (ESP32-P4 4B), Orb mini (XIAO ESP32-S3), Cube mini (XIAO ESP32-S3), Not board-specific]
+      options: [Orb (ESP32-P4 3.4C), Cube (ESP32-P4 4B), Orb mini (ESP32-S3-CAM), Cube mini (ESP32-S3-CAM), Not board-specific]
     validations:
       required: true
   - type: input

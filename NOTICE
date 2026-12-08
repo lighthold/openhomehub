@@ -13,10 +13,20 @@ Third-party code in this repository:
   to the one in https://github.com/waveshareteam/ESP32-P4-WIFI6-Touch-LCD-4B (commit 642bb78). The panel probe, timings
   and pins in display_p4.cpp and board_cube.h follow those sources; camera_p4.cpp follows that repository's Arduino
   camera example (06_Camera_Preview) and waveshare_boards' camera settings.
-- Waveshare 1.28inch Touch LCD Arduino demo (https://files.waveshare.com/upload/5/52/1.28inch_Touch_LCD_Arduino.zip,
-  LCD_Driver.cpp, Copyright Waveshare team, MIT licence): the GC9A01 init sequence in
-  firmware/openhomehub/display_s3.cpp. touch_cst816.cpp follows the CST816 register use of that demo and of
-  https://github.com/waveshareteam/1.54inch-Touch-LCD-Module.
+- ST77916 init tables for the Waveshare 1.85inch Touch LCD Module (firmware/openhomehub/st77916_init.h), modified
+  (repacked from structs into byte arrays, no value changed): vendor_specific_init_default of Espressif's
+  esp_lcd_st77916 driver (esp_lcd_st77916.c, Copyright 2023 Espressif Systems (Shanghai) CO LTD, Apache-2.0) as shipped
+  in https://github.com/waveshareteam/1.85inch-Touch-LCD-Module, and vendor_specific_init_new of Waveshare's example
+  there, taken from its identical copy in https://github.com/78/xiaozhi-esp32
+  (main/boards/waveshare/esp32-s3-touch-lcd-1.85, Copyright 2025 Shenzhen Xinzhi Future Technology Co., Ltd., MIT
+  licence). display_s3.cpp frames the panel's commands as that Espressif driver does and reads the panel ID as
+  Waveshare's example does; its ST7789 init follows esp_lcd's ST7789 driver and Waveshare's demo for the 1.54inch
+  module (https://github.com/waveshareteam/1.54inch-Touch-LCD-Module). touch_cst816.cpp follows the CST816 register
+  use of that demo.
+- Waveshare ESP32-S3-CAM (https://github.com/waveshareteam/ESP32-S3-CAM-OVxxxx; ESP-IDF component
+  waveshare/custom_io_expander_ch32v003 2.0.0, Apache-2.0): io_expander.cpp is own code that uses the register
+  layout those sources publish for the board's CH32V003; board_s3_cam.h takes its pins from the board's schematic and
+  from xiaozhi-esp32's board file (main/boards/waveshare/esp32-s3-cam, MIT licence).
 - Espressif ES8311 and ES7210 codec drivers (firmware/openhomehub/third_party/espressif/), unmodified from the esp-bsp
   components es8311 1.0.0 and es7210 1.0.1 (https://github.com/espressif/esp-bsp, commit 658b037), Copyright 2015-2026
   and 2022 Espressif Systems (Shanghai) CO LTD, Apache-2.0; each directory carries its LICENSE. codec_i2c.cpp routes their I2C
@@ -46,6 +56,11 @@ Renzhi Li (Belleve Invis), 2025 Ahmed Hatem and 2026 Anomaly, licensed under the
 (firmware/openhomehub/fonts/, made by tools/make_ui_fonts.sh). The TTFs used are vendored unmodified in
 tools/fonts/openmono/ with the licence text (tools/fonts/openmono/OFL.txt); anyone distributing a firmware image must
 include that text.
+The minis' images (orb-mini, cube-mini) link, from the arduino-esp32 core's precompiled ESP32-S3 libraries and not
+copied into this repository, the echo canceller of Espressif's esp-sr 2.6.2 (https://github.com/espressif/esp-sr,
+Copyright 2018 Espressif Systems (Shanghai) PTE LTD, Espressif MIT License: for use on Espressif products; its
+copyright and permission notice must accompany copies) and Espressif's esp32-camera driver
+(https://github.com/espressif/esp32-camera, Apache-2.0).
 Images built with AIRPLAY_ENABLED=1 (off by default) also link Espressif's esp_audio_codec 2.6.2 (its prebuilt AAC-LC
 decoder, installed by firmware/setup_toolchain.sh; left out with AIRPLAY_AAC=0 and on CHIP_VARIANT=prev3), Copyright 2025
 Espressif Systems (Shanghai) CO., LTD, under the Espressif Modified MIT License: for use with Espressif chips only; its

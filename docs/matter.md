@@ -136,8 +136,8 @@ Both use the ESP `mdns` component (espressif/mdns 1.15.1 in the core). connected
    `matter_dnssd_refresh()` (re-advertise Matter's services on the CHIP thread) stays for any other mdns user.
 4. **Volume:** the AirPlay sender's slider sets only the music gain inside the receiver, not the device volume, so
    Matter controllers do not see it; Matter's volume and mute are the device's own and apply to AirPlay music too.
-5. **Flash:** the minis' new single 6.2 MB slot leaves about 2.39 MB free after Matter, plenty for the AirPlay receiver
-   (the AirPlay spec budgets roughly 400 KB on the minis).
+5. **Flash:** a mini's Matter image is 2.8 MB in a 6 MB slot, plenty for the AirPlay receiver (the AirPlay spec
+   budgets roughly 400 KB on the minis).
 
 ## Flash, RAM, and the minis
 
@@ -145,15 +145,16 @@ Measured from the builds (`firmware/build.sh`, core 3.3.13):
 
 | Board | Image without Matter | Image with Matter | App slot |
 |---|---|---|---|
-| orb-mini | 3,207,072 B | 4,099,296 B | 6,488,064 B (one slot + updater) |
-| cube-mini | 3,206,496 B | 4,098,688 B | 6,488,064 B |
+| orb-mini | not measured on this board | 2,778,960 B | 6,291,456 B (two OTA slots) |
+| cube-mini | not measured on this board | 2,766,880 B | 6,291,456 B |
 | orb (P4) | 4,083,488 B | 4,866,592 B | 6,291,456 B (two OTA slots, unchanged) |
 | cube (P4) | 4,083,520 B | 4,866,624 B | 6,291,456 B |
 
-(2026-12-06, after the merge with main; "without Matter" is main before the merge. With `AIRPLAY_ENABLED=1` as well:
-orb 5,236,832 B, orb-mini 4,436,608 B.)
+(P4 rows: 2026-12-06, after the merge with main; "without Matter" is main before the merge; with
+`AIRPLAY_ENABLED=1` as well the orb was 5,236,832 B. Mini rows: 2026-12-08, on the Waveshare ESP32-S3-CAM.)
 
-Matter adds about 0.89 MB of flash on the S3 and 0.78 MB on the P4 (the P4 build has no CHIPoBLE). On the P4,
+Matter added about 0.89 MB of flash on the S3 (measured on the minis' previous board) and 0.78 MB on the P4 (the P4
+build has no CHIPoBLE). On the P4,
 static internal RAM with Matter is 152 KB of the 320 KB arduino-cli reports (`.dram0.bss` 129 KB), out of 768 KB HP
 SRAM; that board has 32 MB PSRAM for the rest. Static internal RAM on the mini grows by 62 KB (`.dram0.bss` 68.7 →
 129.5 KB) and IRAM by 24 KB; `CONFIG_SPIRAM_MALLOC_ALWAYSINTERNAL=4096` sends larger runtime allocations to PSRAM.
@@ -161,34 +162,18 @@ Runtime heap use (CHIP's sessions, the commissioning window, BLE if enabled) has
 `AUDIO?` and the free-heap log on the first boot of a mini, especially during a voice session while a controller
 subscribes.
 
-### The minis' partition change (OTA kept working)
+### The minis' partition table
 
-The old mini table had two 3776 KB OTA slots. A Matter image is 4.1 MB, and two 4.1 MB slots plus the 512 KB wake-word
-partition do not fit in 8 MB (2 × 4.1 + 0.5 + 0.1 > 8). Options considered:
+The minis' board (Waveshare ESP32-S3-CAM) has 16 MB of flash, so they keep two 6 MB firmware slots with rollback like
+the P4 boards (`firmware/openhomehub/partitions_s3.csv`). The one-slot layout with a small updater app, which the
+8 MB board before it needed for a 4.1 MB Matter image, is gone.
 
-- Drop the wake-word model partition: no, the minis' "Hi ESP" wake word lives there.
-- Compress the image or delta OTA: the bootloader cannot run a compressed app, and a delta still needs a target slot.
-- **Chosen: one firmware slot plus a small updater app** (`firmware/updater/updater.ino`, 1.06 MB in a 1.13 MB factory
-  slot). The firmware gets the relay's OTA offer as before; with one slot it stores the offer in NVS `ota` and boots
-  the updater, which joins the saved Wi-Fi, downloads the image from the relay over TLS (core CA bundle) into app0,
-  checks MD5 and the image hash, and boots it. The new firmware marks itself good as before (relay reached, or 2
-  minutes). If it never comes up, the bootloader rolls back to the updater, which keeps fetching the relay's image
-  (2 minutes, doubling to 6 hours) until a good one runs: push a fixed image and the mini repairs itself.
+A version whose download fails is stored as NVS `ota/failed`, and the firmware ignores offers of that version for
+24 hours (`ota.cpp`), on every board.
 
-The risk compared with two slots: while the updater writes app0 there is no runnable firmware. A power cut there
-leaves the updater, which retries on the next boot, so the device does not brick, but it is offline until the
-download completes. The P4 boards keep two OTA slots.
-
-A requested update that fails three times in the updater is dropped: its version is stored as NVS `ota/failed` and the
-firmware ignores offers of that version for 24 hours (`ota.cpp`), and the stale size and MD5 are cleared, so a relay
-image that changed in the meantime is fetched as after a rollback. The P4 boards use the same 24-hour skip when their
-own download fails.
-
-The new table grows nvs from 20 KB to 60 KB (Matter keeps up to 5 fabrics' certificates, ACLs and keys there, next to
-Wi-Fi and the settings); otadata moves to 0x18000 and the updater to 0x20000; nvs keeps its start and model, app0 and
-coredump their offsets. A mini on an older table needs one USB flash with the new partition table (an OTA cannot
-change it), erasing 0xe000-0x18000 first so nvs keeps its data: `firmware/openhomehub/README_BUILD.md`. The P4 boards
-keep their 20 KB nvs (moving it would move app0); `MATTER?` prints how full it is.
+nvs is 60 KB on the minis (Matter keeps up to 5 fabrics' certificates, ACLs and keys there, next to Wi-Fi and the
+settings), so otadata sits at 0x18000 and app0 at 0x20000: `firmware/openhomehub/README_BUILD.md`. The P4 boards keep
+their 20 KB nvs (moving it would move app0); `MATTER?` prints how full it is.
 
 ## The P4 boards
 

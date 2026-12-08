@@ -8,7 +8,7 @@
 #
 # Closed box (sealed, second-order high-pass): alpha = Vas / Vb, fc = fs * sqrt(1 + alpha), Qtc = Qts * sqrt(1 + alpha).
 # Response relative to the driver's passband: |H| = (f/fc)^2 / sqrt((1 - (f/fc)^2)^2 + ((f/fc)/Qtc)^2).
-# Leaks, the 5 mm chamber under the baffle and the slots round the base are not modelled; they shape the top end
+# Leaks, the 3.65 mm chamber under the baffle and the holes round the base are not modelled; they shape the top end
 # (above about 5 kHz) more than the bass.
 #
 # Usage: python3 sound.py [checks.json]   (the box's net air volume comes from checks.py's SolidCraft measurement)
@@ -58,6 +58,7 @@ fc, q = box(FS, VB_NET_CM3)
 print("response (fs 280 Hz), dB relative to the passband:")
 for f in (150, 200, 250, 300, 350, 400, 500, 700, 1000, 2000):
     print(f"  {f:5d} Hz  {gain_db(f, fc, q):+6.1f}")
-# loudness: the MAX98357A at 5 V gives 1.8 W into 8 ohm at 10 % THD (Adafruit product 3006, Specs); the BF 32 is
-# rated 2 W, so the amplifier, not the driver, sets the limit
-print(f"SPL at 1 m, 1.8 W: at most about {SPL_1W + 10 * math.log10(1.8):.0f} dB in the passband")
+# loudness: the board's NS4150B amplifier gives 1.7 W into 8 ohm at 5 V and 10 % THD (its data sheet, which gives
+# 2.8 W into 4 ohm; README, Sound); the BF 32 is rated 2 W, so the amplifier, not the driver, sets the limit
+P_AMP = 1.7
+print(f"SPL at 1 m, {P_AMP} W: at most about {SPL_1W + 10 * math.log10(P_AMP):.0f} dB in the passband")

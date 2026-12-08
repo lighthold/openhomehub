@@ -62,9 +62,9 @@ limits (min 0, max 65535), so a wrong image is not refused: check the boot log o
 
 Build properties: `-DLV_CONF_INCLUDE_SIMPLE -I<sketch> -I<sketch>/src/microfrontend -I<sketch>/kissfft_inc` for C and C++.
 The UI text is OpenMono SemiCondensed Medium (SIL OFL 1.1, `tools/fonts/openmono/`), pre-rendered at 4 bpp into
-`openhomehub/fonts/` by `tools/make_ui_fonts.sh` (lv_font_conv 1.5.3): 40, 46 and 120 px on the P4 boards, 14, 16 and
-40 px on the minis, with printable ASCII, Latin-1 and typographic punctuation (the clock font holds only digits and
-`:`). `ui_fonts.c` links the board's set; the swipe screens (`faces.cpp`) draw with the same fonts.
+`openhomehub/fonts/` by `tools/make_ui_fonts.sh` (lv_font_conv 1.5.3): 40, 46 and 120 px on the P4 boards, 18, 21 and
+54 px on the orb-mini, 14, 16 and 40 px on the cube-mini, with printable ASCII, Latin-1 and typographic punctuation
+(the clock font holds only digits and `:`). `ui_fonts.c` links the board's set; the swipe screens (`faces.cpp`) draw with the same fonts.
 
 **ESP_TF must be linked as loose objects** (`dot_a_linkage=false` in its library.properties; `setup_toolchain.sh` sets
 it). Packed into one archive, its two `common.cc` and two `kernel_util.cc` overwrite each other and symbols such as
@@ -117,107 +117,108 @@ JPEG, so it is never mistaken for mic audio, and is freed; nothing is stored on 
 about 0.68 MB to the image (esp_ipa 384 KB, esp_cam_sensor 137 KB, esp_video 86 KB, ISP/CSI/JPEG drivers); build with
 `HAS_CAMERA` 0 in `board_*.h` to leave them out.
 
-## The minis: orb-mini and cube-mini (XIAO ESP32-S3 Sense)
+## The minis: orb-mini and cube-mini (Waveshare ESP32-S3-CAM)
 
-Parts, case dimensions, pin map and wiring: [MINIS.md](MINIS.md). Build:
+Parts, connections, pin map and case dimensions: [MINIS.md](MINIS.md). Build:
 
 ```sh
-BOARD=orb-mini ./build.sh     # GC9A01 round 1.28" -> firmware/build/orb-mini/
-BOARD=cube-mini ./build.sh    # ST7789 square 1.54" -> firmware/build/cube-mini/
+BOARD=orb-mini ./build.sh     # ST77916 round 1.85", 360 px -> firmware/build/orb-mini/
+BOARD=cube-mini ./build.sh    # ST7789 square 1.54", 240 px -> firmware/build/cube-mini/
 ```
 
-FQBN: `esp32:esp32:XIAO_ESP32S3:PSRAM=opi,FlashMode=qio,USBMode=hwcdc,CDCOnBoot=default` (on this board
-`CDCOnBoot=default` is "Enabled"; the board has no `PartitionScheme=custom`, and needs none: the core copies the
-sketch's `partitions.csv` over the menu's table). `build.sh` passes `upload.maximum_size` from the table, because the
-board's default menu entry would stop the build at 3.2 MB. Table `partitions_s3.csv` (8 MB flash):
+FQBN: `esp32:esp32:esp32s3:PSRAM=opi,FlashSize=16M,FlashMode=qio,PartitionScheme=custom,USBMode=hwcdc,CDCOnBoot=cdc`
+(the core has no entry for this board; it is an ESP32-S3R8 with 16 MB of flash, built as the generic ESP32-S3
+module). Table `partitions_s3.csv` (16 MB flash):
 
 | Partition | Offset | Size |
 |---|---|---|
 | nvs | 0x9000 | 60 KB |
 | otadata | 0x18000 | 8 KB |
-| factory: the updater (`firmware/updater`) | 0x20000 | 1152 KB |
-| app0 (ota_0): the firmware | 0x140000 | 6336 KB |
-| model (wake-word models) | 0x770000 | 512 KB |
-| coredump | 0x7F0000 | 64 KB |
+| app0 (ota_0) | 0x20000 | 6144 KB |
+| app1 (ota_1) | 0x620000 | 6144 KB |
+| model (wake-word models) | 0xC20000 | 3904 KB |
+| coredump | 0xFF0000 | 64 KB |
 
-With Matter the mini image is about 4.1 MB, and two such slots do not fit beside the wake-word partition in 8 MB, so
-the minis have one firmware slot plus a small updater app (`docs/matter.md`, "Flash and the minis"). nvs grew to 60 KB
-for Matter's fabrics (it keeps its start, so Wi-Fi, settings and alarms survive the change); otadata and the updater
-moved up behind it, model, app0 and coredump kept their offsets. `build.sh` builds the updater too
-(`build/<board>/updater.bin`) when the table has a factory slot.
+Two firmware slots with rollback, as on the P4 boards: 16 MB hold the image twice (2.8 MB with Matter on 2026-12-08),
+so the minis need no updater app any more. nvs is 60 KB for Matter's fabrics, which puts otadata at 0x18000 and app0
+at 0x20000 instead of the core's usual 0xe000 and 0x10000.
 
-The 512 KB model partition holds five wake-word models ([Wake word](#wake-word)). For the `WAKE_ESPSR=1` fallback,
-the core's `esp32s3-libs/3.3.13/esp_sr/srmodels.bin` is 3.3 MB (fst, WakeNet9 "Hi ESP", VADNet, MultiNet7 English);
-only WakeNet is used, so `build.sh` repacks it with `firmware/trim_srmodels.py` (esp-sr's `pack_model.py` layout) to
-`wn9_hiesp` alone: 291 KB.
+The model partition holds the bots' wake-word models ([Wake word](#wake-word)). For the `WAKE_ESPSR=1` fallback it
+takes the core's whole `esp32s3-libs/3.3.13/esp_sr/srmodels.bin` (3.3 MB).
 
-What differs from the P4 boards: `display_s3.cpp` (esp_lcd SPI at 40 MHz, own init tables, byte swap and the 180 degree
-turn in software), `touch_cst816.cpp` (polled, no INT), the audio hardware ends in `audio.cpp` (PDM mic at 16 kHz on
-I2S0, I2S1 TX to the MAX98357A at 48 kHz, volume as a digital gain from -27 to 0 dB in 3 dB steps, WakeNet on one mic),
-`camera_s3.cpp` (esp32-camera, XGA JPEG, driver only running for a capture), two 240 × 20 LVGL strips in internal RAM,
-and fonts at 14/16/40 px. Everything on screen scales from the same 360-unit layout.
-`DISPLAY_ROTATION 180` works the same as on the orb.
+What differs from the P4 boards: `io_expander.cpp` (the board's CH32V003: display and touch reset, backlight PWM,
+amplifier enable), `display_s3.cpp` (esp_lcd SPI at 40 MHz, on four data lines for the ST77916, own init tables, byte
+swap and the 180 degree turn in software), `touch_cst816.cpp` (polled), the audio port in `audio.cpp` (the same ES8311
+and ES7210 as the P4 boards, but in TDM mode with four slots so the ES7210 also delivers the DAC's output, which is
+what the amplifier is given; esp-sr's echo canceller takes that out of the first microphone while something plays,
+and the wake word then interrupts a reply, behind the echo guard in [Wake word](#wake-word); volume as a digital gain from -27 to 0 dB in 3 dB steps), `camera_s3.cpp` (esp32-camera, XGA JPEG,
+the driver only running for a capture and the sensor powered down through the expander otherwise, the sensor on the
+shared I2C bus), two LVGL strips of 20 lines in internal RAM,
+and fonts at 18/21/54 px (orb-mini) or 14/16/40 px (cube-mini). Everything on screen scales from the same 360-unit
+layout. The cube-mini's module sits upside down in its case, so its `DISPLAY_ROTATION` defaults to 180.
 
-Flash over the XIAO's USB-C (hold BOOT while plugging in if the port does not appear). The S3 bootloader is at 0x0:
+Flash over the board's USB-C (hold BOOT while plugging in if the port does not appear). The S3 bootloader is at 0x0:
 
 ```sh
 P=/dev/cu.usbmodemXXXX; B=build/orb-mini     # or build/cube-mini
-esptool --chip esp32s3 --port $P -b 921600 erase-flash            # once: Seeed's factory layout differs
+esptool --chip esp32s3 --port $P -b 921600 erase-flash            # once: Waveshare's factory layout differs
 esptool --chip esp32s3 --port $P -b 921600 write-flash \
   0x0 $B/openhomehub.ino.bootloader.bin \
   0x8000 $B/openhomehub.ino.partitions.bin \
-  0x20000 $B/updater.bin \
-  0x140000 $B/openhomehub.ino.bin \
-  0x770000 $B/wakewords.bin
+  0x20000 $B/openhomehub.ino.bin \
+  0xC20000 $B/wakewords.bin
 ```
 
-Flash these five files, never a `merged.bin` and never `arduino-cli upload`: both put the firmware at 0x10000, which
-on the minis is inside nvs and the updater slot, and the device would not boot. `build.sh` therefore deletes the
-minis' `merged.bin` and writes `build/<board>/FLASH.txt` with the offsets for every board.
+Flash these four files, never a `merged.bin` and never `arduino-cli upload`: both put the firmware at 0x10000, which
+on the minis is inside nvs, and the device would not boot. `build.sh` therefore deletes the minis' `merged.bin` and
+writes `build/<board>/FLASH.txt` with the offsets for every board.
 
-A mini flashed with an older table (two 3776 KB slots, or the first one-slot table with 20 KB nvs and the updater at
-0x10000) needs one USB flash with the new table: an OTA cannot change the partition table. Keep its settings by
-erasing only what the grown nvs and the moved otadata now cover, then write all five files as above (no
-`erase-flash`):
-
-```sh
-esptool --chip esp32s3 --port $P -b 921600 erase-region 0xe000 0xa000    # old otadata/app bytes now inside nvs
-esptool --chip esp32s3 --port $P -b 921600 erase-region 0x18000 0x2000    # the new otadata
-```
-
-Without the first erase nvs finds those old bytes in its new pages, treats them as corrupt and wipes itself (Wi-Fi
-and settings gone).
-
-Later USB updates: `erase-region 0x18000 0x2000`, then `write-flash 0x140000 $B/openhomehub.ino.bin`. With otadata
-blank the bootloader starts the updater, which sees no update request and boots the firmware.
+Later USB updates: `erase-region 0x18000 0x2000` (otadata, so the bootloader starts app0), then
+`write-flash 0x20000 $B/openhomehub.ino.bin`.
 
 **OTA and the minis.** As on the P4 boards: hello names the board, the relay keeps one image per board and checks the
-image's chip id and its `OPENHOMEHUB-BOARD:<board>;` tag on upload, and the device ignores an offer for another board.
-`BOARD=orb-mini ./ota_push.sh` uploads a mini image. The download differs: with one firmware slot the firmware
-cannot write the new image while it runs, so it saves the offer (URL, size, MD5, version) in NVS `ota` and restarts into
-the updater, which joins the saved Wi-Fi, writes the image into app0, checks the owner's signature, the MD5 and the
-image hash and boots it. The new
-firmware marks itself good as on the P4 boards. If it never comes up, the bootloader falls back to the updater (the
-only other app), which fetches whatever image the relay holds, waiting from 2 minutes up to 6 hours between tries: push a
-fixed image and the mini repairs itself. Until then it shows the old frame and logs on USB serial.
+image's chip id and its `OPENHOMEHUB-BOARD:<board>;` tag on upload, the device ignores an offer for another board,
+writes the image into the other slot, checks the owner's signature and restarts. The new image is confirmed only once
+it has connected to the relay (`[ota] ... marked good`, `ota.cpp`): one that never does is rolled back at its next
+restart, because updates only come from the relay and an image that cannot reach it could never be replaced over the
+air. An update that boots while the relay is away therefore goes back to the previous image if the device restarts
+before the relay returns, and the relay offers it again. `BOARD=orb-mini ./ota_push.sh` uploads a mini image.
 
-**Check on the first boot of a mini** (nothing has run on hardware yet):
+**Check on the first boot of a mini** (nothing has run on hardware yet; the firmware compiles):
 
-1. The I2C scan lists 0x15 (touch); `[touch] CST816 chip ...` follows.
-2. `[lcd] GC9A01` or `ST7789` and a picture with the right colours. If red and blue are swapped, flip the BGR bit in
-   `LCD_MADCTL` (board header); if the colours look like a negative, drop INVON (0x21) from the init table.
+0. Before the camera is plugged in, measure its contacts 23 and 24 ([MINIS.md](MINIS.md#the-camera)) and note the
+   board's version (V1 or V1.1, same section).
+1. The I2C scan lists 0x15 (touch), 0x18 (ES8311), 0x24 (the I/O expander) and 0x40 (ES7210); `[touch] CST816 chip
+   ...` follows.
+2. `[lcd] ST77916 ID ... init table A` or `B` (orb-mini) or `[lcd] ST7789` (cube-mini) and a picture with the right
+   colours, the right way up. If red and blue are swapped on the cube-mini, flip the BGR bit in `LCD_MADCTL` (board
+   header); if the colours look like a negative, drop INVON (0x21) from the init table. Upside down: `DISPLAY_ROTATION`.
 3. Taps land under the finger. If not, set `TOUCH_SWAP_XY` / `TOUCH_MIRROR_X` / `TOUCH_MIRROR_Y` in the board header.
-4. `MIC` level: the PDM samples get `PDM_MIC_GAIN` (4) before the wake word and the relay; adjust it if the mean
-   level differs much from the orb's.
-5. `TONE`, and `VOL 1`..`VOL 10` for the loudness range.
-6. `[wake] slot 0 (orb): loaded` and `[wake] 1 of 5 slots in use`.
+4. No pop from the speaker at boot: the amplifier is switched on last, 50 ms after the DAC (`audio_init`).
+5. `MIC` level, then `TONE` and `AUDIO?` right after it: the reference's level must be the high one while the tone
+   plays, and "chunks cancelled" must count up. If the microphone is the high one, the ES7210's slots come in another
+   order: swap `TDM_SLOT_MIC` and `TDM_SLOT_REF` in `board_s3_cam.h`.
+6. The echo reference must not clip (`ECHO_REF_GAIN_DB`, arithmetic in `audio.cpp`). `VOL 10`, `AUDIO?` (clears the
+   peak), `TONE`, `AUDIO?`: the "reference peak" must be below 4600 and should be below 2300. `TONE` reaches the DAC
+   at -17 dBFS after the speech EQ (8000 x 0.57 = 4590 of 32767), and the loudest reply puts 17 dB more on the
+   reference, so 4600 is the clipping point and 2300 leaves 6 dB. Expected: V1.1 at 0 dB 2100 to 4100; V1 at 0 dB
+   130 to 260, so set `ECHO_REF_GAIN_DB` 18 there (1000 to 2100). Above 4600 at 0 dB, lower `MINI_DAC_GAIN_DB` by
+   the excess (3 dB costs 3 dB of loudness). Then a long reply at `VOL 10` and `AUDIO?`: the peak stays below 32767.
+7. `[audio] mic task: N of 8192 stack bytes never used` appears once the canceller has run (and in `AUDIO?`): N
+   should be at least 1024; otherwise raise `kMicStackBytes` in `audio.cpp`.
+8. `VOL 1`..`VOL 10` for the loudness range; `MINI_DAC_GAIN_DB` moves the whole range.
+9. `[wake] slot 0 (orb): loaded`; then say the wake word while a reply plays: `[wake] interrupt`, `[relay] cancel N
+   sent=1`, the relay's `{"cancelled":N}`, and the new question is heard and answered (the old reply's end does not
+   cut it off). Then tune the echo guard ([Wake word](#wake-word)).
+10. `[camera] sensor PID 0x5640`, and a picture the right way up (`CAMERA_ROTATE_180`). Between pictures the sensor is
+    powered down: the camera head stays cool, and pressing RESET (or `esp_restart` after a crash) always boots.
 
 ## Wake word
 
 The wake words are microWakeWord models run by TFLite Micro (`wake_tflm.cpp`), several at once: the default bot's
 "Okay Nabu" and one per bot the relay trained (relay/README.md, "Bots and wake words"). None is compiled in. They live
-in the `model` partition (`wake_store.cpp`: a directory in two copies, then one 96 KB slot per model; 5 slots on the
-minis, 16 on the P4 boards). `build.sh` writes `wakewords.bin` with "Okay Nabu" for the first flash; after that the
+in the `model` partition (`wake_store.cpp`: a directory in two copies, then one 96 KB slot per model, 16 slots on
+every board). `build.sh` writes `wakewords.bin` with "Okay Nabu" for the first flash; after that the
 relay sends models over the WebSocket protocol (`relay_client.cpp`), and the device downloads each from `/ww/bin`,
 checks its SHA-256 and the relay's ed25519 signature (`WAKE_PUBKEY` in the generated `ota_pubkey.h`), loads it and
 only then reports it. A device updated over the air from an esp-sr build finds no store in that partition and gets
@@ -227,6 +228,17 @@ Each model runs every 30 ms with its own tensor arena in PSRAM (about 26 KB for 
 limit (`relay/src/bots.ts` `BOARD_WAKE_LIMIT`: 6 on the P4 boards, 3 on the minis, the default included) keeps the
 inference time per 30 ms step well inside one core; `WAKE?` prints each model's score and time per inference, so check
 it on the board before raising the limit.
+
+**Echo guard (minis).** The minis listen while they speak, so what the echo canceller leaves of the device's own voice
+can sound like a wake word and cut a reply off. While the device hears itself, no model fires for the first 700 ms
+of a sound (the canceller is still adapting then), and after that a model needs its cutoff plus half of the way from
+the cutoff to 1.0 (0.97 becomes 0.985). Tune on the board: `WAKETEST ON`, ask for a long answer and stay quiet; the
+peaks marked "(while it speaks)" are the echo. Then say the wake word over a reply and note its peak. The raised
+cutoff must lie between the two: `ECHOGUARD <ms> <percent>` tries values until the next boot (`WAKE?` shows them),
+and `WAKE_ECHO_HOLD_MS` / `WAKE_ECHO_GAP_PCT` (`EXTRA_FLAGS`, `wake_tflm.cpp`) keep them. A larger percentage cuts
+replies off less often and makes interrupting harder. `WAKETEST OFF` ends the test. The wake word over a reply cancels the
+reply and opens a new turn at once; `cancel_gate.h` keeps the cancelled reply's late messages and speech from ending
+or drowning that turn, and `cancel_gate_host/build.sh` tests it on the Mac (every board uses it, for taps too).
 
 Fallback: `EXTRA_FLAGS=-DWAKE_ESPSR=1 BOARD=orb ./build.sh` builds esp-sr WakeNet "Hi ESP" instead (no bots; flash its
 `srmodels.bin` to the model partition). It stays only in case TFLite Micro will not run on a board.
@@ -358,7 +370,8 @@ Commands over the **USB** serial port, one per line:
 - turns and sound: `TALK` (as if the wake word was heard), `TAP`, `RING` (test alarm), `TONE`, `CHIME`, `VOL n`,
   `MIC` (two seconds of levels), `MICDUMP` (three seconds as hex), `AUDIO?`, `SPK ...` (`docs/sound.md`);
 - wake word: `WAKE?` (per slot: bot, score, cutoff, inference time), `CUTOFF slot x` (until the next boot),
-  `WAKETEST ON` / `WAKETEST OFF` (report peaks instead of firing);
+  `ECHOGUARD ms percent` (the minis' echo guard, until the next boot), `WAKETEST ON` / `WAKETEST OFF` (report peaks
+  instead of firing);
 - Wi-Fi and clock: `WIFI?`, `WIFI-FORGET`, `PORTAL-TEST`, `C6?`, `C6-UPDATE`, `TZ <POSIX TZ>`, `TZ default`, `TZ?`;
 - screens: `TIMER secs`, `FACE n` (0 face, 1 analog clock, 2 timer, 3 talk minutes, 4 digital clock, 5 alarm),
   `TALKLEFT min`, `SHOT` (the canvas as `SHOT <w> <h>` and raw RGB565; `tools/screen_grab.py PORT OUTDIR` saves

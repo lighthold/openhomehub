@@ -18,7 +18,7 @@ LIBS=(
 )
 
 # Which device to build (BOARD=orb|cube|orb-mini|cube-mini; firmware/openhomehub/board_*.h). The two big ones run on
-# Waveshare ESP32-P4 boards, the two minis on a Seeed XIAO ESP32-S3 Sense.
+# Waveshare ESP32-P4 boards, the two minis on a Waveshare ESP32-S3-CAM.
 BOARD="${BOARD:-orb}"
 case "$BOARD" in
   orb|cube) CHIP=p4 ;;
@@ -36,10 +36,10 @@ CHIP_VARIANT="${CHIP_VARIANT:-postv3}"
 if [ "$CHIP" = p4 ]; then
   FQBN="esp32:esp32:esp32p4:ChipVariant=$CHIP_VARIANT,PSRAM=enabled,FlashSize=32M,FlashMode=qio,FlashFreq=80,PartitionScheme=custom,USBMode=hwcdc,CDCOnBoot=cdc"
 else
-  # Seeed XIAO ESP32-S3 Sense: 8 MB flash, 8 MB octal PSRAM, native USB (Serial/JTAG) as Serial. Option names from the
-  # core's boards.txt (XIAO_ESP32S3.menu.*): there CDCOnBoot=default means "Enabled" (=cdc is "Disabled"), and there is
-  # no PartitionScheme=custom: the sketch's partitions.csv overrides the menu's table anyway (platform.txt prebuild.3).
-  FQBN="esp32:esp32:XIAO_ESP32S3:PSRAM=opi,FlashMode=qio,USBMode=hwcdc,CDCOnBoot=default"
+  # Waveshare ESP32-S3-CAM: ESP32-S3R8 (8 MB octal PSRAM in the chip), 16 MB QSPI flash, native USB (Serial/JTAG) as
+  # Serial. The core has no entry for this board, so it builds as the generic ESP32-S3 module with these options
+  # (boards.txt, esp32s3.menu.*); PartitionScheme=custom takes the sketch's partitions.csv, as on the P4.
+  FQBN="esp32:esp32:esp32s3:PSRAM=opi,FlashSize=16M,FlashMode=qio,PartitionScheme=custom,USBMode=hwcdc,CDCOnBoot=cdc"
 fi
 
 export ARDUINO_DIRECTORIES_DATA="$ARDUINO_HOME/data"

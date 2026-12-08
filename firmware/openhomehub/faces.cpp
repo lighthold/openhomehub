@@ -1,7 +1,7 @@
 // The swipe screens next to the Crescent face. Everything is drawn with LVGL's own draw calls (arcs, lines, labels)
 // into one full-screen RGB565 canvas in PSRAM, in the Crescent's palette: warm black ground, amber marks, a coral
 // accent for seconds and warnings. Geometry is written for a 360-unit screen and scaled by UI_SCALE, so the same code
-// fits the 800 px orb, the 720 px cube and the 240 px minis.
+// fits the 800 px orb, the 720 px cube and the 360 and 240 px minis.
 // A screen is redrawn only when its content key changes (the second, the timer's whole second, the talk minutes, the
 // flash phase), so an idle face costs nothing between changes.
 #include "faces.h"

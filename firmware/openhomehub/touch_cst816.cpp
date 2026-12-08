@@ -1,9 +1,10 @@
-// CST816 capacitive touch (CST816S/T on the Waveshare 1.28inch Touch LCD, CST816D on the 1.54inch Touch LCD Module),
-// I2C address 0x15, polled (TP_INT is not wired on the minis). Registers as in Waveshare's drivers for both modules
-// (1.28: Touch_Driver.h of the Arduino demo; 1.54: cst816d.h): 0x02 finger count, 0x03-0x06 X high/low, Y high/low
-// (12 bit, the top bits of 0x03 are the event), 0xA7 chip ID, 0xFE DisAutoSleep. Auto-sleep is switched off: asleep,
-// the controller stops answering I2C until a finger wakes it, and without INT the first touch would be lost.
-// Reset: TP_RST shares the GPIO with the panel reset, which display_init() has already pulsed.
+// CST816 capacitive touch (CST816S on the Waveshare 1.85inch Touch LCD Module, CST816D on the 1.54inch one), I2C
+// address 0x15, polled (the display port carries TP_INT, but polling keeps one code path). Registers as in
+// Waveshare's drivers for both modules (1.85: Touch_Driver.c of the ESP-IDF example; 1.54: cst816d.h): 0x02 finger
+// count, 0x03-0x06 X high/low, Y high/low (12 bit, the top bits of 0x03 are the event), 0xA7 chip ID, 0xFE
+// DisAutoSleep. Auto-sleep is switched off: asleep, the controller stops answering I2C until a finger wakes it, and
+// the first touch would be lost.
+// Reset: TP_RST is on the board's I/O expander, which display_init() has already pulsed together with the panel's.
 #include "config.h"
 #if TOUCH_CST816   // this board uses it (config.h / board_*.h)
 #include "touch.h"
@@ -26,9 +27,6 @@ static bool wr(uint8_t reg, uint8_t v) {
 }
 
 bool touch_init() {
-#if PIN_TP_RST != PIN_LCD_RST
-  pinMode(PIN_TP_RST, OUTPUT); digitalWrite(PIN_TP_RST, LOW); delay(10); digitalWrite(PIN_TP_RST, HIGH);
-#endif
   delay(50);                                        // the controller answers ~50 ms after reset (Waveshare: 50-100 ms)
   uint8_t id[3] = {0};
   for (int i = 0; i < 5 && !found; i++) { found = rd(0xA7, id, 3); if (!found) delay(20); }

@@ -23,8 +23,8 @@ music version (bigger speaker with passive radiators), all with screen, micropho
 | **Orb Music** (`BOARD=orb`, speaker profile `nd65`) | Waveshare ESP32-P4-WIFI6-Touch-LCD-3.4C, 800 × 800 round | 155 mm ball, 137.7 mm tall; Dayton ND65-4 firing down in a 0.59 l box with two ND65-PR passive radiators left and right, tuned to 74 Hz (F3 82 Hz) | SC2336 (1080p) above the screen, as on the Orb | case designed and checked in CAD, not yet printed ([`case/orb-music/`](case/orb-music/README.md)), the Orb's firmware |
 | **Cube** (`BOARD=cube`) | Waveshare ESP32-P4-WIFI6-Touch-LCD-4B, 4" 720 × 720 square | 91 × 123 × 132 mm: the screen on a friction hinge in front of a D76 domed speaker (Visaton FRS 5 X) on a solid plinth, tilting from upright to 30° back, powered through a USB-C socket in the back of the base | SC2336 (1080p) centred above the screen, looking straight out | case designed and checked in CAD, not yet printed ([`case/cube/`](case/cube/README.md)), firmware builds |
 | **Cube Music** (`BOARD=cube`, speaker profile nd65) | Waveshare ESP32-P4-WIFI6-Touch-LCD-4B, 4" 720 × 720 square | 142 × 187 × 134 mm (at 15°): the Cube's head and hinge on a bigger D142 dome, a sealed 0.70 l box with a Dayton ND65-4 firing down and two ND65-PR passive radiators behind flush grilles in its sides, tuned to 70 Hz (F3 78 Hz, 80 Hz with the firmware's high-pass) | SC2336 (1080p) centred above the screen, looking straight out | case designed and checked in CAD, not yet printed ([`case/cube-music/`](case/cube-music/README.md)); the Cube's firmware with speaker profile `nd65` (`SPK VB 0.70`, `SPK FB 70`) |
-| **Orb Mini** (`BOARD=orb-mini`) | Seeed XIAO ESP32-S3 Sense + 1.28" round touch screen | 72 mm ball, 66 mm tall on a solid puck; Visaton BF 32 firing down from a 25 cm³ sealed box | OV5640 (or OV3660) on a long flex above the screen, looking straight out | case designed and checked in CAD, not yet printed ([`case/orb-mini/`](case/orb-mini/README.md)); firmware in progress |
-| **Cube Mini** (`BOARD=cube-mini`) | Seeed XIAO ESP32-S3 Sense + 1.54" square touch screen | 58 × 90 × 84 mm: a 44 × 60 mm head leaning back 15° on a short neck in front of a D52 base on a solid plinth, a Visaton BF 32 firing down in a 25 ml closed box | OV5640 (the long-flex module) centred above the screen, on the XIAO | case designed and checked in CAD, not yet printed ([`case/cube-mini/`](case/cube-mini/README.md)) |
+| **Orb Mini** (`BOARD=orb-mini`) | Waveshare ESP32-S3-CAM + 1.85" round touch screen, 360 × 360 | 80 mm ball, 66 mm tall, standing on its own flat 60.6 mm foot, the face leaning back 20°; Visaton BF 32 firing down from a 23 cm³ sealed box | OV5640 on a long flex, centred above the screen, looking straight out | case designed and checked in CAD, not yet printed ([`case/orb-mini/`](case/orb-mini/README.md)); firmware builds, not yet run on the board |
+| **Cube Mini** (`BOARD=cube-mini`) | Waveshare ESP32-S3-CAM + 1.54" square touch screen, 240 × 240 | 44 × 69 × 56 mm: one wedge with the screen as its front face, leaning back 15°, and a roof falling to a round back; a Visaton BF 32 firing down in a 24 ml closed box | OV5640 (the long-flex module) centred above the screen | case designed and checked in CAD, not yet printed ([`case/cube-mini/`](case/cube-mini/README.md)); firmware builds, not yet run on the board |
 
 The camera only takes a picture when you ask ("what am I holding?"); the screen shows a camera mark while it does,
 and nothing is streamed or stored. Video calls are possible on the two P4 devices later (hardware H.264 at 1080p30),
@@ -81,9 +81,8 @@ not on the minis.
 - **Matter (untested on hardware):** add the device to Apple Home, Google Home, Alexa or Home Assistant with the QR
   code on its screen (hold the screen 5 s, or say "show the Matter code"). Controllers can mute it and set the volume,
   and holding the screen 1 to 5 s works as a button in automations. What each ecosystem shows: `docs/matter.md`.
-- **Updates over the air** through the relay. The P4 boards roll back to the previous image if a new one doesn't come
-  up; the minis fall back to their small updater, which keeps fetching the relay's image until a working one runs.
-  Each board gets only its own image.
+- **Updates over the air** through the relay. Every board keeps two firmware slots and rolls back to the previous
+  image if a new one doesn't come up. Each board gets only its own image.
 
 ## Parts for the Orb (about €135 plus filament)
 

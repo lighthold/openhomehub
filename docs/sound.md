@@ -3,8 +3,9 @@
 The orb and the cube (Waveshare ESP32-P4 3.4C and 4B) play everything through one processing chain in
 `firmware/openhomehub/speaker_dsp.cpp`, set up for the speaker that is fitted. The same firmware image runs the compact
 Orb and Cube (Visaton FRS 5 X) and the Orb Music and Cube Music (Dayton ND65-4 with two ND65-PR passive radiators): the
-**speaker profile** is chosen at runtime, stored in NVS and set over USB. The minis (XIAO ESP32-S3 with a MAX98357A)
-keep their own simpler path in `audio.cpp` and are not affected.
+**speaker profile** is chosen at runtime, stored in NVS and set over USB. The minis (Waveshare ESP32-S3-CAM: the
+same ES8311 codec and NS4150B amplifier, a Visaton BF 32) play through a simpler path in `audio.cpp`, a digital gain
+and a soft limiter, and are not affected.
 
 ## The chain
 

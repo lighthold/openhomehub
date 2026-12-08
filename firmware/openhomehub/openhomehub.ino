@@ -1,6 +1,7 @@
 // OpenHomeHub firmware: a desk voice assistant that talks to the owner's relay.
 // Boards (BOARD in ../build.sh): the round 800 px orb and the 720 px cube on Waveshare ESP32-P4 boards (Wi-Fi through
-// an ESP32-C6), and the 240 px minis on a XIAO ESP32-S3 Sense. Arduino-ESP32 3.3, LVGL 9.3, arduinoWebSockets.
+// an ESP32-C6), and the 360 and 240 px minis on a Waveshare ESP32-S3-CAM. Arduino-ESP32 3.3, LVGL 9.3,
+// arduinoWebSockets.
 // README_BUILD.md explains the build, the partitions and the serial commands.
 //
 // One rule keeps the threads simple: the session state (what the device is doing) changes only in loop(). Other tasks
@@ -79,6 +80,9 @@ void onRelayState(const char* state) {
     relay_end_turn();
     audio_stream_begin();
     enter(Session::SPEAKING);
+#if AUDIO_ECHO_REF
+    wake_resume();                                    // the echo canceller takes the device's own voice out: listen on
+#endif
   } else if (!strcmp(state, "idle")) {                // idle once the queued reply has played (see finish_reply)
     audio_stream_end();
     replyClosing = true;
@@ -220,6 +224,15 @@ static void handle_wake_word() {
   wakeFlag = false;
   const char* bot = wake_last_bot();                  // that bot's conversation answers
   Serial.printf("[wake] heard (%s)\n", *bot ? bot : "default");
+#if AUDIO_ECHO_REF
+  // Heard over its own voice: stop the reply, as a tap does, and open a new turn.
+  if (session == Session::SPEAKING || (session == Session::IDLE && replyClosing)) {
+    Serial.println("[wake] interrupt");
+    relay_cancel();
+    audio_flush_playback();
+    back_to_idle();
+  }
+#endif
   if (session == Session::IDLE) relay_send_wake(bot);
   start_turn();
 }

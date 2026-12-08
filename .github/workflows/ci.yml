@@ -85,3 +85,13 @@ jobs:
           node-version: 24
       - run: sudo apt-get install -y --no-install-recommends libsodium-dev pkg-config
       - run: CC=cc firmware/openhomehub/ota_sig_host/build.sh
+
+  cancel-gate:
+    name: Cancel gate (host)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: firmware/openhomehub/cancel_gate_host/build.sh

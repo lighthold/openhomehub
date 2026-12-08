@@ -81,6 +81,7 @@ reach a relay, which is fine for checking that it compiles. Flashing and over-th
 firmware/openhomehub/airplay_host/build.sh test   # AirPlay receiver core; brew install libsodium ffmpeg
 firmware/openhomehub/ota_sig_host/build.sh        # OTA signature check; needs libsodium
 firmware/openhomehub/dsp_host/build.sh            # speaker processing
+firmware/openhomehub/cancel_gate_host/build.sh    # which relay messages count after a cancel
 ```
 
 **Case**: the cases are SolidCraft timelines (`case/*/*.solidcraft.json`) with STEP and STL exports. Change the

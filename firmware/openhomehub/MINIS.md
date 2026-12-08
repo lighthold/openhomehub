@@ -1,152 +1,155 @@
 # The two minis: orb-mini and cube-mini
 
-Two small, hand-wired OpenHomeHub devices. Both have the same brain, mic, camera, amplifier and speaker. Only the display differs:
+Two small OpenHomeHub devices on one ready-made board, the **Waveshare ESP32-S3-CAM**. The display, the camera and
+the speaker plug into it; nothing is wired by hand except two solder joints on the speaker. The board carries the
+same audio chips as the big devices (ES8311, ES7210, NS4150B) with two microphones and an echo reference (the DAC's
+output on the ES7210's third input), so the wake word can be heard while the device speaks. Only the display differs:
 
 | | orb-mini | cube-mini |
 |---|---|---|
-| Display | Waveshare **1.28inch Touch LCD** (SKU 24155): round, 240×240 IPS, GC9A01, CST816S/T touch | Waveshare **1.54inch Touch LCD Module** (SKU 34370): square, 240×240 IPS, ST7789S, CST816D touch |
+| Display | Waveshare **1.85inch Touch LCD Module** (SKU 35079): round, 360×360 IPS, ST77916 on four data lines, CST816S touch | Waveshare **1.54inch Touch LCD Module** (SKU 34370): square, 240×240 IPS, ST7789 on SPI, CST816D touch |
+| Case | [`case/orb-mini`](../../case/orb-mini/README.md): an 80 mm ball on its own flat foot | [`case/cube-mini`](../../case/cube-mini/README.md): a 44 × 69 × 56 mm wedge |
 | Firmware | `BOARD=orb-mini` (`board_orb_mini.h`) | `BOARD=cube-mini` (`board_cube_mini.h`) |
 
-A square 1:1 module *with* touch exists, so the cube-mini needs no BOOT-button fallback: Waveshare's 1.54" module has
-the ST7789S driver and a CST816D capacitive touch controller [W154]. Both displays run on 3.3 V or 5 V and have level
-shifters on board [W154][W128-sch].
-
-Prices and stock were checked on 2026-12-07 at the shops named, with German VAT unless marked; shipping is extra.
-Only known retailers and the makers' own shops are listed.
+Nothing here has run on hardware yet: the firmware compiles, the cases are checked in CAD. [Confirm on the real
+parts](#confirm-on-the-real-parts) lists what to look at first.
 
 ## Parts (per mini)
 
+Prices and stock were read on 2026-12-08 at the shops named (the Amazon.de price on 2026-12-07), with VAT where the
+shop shows it; shipping is extra. Only known retailers and the makers' own shops are listed.
+
 | Qty | Part | Where, price | Notes |
 |---|---|---|---|
-| 1 | **Seeed XIAO ESP32-S3 Sense** (113991115) | [Reichelt](https://www.reichelt.com/de/en/shop/product/xiao_esp32s3_sense_wifi_bt_camera_ov3660_without_header-358353) €15.40, temporarily unavailable; [BerryBase](https://www.berrybase.de/en/seeed-xiao-esp32s3-sense-esp32-s3r8-wlan-ble-5.0-ov2640-camera-sensor-8mb-psram-8mb-flash) €22.90, not available; [Seeed](https://www.seeedstudio.com/XIAO-ESP32S3-Sense-p-5639.html) US$18.90, back order; Mouser 0 in stock. **Out of stock everywhere checked on 2026-12-07.** | 8 MB flash, 8 MB PSRAM, PDM mic and camera connector on the Sense board [S-start]. Reichelt ships it with an OV3660 [R-xiao]. |
-| 1 | **Seeed OV5640 camera for XIAO ESP32S3 Sense** (114993115) | [Reichelt](https://www.reichelt.com/de/en/shop/product/xiao_-_camera_5mp_for_xiao_esp32se_sense-379751) €12.30, temporarily unavailable; [Seeed](https://www.seeedstudio.com/OV5640-Camera-for-XIAO-ESP32S3-Sense-With-Heat-Sink-p-5739.html) US$11.99, in stock (China warehouse; duties at checkout). Mouser lists it for business customers only. | **Needed for both cases**: the stock camera's flex (about 21 mm) cannot reach the front. The Orb Mini and Cube Mini cases route a 70.5 mm flex (the Cube Mini uses 59.7 mm of it); no seller page states the length, so measure it on arrival. |
-| 1 | orb-mini: **Waveshare 1.28inch Touch LCD** | [BerryBase](https://www.berrybase.de/en/waveshare-1.28-round-ips-display-module-capacitive-touch-lcd-240-240-ips-spi-and-i2c-io-pins) €19.90, in stock | Ships with a GH1.25 13-pin cable with female jumper ends [W128]. |
-| 1 | cube-mini: **Waveshare 1.54inch Touch LCD Module** | [Amazon.de](https://www.amazon.de/dp/B0GY4PJFSR) €24.99 plus €6 shipping, in stock, sold and shipped by Waveshare (the maker) | 12-pin GH1.25 and 18-pin FPC connectors [W154]. |
-| 1 | **Adafruit I2S 3W Class D amplifier, MAX98357A** (3006) | [Mouser](https://www.mouser.de/ProductDetail/Adafruit/3006) €5.28 before VAT, 544 in stock; [BerryBase](https://www.berrybase.de/en/adafruit-i2s-3w-class-d-amplifier-breakout-max98357a) €5.90, not available | 3.2 W into 4 Ω or 1.8 W into 8 Ω at 5 V, 10 % THD; GAIN open = 9 dB; SD on its 1 MΩ pull-up = mono (L+R)/2 [A3006]. |
-| 1 | **Visaton BF 32, 8 Ω** (art. 2242) | [Reichelt](https://www.reichelt.com/de/en/shop/product/visaton_miniature_speaker_3_2_cm_8_ohm-145452) €11.25, in stock | 3.2 cm full-range, 2 W rated / 5 W max, 150–20000 Hz, 78 dB (1 W/1 m) [V-BF32]. The 8 Ω version: 1.8 W from the amp stays under its 2 W rating. |
-| 1 | USB-C cable (straight plug) and a 5 V / 1 A USB power supply | any | Plugs straight into the XIAO's USB-C, through a slot in the case. No separate power board. |
-| – | thin stranded wire, heat-shrink | | |
-| 1 set | Self-adhesive **soft silicone** sheet, 1 mm (Orb Mini: a D58 disc under its puck with a D6 hole over the bezel screw; Cube Mini: a 56 × 84 mm stadium under its plinth) | any | Printed solid in PETG (100% infill, 1.27 g/cm³) the minis weigh about 141 g (Orb Mini) and 160 g (Cube Mini); nothing loose, no ballast. Soft silicone (μ about 0.95) holds them to about 2.5 N and 2.1 N of tap before they slide, harder rubber (μ 0.6) to about 1.2 N, bare PETG to about 0.6 N and 0.7 N (see the case READMEs). |
-| – | M2 screws: Orb Mini 4 × M2 plus 1 × M2.5 (through the puck); Cube Mini 11 × M2 | any | Lengths in [`case/orb-mini`](../../case/orb-mini/README.md) and [`case/cube-mini`](../../case/cube-mini/README.md). |
+| 1 | **Waveshare ESP32-S3-CAM** board, any camera version | [Waveshare](https://www.waveshare.com/esp32-s3-cam-ov5640.htm) $16.99 to $21.99 depending on the camera (GC0308, GC2145, OV3660, OV5640); [BerryBase](https://www.berrybase.de/waveshare-esp32-s3-aiot-kamera-ov5640-2592-x-1944-dev-board-8mb-psram-16mb-flash-wifi-bt-le-5) €22.90 with the OV5640, **not in stock**; [The Pi Hut](https://thepihut.com/products/esp32-s3-camera-audio-dev-board) £20.20 with the OV5640 or OV3660; [Kamami](https://kamami.pl/en/esp32/1204867-esp32-s3-aiot-camera-development-board-integrated-audio-input-and-output-module-supports-connectin.html) 91.73 zł with the OV5640 (stock not read: the page refused the request) | Buy the cheapest version your shop has: the camera in the box has only about 10 mm of free flex and is not used. The box also holds a small 8 Ω speaker; its lead with the plug is used, the speaker is not [W-CAM]. |
+| 1 | **Seeed OV5640 Camera for XIAO ESP32S3 Sense** (114993115) | [Seeed](https://www.seeedstudio.com/OV5640-Camera-for-XIAO-ESP32S3-Sense-With-Heat-Sink-p-5739.html) $11.99; [Reichelt](https://www.reichelt.de/de/de/shop/produkt/xiao_-_kamera_5mp_fuer_xiao_esp32se_sense-379751) €12.30, **not in stock**; [The Pi Hut](https://thepihut.com/collections/camera-modules) £11.40; [DigiKey](https://www.digikey.co.uk/en/products/detail/seeed-technology-co-ltd/114993115/21277047) £9.20 before VAT | 8.5 × 8.5 × 5.4 mm head on a 70.5 mm flex, 24 contacts at 0.5 mm, 69° view [S-OV]. The only long-flex 24-pin camera found at a known shop. [Check two of its contacts before the first power-up](#the-camera). |
+| 1 | orb-mini: **Waveshare 1.85inch Touch LCD Module** (35079) | [Waveshare](https://www.waveshare.com/1.85inch-touch-lcd-module.htm) $17.99; [OpenELAB](https://openelab.io/products/waveshare-1-85inch-touch-lcd-display-module-360-x-360) €18.65 | Ships with the 18-pin flat cable (0.5 mm pitch, 200 mm, contacts on the same side at both ends) that is used, and a GH1.25 cable that is not [W-185]. |
+| 1 | cube-mini: **Waveshare 1.54inch Touch LCD Module** (34370) | [Waveshare](https://www.waveshare.com/1.54inch-touch-lcd-module.htm) $14.99; [Amazon.de](https://www.amazon.de/dp/B0GY4PJFSR) €24.99 plus €6 shipping, sold and shipped by Waveshare | Ships with the same 18-pin flat cable [W-154]. |
+| 1 | **Visaton BF 32, 8 Ω** (art. 2242) | [Reichelt](https://www.reichelt.de/de/de/shop/produkt/breitbandlautsprecher_bf_32_2_w_8_ohm-145452) €11.25, in stock | 3.2 cm full-range, 2 W rated, 150–20000 Hz, 78 dB (1 W/1 m) [V-BF32]. The 8 Ω one: the board's amplifier gives 1.7 W into 8 Ω and 2.8 W into 4 Ω [NS], more than the 4 Ω BF 32 S is rated for. |
+| 1 | USB-C cable with a straight plug and a 5 V / 1 A USB power supply | any | Plugs into the board's own USB-C socket through the case's back. |
+| – | Screws, foam and silicone sheet | a hardware shop; no price was read for these | Orb Mini: 7 × M2 × 6 pan head, 2 × M2 × 6 countersunk, 2 × M2 × 8 pan head. Cube Mini: 8 × M2 × 6 pan head, 4 × M2 × 5 countersunk, 2 × M2 × 8 pan head, 1 × M2 × 8 countersunk. 1 mm craft foam, 2 mm soft foam, 3 mm (Orb Mini) or 6 mm (Cube Mini) soft foam, 1 mm self-adhesive soft silicone sheet. Sizes and places in the two case READMEs. |
 
-With the OV5640 a mini costs about €65 (orb-mini) or €70 (cube-mini) at the prices above, plus shipping, screws, the silicone sheet, the USB supply and about 85 g (Orb Mini) or 110 g (Cube Mini) of PETG.
+Without the small hardware and shipping, one Orb Mini is $46.97 plus €11.25 at the makers' own shops (board with
+the GC0308, camera, display, speaker) and one Cube Mini $43.97 plus €11.25. From shops with EU stock it is €65.10
+(Orb Mini: BerryBase, Reichelt, OpenELAB) or €71.44 plus €6 shipping (Cube Mini: BerryBase, Reichelt, Amazon.de),
+but on 2026-12-08 the board at BerryBase and the camera at Reichelt were out of stock.
 
-## Outline dimensions for the case
+## Connections
 
-**Waveshare 1.28inch Touch LCD (orb-mini).** From Waveshare's 2D drawing `1.28inch_Touch_LCD_2D.zip`
-(`1_28inch-touch-lcd-sku24155.dxf`, linked from [W128]):
+Four plugs and two solder joints:
 
-- cover glass (lens) outer diameter **Ø38.51 ±0.05**; visible area (lens VA) **Ø33.40 ±0.1**; active area (LCD AA)
-  **Ø32.40** (0.135 mm pixels [W128]); a step of **Ø35.67** under the glass (the panel frame).
-- depth: touch glass 1.85 ±0.1, LCM 1.55 ±0.1, glass + LCM together **3.575 ±0.15**; glass front to the back of the
-  driver PCB **5.00**; PCB 1.00 thick. The GH1.25 connector on the back is not dimensioned: leave room for it and for the
-  cable bend.
-- 4 mounting holes in the PCB, **Ø2.2** with Ø3.5 pads, on a **26.50 × 18.65 mm** rectangle centred on the display axis.
-- module outline: Waveshare gives 39.89 × 38.50 mm with the Ø38.5 round part [W128]; the drawing's longest extent is
-  39.75 mm, and Waveshare's wiki says 39.15 × 37 mm. The three disagree by up to 1.5 mm: design to the Ø38.51 glass,
-  leave clearance around the rest, and measure the real part before closing the case.
+| From | To | How |
+|---|---|---|
+| Display, 18-pin connector | the board's **DISPLAY** port (18-pin) | the module's own 200 mm flat cable; the case folds the spare length away |
+| Camera, 24-contact flex | the board's **CAMERA** socket | lens side away from the board, the flex leaving toward the card slot |
+| Speaker lugs | the board's **SPK** socket (2-pin, 1.25 mm, upright) | cut the lead with its plug off the small speaker that comes with the board and solder its two wires to the BF 32's lugs; polarity does not matter for one speaker |
+| USB-C cable | the board's USB-C socket | power, flashing and the serial log |
 
-**Waveshare 1.54inch Touch LCD Module (cube-mini).** From the dimension drawing on [W154]:
+The battery socket, the card slot, the two 4-pin sockets and the display modules' GH1.25 connector stay empty.
 
-- cover glass **40.20 × 40.20 mm**; active area **27.72 × 27.72 mm** (0.1155 mm pixels), its lower edge **6.00 mm**
-  above the glass's lower edge (so 6.48 mm at the top), centred left to right (6.24 mm each side, from the two numbers).
-- depth: glass front to the back of the PCB **6.00 mm**; PCB 1.20 thick; the four M2 standoffs stand **3.50 mm**
-  further back; the drawing also marks 0.70 at the glass edge.
-- 4 × **M2 standoffs** on a **26.00 mm (across) × 28.50 mm (up)** pattern, the upper pair **7.20 mm** below the glass's
-  top edge.
+### The camera
 
-**Seeed XIAO ESP32-S3 Sense.** 21 × 17.8 mm; 15 mm high with the Sense board fitted [S-start]. USB-C on one short edge.
+Contacts 1 to 22 of Seeed's camera and of the board's socket carry the same signals in the same order (the usual
+24-pin DVP order: [S-OV] page 3 against the board's schematics [W-CAM-sch]). Contacts 23 and 24 are the autofocus
+supply, and the two disagree on them:
 
-**Camera module.** The OV5640 is made for modules of 8.5 × 8.5 × <6 mm [OV5640]; the cases model it as
-8.5 × 8.5 × 5.4 mm. Seeed warns the XIAO and the OV5640 get hot when streaming [S-cam]; the firmware only runs the
-camera for one picture at a time.
+| Contact | Seeed's module [S-OV] | The board, V1 schematic | The board, V1.1 schematic |
+|---|---|---|---|
+| 23 | AF-GND | "(AF_VDD)Y1": 3.3 V through R2, 0 Ω | the same |
+| 24 | AFVDD 2.8 V | "(AF_GND)Y0": ground through R1, 0 Ω | R1 not fitted: open |
 
-**MAX98357A breakout.** 19.4 × 17.8 × 3.0 mm, 1.2 g [A3006]. Solder the speaker wires instead of fitting the terminal
-block.
+Waveshare sells both under the same name. On the bare board (no camera plugged in) a continuity test from the
+socket's contact 24 to ground tells them apart: a beep is V1. Seeed's sheet lists no focus motor and no driver for this
+module, so both contacts should end nowhere on it, but it does not say so. If the module ties contact 23 to its
+ground, R2 shorts the board's 3.3 V rail; if it ties contact 24 to one of its supplies, R1 (V1 boards) shorts the
+board's 2.8 V rail. **Before the first power-up, measure with a multimeter on the camera's flex:**
 
-**Visaton BF 32.** Square basket **32 × 32 mm**, cone Ø29 / Ø26; **4 × Ø2 mm holes on a 24.5 mm square**; cut-out
-**Ø31.5**; flange 1.7 mm; depth **11 mm** behind the flange, **15 mm** to the back of the solder lugs; 28 g [V-BF32].
-It fits a 60–70 mm case behind or below the display.
+- contact 23 against contacts 2 and 15 (AGND, GND), 4 (AVDD), 10 (DVDD), 11 (DOVDD) and 24: no connection (to a
+  supply contact, R2 would put 3.3 V on the sensor's 2.8 V and 1.5 V supplies);
+- contact 24 against contacts 4 (AVDD), 10 (DVDD) and 11 (DOVDD): no connection.
+
+If the first shows a connection, remove R2; if the second does and the board is a V1, remove R1 (on V1.1 it is not
+fitted, so nothing needs doing). Both are 0 Ω parts next to the camera socket: find the right one by continuity
+from one of its ends to the socket's contact 23 (R2) or 24 (R1). With neither resistor contacts 23 and 24 end
+nowhere, which is all an OV5640 without focus motor needs. Do not plug the camera in until the measurements are clean.
+
+The supplies have different names on the two sides but match: Seeed calls contact 11 "DOVDD 1.8V", and the board
+gives it 2.8 V (its 2V8 regulator, which also feeds AVDD on contact 4, on V1.1 through 5.1 Ω); the OV5640's I/O supply may be
+1.8 V or 2.8 V (Seeed's sheet: "I/O: 1.8V / 2.8V"), so 2.8 V is inside its range and the data lines then swing to
+2.8 V, which the ESP32-S3 reads as high. Contact 10 (DVDD) gets 1.5 V from the board's own regulator; Seeed marks it
+as made inside the module. Both are 1.5 V.
 
 ## Pin map
 
-The XIAO has 11 free pins, D0–D10 [S-start]. The Sense board uses GPIO10–18, 38–40, 47 and 48 for the camera, GPIO41/42
-for the PDM microphone, and GPIO21 (CS) plus D8–D10 for the microSD slot [S-start]. **Leave the microSD slot empty**:
-D8–D10 drive the display. All 11 pins are used:
+From the board's schematic [W-CAM-sch] and xiaozhi-esp32's board file for it [XZ]; `board_s3_cam.h` holds the same
+numbers.
 
-| XIAO | GPIO | Signal | Why there |
-|---|---|---|---|
-| D0 | 1 | I2S BCLK → MAX98357A | |
-| D1 | 2 | I2S LRC (word select) → MAX98357A | |
-| D2 | 3 | I2S DIN → MAX98357A | GPIO3 is a strapping pin, but it is only read when the STRAP_JTAG_SEL eFuse is burned, which a XIAO's is not [ESP-DS] |
-| D3 | 4 | LCD_RST **and** TP_RST (both module pins on this one GPIO) | one reset for panel and touch saves a pin |
-| D4 | 5 | TP_SDA (I2C) | Seeed's default SDA [S-start] |
-| D5 | 6 | TP_SCL (I2C) | Seeed's default SCL [S-start] |
-| D6 | 43 | LCD_CS | U0TXD: the ROM boot log toggles it, harmless while SCLK is idle |
-| D7 | 44 | LCD_BL (PWM) | U0RXD is an input at reset; the module's 10 kΩ gate pull-down keeps the backlight off until the firmware turns it on [W128-sch][W154-sch] |
-| D8 | 7 | LCD_SCLK (SPI) | Seeed's SPI SCK |
-| D9 | 8 | LCD_DC | the display needs no MISO |
-| D10 | 9 | LCD_MOSI / LCD_DIN (SPI) | Seeed's SPI MOSI |
-| – | 42 / 41 | PDM mic clock / data | on the Sense board [S-mic] |
+| Signal | GPIO | Notes |
+|---|---|---|
+| I2C SCL / SDA | 7 / 8 | one bus: touch 0x15, ES8311 0x18, I/O expander 0x24, ES7210 0x40, the camera's SCCB |
+| I2S MCLK / BCLK / WS | 10 / 11 / 12 | 48 kHz, four 16-bit slots (TDM) |
+| I2S DIN (from the ES7210) | 13 | slot 0 MIC1, slot 1 MIC3 (the DAC's output, see below), slot 2 MIC2, slot 3 MIC4 (not connected) |
+| I2S DOUT (to the ES8311) | 14 | |
+| Display SCK / CS | 5 / 6 | port pins 4 and 9 |
+| Display D0 (MOSI) / D1 / D2 (DC) / D3 | 1 / 2 / 3 / 4 | port pins 5, 6, 7 and 11. The 1.85" uses all four as data lines; the 1.54" uses D0 as MOSI and D2 as DC |
+| Touch INT | 9 | port pin 15; not used, the touch controller is polled |
+| Camera XCLK / PCLK / VSYNC / HREF | 38 / 41 / 17 / 18 | |
+| Camera D0 to D7 | 45, 47, 48, 46, 42, 40, 39, 21 | |
+| BOOT key | 0 | |
+| USB D− / D+ | 19 / 20 | the chip's own USB (serial and JTAG) |
 
-**TP_INT is not connected** (no pin left): the firmware polls the touch controller and switches its auto-sleep off.
-The 1.28"'s **MISO** wire stays unconnected.
+The board's CH32V003 I/O expander (I2C 0x24) drives what has no GPIO: EXIO0 touch reset, EXIO1 display reset, EXIO3
+camera power-down (high: off; the firmware keeps the camera off except while it takes a picture, because a powered
+sensor drives GPIO45 and GPIO46, two of the S3's strapping pins), EXIO4 amplifier enable, and its PWM output the
+backlight, inverted (0 is full brightness). `io_expander.cpp` is this project's own driver for it; the register use
+is Waveshare's [W-IO].
 
-## Wiring
+The echo reference on the ES7210's MIC3 is the ES8311's output (its OUTP and OUTN, which also feed the NS4150B), not
+the amplifier's output. On V1 boards it passes a divider of about -24 dB (R50 to R57), on V1.1 boards 0 Ω links.
+`ECHO_REF_GAIN_DB` in `board_s3_cam.h` sets MIC3's gain: 0 dB by default (needed on V1.1, safe on V1), 18 dB for a V1
+board; `audio.cpp` has the arithmetic and [README_BUILD.md](README_BUILD.md#the-minis-orb-mini-and-cube-mini-waveshare-esp32-s3-cam)
+the check.
 
-| From | To |
-|---|---|
-| Display VCC | XIAO **3V3** (not 5 V: the modules pull their I2C lines up to VCC, and the ESP32-S3's pins are not 5 V tolerant [W154-sch][W128-sch]) |
-| Display GND | XIAO GND |
-| Display SCLK (1.28: SCL/CLK, 1.54: LCD SCLK) | D8 |
-| Display MOSI (1.54: LCD DIN) | D10 |
-| Display LCD_DC | D9 |
-| Display LCD_CS | D6 |
-| Display LCD_RST **and** TP_RST | D3 (join the two wires) |
-| Display LCD_BL | D7 |
-| Display TP_SDA | D4 |
-| Display TP_SCL | D5 |
-| Display TP_INT, MISO (1.28 only) | not connected |
-| MAX98357A VIN | XIAO **5V** (USB 5 V passes through to this pin [S-start]) |
-| MAX98357A GND | XIAO GND |
-| MAX98357A BCLK | D0 |
-| MAX98357A LRC | D1 |
-| MAX98357A DIN | D2 |
-| MAX98357A GAIN, SD | not connected (9 dB, mono mix) |
-| MAX98357A + / − | speaker solder lugs |
-| Camera | Sense board camera connector: the OV5640 with the 70.5 mm flex (the stock camera's flex is too short for the cases) |
-| USB-C cable | the XIAO's USB-C port |
+## Outline dimensions for the cases
 
-The XIAO's 3.3 V regulator supplies up to 700 mA [S-start]: enough for the ESP32-S3 with Wi-Fi, the display (60 mA
-backlight on the 1.54" [W154-sch]) and the camera during a picture. The amplifier runs from 5 V directly.
+| Part | Numbers | Source |
+|---|---|---|
+| Board | PCB 37.0 × 37.0 × 1.6 mm, R2.25 corners, four D2.2 holes on 32.6 × 32.6; 10.4 mm thick in all. Microphone side (up to 2.5 mm): two microphones 33.4 mm apart and 20.3 mm from the USB edge, the camera socket 8.2 to 13.5 mm from that edge with the flex leaving away from it, the card slot, two keys at the USB edge. Other side (up to 4.7 mm): USB-C in the middle of one edge, 1.24 mm proud, its axis 1.6 mm from the PCB; the display socket at the right edge, the cable leaving sideways; two upright 2-pin sockets at the left edge (speaker 21.7 to 29.3 mm from the USB edge) | Waveshare's STEP model of the board, measured in SolidCraft [W-CAM] |
+| 1.85" module | glass D55 × 0.7, picture D45.68, PCB D48.5, 9.1 mm from the glass's front to the ends of three M2 standoffs at (0, 20.94) and (±14.85, −14.91) mm from the centre; 18-pin connector on the right seen from the front, cable leaving to the right | Waveshare's drawing and STEP model [W-185] |
+| 1.54" module | glass 40.20 × 40.20 × 0.7, picture 27.72 × 27.72 with its lower edge 6.00 above the glass's, 6.00 from the glass's front to the PCB's back, four M2 standoffs 3.50 long on 26.00 × 28.50; 18-pin connector at the PCB's lower edge | Waveshare's drawing [W-154] |
+| Camera | head 8.5 × 8.5 × 5.4 mm, flex 6 mm wide and 70.5 mm long over all, contacts on the side away from the lens | Seeed's sheet [S-OV] |
+| Speaker | 32 × 32 mm basket with four D2 holes on 24.5 × 24.5, 15 mm deep to the lugs, 28 g | Visaton [V-BF32] |
+
+## Confirm on the real parts
+
+- The camera's contacts 23 and 24 against the supplies and ground ([above](#the-camera)), before it is plugged in;
+  then the picture's orientation (`CAMERA_ROTATE_180`).
+- The board's version (V1 or V1.1, [above](#the-camera)) and with it `ECHO_REF_GAIN_DB`.
+- Which side the contacts of the two display connectors and of the board's port face: the flat cable has its
+  contacts on the same side at both ends, and the cases' cable paths assume no particular side; a fold more or less
+  turns it over.
+- The order of the ES7210's TDM slots (`TDM_SLOT_MIC`, `TDM_SLOT_REF` in `board_s3_cam.h`): `AUDIO?` on the serial
+  port prints the level of the microphone and of the reference; while something plays, the reference must be the loud
+  one. On a V1 board at `ECHO_REF_GAIN_DB` 0 it is quiet in absolute terms; compare the two while a reply plays and
+  the room is silent.
+- The display: `[lcd] ST77916 ID ...` names the init table taken; colours, orientation and touch as in
+  [README_BUILD.md](README_BUILD.md#the-minis-orb-mini-and-cube-mini-waveshare-esp32-s3-cam).
 
 ## Sources
 
-- [S-start] Seeed wiki, Getting Started with XIAO ESP32S3 (Sense): pin list, Sense pin use, size, power pins.
-  https://wiki.seeedstudio.com/xiao_esp32s3_getting_started/
-- [S-mic] Seeed wiki, XIAO ESP32S3 Sense microphone (PDM on GPIO42 clock / GPIO41 data, 16 kHz mono 16 bit).
-  https://wiki.seeedstudio.com/xiao_esp32s3_sense_mic/
-- [S-cam] Seeed wiki, camera usage (camera pins, OV5640 heat). https://wiki.seeedstudio.com/xiao_esp32s3_camera_usage/
-- [R-xiao] Reichelt, XIAO ESP32S3 Sense listing (€15.40, OV3660 camera).
-  https://www.reichelt.com/de/en/shop/product/xiao_esp32s3_sense_wifi_bt_camera_ov3660_without_header-358353
-- [OV5640] OmniVision OV5640 datasheet as hosted by Seeed.
-  https://files.seeedstudio.com/wiki/SeeedStudio-XIAO-ESP32S3/res/OV5640_datasheet.pdf
-- [W128] Waveshare 1.28inch Touch LCD: product page https://www.waveshare.com/1.28inch-touch-lcd.htm and wiki
-  https://www.waveshare.com/wiki/1.28inch_Touch_LCD (2D drawing https://files.waveshare.com/upload/0/0f/1.28inch_Touch_LCD_2D.zip,
-  Arduino demo https://files.waveshare.com/upload/5/52/1.28inch_Touch_LCD_Arduino.zip).
-- [W128-sch] 1.28inch Touch LCD schematic: https://files.waveshare.com/upload/c/c8/1.28inch_Touch_LCD_Schematic.pdf
-  (RT9193-33 LDO, TXB0108 level shifter, AO3400 backlight switch with 10 kΩ gate pull-down, 10 kΩ I2C pull-ups).
-- [W154] Waveshare 1.54inch Touch LCD Module: https://docs.waveshare.com/1.54inch_Touch_LCD_Module (specs, pinout,
-  dimension drawing) and https://www.waveshare.com/1.54inch-touch-lcd-module.htm; examples
-  https://github.com/waveshareteam/1.54inch-Touch-LCD-Module (CST816D at 0x15, ST7789 with colour inversion).
-- [W154-sch] 1.54inch Touch LCD Module schematic Rev1.1 (TXS0108E level shifter, MOSFET I2C shifter with 4.7 kΩ
-  pull-ups to VCC, DMG1012T backlight switch with 10 kΩ gate pull-down, "IF=60mA"):
-  https://github.com/waveshareteam/1.54inch-Touch-LCD-Module/tree/main/schematic
-- [A3006] Adafruit MAX98357A breakout: https://www.adafruit.com/product/3006 and its guide
-  https://learn.adafruit.com/adafruit-max98357-i2s-class-d-mono-amp (size, gain and SD pin settings).
-- [V-BF32] Visaton BF 32 datasheet (2024-09-09):
-  https://www.visaton.de/sites/default/files/dd_product/BF%2032_2242_2243_0924_0.pdf
-- [ESP-DS] Espressif ESP32-S3 datasheet, strapping pins (GPIO3 and EFUSE_STRAP_JTAG_SEL):
-  https://www.espressif.com/sites/default/files/documentation/esp32-s3_datasheet_en.pdf
-- Prices and stock: the Reichelt, BerryBase, Seeed, Mouser and Amazon.de product pages linked in the parts table,
-  checked 2026-12-07.
+- [W-CAM] Waveshare ESP32-S3-CAM documentation, 3D model and package content: https://docs.waveshare.com/ESP32-S3-CAM-OVxxxx,
+  https://www.waveshare.com/esp32-s3-cam-ov5640.htm
+- [W-CAM-sch] Its two schematics, linked from the documentation's Resources page
+  (https://docs.waveshare.com/ESP32-S3-CAM-OVxxxx/Resources-And-Documents): "V1"
+  https://files.waveshare.com/wiki/ESP32-S3-CAM-OVxxxx/ESP32-S3-CAM-XXXX-schematic.pdf and "V1.1"
+  https://files.waveshare.com/wiki/ESP32-S3-CAM-OVxxxx/ESP32-S3-CAM-OVxxxx_Rev1.1.pdf (read on 2026-12-08); the
+  ES8311 and ES7210 data sheets linked from the same page give the full-scale levels
+- [W-IO] Waveshare's I/O expander code: the component waveshare/custom_io_expander_ch32v003 2.0.0
+  (https://components.espressif.com/components/waveshare/custom_io_expander_ch32v003) and `io_extension.cpp` in
+  https://github.com/waveshareteam/ESP32-S3-CAM-OVxxxx
+- [W-185] https://docs.waveshare.com/1.85inch_Touch_LCD_Module, https://github.com/waveshareteam/1.85inch-Touch-LCD-Module
+- [W-154] https://docs.waveshare.com/1.54inch_Touch_LCD_Module, https://github.com/waveshareteam/1.54inch-Touch-LCD-Module
+- [S-OV] Seeed, OV5640 module MJY5OAF-F3M-V1: https://files.seeedstudio.com/wiki/OV5640_for_ESP32S3_sense/OV5640_Datasheet.pdf
+- [XZ] xiaozhi-esp32, `main/boards/waveshare/esp32-s3-cam/config.h`: https://github.com/78/xiaozhi-esp32
+- [V-BF32] Visaton BF 32: https://www.visaton.de/sites/default/files/dd_product/BF%2032_2242_2243_0924_0.pdf
+- [NS] Nsiway NS4150B data sheet V1.1: https://m5stack.oss-cn-shenzhen.aliyuncs.com/resource/docs/products/atom/Atomic%20Echo%20Base/NS4150B.pdf

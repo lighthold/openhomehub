@@ -2,7 +2,11 @@
 // fonts/ (which the Arduino build does not compile on its own). Each board links one set of three: ui_font_small,
 // ui_font_medium and ui_font_clock (lvgl_port.h UiFont). ui_font_small is also LVGL's default font (lv_conf.h).
 #define LV_LVGL_H_INCLUDE_SIMPLE   // the generated files then include "lvgl.h" (the Arduino library)
-#if defined(BOARD_ORB_MINI) || defined(BOARD_CUBE_MINI)   // XIAO minis, 240 px: 14 / 16 px text, 40 px clock
+#if defined(BOARD_ORB_MINI)                                 // orb mini, 360 px: 18 / 21 px text, 54 px clock
+#include "fonts/mid/ui_font_small.c"
+#include "fonts/mid/ui_font_medium.c"
+#include "fonts/mid/ui_font_clock.c"
+#elif defined(BOARD_CUBE_MINI)                              // cube mini, 240 px: 14 / 16 px text, 40 px clock
 #include "fonts/mini/ui_font_small.c"
 #include "fonts/mini/ui_font_medium.c"
 #include "fonts/mini/ui_font_clock.c"

@@ -28,8 +28,7 @@
 
 namespace {
 
-// The NVS namespace all earlier firmware used, and the one the minis' updater (firmware/updater) reads the network
-// and token from; renaming it would strand both.
+// The NVS namespace all earlier firmware used for the network and the token; renaming it would strand both.
 constexpr const char* kNvs = "sphere";
 Preferences store;
 

@@ -58,14 +58,11 @@ fi
 mkdir -p "$OUT_DIR"
 APP_MAX=$(awk -F, '$1 ~ /^app0/ {gsub(/ /,"",$5); print $5}' "$S/partitions.csv")   # app0 size
 APP_MAX=$((APP_MAX))
-# The XIAO has no "custom" PartitionScheme: its menu default (default_8MB) would cap the sketch at 3.2 MB, so tell
-# arduino-cli the real app slot size from our table. The P4's PartitionScheme=custom already allows 16 MB.
-EXTRA_PROPS=()
-[ "$CHIP" = s3 ] && EXTRA_PROPS=(--build-property "upload.maximum_size=$APP_MAX")
+# PartitionScheme=custom allows a sketch as large as the whole flash: tell arduino-cli the real app slot size.
 arduino-cli compile -b "$FQBN" \
   --build-property "compiler.cpp.extra_flags=$FLAGS" \
   --build-property "compiler.c.extra_flags=$FLAGS" \
-  ${EXTRA_PROPS[@]+"${EXTRA_PROPS[@]}"} \
+  --build-property "upload.maximum_size=$APP_MAX" \
   --output-dir "$OUT_DIR" "$@" "$S"
 
 BIN="$OUT_DIR/openhomehub.ino.bin"
@@ -76,23 +73,11 @@ LIBS_DIR=esp32p4-libs; [ "$CHIP_VARIANT" = prev3 ] && LIBS_DIR=esp32p4_es-libs; 
 if grep -q '^CONFIG_ESP_MATTER_ENABLE_DATA_MODEL=y' "$ARDUINO_DIRECTORIES_DATA/packages/esp32/tools/$LIBS_DIR/$ESP32_CORE_VERSION/sdkconfig" 2>/dev/null
 then echo "matter: in this image (docs/matter.md)"
 else echo "matter: not in this image (this core's $CHIP libraries have no esp-matter; P4: ./build_p4_matter_libs.sh)"; fi
-# A table with a factory slot (the minis: one firmware slot) needs the updater there (firmware/updater, ota.cpp).
-FACTORY_OFF=$(awk -F, '$3 ~ /factory/ {gsub(/ /,"",$4); print $4}' "$S/partitions.csv")
-if [ -n "$FACTORY_OFF" ]; then
-  FACTORY_MAX=$(( $(awk -F, '$3 ~ /factory/ {gsub(/ /,"",$5); print $5}' "$S/partitions.csv") ))
-  U="$FW_DIR/updater"
-  cp -f "$S/partitions.csv" "$U/partitions.csv"
-  arduino-cli compile -b "$FQBN" --build-property "compiler.cpp.extra_flags=-D$BOARD_DEFINE -I$S" \
-    --build-property "upload.maximum_size=$FACTORY_MAX" --output-dir "$OUT_DIR/updater" "$@" "$U" >/dev/null
-  cp -f "$OUT_DIR/updater/updater.ino.bin" "$OUT_DIR/updater.bin"
-  USIZE=$(wc -c < "$OUT_DIR/updater.bin" | tr -d ' ')
-  echo "updater $OUT_DIR/updater.bin: $USIZE bytes of $FACTORY_MAX (flash to $FACTORY_OFF; the firmware goes to $(awk -F, '$1 ~ /^app0/ {gsub(/ /,"",$4); print $4}' "$S/partitions.csv"))"
-fi
 # The "model" partition: wakewords.bin (the wake-word store with "Okay Nabu", relay/src/wakeword.ts storeImage), or for
 # the WAKE_ESPSR=1 fallback the esp-sr models ("Hi ESP" WakeNet) (offset from the partition table). arduino-cli only copies them when the sketch
 # uses the ESP_SR library, which this sketch drives directly, so take them from the core's libraries for this chip.
-# A table whose model partition is smaller than the core's srmodels.bin (the minis: 512 KB) gets a trimmed copy with
-# only the models in SR_KEEP (default wn9_hiesp; trim_srmodels.py lists what the core has if a name is wrong).
+# A table whose model partition is smaller than the core's srmodels.bin would get a trimmed copy with only the models
+# in SR_KEEP (default wn9_hiesp; trim_srmodels.py lists what the core has if a name is wrong); none is that small now.
 SR="$ARDUINO_DIRECTORIES_DATA/packages/esp32/tools/$LIBS_DIR/$ESP32_CORE_VERSION/esp_sr/srmodels.bin"
 MODEL_OFF=$(awk -F, '$1 ~ /^model/ {gsub(/ /,"",$4); print $4}' "$S/partitions.csv")
 MODEL_SIZE=$(awk -F, '$1 ~ /^model/ {gsub(/ /,"",$5); print $5}' "$S/partitions.csv")
@@ -102,7 +87,7 @@ if [ "$WAKE_ESPSR" = 0 ] && [ -n "$MODEL_OFF" ]; then
   echo "wake words $OUT_DIR/wakewords.bin ($(wc -c < "$OUT_DIR/wakewords.bin" | tr -d ' ') bytes of $((MODEL_SIZE)); flash to $MODEL_OFF)"
 elif [ -f "$SR" ] && [ -n "$MODEL_OFF" ]; then
   if [ "$(wc -c < "$SR" | tr -d ' ')" -le "$((MODEL_SIZE))" ]; then cp -f "$SR" "$OUT_DIR/srmodels.bin"
-  else   # 8 MB minis: the full set (WakeNet, VADNet, MultiNet) does not fit; keep only the wake word the firmware uses
+  else   # the full set (WakeNet, VADNet, MultiNet) does not fit: keep only the wake word the firmware uses
     python3 -I "$FW_DIR/trim_srmodels.py" "$SR" "$OUT_DIR/srmodels.bin" ${SR_KEEP:-wn9_hiesp}
   fi
   SR_BYTES=$(wc -c < "$OUT_DIR/srmodels.bin" | tr -d ' ')
@@ -111,12 +96,12 @@ elif [ -f "$SR" ] && [ -n "$MODEL_OFF" ]; then
 fi
 # Which file goes where. arduino-cli also writes openhomehub.ino.merged.bin, which always puts the app at 0x10000 and
 # boot_app0.bin at 0xe000 (the core's platform.txt). That only matches a table with otadata at 0xe000 and app0 at
-# 0x10000 (the P4 boards). On the minis 0x10000 lies inside nvs and the updater slot, so a merged.bin (or
-# `arduino-cli upload`) flash would not boot: delete it there, for the updater too, and write FLASH.txt for every board.
+# 0x10000 (the P4 boards). On the minis 0x10000 lies inside nvs, so a merged.bin (or `arduino-cli upload`) flash
+# would not boot: delete it there, and write FLASH.txt for every board.
 part_off() { awk -F, -v n="$1" '$1 ~ "^"n {gsub(/ /,"",$4); print $4}' "$S/partitions.csv"; }
 OTADATA_OFF=$(part_off otadata); APP0_OFF=$(part_off app0)
 if [ "$((OTADATA_OFF))" -ne $((0xe000)) ] || [ "$((APP0_OFF))" -ne $((0x10000)) ]; then
-  rm -f "$OUT_DIR/openhomehub.ino.merged.bin" "$OUT_DIR"/updater/*.merged.bin
+  rm -f "$OUT_DIR/openhomehub.ino.merged.bin"
   MERGED_NOTE="no merged.bin: its fixed offsets do not match this table"
 else MERGED_NOTE="openhomehub.ino.merged.bin holds bootloader, table and app (not the wake words)"; fi
 MODEL_FILE=""; for f in wakewords.bin srmodels.bin; do if [ -f "$OUT_DIR/$f" ]; then MODEL_FILE=$f; fi; done
@@ -126,7 +111,6 @@ BOOT_OFF=0x2000; [ "$CHIP" = s3 ] && BOOT_OFF=0x0
   echo "esptool --chip esp32$CHIP --port \$P -b 921600 write-flash \\"
   echo "  $BOOT_OFF openhomehub.ino.bootloader.bin \\"
   echo "  0x8000 openhomehub.ino.partitions.bin \\"
-  [ -n "$FACTORY_OFF" ] && echo "  $FACTORY_OFF updater.bin \\"
   [ -n "$MODEL_FILE" ] && echo "  $APP0_OFF openhomehub.ino.bin \\" && echo "  $MODEL_OFF $MODEL_FILE" \
     || echo "  $APP0_OFF openhomehub.ino.bin"
 } > "$OUT_DIR/FLASH.txt"
