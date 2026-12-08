@@ -10,7 +10,7 @@ key, and others); speech recognition and the voice run on the Mac too.
 
 It is built on a **Waveshare ESP32-P4-WIFI6-Touch-LCD-3.4C** (800 × 800 round touch screen, two microphones,
 speaker amplifier, Wi-Fi 6, USB-C) in a printed four-part case with a 5 cm Visaton speaker in its own sealed box,
-firing down through holes round the base, and a small camera above the screen looking straight out. The earlier, smaller version for the 1.85" ESP32-S3 board is the git tag `s3-1.85`.
+firing down through holes round the base, and a small camera above the screen looking straight out.
 
 ## The family
 
@@ -85,14 +85,14 @@ not on the minis.
   up; the minis fall back to their small updater, which keeps fetching the relay's image until a working one runs.
   Each board gets only its own image.
 
-## Parts for the Orb (about €125 plus filament)
+## Parts for the Orb (about €135 plus filament)
 
 | Part | Where | Price |
 |---|---|---|
-| Waveshare ESP32-P4-WIFI6-Touch-LCD-**3.4C** | [Waveshare](https://www.waveshare.com/esp32-p4-wifi6-touch-lcd-3.4c.htm), Amazon, The Pi Hut, Berrybase | €65–80 |
+| Waveshare ESP32-P4-WIFI6-Touch-LCD-**3.4C** (3.4" round, 800 × 800). Not the **4C**, the 4" round board sold on the same pages: it does not fit this case | [Waveshare](https://www.waveshare.com/esp32-p4-wifi6-touch-lcd-3.4c.htm) (US$66.99 before tax and shipping, December 2026), Waveshare's store on Amazon, The Pi Hut | €80–90 |
 | 90° USB-C cable, **left/right angled** (the cable leaves along the long side of the plug), plus a 5 V USB power supply | any shop, e.g. search "USB C Kabel 90 Grad links rechts" | €8 |
-| SC2336 camera module (10 mm head, 50 mm flex) with its adapter board and a 15-pin ribbon, as Espressif ships it with its ESP32-P4 kit | search "SC2336 camera ESP32-P4 adapter" (Amazon, AliExpress) | €15–25 |
-| Visaton FRS 5 X, 8 Ω, or the FRS 5 XTS / FRS 5 XWP (same driver and size; blade terminals and a gasket, or waterproof) (5 cm speaker, in a printed sealed box firing down; much louder and fuller than the small speaker that comes with the board) | [Reichelt](https://reichelt.com/de/en/visaton-full-range-speaker-5-cm-8-ohm-vis-frs-5x-8-p100238.html), Conrad, Thomann | €13–18 |
+| SC2336 camera module (10 mm head, 50 mm flex) with its adapter board and a 15-pin ribbon, as Espressif ships it with its ESP32-P4 kit | search "SC2336 camera ESP32-P4 adapter"; in December 2026 only AliExpress sellers had it, no European electronics shop ([the camera notes](docs/research/small-camera.md) list them and the alternatives) | €15–25 |
+| Visaton FRS 5 X, 8 Ω, or the FRS 5 XTS / FRS 5 XWP (same driver and size; blade terminals and a gasket, or waterproof) (5 cm speaker, in a printed sealed box firing down; much louder and fuller than the small speaker that comes with the board) | [Reichelt](https://reichelt.com/de/en/visaton-full-range-speaker-5-cm-8-ohm-vis-frs-5x-8-p100238.html), Conrad, Thomann | €12–18 |
 | 3 × M3 × 16 and 6 × M3 × 10 screws with 2 nuts, 1 mm craft foam, 1 mm double-sided foam tape, glue for the box's lid | hardware store | €5 |
 | About 250 g PLA or PETG | | €5 |
 
@@ -113,8 +113,8 @@ Everything as for the Orb except the speaker, the screws and a little more filam
 | Part | Where | Price |
 |---|---|---|
 | Waveshare ESP32-P4-WIFI6-Touch-LCD-**4B** | [Waveshare](https://www.waveshare.com/esp32-p4-wifi6-touch-lcd-4b.htm), Amazon | €45–60 |
-| SC2336 camera module with its adapter board and a 5 cm 15-pin ribbon, as for the Orb | search "SC2336 camera ESP32-P4 adapter" | €15–25 |
-| Visaton FRS 5 X, 8 Ω, or the FRS 5 XTS / FRS 5 XWP (same driver and size; blade terminals and a gasket, or waterproof) (fires down inside the domed base; it replaces the small speaker built into the module) | [Reichelt](https://reichelt.com/de/en/visaton-full-range-speaker-5-cm-8-ohm-vis-frs-5x-8-p100238.html), Conrad, Thomann | €13–18 |
+| SC2336 camera module with its adapter board and a 5 cm 15-pin ribbon, as for the Orb | as for the Orb | €15–25 |
+| Visaton FRS 5 X, 8 Ω, or the FRS 5 XTS / FRS 5 XWP (same driver and size; blade terminals and a gasket, or waterproof) (fires down inside the domed base; it replaces the small speaker built into the module) | [Reichelt](https://reichelt.com/de/en/visaton-full-range-speaker-5-cm-8-ohm-vis-frs-5x-8-p100238.html), Conrad, Thomann | €12–18 |
 | Adafruit USB Type C Breakout Board, horizontal (product 4090): the power socket in the back of the base | [Adafruit](https://www.adafruit.com/product/4090), Berrybase, The Pi Hut | €4 |
 | USB-C cable (a plain straight one) and a 5 V USB power supply of 2 A or more | any shop | €10 |
 | 2 × M3 × 10 pan head, 4 × M3 × 8 countersunk, 2 × M3 × 12 countersunk, 4 × M3 × 20 and 2 × M3 × 10 screws with 2 nuts, 2 × M2 × 5 screws, about 1.5 m of thin stranded wire (silicone-insulated for the four that cross the hinge), heat-shrink tube, glue (for the speaker box only), 1 mm craft foam, 1 mm double-sided foam tape, a 1 mm self-adhesive soft silicone sheet (80 × 84 mm, cut to the plinth) | hardware store | €8 |

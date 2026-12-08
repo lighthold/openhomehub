@@ -206,7 +206,7 @@ boss and the dome (in the standing pose at 15°, 27.4 mm behind the screen's cen
 - **What it must hold:** the head (about 214 g with a 150 g module, printed solid) leans forward of the axis, a torque
   of 39, 37 and 31 N·mm at 0°, 15° and 30°. A 2 N tap on the picture's edge, 36.3 mm from the axis, adds 73 N·mm. So
   the hinge needs 112 N·mm, or 168 N·mm with a margin of 1.5, which is a clamp of 80 N. (The designed tap is 2 N: touch-screen taps
-  average about 0.5 N and rarely pass 2.6 N; [Asakawa et al. 2017](https://www.sciencedirect.com/science/article/abs/pii/S1050641116301225).)
+  average 0.5 N, and the hardest gesture measured, a two-finger stretch, 2.05 N; [Asakawa et al. 2017](https://www.sciencedirect.com/science/article/abs/pii/S1050641116301225).)
   At 0° the lower stop takes the head's weight as well.
 - **Setting the friction:** turn the bolt with a 2.5 mm hex key from the right, between the head and the dome, until
   the disc springs are flat (the key suddenly gets much stiffer), then back it off a quarter turn (0.18 mm). That

@@ -1,8 +1,7 @@
 # Building the firmware
 
 Target: **Waveshare ESP32-P4-WIFI6-Touch-LCD-3.4C** (ESP32-P4NRW32 with 32 MB PSRAM and 32 MB flash, ESP32-C6 for
-Wi-Fi, 800×800 round MIPI-DSI panel, GT9271 touch, ES8311 + ES7210 audio). The 1.85" ESP32-S3 version is the git tag
-`s3-1.85`.
+Wi-Fi, 800×800 round MIPI-DSI panel, GT9271 touch, ES8311 + ES7210 audio).
 
 Two scripts in `firmware/` do everything. They keep the whole toolchain in `firmware/.arduino` (git-ignored), so the
 pinned versions never mix with a global Arduino install. Versions are pinned in `firmware/arduino_env.sh`:
