@@ -110,7 +110,7 @@ supply, with the Orb's 90° cable, for about €175. Prices and stock as read on
 | Amplifier kit: Adafruit HUSB238 USB Type C Power Delivery Dummy Breakout (product 5807), set to 9 V | [Eckstein](https://eckstein-shop.de/Adafruit-USB-Type-C-Power-Delivery-Dummy-Breakout-I2C-or-Fixed) (€7.95, 8–10 days), [The Pi Hut](https://thepihut.com/products/adafruit-usb-type-c-power-delivery-dummy-breakout-i2c-or-fixed-husb238) (£5.40, in stock; ships from the UK); Berrybase lists it at €6.55, not available today | €8 |
 | Amplifier kit: Waveshare DC-DC Buck Mini Module (5 V out as shipped) | [Berrybase](https://www.berrybase.de/waveshare-dc-dc-buck-mini-module-bis-zu-4a-500khz-5-36v-eingang-3-3v-oder-5v-ausgang) (€4.90, 91 in stock) | €5 |
 | A straight USB-C cable, and for the amplifier kit a USB-C PD charger with a 9 V output of 20 W or more (most phone chargers from 18 W; not in the total) | any shop | €8 |
-| 8 × M3 × 10, 8 × M3 × 12 and 4 × M3 × 16 screws with 12 nuts, 1 mm craft foam, 1 mm double-sided foam tape, glue; for the amplifier kit 2 × M2 × 6 and 2 × M2.5 × 5 screws for plastic, two 2 × 3 pin strips (2.54 mm) and about 3 m of thin wire | hardware store | €8 |
+| 4 × M3 × 12 pan head (driver), 8 × M3 × 8 socket head (ISO 4762, radiators), 4 × M3 × 16 (box), 2 × M3 × 40 and 2 × M3 × 35 (bezel), no nuts; a 2.5 mm hex key; 1 mm craft foam, 1 mm double-sided foam tape, glue; for the amplifier kit 2 × M2 × 6 pan head and 2 × M2.5 × 5 socket head, a 2 mm hex key, two 2 × 3 pin strips (2.54 mm) and about 3 m of thin wire | hardware store | €8 |
 | About 350 g PLA or PETG | | €7 |
 
 ## Parts for the Cube (about €110 plus filament)
