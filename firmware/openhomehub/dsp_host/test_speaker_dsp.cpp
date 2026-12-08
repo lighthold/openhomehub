@@ -588,8 +588,11 @@ TEST(peak_limiter_never_exceeds_the_ceiling) {
 TEST(lookahead_gain_is_never_late) {
   std::mt19937 rng(7);
   std::uniform_real_distribution<float> u(0, 1);
-  for (int W : { 2, 17, LA_PEAK + 1, LA_BASS + 1 }) {
-    LookaheadGain g; g.init(W, 0.001f);
+  // the four window lengths without hold, and the bass limiter's window with its 50 ms hold
+  struct WH { int W, hold; };
+  for (WH wh : { WH{ 2, 0 }, WH{ 17, 0 }, WH{ LA_PEAK + 1, 0 }, WH{ LA_BASS + 1, 0 }, WH{ LA_BASS + 1, 50 } }) {
+    int W = wh.W;
+    LookaheadGain g; g.init(W, 0.001f, wh.hold);
     std::vector<float> req(200000), out(200000);
     for (size_t i = 0; i < req.size(); i++) req[i] = u(rng) < 0.01f ? 0.05f + 0.9f * u(rng) : 1.f;
     long bad = 0;
@@ -598,7 +601,7 @@ TEST(lookahead_gain_is_never_late) {
       if (i + 1 >= (size_t)W && out[i] > req[i - (W - 1)] + 1e-6f) bad++;
       if (out[i] > 1 || out[i] <= 0) bad++;
     }
-    CHECK(bad == 0, "W %d: %ld late or out-of-range gains", W, bad);
+    CHECK(bad == 0, "W %d hold %d ms: %ld late or out-of-range gains", W, wh.hold, bad);
   }
 }
 
@@ -696,7 +699,7 @@ TEST(cpu_cost_per_block) {
     double ns = std::chrono::duration<double, std::nano>(std::chrono::steady_clock::now() - t0).count() / (blocks * 960.0);
     printf("    %s: %.1f ns per sample on this host (%.2f %% of one core at 48 kHz; %.1f us per 20 ms block)%s\n", id, ns,
            ns * 48000 / 1e7, ns * 960 / 1000, sink == 12345 ? "!" : "");
-    int ex = d.exN * (d.hasPr ? 5 : 2) + (d.hasPr ? 1 : 0);   // the limiter's bank on both bands
+    int ex = d.exN * (d.hasPr ? 5 : 4) + (d.hasPr ? 1 : 0);   // the bank on both bands (no radiator model on the high band)
     int bq = d.speechN + 2 + d.peqN + d.hpN + 3 + ex;
     printf("    %s: %d biquad sections per sample with speech and music both playing (%d of them the excursion models)\n", id, bq, ex);
   }
