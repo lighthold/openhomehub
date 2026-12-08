@@ -4,28 +4,43 @@
 // instead of the board's NS4150B when it answers (SPK AMP, docs/sound.md); without it everything plays as before.
 //
 // Written from TI's datasheet SLOSE75B (TAS2780, revised March 2023); the comments name its sections. The driver sets
-// the amplifier up as a fixed-gain stage (15.5 dBV at digital full scale, no in-chip level riding), because the speaker
-// chain (speaker_dsp.cpp) already limits in volts and has to know what reaches the speaker. Every I2C transfer is
-// checked: a call returns false as soon as one fails, and the caller falls back to the board's amplifier.
+// the amplifier up as a fixed-gain stage (tas2780_regs.h: AMP_LEVEL_DBV at digital full scale, no in-chip level
+// riding), because the speaker chain (speaker_dsp.cpp) already limits in volts and has to know what reaches the
+// speaker. The register values live in tas2780_regs.h, which the host tests check against the datasheet. Every I2C
+// transfer is checked: a call returns false as soon as one fails, and the caller falls back to the board's amplifier.
+// The output stage is never let out of software shutdown before the set-up has been read back (config_ok()): an AVDD
+// dip resets every register (8.6), and the reset values would play 5.5 dB hotter than the chain is staged for, on a
+// supply arrangement this module does not have. Calls may come from several tasks; a lock keeps each one whole.
 #include <stdint.h>
 #include <stddef.h>
 
 namespace tas2780 {
 
 // True only for a TAS2780: an acknowledge at the address is not enough, the registers must read as the datasheet says.
+// Only reads, unless the device's page register reads 1 or FDh and that page reads like a TAS2780's (see the .cpp).
 bool probe(uint8_t addr);
 // True when anything acknowledges the address (for SPK AMP ext, where the owner says the chip is there).
 bool answers(uint8_t addr);
 
-// Software reset and the whole configuration; the chip stays in software shutdown, so this needs no I2S clocks.
+// Software reset and the whole configuration, read back; the chip stays in software shutdown, so this needs no I2S
+// clocks.
 bool begin(uint8_t addr);
 
 // Leaves software shutdown, muted. Call only with BCLK and FSYNC running on the chip's pins (8.6: entering active mode
-// without clocks raises a clock error and puts the chip back into shutdown).
+// without clocks raises a clock error and puts the chip back into shutdown). False, and still in shutdown, when the
+// set-up does not read back.
 bool start();
 
-// Mute keeps the output stage switching but passes no audio (8.5.4); the chip ramps the volume itself.
+// Mute keeps the output stage switching but passes no audio (8.5.4); the chip ramps the volume itself. False, and the
+// chip in software shutdown, when the set-up does not read back: restore() then sets it up again.
 bool set_mute(bool muted);
+
+// The set-up registers read back as begin() wrote them (tas2780_regs.h, CONFIG_CHECK). False after a register reset,
+// or when the chip does not answer.
+bool config_ok();
+// begin() again on the same address, then out of shutdown into the mute state last asked for. For a chip that lost
+// its set-up; needs the I2S clocks, like start().
+bool restore();
 
 // The supply at the PVDD pin and the die temperature, from the chip's SAR converter (8.4.3). false: no answer on I2C.
 // read_pvdd() passes on whatever the converter holds, also 0 V (not converted yet, or nothing on the rail).
@@ -48,7 +63,10 @@ bool read_faults(uint16_t* faults, bool clear);            // clear: the latches
 // "over-current, PVDD under-voltage" for a log line; "none" for 0.
 const char* fault_text(uint16_t faults, char* buf, size_t len);
 
-// After a stopping fault: through software shutdown, clear the latches, and back to the state before (8.6).
+// After a stopping fault: through software shutdown, clear the latches, and back to the state before (8.6), but only
+// if the set-up still reads back; false otherwise (the chip stays in shutdown; restore() is the way back then).
 bool recover();
+// Software shutdown, for when the caller gives up on the amplifier for now.
+bool shutdown();
 
 }  // namespace tas2780
