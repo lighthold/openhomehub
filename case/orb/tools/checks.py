@@ -1,0 +1,53 @@
+# Writes the SolidCraft command script that checks the Orb: every part and bought-part stand-in against every other,
+# the speaker box on its way into the dome, and, given Waveshare's own 3D model of the board, the real board against
+# the case. Run it on the design saved from the timeline:
+#   python3 case/orb/tools/checks.py checks.json [ESP32-P4-WIFI6-TOUCH-LCD-3_4C.stp]
+#   solidcraft-cli run case/orb/orb.solidcraft.json --save orb.sc
+#   solidcraft-cli run checks.json --in orb.sc --results --json-out checks_out.json
+# The STEP comes from Waveshare's Resources page for the ESP32-P4-WIFI6-Touch-LCD-XC (ESP32-P4-WIFI6-TOUCH-LCD-3_4C.zip);
+# it is not in this repository. Waveshare's model has the glass's centre at the origin, the glass's front at z = 3.75
+# and the USB-C ports on +y; the Orb holds the board turned 180 degrees (USB-C at the bottom) with the glass's front at
+# y = -20.8 and its centre at z = -6 in device coordinates, tilted back by 24 degrees to stand.
+import json
+import math
+import sys
+
+cmds = []
+
+
+def c(cmd, **p):
+    cmds.append({"command": cmd, "params": p})
+
+
+CASE = ["Bezel", "Orb", "Box", "BoxLid"]
+STAND_INS = ["Glass", "PCB", "Plug", "Adapter", "Head", "FOV", "Driver", "Ribbon", "SpkPlug"]
+c("inspect.interference", bodies=CASE + STAND_INS)
+
+# the box slides in through the open front, back first: copies 10, 25 and 45 mm further forward along the screen's axis
+t = math.radians(24)
+for d in (10, 25, 45):
+    c("solid.move", name=f"BoxIn{d}", bodies=["Box", "BoxLid"], copy=True, body_names=[f"BoxAt{d}", f"LidAt{d}"],
+      translate=[0, round(-d * math.cos(t), 4), round(d * math.sin(t), 4)])
+    c("inspect.interference", bodies=[f"BoxAt{d}", f"LidAt{d}"], against=["Orb"])
+
+if len(sys.argv) > 2:
+    # Waveshare's model, turned and placed as the Orb holds the board: device = (-x, -17.05 - z, -6 - y), then tilted
+    co, si = math.cos(t), math.sin(t)
+    m = [[-1, 0, 0, 0],
+         [0, -si, -co, round(-17.05 * co - 6 * si, 4)],
+         [0, -co, si, round(17.05 * si - 6 * co, 4)]]
+    # leave only the case and the stand-ins, so every other body after the insert is one of the board's
+    c("solid.remove", name="OnlyAssembly", bodies=["BoxFront", "BackHalf", "BossClear", "FitTest", "BezelPrint",
+      "DomePrint", "BoxPrint", "LidPrint", "FitTestPrint", "HBz", "HDm", "HBx", "HLd", "HDr", "Glass", "PCB", "FOV"]
+      + [f"{b}At{d}" for d in (10, 25, 45) for b in ("Box", "Lid")])
+    c("file.insert_step", path=sys.argv[2], flatten=True, matrix=m)
+    # the glass lies on the lip, face to face, which the exact intersection cannot decide: check a copy of the
+    # display 0.05 mm further back instead (its distance to the bezel is then 0.05 mm when it lies on the lip)
+    c("solid.move", name="DisplayOff", bodies=["3_4INCH-DSI-LCD-C_CASE"], copy=True, body_names=["DisplayOff"],
+      translate=[0, round(0.05 * math.cos(t), 6), round(-0.05 * math.sin(t), 6)])
+    c("solid.remove", name="DisplayOn", bodies=["3_4INCH-DSI-LCD-C_CASE"])
+    c("inspect.clearance", pairs=[["Bezel", "DisplayOff"]], clearance=0.5)
+    # every board body against the case and the stand-ins
+    c("inspect.interference", against=CASE + ["Plug", "Adapter", "Head", "Driver", "Ribbon", "SpkPlug"])
+
+json.dump({"commands": cmds}, open(sys.argv[1], "w"), indent=0)

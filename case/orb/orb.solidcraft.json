@@ -1316,7 +1316,7 @@
             1.0
           ],
           "base": [
-            -24.4,
+            -25.7,
             -8.8,
             50.0
           ],
@@ -1347,7 +1347,7 @@
             1.0
           ],
           "base": [
-            -26.4,
+            -27.7,
             -8.8,
             50.0
           ],
@@ -1378,7 +1378,7 @@
             1.0
           ],
           "base": [
-            -22.4,
+            -23.7,
             -8.8,
             50.0
           ],
@@ -1409,7 +1409,7 @@
             1.0
           ],
           "base": [
-            -24.4,
+            -25.7,
             -10.8,
             50.0
           ],
@@ -1440,8 +1440,8 @@
             1.0
           ],
           "base": [
-            -24.4,
-            -6.800000000000001,
+            -25.7,
+            -6.8,
             50.0
           ],
           "height": "30",
@@ -1471,7 +1471,7 @@
             1.0
           ],
           "base": [
-            24.4,
+            24.1,
             -8.8,
             50.0
           ],
@@ -1502,7 +1502,7 @@
             1.0
           ],
           "base": [
-            22.4,
+            22.1,
             -8.8,
             50.0
           ],
@@ -1533,7 +1533,7 @@
             1.0
           ],
           "base": [
-            26.4,
+            26.1,
             -8.8,
             50.0
           ],
@@ -1564,7 +1564,7 @@
             1.0
           ],
           "base": [
-            24.4,
+            24.1,
             -10.8,
             50.0
           ],
@@ -1595,8 +1595,8 @@
             1.0
           ],
           "base": [
-            24.4,
-            -6.800000000000001,
+            24.1,
+            -6.8,
             50.0
           ],
           "height": "30",
@@ -1849,7 +1849,7 @@
           "corner": [
             -42.75,
             -14.8,
-            -38.5
+            -34.0
           ],
           "height": "65",
           "id": 61,
@@ -1878,9 +1878,9 @@
             "Plug"
           ],
           "corner": [
-            -7.0,
+            5.4,
             -14.8,
-            -50.0
+            -46.65
           ],
           "height": "11.6",
           "id": 62,
@@ -1911,7 +1911,7 @@
           "corner": [
             -16.0,
             -8.4,
-            27.5
+            34.0
           ],
           "height": "24",
           "id": 63,
@@ -1929,6 +1929,410 @@
           "suppressed": false,
           "type": "box",
           "width": "3"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "corner": [
+            40.6,
+            -15.0,
+            22.0
+          ],
+          "height": "10",
+          "id": 142,
+          "length": "3",
+          "name": "PcbNotchR1",
+          "operation": "cut",
+          "param_names": [
+            "d270",
+            "d271",
+            "d272"
+          ],
+          "participants": [
+            "PCB"
+          ],
+          "suppressed": false,
+          "type": "box",
+          "width": "10"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "corner": [
+            32.6,
+            -15.0,
+            30.0
+          ],
+          "height": "2",
+          "id": 143,
+          "length": "11",
+          "name": "PcbNotchR2",
+          "operation": "cut",
+          "param_names": [
+            "d273",
+            "d274",
+            "d275"
+          ],
+          "participants": [
+            "PCB"
+          ],
+          "suppressed": false,
+          "type": "box",
+          "width": "10"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "base": [
+            40.6,
+            -15.0,
+            30.0
+          ],
+          "height": "10",
+          "id": 144,
+          "name": "PcbNotchR3",
+          "operation": "cut",
+          "param_names": [
+            "d276",
+            "d277"
+          ],
+          "participants": [
+            "PCB"
+          ],
+          "radius": "8",
+          "suppressed": false,
+          "type": "cylinder"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "corner": [
+            -43.6,
+            -15.0,
+            22.0
+          ],
+          "height": "10",
+          "id": 145,
+          "length": "3",
+          "name": "PcbNotchL1",
+          "operation": "cut",
+          "param_names": [
+            "d278",
+            "d279",
+            "d280"
+          ],
+          "participants": [
+            "PCB"
+          ],
+          "suppressed": false,
+          "type": "box",
+          "width": "10"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "corner": [
+            -43.6,
+            -15.0,
+            30.0
+          ],
+          "height": "2",
+          "id": 146,
+          "length": "11",
+          "name": "PcbNotchL2",
+          "operation": "cut",
+          "param_names": [
+            "d281",
+            "d282",
+            "d283"
+          ],
+          "participants": [
+            "PCB"
+          ],
+          "suppressed": false,
+          "type": "box",
+          "width": "10"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "base": [
+            -40.6,
+            -15.0,
+            30.0
+          ],
+          "height": "10",
+          "id": 147,
+          "name": "PcbNotchL3",
+          "operation": "cut",
+          "param_names": [
+            "d284",
+            "d285"
+          ],
+          "participants": [
+            "PCB"
+          ],
+          "radius": "8",
+          "suppressed": false,
+          "type": "cylinder"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "corner": [
+            22.1,
+            -12.61,
+            -35.05
+          ],
+          "height": "1.1",
+          "id": 148,
+          "length": "9.58",
+          "name": "UartPort",
+          "operation": "join",
+          "param_names": [
+            "d286",
+            "d287",
+            "d288"
+          ],
+          "participants": [
+            "PCB"
+          ],
+          "suppressed": false,
+          "type": "box",
+          "width": "4.16"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "corner": [
+            -43.26,
+            -12.29,
+            -16.05
+          ],
+          "height": "13.1",
+          "id": 149,
+          "length": "0.6",
+          "name": "UsbAPort",
+          "operation": "join",
+          "param_names": [
+            "d289",
+            "d290",
+            "d291"
+          ],
+          "participants": [
+            "PCB"
+          ],
+          "suppressed": false,
+          "type": "box",
+          "width": "6.99"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "corner": [
+            42.7,
+            -12.2,
+            3.26
+          ],
+          "height": "5.2",
+          "id": 150,
+          "length": "0.57",
+          "name": "BootKey",
+          "operation": "join",
+          "param_names": [
+            "d292",
+            "d293",
+            "d294"
+          ],
+          "participants": [
+            "PCB"
+          ],
+          "suppressed": false,
+          "type": "box",
+          "width": "3.8"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "corner": [
+            42.7,
+            -12.2,
+            -20.38
+          ],
+          "height": "5.2",
+          "id": 151,
+          "length": "0.57",
+          "name": "ResetKey",
+          "operation": "join",
+          "param_names": [
+            "d295",
+            "d296",
+            "d297"
+          ],
+          "participants": [
+            "PCB"
+          ],
+          "suppressed": false,
+          "type": "box",
+          "width": "3.8"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "body_names": [
+            "Ribbon"
+          ],
+          "corner": [
+            -11.98,
+            -5.0,
+            -36.5
+          ],
+          "height": "70.4",
+          "id": 152,
+          "length": "16",
+          "name": "RibbonDown",
+          "operation": "new_body",
+          "param_names": [
+            "d298",
+            "d299",
+            "d300"
+          ],
+          "requested_body_names": [
+            "Ribbon"
+          ],
+          "suppressed": false,
+          "type": "box",
+          "width": "0.4"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "corner": [
+            -11.98,
+            -10.75,
+            -36.9
+          ],
+          "height": "0.4",
+          "id": 153,
+          "length": "16",
+          "name": "RibbonUnder",
+          "operation": "join",
+          "param_names": [
+            "d301",
+            "d302",
+            "d303"
+          ],
+          "participants": [
+            "Ribbon"
+          ],
+          "suppressed": false,
+          "type": "box",
+          "width": "6.15"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "corner": [
+            -11.98,
+            -10.75,
+            -36.5
+          ],
+          "height": "2.45",
+          "id": 154,
+          "length": "16",
+          "name": "RibbonUp",
+          "operation": "join",
+          "param_names": [
+            "d304",
+            "d305",
+            "d306"
+          ],
+          "participants": [
+            "Ribbon"
+          ],
+          "suppressed": false,
+          "type": "box",
+          "width": "0.4"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "body_names": [
+            "SpkPlug"
+          ],
+          "corner": [
+            -49.5,
+            -11.7,
+            10.7
+          ],
+          "height": "7.9",
+          "id": 155,
+          "length": "6.7",
+          "name": "SpkPlugBody",
+          "operation": "new_body",
+          "param_names": [
+            "d307",
+            "d308",
+            "d309"
+          ],
+          "requested_body_names": [
+            "SpkPlug"
+          ],
+          "suppressed": false,
+          "type": "box",
+          "width": "5.6"
         }
       }
     },
@@ -2136,7 +2540,9 @@
             "Plug",
             "Adapter",
             "Head",
-            "FOV"
+            "FOV",
+            "Ribbon",
+            "SpkPlug"
           ],
           "id": 70,
           "name": "TiltToDesk",
@@ -3544,7 +3950,7 @@
             -0.4067377568271198
           ],
           "base": [
-            20.0,
+            -20.0,
             -5.4813,
             2.4404
           ],
