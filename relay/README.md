@@ -341,11 +341,16 @@ The relay decides when a question is over with two models, the way Pipecat does:
 marks speech, and [Smart Turn v3.2](https://github.com/pipecat-ai/smart-turn) listens to the melody of the last
 8 s and says whether the speaker has finished ([src/smartturn.ts](src/smartturn.ts)).
 
-- The mic stream is cut into 32 ms chunks. A chunk is speech when Silero's probability is at least `speechThreshold`
-  and its level is above the energy threshold (the louder of `thresholdDb` and the background of the last 2 s plus
-  `marginDb`); a pause when the probability is below `silenceThreshold` or the level is quiet. A steady hum is the
-  learned background, so it never holds a turn open even when Silero scores it as speech (Home Assistant's Voice
-  Support ran to its 15 s cap that way, [OHF-Voice/app-voice-support#11](https://github.com/OHF-Voice/app-voice-support/issues/11)).
+- The mic stream is cut into 32 ms chunks. A chunk is speech when either detector hears it: Silero's probability is
+  at least `speechThreshold` and the chunk stands `marginDb` above the background of the last 2 s, or the chunk is
+  above the energy threshold (the louder of `thresholdDb` and that background plus `marginDb`) and Silero gives it at
+  least 0.1. It is a pause when neither hears it and the level is below the energy threshold, and either Silero's
+  probability is below `silenceThreshold` or the level is near the background. A quiet voice (a child, someone across
+  the room) that stays under `thresholdDb` is still heard by Silero, and a voice Silero scores low is still heard by
+  its level. A steady hum is the learned background, so it never holds a turn open even when Silero scores it as
+  speech (Home Assistant's Voice Support ran to its 15 s cap that way,
+  [OHF-Voice/app-voice-support#11](https://github.com/OHF-Voice/app-voice-support/issues/11)); a clatter Silero
+  scores near 0 is not speech however loud it is.
 - An answer that is not a probability (a warm-up value of -1, NaN) counts as neither speech nor pause and leaves
   both counters as they were (Home Assistant counted microVAD's warm-up -1 as silence,
   [home-assistant/core#188872](https://github.com/home-assistant/core/pull/188872)).

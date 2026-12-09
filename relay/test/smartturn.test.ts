@@ -8,7 +8,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { defaults } from "../src/config.ts";
 import { SmartEndpointer } from "../src/smartturn.ts";
 import { downloadModels, TurnDetection, type ModelSpec } from "../src/turnmodels.ts";
-import { Endpointer, type VadEvent } from "../src/vad.ts";
+import { Endpointer, vadGain, type VadEvent } from "../src/vad.ts";
 import { chunkDb, FakeTurnModel, sleep } from "./fakes.ts";
 import { frames, silence, talk, tone } from "./fixtures.ts";
 
@@ -105,10 +105,11 @@ describe("SmartEndpointer", () => {
       }
     });
     it("a -1 does not erase speech already counted, nor a pause already counted", async () => {
-      // Chunks 0-9 quiet; 10-14 speech (160 ms); 15-20 -1; 21-22 speech: 224 ms of speech at chunk 22.
+      // Chunks 0-9 quiet; 10-14 speech (160 ms); 15-20 -1; 21-22 speech: 224 ms of speech at chunk 22. The voice is
+      // quiet (-48 dB, under the energy detector's -45), so only Silero hears it and the -1 chunks are neither.
       const m = new FakeTurnModel();
       m.prob = (c, n) => n >= 15 && n <= 20 ? -1 : chunkDb(c) > -50 ? 0.9 : 0.02;
-      const { events } = await run(cat(silence(320), tone(1024, -20), silence(2000)), m);
+      const { events } = await run(cat(silence(320), tone(1024, -48), silence(2000)), m);
       expect(events[0]).toEqual(["speech_start", 23 * 32]);
       // Speech in chunks 10-41; a pause in 42-45 (128 ms); -1 in 46-51; pause again: 200 ms reached at chunk 54.
       const p = new FakeTurnModel();
@@ -152,6 +153,64 @@ describe("SmartEndpointer", () => {
     it("a hum louder than the speech threshold from the first chunk is learned, not taken for speech", async () => {
       const { events } = await run(cat(hum(4000, -30), mix(hum(9000, -30), cat(talk(1500, -12), silence(7500)))), humAsSpeech(new FakeTurnModel()));
       expect(events.map(e => e[0])).toEqual(["speech_start", "end"]);
+    });
+  });
+
+  // Speech when either detector hears it (Home Assistant measured Silero hearing a child's clear commands as 0.3 s of
+  // speech, voice/vad.py), with the wake word's audio warming Silero and setting the level its copy is raised to.
+  describe("quiet voices and children", () => {
+  it("raises a quiet wake word for the detector, never lowers a loud one, and caps the gain", () => {
+    expect(vadGain(talk(800, -10))).toBe(1);
+    expect(vadGain(tone(800, -42))).toBeCloseTo(10 ** (12 / 20), 1);
+    expect(vadGain(tone(800, -70))).toBe(16);
+    expect(vadGain(new Uint8Array(0))).toBe(1);
+  });
+    const warmRun = async (warm: Uint8Array, pcm: Uint8Array, model: FakeTurnModel, gain: number) => {
+      const events: [Exclude<VadEvent, null>, number][] = [];
+      const d: SmartEndpointer = new SmartEndpointer(base, model, ev => events.push([ev, d.audioMs]));
+      d.warm(warm, gain);
+      for (const f of frames(pcm)) { d.push(f); if (d.done) break; }
+      for (let i = 0; i < 50 && !d.done; i++) await sleep(1);
+      return { d, events };
+    };
+    // A Silero that hears level: speech only above -40 dBFS.
+    const levelSilero = () => { const m = new FakeTurnModel(); m.prob = c => chunkDb(c) > -40 ? 0.9 : 0.02; return m; };
+
+    it("a voice far below the energy floor is heard once Silero gets it at the wake word's gain", async () => {
+      const words = cat(silence(300), talk(1500, -55)), pcm = cat(words, silence(8000));
+      expect((await run(pcm, levelSilero())).events.map(e => e[0])).toEqual(["no_speech"]);   // cold, as it came: nothing
+      const wakeWord = talk(1000, -55);
+      const { d, events } = await warmRun(wakeWord, pcm, levelSilero(), vadGain(wakeWord));
+      expect(events.map(e => e[0])).toEqual(["speech_start", "end"]);
+      expect(d.by).toBe("smart_turn");
+      expect(events[1][1]).toBeLessThanOrEqual(lastSound(words) + 200 + 64);
+    });
+    it("a child's voice that Silero scores low but the energy detector hears starts and ends the turn", async () => {
+      const m = new FakeTurnModel(); m.prob = c => chunkDb(c) > -50 ? 0.3 : 0.02;   // never above speechThreshold
+      const words = cat(silence(300), talk(1500, -22)), pcm = cat(words, silence(3000));
+      const { d, events } = await run(pcm, m);
+      expect(events.map(e => e[0])).toEqual(["speech_start", "end"]);
+      expect(d.by).toBe("smart_turn");
+      expect(events[0][1]).toBeLessThanOrEqual(300 + 400);
+    });
+    it("loud sounds Silero is sure are not speech (a clatter, music) do not count", async () => {
+      const m = new FakeTurnModel(); m.prob = () => 0.02;
+      expect((await run(cat(talk(3000, -15), silence(6000)), m)).events.map(e => e[0])).toEqual(["no_speech"]);
+    });
+    it("a hum Silero scores as speech still is not, over a warm start", async () => {
+      const m = new FakeTurnModel(); m.prob = c => chunkDb(c) > -60 ? 0.7 : 0.02;
+      const { events } = await warmRun(hum(1200), hum(9000), m, 4);
+      expect(events.map(e => e[0])).toEqual(["no_speech"]);
+    });
+    it("warm: Silero has heard the wake word, and its first SETTLE_MS do not start the command", async () => {
+      // A Silero that scores the first 20 chunks it ever hears 0.4 (cold) and is sure after that.
+      const coldSilero = () => { const m = new FakeTurnModel(); m.prob = (c, n) => n < 20 ? (chunkDb(c) > -50 ? 0.4 : 0.02) : chunkDb(c) > -50 ? 0.9 : 0.02; return m; };
+      const words = cat(talk(1200, -48), silence(3000));                // the command straight after the wake word, quiet
+      const cold = await run(words, coldSilero());
+      const warm = await warmRun(talk(1000, -48), words, coldSilero(), 1);
+      expect(warm.events[0][0]).toBe("speech_start");
+      expect(warm.events[0][1]).toBeLessThan(cold.events[0][1]);
+      expect(warm.events[0][1]).toBeGreaterThanOrEqual(200 + 192);       // settle (6 chunks) and 200 ms of speech
     });
   });
 

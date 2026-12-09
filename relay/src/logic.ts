@@ -137,6 +137,16 @@ export function levelDb(pcm: Uint8Array): number {
   const rms = Math.sqrt(sum / n) / 32768;
   return rms > 0 ? Math.max(-100, 20 * Math.log10(rms)) : -100;
 }
+// Levels (dBFS) of consecutive frames of `frame` samples.
+export function frameLevels(pcm: Uint8Array, frame = 320): number[] {
+  const v = new DataView(pcm.buffer, pcm.byteOffset, pcm.byteLength), out: number[] = [];
+  for (let o = 0; o + frame * 2 <= pcm.byteLength; o += frame * 2) {
+    let s = 0;
+    for (let i = 0; i < frame; i++) { const x = v.getInt16(o + i * 2, true) / 32768; s += x * x; }
+    out.push(20 * Math.log10(Math.sqrt(s / frame) + 1e-9));
+  }
+  return out;
+}
 
 // ---- text for speech ----
 // German or English, from the words of a text. Ties (and text with no telling words) go to `fallback`.
