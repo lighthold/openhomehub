@@ -3,7 +3,7 @@ import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import type * as acp from "@agentclientprotocol/sdk";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { AcpBrain, mcpServers, permissionOutcome } from "../src/brain.ts";
 import { defaults, type AgentConfig } from "../src/config.ts";
 import type { ScopeIo } from "../src/scope.ts";
@@ -170,11 +170,10 @@ describe("ACP turns", () => {
     const h = setup();
     const ac = new AbortController();
     const p = h.ask("hang", ac.signal);
-    await new Promise(r => setTimeout(r, 300));
+    await vi.waitFor(() => expect(h.seen().some(e => e.m === "prompt")).toBe(true), { timeout: 5000 });   // the prompt is out, so there is something to cancel
     ac.abort(new Error("cancelled"));
     await expect(p).rejects.toThrow("cancelled");
-    await new Promise(r => setTimeout(r, 100));
-    expect(h.seen()).toContainEqual({ m: "cancel", sessionId: "s1" });
+    await vi.waitFor(() => expect(h.seen()).toContainEqual({ m: "cancel", sessionId: "s1" }));
     expect((await h.ask("say:next")).out).toBe("next");
   });
 
@@ -182,7 +181,7 @@ describe("ACP turns", () => {
     const h = setup();
     const ac = new AbortController();
     const p = h.ask("deaf", ac.signal);
-    await new Promise(r => setTimeout(r, 300));
+    await vi.waitFor(() => expect(h.seen().some(e => e.m === "prompt")).toBe(true), { timeout: 5000 });   // the prompt is out, so there is something to cancel
     ac.abort(new Error("cancelled"));
     await expect(p).rejects.toThrow();
     await new Promise(r => setTimeout(r, 3300));
