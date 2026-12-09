@@ -57,6 +57,7 @@ cp "$VERSIONS" "$LB_DIR/pinned_versions.txt"
 python3 -I "$FW_DIR/p4_matter_patch.py" "$LB_DIR" "$ESP_MATTER_VERSION"
 
 docker build -q -t "$IMAGE" "$LB_DIR/tools/docker" >/dev/null
+mkdir -p "$LB_DIR/.home"   # the container's HOME: git config --global cannot lock a .gitconfig in a missing folder
 # As Espressif's CI: build.sh -t <target>, with the IDF commit pinned; install-arduino.sh (patched) checks out
 # AR_COMMIT. Runs as the host user so the files in .lib-builder stay ours.
 # protocol.version=0: GitHub answers the container's git 2.43 protocol-v2 fetch POSTs with 401 ("could not read Username").
