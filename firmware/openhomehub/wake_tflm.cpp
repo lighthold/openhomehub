@@ -14,6 +14,8 @@
 // WAKE_ECHO_HOLD_MS (the canceller is still adapting at the start of a sound, so most echo is left then), and after
 // that a model needs its cutoff plus WAKE_ECHO_GAP_PCT of the way from its cutoff to 1.0 (a cutoff of 0.97 becomes
 // 0.985 at 50 %). Tune both on the board: README_BUILD.md, "Wake word".
+// Each model keeps its last raw scores (preroll.h ScoreTrail); a detection records when its audio was heard and how
+// long before it the score began to rise, for the pre-roll the turn starts with (relay/src/preroll.ts).
 // Not built with WAKE_ESPSR=1 (esp-sr's WakeNet in audio.cpp instead).
 #include "config.h"
 #if !WAKE_ESPSR
@@ -23,6 +25,8 @@
 #include <atomic>
 #include <math.h>
 #include "esp_heap_caps.h"
+#include "esp_timer.h"
+#include "preroll.h"
 #include "freertos/semphr.h"
 #include "freertos/stream_buffer.h"
 #include "tensorflow/lite/experimental/microfrontend/lib/frontend.h"
@@ -95,8 +99,11 @@ class Detector {
   // After a pause (or a detection) the streaming state is stale: forget the history and skip a few runs.
   void settle() {
     memset(history_, 0, sizeof history_);
+    trail_.clear();
     skipRuns_ = historyLen_ * 4;
   }
+  // How long before its newest run the score that fired began to rise, in ms.
+  uint32_t rise_ms() const { return (uint32_t)trail_.rise_runs(threshold) * rowsPerRun_ * 10; }
   void clear_history() { memset(history_, 0, sizeof history_); }
 
   // Adds one feature row; true when the model ran and has a fresh mean in `recent`.
@@ -112,6 +119,7 @@ class Detector {
     if (interpreter_->Invoke() != kTfLiteOk) return false;
     invokeUs = micros() - t;
     history_[next_] = interpreter_->output(0)->data.uint8[0];
+    trail_.push(history_[next_]);
     next_ = (next_ + 1) % historyLen_;
     if (skipRuns_ > 0) { skipRuns_--; return false; }
     uint32_t total = 0;
@@ -138,6 +146,7 @@ class Detector {
   tflite::MicroInterpreter* interpreter_ = nullptr;
   int historyLen_;
   uint8_t history_[kHistoryMax] = {0};
+  ScoreTrail trail_;
   int next_ = 0, rowsPerRun_ = 3, rowsFilled_ = 0, skipRuns_ = 0;
   float inScale_ = 1.f, meanRaw_ = 0;
   int inZeroPoint_ = 0;
@@ -194,6 +203,9 @@ struct {
   std::atomic<uint32_t> echoSince{0};             // millis() when it started
   std::atomic<uint32_t> echoHoldMs{WAKE_ECHO_HOLD_MS};
   std::atomic<int> echoGapPct{WAKE_ECHO_GAP_PCT};
+  std::atomic<int64_t> lastFeedUs{0};             // when the newest sample in `pcm` was fed
+  std::atomic<int64_t> fireUs{0};                 // when the audio of the last detection was heard
+  std::atomic<uint32_t> fireRiseMs{0};            // how long before it the firing model's score began to rise
 } eng;
 
 struct Locked {
@@ -236,14 +248,19 @@ void wake_task(void*) {
       Locked guard;
       if (eng.justResumed.exchange(false))
         for (Detector* d : eng.slots) if (d) d->settle();
-      for (size_t used = 0; used < n && fired < 0;) {
+      size_t used = 0;
+      for (; used < n && fired < 0;) {
         size_t took = 0;
         FrontendOutput mel = FrontendProcessSamples(&eng.frontend, block + used, n - used, &took);
         used += took;
         if (mel.size) fired = run_models(mel.values);
       }
       if (fired >= 0) {
-        Serial.printf("[wake] slot %d detected\n", fired);
+        // The detection's place in the audio: the newest sample fed, less what is still waiting behind it.
+        size_t behind = xStreamBufferBytesAvailable(eng.pcm) / sizeof(int16_t) + (n - used);
+        eng.fireUs = eng.lastFeedUs.load() - (int64_t)behind * 1000000 / kRate;
+        eng.fireRiseMs = eng.slots[fired]->rise_ms();
+        Serial.printf("[wake] slot %d detected (rose %lu ms before)\n", fired, (unsigned long)eng.fireRiseMs.load());
         eng.quietUntil = millis() + kQuietAfterFireMs;
         eng.listening = false;                    // until the turn is over
         for (Detector* d : eng.slots) if (d) d->clear_history();
@@ -308,7 +325,16 @@ int wake_engine_count() {
 }
 
 void wake_engine_feed(const int16_t* mono, size_t n) {
-  if (eng.pcm && eng.listening.load()) xStreamBufferSend(eng.pcm, mono, n * sizeof(int16_t), 0);
+  if (!eng.pcm || !eng.listening.load()) return;
+  xStreamBufferSend(eng.pcm, mono, n * sizeof(int16_t), 0);
+  eng.lastFeedUs = esp_timer_get_time();
+}
+
+bool wake_engine_last_fire(int64_t* atUs, uint32_t* riseMs) {
+  if (!eng.fireUs.load()) return false;
+  *atUs = eng.fireUs.load();
+  *riseMs = eng.fireRiseMs.load();
+  return true;
 }
 
 void wake_engine_set_enabled(bool on) {

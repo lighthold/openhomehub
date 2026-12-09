@@ -18,7 +18,8 @@
 // and the DAC keeps a fixed level. The amplifier's enable is on the board's I/O expander.
 //
 // Two tasks own the hardware. mic_task reads the microphone, brings it to MIC_RATE and hands it to the wake-word engine
-// and, during a turn, to the relay ring. play_task drains the speech ring (SPK_RATE mono from the relay, chimes),
+// and, during a turn, to the relay ring; between turns it keeps the last PREROLL_MS in the pre-roll ring (preroll.h),
+// which a wake-word turn sends first. play_task drains the speech ring (SPK_RATE mono from the relay, chimes),
 // doubles its rate, mixes in AirPlay music where built in, and writes to I2S.
 #include "config.h"
 #if AUDIO_ES8311_ES7210
@@ -30,6 +31,7 @@
 #include <atomic>
 #include <math.h>
 #include <new>
+#include "preroll.h"
 #include "src/airplay/airplay.h"
 #if !WAKE_ESPSR
 #include "wake_engine.h"
@@ -156,6 +158,11 @@ static bool start_adc() {
 // ==== state shared by the tasks =======================================================================================
 static RingbufHandle_t speechRing;                 // SPK_RATE mono PCM16 in PSRAM: relay speech and chimes
 static RingbufHandle_t micRing;                    // MIC_RATE mono PCM16 for the relay, filled only during a turn
+static constexpr size_t kMicRingBytes = 96 * 1024; // ~3 s: the 1.5 s pre-roll and what comes while it is sent
+static constexpr size_t kPreRollSamples = MIC_RATE * PREROLL_MS / 1000;
+static PreRollRing preRoll;                        // the last PREROLL_MS of the relay's channel, between turns
+static SemaphoreHandle_t micLock;                  // the pre-roll ring and the switch to streaming
+static volatile int64_t preRollEndUs = 0;          // when its newest sample was taken
 static constexpr size_t kSpeechRingBytes = 1024 * 1024;   // ~21 s; the relay sends faster than real time
 static std::atomic<int32_t> queuedBytes{0};        // in the speech ring, not yet taken by play_task
 static std::atomic<uint32_t> i2sWritten{0};        // bytes handed to I2S, for AUDIO?
@@ -167,6 +174,18 @@ static volatile bool wakePaused = true;            // the wake engine gets no au
 static volatile uint8_t outLevel = 0;
 static void (*wakeCb)() = nullptr;
 static void wake_feed(const int16_t* stereo, size_t frames);
+
+// The relay's channel, 20 ms or one canceller chunk at a time: to the relay during a turn, else into the pre-roll.
+static void mic_out(const int16_t* mono, size_t n) {
+  xSemaphoreTake(micLock, portMAX_DELAY);
+  if (micStreaming) {
+    xRingbufferSend(micRing, mono, n * sizeof(int16_t), 0);   // dropped if the relay is more than ~3 s behind
+  } else {
+    preRoll.write(mono, n);
+    preRollEndUs = esp_timer_get_time();
+  }
+  xSemaphoreGive(micLock);
+}
 
 // ==== resampling ======================================================================================================
 // Windowed-sinc low-pass taps (Blackman window), normalised to unity gain at DC. cutoff is a fraction of the rate.
@@ -997,10 +1016,8 @@ static void mic_task(void*) {
       continue;
     }
     if (!wakePaused) wake_feed(pair, n);
-    if (micStreaming) {
-      for (size_t i = 0; i < n; i++) left[i] = pair[2 * i];
-      xRingbufferSend(micRing, left, n * 2, 0);      // dropped if the relay is more than ~2 s behind
-    }
+    for (size_t i = 0; i < n; i++) left[i] = pair[2 * i];
+    mic_out(left, n);
   }
 }
 #else
@@ -1085,7 +1102,7 @@ static void mic_task(void*) {
         for (int k = 0; k < count; k++) feed[2 * k] = feed[2 * k + 1] = clean[at + k];
         if (!wakePaused) wake_feed(feed, count);
       }
-      if (micStreaming) xRingbufferSend(micRing, clean, chunk * sizeof(int16_t), 0);   // dropped if the relay is ~2 s behind
+      mic_out(clean, chunk);
     }
   }
 }
@@ -1208,7 +1225,11 @@ void audio_init() {
   digitalWrite(PIN_PA_EN, HIGH);
 #endif
   speechRing = xRingbufferCreateWithCaps(kSpeechRingBytes, RINGBUF_TYPE_BYTEBUF, MALLOC_CAP_SPIRAM);
-  micRing = xRingbufferCreateWithCaps(64 * 1024, RINGBUF_TYPE_BYTEBUF, MALLOC_CAP_SPIRAM);   // ~2 s
+  micRing = xRingbufferCreateWithCaps(kMicRingBytes, RINGBUF_TYPE_BYTEBUF, MALLOC_CAP_SPIRAM);
+  micLock = xSemaphoreCreateMutex();
+  auto* preBuf = (int16_t*)heap_caps_malloc(kPreRollSamples * sizeof(int16_t), MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
+  if (preBuf) preRoll.attach(preBuf, kPreRollSamples);
+  else Serial.println("[audio] no memory for the pre-roll: wake-word turns start at the detection");
   xTaskCreatePinnedToCore(play_task, "play", 6144, nullptr, 5, nullptr, 0);
 #if AUDIO_ECHO_REF
   xTaskCreatePinnedToCore(mic_task, "mic", kMicStackBytes, nullptr, 4, nullptr, 1);
@@ -1238,9 +1259,20 @@ size_t audio_read_mic(int16_t* out, size_t maxSamples, uint32_t timeoutMs) {
   return bytes / 2;
 }
 
-void audio_mic_stream(bool on) {
+size_t audio_mic_stream(bool on, bool withPreRoll, int64_t* endUs) {
+  xSemaphoreTake(micLock, portMAX_DELAY);
+  size_t sent = 0;
   if (on) drain(micRing);                            // a new turn starts with fresh audio
+  if (on && !micStreaming) {
+    if (withPreRoll) {
+      sent = preRoll.read([](const int16_t* p, size_t n) { xRingbufferSend(micRing, p, n * sizeof(int16_t), 0); });
+      if (endUs) *endUs = preRollEndUs;
+    }
+  }
+  if (!on) preRoll.clear();                          // the next pre-roll holds nothing of this turn
   micStreaming = on;
+  xSemaphoreGive(micLock);
+  return sent;
 }
 
 void audio_play(const int16_t* samples, size_t count) {
@@ -1341,6 +1373,8 @@ void wake_resume() {
 }
 
 const char* wake_last_bot() { return modelsLoaded ? wake_store_last_bot() : ""; }
+
+bool wake_last_detection(int64_t* atUs, uint32_t* riseMs) { return modelsLoaded && wake_engine_last_fire(atUs, riseMs); }
 #else
 // Build option WAKE_ESPSR=1: Espressif's WakeNet ("Hi ESP") from the srmodels partition, through the esp-sr audio
 // front end with every other stage (echo cancelling, noise suppression, VAD, AGC) switched off.
@@ -1350,10 +1384,13 @@ esp_afe_sr_data_t* session = nullptr;
 int16_t* chunk = nullptr;
 int chunkFrames = 0, channels = 0, filled = 0;
 
+volatile int64_t detectedUs = 0;
+
 void detect_task(void*) {
   for (;;) {
     afe_fetch_result_t* res = api->fetch_with_delay(session, pdMS_TO_TICKS(500));
     if (!res || res->ret_value == ESP_FAIL || res->wakeup_state != WAKENET_DETECTED || wakePaused) continue;
+    detectedUs = esp_timer_get_time();
     Serial.println("[wake] Hi ESP");
     wakePaused = true;
     if (wakeCb) wakeCb();
@@ -1424,6 +1461,13 @@ void wake_resume() {
 }
 
 const char* wake_last_bot() { return ""; }
+
+bool wake_last_detection(int64_t* atUs, uint32_t* riseMs) {   // WakeNet says nothing about its score
+  if (!espsr::detectedUs) return false;
+  *atUs = espsr::detectedUs;
+  *riseMs = UINT32_MAX;
+  return true;
+}
 #endif
 
 // ==== serial diagnostics ==============================================================================================

@@ -58,14 +58,15 @@ static void back_to_idle() {
   wake_resume();
 }
 
-// Opens a turn when the device is free; otherwise just keeps the wake word listening.
-static void start_turn() {
+// Opens a turn when the device is free; otherwise just keeps the wake word listening. wakeBot: a wake word's turn
+// (relay_begin_turn sends its pre-roll), nullptr for a tap.
+static void start_turn(const char* wakeBot = nullptr) {
   if (session != Session::IDLE) {
     wake_resume();
     return;
   }
   enter(Session::LISTENING);
-  relay_begin_turn();
+  relay_begin_turn(wakeBot);
 }
 
 // relay_client.cpp calls this for every {"state": ...} the relay sends.
@@ -233,8 +234,7 @@ static void handle_wake_word() {
     back_to_idle();
   }
 #endif
-  if (session == Session::IDLE) relay_send_wake(bot);
-  start_turn();
+  start_turn(bot);
 }
 
 // Meeting recording: the mic streams whenever nothing else needs it; an alarm takes it back.

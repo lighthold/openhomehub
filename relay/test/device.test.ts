@@ -22,7 +22,7 @@ afterEach(() => {
   dirs = []; sockets = [];
 });
 
-function harness(over: (c: Config) => void = () => {}, extra: Partial<Pick<Deps, "endpointer" | "engines" | "rateWorks" | "tts">> = {}) {
+function harness(over: (c: Config) => void = () => {}, extra: Partial<Pick<Deps, "endpointer" | "engines" | "rateWorks" | "tts" | "wake">> = {}) {
   const dir = mkdtempSync(join(tmpdir(), "device-test-")); dirs.push(dir);
   const cfg = defaults(dir);
   cfg.deviceTokens = ["device-token-0123456789"];
@@ -129,6 +129,53 @@ describe("protocol", () => {
     h.dev.attach(third as unknown as WebSocket, "device-token-0123456789");
     expect(h.dev.online()).toBe(true);
     expect(third.closed).toBeNull();
+  });
+});
+
+// Firmware with protocol 3: a wake word's turn starts with the 1.5 s before the detection (preroll.ts).
+describe("pre-roll", () => {
+  const kira = { report() {}, bot: (a: string) => a === "kira" ? { agent: "kira", wake: "Kira" } : null };
+  // 1.5 s: quiet, the name (900 ms of "speech"), quiet until the detection 400 ms later (rise 300 ms before it).
+  const PRE = [silence(200), talk(900), silence(400)];
+  const preRoll = () => { const out = new Uint8Array(PRE.reduce((n, p) => n + p.length, 0)); let o = 0; for (const p of PRE) { out.set(p, o); o += p.length; } return out; };
+  const wake = { t: "wake", bot: "kira", pre: preRoll().length, det: 0, rise: 300 };
+
+  it("transcribes the command from where the name ended", async () => {
+    const h = harness(() => {}, { wake: kira });
+    h.stt.next = ["Wie spät ist es?"];
+    await h.text(wake);
+    for (const f of frames(preRoll())) await h.dev.onMessage(f);
+    await h.speak(talk(800));
+    await h.until(() => h.ws.states().includes("idle"));
+    expect(h.stt.calls).toBe(1);
+    expect(h.got.transcript).toBe("Wie spät ist es?");
+    expect(h.brain.inputs[0].bot).toBe("kira");
+    // The command's audio: the pre-roll after the cut (300 + 60 ms before the detection) and what came after.
+    const log = h.logs.find(l => l.ev === "preroll")!;
+    expect(log).toMatchObject({ ms: Math.round(preRoll().length / 32), cut_ms: 360, rise: true });
+  });
+
+  it("a tap-started turn and older firmware's wake have no pre-roll", async () => {
+    const h = harness(() => {}, { wake: kira });
+    await h.speak(talk(800));                                      // a tap: just the mic stream
+    await h.until(() => h.ws.states().includes("idle"));
+    await sleep(450);                                              // the device's mic pauses between turns
+    await h.text({ t: "wake", bot: "kira" });                      // firmware 0.9: no pre-roll
+    await h.speak(talk(800));
+    await h.until(() => h.ws.states().filter(s => s === "idle").length === 2);
+    expect(h.stt.calls).toBe(2);
+    expect(h.brain.inputs.map(i => i.bot)).toEqual([undefined, "kira"]);
+    expect(h.logs.some(l => l.ev === "preroll")).toBe(false);
+  });
+
+  it("a pre-roll without a bot (esp-sr's WakeNet) still cuts the command", async () => {
+    const h = harness();
+    await h.text({ ...wake, bot: "" });
+    for (const f of frames(preRoll(), 1000)) await h.dev.onMessage(f);   // frames that straddle the cut
+    await h.speak(talk(800));
+    await h.until(() => h.ws.states().includes("idle"));
+    expect(h.stt.calls).toBe(1);
+    expect(h.logs.find(l => l.ev === "preroll")).toMatchObject({ cut_ms: 360 });
   });
 });
 
@@ -266,7 +313,7 @@ describe("voice turns", () => {
     await h.text({ t: "cancel", seq: -1 });                           // not a sequence number: treated like none
     expect(h.ws.json()).toEqual([{ cancelled: 3 }]);
     await h.text({ t: "hello", fw: "0.9", board: "orb-mini" });
-    expect(h.ws.json()[1]).toEqual({ proto: 2 });                     // the first answer to hello
+    expect(h.ws.json()[1]).toEqual({ proto: 3 });                     // the first answer to hello
   });
 
   it("a tap while still listening drops the turn before Hex", async () => {

@@ -21,8 +21,9 @@ class CancelGate {
   static constexpr uint32_t kLegacyMs = 3000;     // an old relay that ran nothing never answers
   static constexpr uint32_t kAnswerMaxMs = 10000; // a relay with proto 2 answers within a round trip; this is a safety net
 
-  // {"proto":n} from the relay, after hello.
+  // {"proto":n} from the relay, after hello (3 and up: it takes a wake word's pre-roll, relay_client.cpp).
   void relay_protocol(int proto) { proto_ = proto; }
+  int protocol() const { return proto_; }
   // The connection dropped: nothing is in flight any more, and the next relay may be an older one.
   void reset() { waiting_ = 0; proto_ = 0; }
   // A cancel goes out now; returns its sequence number for {"t":"cancel","seq":n}.

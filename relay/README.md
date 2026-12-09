@@ -4,7 +4,9 @@ A local service on a Mac between the desk devices (firmware in `../firmware/open
 [OpenCode](https://opencode.ai), the AI agent that answers them with the model of your choice. It runs on Node 24 with no cloud service of its own, and serves several devices at once, a Cube in the kitchen
 and an Orb Mini in the kids' room, each with its own conversation ([Several devices](#several-devices)):
 
-1. The device streams its microphone over a WebSocket on your LAN (PCM16, 16 kHz) after the wake word or a tap.
+1. The device streams its microphone over a WebSocket on your LAN (PCM16, 16 kHz) after the wake word or a tap; after
+   the wake word it starts with the 1.5 s before it, the name included, so the relay can check the name and start the
+   question where the name ended ([Pre-roll and the wake-word check](#pre-roll-and-the-wake-word-check)).
 2. The relay finds the end of the question (Silero VAD and Smart Turn, [End of speech](#end-of-speech)) and turns the
    audio into text with [Hex](https://github.com/anomalyco/hex), on the Mac.
 3. It sends the text to OpenCode (`opencode acp`) over the [Agent Client Protocol](https://agentclientprotocol.com)
@@ -351,6 +353,12 @@ marks speech, and [Smart Turn v3.2](https://github.com/pipecat-ai/smart-turn) li
   speech (Home Assistant's Voice Support ran to its 15 s cap that way,
   [OHF-Voice/app-voice-support#11](https://github.com/OHF-Voice/app-voice-support/issues/11)); a clatter Silero
   scores near 0 is not speech however loud it is.
+- With the device's pre-roll the detectors start warm: the second before the command (the wake word and the room
+  around it) primes Silero's state and the background level, so the first words are judged against the room, not
+  against nothing. Silero gets a copy of the audio raised so that the wake word's loudest frame reaches -30 dBFS (at
+  most 16 times, never lowered), the way Voice Support levels its detector input (voice/vad.py); the level rules, Smart
+  Turn and Hex get the audio as it was. For the first 200 ms after a warm start Silero's answers count as neither
+  speech nor pause, while its state settles on the new speaker.
 - An answer that is not a probability (a warm-up value of -1, NaN) counts as neither speech nor pause and leaves
   both counters as they were (Home Assistant counted microVAD's warm-up -1 as silence,
   [home-assistant/core#188872](https://github.com/home-assistant/core/pull/188872)).
@@ -621,7 +629,7 @@ test is not a real room: check a new name on the device (the serial command `WAK
 consider personal recordings.
 
 **Personal recordings (opt-in; the relay side only).** The firmware does not send recordings yet: the relay can
-receive, store and train on them, but the device side (a pre-roll buffer and `POST /ww/clip`, server.ts) is not
+receive, store and train on them, but the device side (`POST /ww/clip` from the pre-roll ring, server.ts) is not
 written, so turning this on records nothing today. What follows is how the relay handles them once a device sends them.
 With `"personalSamples": true` under `bots` the relay asks the devices for short
 recordings of the household's own voices: a few seconds around each real wake, and around near misses (a score that
@@ -658,6 +666,25 @@ This key only signs wake-word models; firmware still needs your OTA key, which t
 ESPHome's "stop" model is no longer published under a licence
 ([esphome/home-assistant-voice-pe#611](https://github.com/esphome/home-assistant-voice-pe/issues/611)), so there is
 none: a tap stops an alarm. The models the relay trains are yours.
+
+### Pre-roll and the wake-word check
+
+The device's microphone runs all the time for the wake word. Firmware with protocol 3 keeps the last 1.5 s of it in a
+ring (PSRAM, 48 KB), and when a wake word fires it sends that ring first, then the live stream, with no gap. The wake
+message says how much is pre-roll and where in it the detector fired:
+`{"t":"wake","bot":"kira","pre":48000,"det":20,"rise":310}` (`pre` in bytes; `det` how many ms before the end of the
+pre-roll the model fired; `rise` how long before that its score started to climb). A tap sends no pre-roll, and
+older firmware sends none; both work as before.
+
+**Where the question starts.** The model fires 50 to 380 ms after the name ends (median 190 ms), so the stream the
+relay used to get started with the end of the name or the first word of the question. With the pre-roll the relay
+starts the question 60 ms before the score began to climb (or, from firmware that does not report the climb, 190 ms
+before the detection). Measured with "Okay Nabu" said by 18 macOS voices followed by a question after 0, 50 or
+150 ms (63 detections): that cut lands within 80 ms before to 30 ms after the end of the name in 65 % of the turns,
+late (in the first word) in 6 % and earlier in 29 % (a piece of the name stays in front of the question, which costs
+less than a clipped first word). Cutting at the detection, as before, was late in every turn. The log line:
+`{"ev":"preroll","ms":1500,"cut_ms":370,"rise":true,"clarity":27.4}` (`cut_ms`: how far before the detection the
+question starts).
 
 ## Device tools
 

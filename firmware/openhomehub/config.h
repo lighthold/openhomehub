@@ -77,6 +77,8 @@
 #define WAKE_ESPSR 0
 #endif
 #define WAKE_MAX_MODELS 16    // engine slots; the flash store and the relay's per-board limit allow fewer
+// A wake-word turn starts with this much of the microphone from before the detection (audio.cpp, relay/src/preroll.ts).
+#define PREROLL_MS 1500
 
 // TLS (a wss:// RELAY_URL): check the relay's certificate (WebSocket and OTA download) against the CA bundle built into
 // the esp32 core. Without it anyone on the network path could read the device token and push firmware. 0 = old insecure

@@ -247,6 +247,14 @@ replies off less often and makes interrupting harder. `WAKETEST OFF` ends the te
 reply and opens a new turn at once; `cancel_gate.h` keeps the cancelled reply's late messages and speech from ending
 or drowning that turn, and `cancel_gate_host/build.sh` tests it on the Mac (every board uses it, for taps too).
 
+**Pre-roll.** While no turn streams, the microphone keeps its last `PREROLL_MS` (1.5 s) in a ring in PSRAM
+(`preroll.h`, `audio.cpp`). A wake word copies the ring in front of the live stream, so the relay gets the name and
+the room around it, and the wake message (protocol 3, `relay_client.cpp`) says how long the pre-roll is, how long
+before its end the model fired and how long before that its score began to rise (`ScoreTrail` in `preroll.h`, kept
+per model in `wake_tflm.cpp`). The relay uses it to start the question where the name ended, to check the name with
+its speech-to-text and to pick the clearer of two devices (relay/README.md, "Pre-roll and the wake-word check"). A tap
+starts without one. `preroll_host/build.sh` tests the ring and the rise on the Mac.
+
 Fallback: `EXTRA_FLAGS=-DWAKE_ESPSR=1 BOARD=orb ./build.sh` builds esp-sr WakeNet "Hi ESP" instead (no bots; flash its
 `srmodels.bin` to the model partition). It stays only in case TFLite Micro will not run on a board.
 

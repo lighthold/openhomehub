@@ -51,6 +51,7 @@ that was only compiled is "compiles", not "works".
 | OTA signature | `firmware/openhomehub/ota_sig_host/build.sh` | Needs libsodium |
 | Speaker DSP | `firmware/openhomehub/dsp_host/build.sh` | Host build of `speaker_dsp.cpp` |
 | Cancel gate | `firmware/openhomehub/cancel_gate_host/build.sh` | Host build of `cancel_gate.h`: which relay messages count after a cancel |
+| Pre-roll | `firmware/openhomehub/preroll_host/build.sh` | Host build of `preroll.h`: the microphone ring a wake-word turn starts with, where the score rose |
 | Contribution checks | `node --test .github/scripts/triage.test.cjs` | After changing `.github/scripts/` or the templates |
 | Secrets | `gitleaks git --no-banner --redact -c .gitleaks.toml .` | CI runs it on every pull request |
 

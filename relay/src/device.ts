@@ -10,8 +10,12 @@
 // the order, so everything the device receives before that answer was sent before the relay saw the cancel: the device
 // drops states, {"listen"} and speech until it arrives (relay_client.cpp), and a turn it opens right after the cancel
 // (the wake word said over a reply) is not ended by the cancelled turn's late "idle". Hello is answered with
-// {"proto":2} so the device knows to wait for the answer. A cancel without seq (firmware before this change) gets the
-// old answer: "idle" when something ran.
+// {"proto":3} so the device knows to wait for the answer (2 and up) and may send its pre-roll (3). A cancel without seq
+// (firmware before this change) gets the old answer: "idle" when something ran.
+// A wake-word turn from firmware that knows protocol 3 starts with the 1.5 s the device heard before its detection
+// ({"t":"wake","bot","pre","det","rise"}, then `pre` bytes of it in the mic stream): the command starts where the name
+// ended, not at the detection (preroll.ts), Silero is warmed on the wake word, the wake word's clarity goes to the
+// duplicate-wake check (arbiter.ts). A tap-started turn has no pre-roll.
 // Turns the relay starts itself (the good-morning greeting after an alarm, a high-priority notification read out, the
 // meeting summary) skip the listening part.
 //
@@ -31,7 +35,7 @@
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { WebSocket } from "ws";
-import type { Claim, WakeArbiter } from "./arbiter.ts";
+import { clarity, type Claim, type WakeArbiter } from "./arbiter.ts";
 import type { ApprovalRequest, Brain } from "./brain.ts";
 import { parseCommand, parseYesNo, type Command } from "./commands.ts";
 import type { Config } from "./config.ts";
@@ -47,8 +51,9 @@ import type { Transcriber } from "./stt.ts";
 import { localNow, runTool, toolDefs, type AnnounceResult, type DeviceLink, type DeviceSummary, type HomeAnswer, type PersonalRequest, type PersonalResult, type Snap, type ToolResult } from "./tools.ts";
 import { QWEN_SPEAKERS } from "./qwenmodels.ts";
 import { ENGINES, OUT_RATE, type Engine, type Synthesizer } from "./tts.ts";
-import { Endpointer, RATE, type Detector, type OnVadEvent, type VadEvent } from "./vad.ts";
+import { Endpointer, RATE, vadGain, type Detector, type OnVadEvent, type VadEvent } from "./vad.ts";
 import { SpeechPacer } from "./pacer.ts";
+import { commandStart, detectionAt, preRollOf, wakeAudio, type PreRoll } from "./preroll.ts";
 
 const MIC_GAP_MS = 400;                 // mic frames closer together than this belong to the same (finished) turn
 const SNAP_TIMEOUT_MS = 10_000;         // the device has this long to answer a picture request
@@ -172,8 +177,9 @@ export function wakeReport(v: unknown): WakeReport | null {
   return { ...(Number.isInteger(r.slots) ? { slots: r.slots as number } : {}), loaded: ids(r.loaded), failed };
 }
 const WAKE_BOT_MS = 3000;               // a wake event names the bot of the mic stream that starts within this
-// 2: a cancel that carries "seq" is answered with {"cancelled":seq} (see the top of this file). Sent after every hello.
-export const PROTOCOL = 2;
+// 2: a cancel that carries "seq" is answered with {"cancelled":seq}; 3: a wake event may announce a pre-roll (see the
+// top of this file). Sent after every hello.
+export const PROTOCOL = 3;
 // The sequence number of a device's cancel: a positive integer, or null for firmware that sends none.
 export function cancelSeq(v: unknown): number | null {
   return typeof v === "number" && Number.isSafeInteger(v) && v > 0 ? v : null;
@@ -190,6 +196,9 @@ type Turn = {
   guard: ReturnType<typeof setTimeout> | null;
   pauseTimeout?(): void; resumeTimeout?(): void;   // the agent's turn timeout stops while the owner is asked
   claim?: Claim;                        // this turn's place in the duplicate-wake check (arbiter.ts)
+  pre?: { p: PreRoll; parts: Uint8Array[]; got: number };   // the device's pre-roll, still arriving
+  wakeAt?: number;                      // when the wake event came (a wake-word turn)
+  clarity?: number | null;              // how clearly the wake word was heard (arbiter.ts), from the pre-roll
 };
 type Approval = {
   id: number; t: Turn; listening: boolean; busy: boolean; vad: Detector | null; audio: Uint8Array[]; bytes: number;
@@ -207,7 +216,8 @@ export class DeviceSession implements DeviceLink {
   private snapWait: { id: number; done: (r: Snap) => void } | null = null;
   private homeWait = new Map<number, (r: HomeAnswer) => void>();
   private approval: Approval | null = null;
-  private wokenBot: { bot: string; wake: string; at: number } | null = null;   // the last {"t":"wake","bot"} not yet used by a turn
+  // The last {"t":"wake"} not yet used by a turn: the bot it named and the pre-roll it announced.
+  private woken: { bot?: string; wake?: string; pre: PreRoll | null; at: number } | null = null;
   private approvalSeq = 0;
   private notes_: Notes;
   private noticeQ: Notices;
@@ -438,10 +448,14 @@ export class DeviceSession implements DeviceLink {
       for (const n of this.noticeQ.unseen().slice(-5)) this.sendNotice(n, true);   // what was missed while offline
       this.announceNext();
     }
-    else if (m.t === "wake" && typeof m.bot === "string") {               // the wake word of a bot: its mic stream follows
-      const bot = this.d.wake?.bot(m.bot.slice(0, 64)) ?? null;
-      this.wokenBot = bot ? { bot: bot.agent, wake: bot.wake, at: Date.now() } : null;
-      if (!bot) this.log({ ev: "wake_unknown_bot" });
+    else if (m.t === "wake") {                                            // a wake word: its mic stream (and pre-roll) follows
+      const id = typeof m.bot === "string" ? m.bot.slice(0, 64) : "";
+      const bot = id ? this.d.wake?.bot(id) ?? null : null;
+      if (id && !bot) this.log({ ev: "wake_unknown_bot" });
+      const pre = preRollOf(m);
+      if (!bot && !pre) { this.woken = null; return; }
+      this.woken = { ...(bot ? { bot: bot.agent, wake: bot.wake } : {}), pre, at: Date.now() };
+      if (pre) this.dropMic = false;                                    // what follows is this wake's stream, not a finished turn's
     }
     else if (m.t === "ww") { const r = wakeReport(m); if (r) this.d.wake?.report(r); }
     else if (m.t === "timer") this.setTimerEnds(Number(m.left) > 0 ? Date.now() + Number(m.left) * 1000 : 0);
@@ -489,13 +503,36 @@ export class DeviceSession implements DeviceLink {
     if (!this.turn) this.startCapture();
     const t = this.turn!;
     if (t.phase !== "capture" || !t.vad) return;
+    if (t.pre) { b = this.takePreRoll(t, b); if (!b.byteLength || this.turn !== t || t.phase !== "capture") return; }
+    this.capture(t, b);
+  }
+  private capture(t: Turn, b: Uint8Array) {
     if (t.bytes < (this.d.cfg.vad.maxTurnSeconds + 1) * RATE * 2) { t.audio.push(b); t.bytes += b.byteLength; }
-    t.vad.push(b);                                                       // events come to onVad (now or a few ms later)
+    t.vad!.push(b);                                                      // events come to onVad (now or a few ms later)
+  }
+  // Collects the pre-roll; once it is complete, starts the command where the name ended and returns what follows it.
+  private takePreRoll(t: Turn, b: Uint8Array): Uint8Array {
+    const pre = t.pre!, take = Math.min(b.byteLength, pre.p.bytes - pre.got);
+    pre.parts.push(b.subarray(0, take)); pre.got += take;
+    if (pre.got < pre.p.bytes) return b.subarray(b.byteLength);
+    t.pre = undefined;
+    const pcm = Buffer.concat(pre.parts), det = detectionAt(pcm.length, pre.p), cut = commandStart(pcm.length, pre.p);
+    const heard = pcm.subarray(0, det), wake = wakeAudio(pcm, cut);
+    t.clarity = clarity(heard);
+    t.vad!.warm?.(wake, vadGain(wake));
+    this.log({ ev: "preroll", ms: Math.round(pcm.length / 32), cut_ms: Math.round((det - cut) / 32), rise: pre.p.riseMs !== null,
+               clarity: t.clarity === null ? null : Math.round(t.clarity * 10) / 10 });
+    if (cut < pcm.length) this.capture(t, pcm.subarray(cut));
+    return b.subarray(take);
   }
   private detector(onEvent: OnVadEvent): Detector { return this.d.endpointer?.(onEvent) ?? new Endpointer(this.d.cfg.vad, onEvent); }
   private onVad(t: Turn, ev: Exclude<VadEvent, null>) {
     if (this.turn !== t || t.phase !== "capture") return;
-    if (ev === "speech_start") { this.state("listening"); if (this.d.arbiter?.enabled && t.kind === "voice") t.claim = this.d.arbiter.begin(this.id); return; }
+    if (ev === "speech_start") {
+      this.state("listening");
+      if (this.d.arbiter?.enabled && t.kind === "voice") t.claim = this.d.arbiter.begin(this.id, t.wakeAt ?? Date.now(), t.clarity ?? null, t.bot ?? "");
+      return;
+    }
     const v = t.vad!;
     this.log({ ev: "end_of_speech", engine: v.engine, by: v.by, ...("pauseAtEnd" in v ? { pause_ms: v.pauseAtEnd } : {}) });
     this.endCapture(t, ev);
@@ -510,8 +547,11 @@ export class DeviceSession implements DeviceLink {
   private startCapture() {
     if (this.meetingStarting) this.meetingStarting.cancelled ||= "wake";
     const t = this.newTurn("voice", "capture");
-    if (this.wokenBot && Date.now() - this.wokenBot.at < WAKE_BOT_MS) { t.bot = this.wokenBot.bot; t.botName = this.wokenBot.wake || undefined; }
-    this.wokenBot = null;
+    const w = this.woken && Date.now() - this.woken.at < WAKE_BOT_MS ? this.woken : null;
+    this.woken = null;
+    if (w?.bot) { t.bot = w.bot; t.botName = w.wake || undefined; }
+    if (w) t.wakeAt = w.at;
+    if (w?.pre) t.pre = { p: w.pre, parts: [], got: 0 };
     t.vad = this.detector(ev => this.onVad(t, ev));
     // Wall-clock guard in case the mic stream stops without an end (the endpointer counts audio, not time).
     t.guard = setTimeout(() => { if (this.turn === t && t.phase === "capture") this.endCapture(t, t.vad!.speaking ? "max_length" : "no_speech"); },

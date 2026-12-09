@@ -10,11 +10,15 @@
 //                 {"t":"greet","reason":"alarm","label"}, {"t":"alarms","list"}, {"t":"timer","left"},
 //                 {"t":"snap_error","id","err"}, {"t":"home",...} (Home Assistant's answer, home.cpp),
 //                 {"t":"approve","id","allow"}, {"t":"notify_seen","id"}, {"t":"meeting_stop"},
-//                 {"t":"wake","bot"} (right before a wake word's mic stream), {"t":"ww","loaded","failed"}
+//                 {"t":"wake","bot","pre","det","rise"} (right before a wake word's mic stream), {"t":"ww","loaded","failed"}
 //   down, binary  the assistant's voice: PCM16 LE mono 24 kHz
 //   down, text    one JSON object; each key present is one command: state, chime, volume, alarm, timer, ww, ota,
 //                 snap, home, usage, card, matter, wx (+f), status, notify, notify_seen, approve, approve_done,
 //                 listen, meeting, look, busy, proto, cancelled. The handlers below say what each does.
+// A wake word's turn: when the relay said {"proto":3} or more, the mic stream starts with the PREROLL_MS before the
+// detection ("pre": its bytes, the first ones of the stream; "det": how many ms of it came after the detection; "rise":
+// how long before the detection the model's score rose, absent when the engine cannot say). The relay starts the command
+// where the name ended (relay/src/preroll.ts). An older relay gets no pre-roll, and the wake message only for a bot.
 // A cancel (a tap, the wake word over a reply, an alarm) carries a sequence number, and the relay answers it with
 // {"cancelled":seq}. Until that answer arrives, speech and the turn messages (state, listen) still belong to the turn
 // that was stopped and are dropped (cancel_gate.h says why and how an older relay is handled).
@@ -419,9 +423,26 @@ void relay_init(const String& url, const String& token) {
 }
 
 // Speech still muted after a cancel stays muted: the turn opening now is not what it belongs to.
-void relay_begin_turn() {
+void relay_begin_turn(const char* wakeBot) {
   wake_pause();
-  audio_mic_stream(true);
+  bool pre = wakeBot && sock.isConnected() && gate.protocol() >= 3;
+  int64_t endUs = 0;
+  size_t samples = audio_mic_stream(true, pre, &endUs);
+  if (wakeBot && (*wakeBot || samples)) {
+    JsonDocument w;
+    w["t"] = "wake";
+    w["bot"] = wakeBot;
+    int64_t atUs;
+    uint32_t riseMs;
+    if (samples) {
+      w["pre"] = samples * 2;
+      if (wake_last_detection(&atUs, &riseMs)) {
+        w["det"] = (uint32_t)constrain((endUs - atUs) / 1000, (int64_t)0, (int64_t)1000);
+        if (riseMs != UINT32_MAX) w["rise"] = min<uint32_t>(riseMs, 2000);
+      }
+    }
+    send_json(w);
+  }
   micUp = true;
 }
 
@@ -461,14 +482,6 @@ void relay_greet(const String& label) {
   g["reason"] = "alarm";
   g["label"] = label;
   send_json(g);
-}
-
-void relay_send_wake(const char* bot) {
-  if (!bot || !*bot) return;
-  JsonDocument w;
-  w["t"] = "wake";
-  w["bot"] = bot;
-  send_json(w);
 }
 
 void relay_send_wake_models() {

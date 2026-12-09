@@ -16,3 +16,6 @@ void wake_engine_set_echo(bool on);
 void wake_engine_set_echo_guard(uint32_t holdMs, int gapPct);   // ECHOGUARD, until the next boot
 void wake_engine_set_cutoff(int slot, uint8_t cutoff);
 void wake_engine_print_stats();
+// The last detection: when its audio was heard (esp_timer_get_time) and how long before that the firing model's score
+// began to rise (preroll.h). false before the first one.
+bool wake_engine_last_fire(int64_t* atUs, uint32_t* riseMs);
