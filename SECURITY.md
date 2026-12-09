@@ -118,9 +118,30 @@ What it does not stop:
   identity; a device with a token built in (`make_secrets.sh`) does not, and sends its token to the address typed
   there.
 
-The installer's image itself contains no key: GitHub Actions builds it from the tag's source
-(`.github/workflows/release.yml`), and nothing signs it. A device takes firmware updates only from its owner's
-relay, signed with the owner's key.
+The installer's image holds no secret: GitHub Actions builds it from the tag's source
+(`.github/workflows/release.yml`). It does hold the public half of the project's release key.
+
+## Release images and the project key
+
+`release.yml` signs each board's app image with the project key (an ed25519 key; the private half is only the
+repository secret `OTA_PROJECT_KEY`, made with `tools/make_project_key.mjs` and kept offline otherwise; the run fails
+without it, or when it is not the key in `relay/src/projectkey.ts`). The signature covers the same manifest as the
+owner's (board, version, size, SHA-256).
+
+- **Who installs a release:** the owner's relay checks the signature against the committed public key before it keeps
+  an image, and offers it only after the owner agreed on the Mac (`npm run update -- --install`, or `updates.auto`).
+  The device checks it again before the image can boot.
+- **Which devices trust the project key:** only generic images (the installer's, `GENERIC=1`), next to the owner's
+  key pinned at pairing. A self-built image trusts its owner's key alone.
+- **Downgrades:** the relay ignores a release that is not newer than what it offers and what the board's devices run;
+  a device refuses a project-signed image that is not newer than its firmware, so neither a relay nor someone
+  answering for it can roll it back to an older release.
+- **What a stolen project key would do:** whoever holds it can sign an image that installer devices accept, but it
+  reaches a device only through its owner's relay, which installs nothing the owner did not agree to (unless
+  `updates.auto` is on). Rotating the key means a new public key in both files and a release that the devices take,
+  signed with the old key, before the new one is used.
+- **The release check** is a plain unauthenticated request to the GitHub API every 6 hours: no token, nothing about
+  the household.
 
 ## Secrets in this repository
 
@@ -134,6 +155,7 @@ on the device or in the relay's data directory on the owner's Mac:
 | `screens.apiKey` (the screen API: whoever has it can put text on the screens and buttons that ask the agent) | `config.json`, mode 600 | `relay/config.example.json` |
 | OpenCode's service password (read by the agent monitor, when it is on) | OpenCode's `~/.local/state/opencode/service.json`, written by OpenCode; the relay reads it at each connect, sends it only to the loopback URL in the same file, and never logs or stores it | none |
 | `mcpToken` (the device tools' MCP server, one per device; it binds the tools to that device) | `devices/<id>/state.json` in the same directory, generated on first start | none |
+| Project release signing key (ed25519; signs the release images) | the repository secret `OTA_PROJECT_KEY` (GitHub Actions); `tools/make_project_key.mjs` makes it at `~/.config/openhomehub/ota-project.key`, mode 600, to be kept offline; its public half is committed in `relay/src/projectkey.ts` and `firmware/openhomehub/ota_project_pubkey.h` | none |
 | OTA upload token for `ota_push.sh` | `OTA_TOKEN` in the environment or the macOS Keychain (service `openhomehub-relay-ota`) | none |
 | OTA signing key (ed25519; its public half goes into the firmware) | `~/.config/openhomehub/ota-signing.key`, mode 600, created by `firmware/build.sh` on first use (`OPENHOMEHUB_OTA_KEY` moves it); the generated `firmware/openhomehub/ota_pubkey.h` holds only the public key and is git-ignored | none |
 | Model provider logins and API keys | OpenCode's own configuration (`/connect` in `opencode`; the Claude Agent provider uses Claude Code's login); the relay never reads them. With `agent.mcpScope: "device-only"` it reads only the MCP server names OpenCode's `debug config` lists, to disable those servers, and logs their count | none |
