@@ -10,8 +10,8 @@ leaves through two rows of holes round the back of the base.
 It prints as five parts: the **bezel** (the face, the glass seat and the camera band), the **dome** (the rest of the
 ball with the floor and the sound chamber), the **speaker box** with its **lid**, and a small **clamp ring** that holds
 the speaker's two nuts. The bezel is held to the dome by four M3 screws from the back; the box sits on three posts in
-the floor and is screwed down from below. Nothing is
-glued except the box's lid, which must be airtight. Modelled in SolidCraft: the source is `orb.solidcraft.json` (the
+the floor and is screwed down from below. Nothing is glued: the box's lid is screwed onto a foam gasket and the
+speaker's lead is sealed with putty, so the box is airtight and can still be opened to change the driver. Modelled in SolidCraft: the source is `orb.solidcraft.json` (the
 full timeline), with `orb.step` for other CAD tools.
 
 ![Front](renders/front.png)
@@ -33,13 +33,14 @@ full timeline), with `orb.step` for other CAD tools.
 
 ## Print settings
 
-- PLA or PETG, 0.4 mm nozzle, 0.2 mm layers, 3 walls, 15% gyroid infill. The parts are 209 cm³ in all (bezel 28,
-  dome 89, box 60, lid 29, clamp ring 2), so about 250 g of filament at most. Give the box and lid 4 walls so they stay stiff and
+- PLA or PETG, 0.4 mm nozzle, 0.2 mm layers, 3 walls, 15% gyroid infill. The parts are 210 cm³ in all (bezel 28,
+  dome 89, box 61, lid 29, clamp ring 2), so about 250 g of filament at most. Give the box and lid 4 walls so they stay stiff and
   quiet.
 - The bezel stands on its flat face; the camera pocket and the screw holes print upright. No supports.
 - The dome and the box close toward their tops like a bowl turned over, and the dome's floor, sound chamber and
   deflector hang over the open side. Use tree supports ("everywhere"); they stand inside the open front and come out
-  through it. Keep them out of the screw holes.
+  through it. Keep them out of the screw holes. The box's six lid bosses rise straight from its rim on the bed and need
+  no support.
 - A smooth PEI or glass bed gives the face a glossy finish.
 
 ## Parts besides the print
@@ -53,9 +54,10 @@ full timeline), with `orb.step` for other CAD tools.
 | 90° USB-C cable, **left/right angled** | The plug goes into the board's "USB" port on its bottom edge, 12.4 mm right of the middle as you look at the face (the "UART" port beside it, 26.9 mm right, is for flashing); the cable must leave sideways along that edge, toward the left. |
 | 2 × M3 × 10 screws with nuts | Hold the driver's lugs to the floor of the box, from below; the nuts sit in the clamp ring's pockets. |
 | 3 × M3 × 16 screws | Hold the box to the three posts in the floor, from below. |
+| 6 × M3 × 10 pan-head screws (ISO 7045 / DIN 7985, head at most D6) | Hold the lid on the box, from the front; they cut their own thread in six bosses inside the box's rim. |
 | 4 × M3 × 12 screws (pan or cylinder head, at most D5.6) | Hold the bezel to the dome, from the back; they cut their own thread in the bezel. The heads sit 36–48 mm deep at the end of D7.2 tunnels: use a screwdriver with a shaft of 55 mm or more and at most 6 mm thick. |
-| Glue for PLA or PETG | Seals the box's lid. |
-| 1 mm craft foam (EVA) | A ring D53 / D46 under the driver, four 5 mm pads on the lid's posts and a 4 × 40 mm strip on the dome's bottom ledge. |
+| 1 mm craft foam (EVA) | A ring D53 / D46 under the driver, the lid's gasket, four 5 mm pads on the lid's posts and a 4 × 40 mm strip on the dome's bottom ledge. For the gasket, lay the box on the foam rim down and trace its outside; cut along that line and along a second one 5 mm inside it, leave a tab over each of the six screw bosses, and poke the six screw holes through. |
+| Non-hardening putty (plumber's putty or Bostik Blu Tack) | Seals the speaker's lead in the lid's hole. It does not set, so the lid comes off again. |
 | 1 mm double-sided foam tape | Holds the camera adapter board to the front of the box's lid. |
 
 ## Assembly
@@ -66,8 +68,11 @@ full timeline), with `orb.step` for other CAD tools.
    box's floor, set the driver on it face down with its lugs over the two holes, slide the clamp ring (open side
    back, pockets up) round the driver's basket onto its lugs, and screw it down with the two M3 × 10 screws from
    below the box's floor into the nuts. Cut the PH2.0 lead off the board's small speaker, keeping at least 5 cm, pass
-   it through the small hole in the lid and solder it to the driver's tabs (red to +). Glue the lid on with a bead
-   all round and seal the lead hole with a drop of glue: the box must be airtight.
+   it through the small hole in the lid and solder it to the driver's tabs (red to +). Lay the foam gasket on the
+   box's rim, its tabs on the six bosses, set the lid on it and screw it down with the six M3 × 10 screws from the
+   front, crosswise and evenly, until the foam is about half compressed (the lid then stands about 0.5 mm off the
+   rim all round). Press a pea of putty into the lead hole round the lead, from the front: the box must be airtight.
+   To open it again, take out the six screws; the gasket can be used again.
 3. **Cable:** lay the USB-C cable in the dome first: in through the slot at the back of the floor, along the floor of
    the sound chamber (left of the deflector, seen from the front), through the notch in the chamber's front wall, and
    up to the front, with the plug end hanging out of the open front.
@@ -113,12 +118,13 @@ z = −54.
 | Screws | 4 bosses D9.5 at 45°, 135°, 200° and 340° round the glass's centre, 61 mm out; D2.5 × 6 pilot holes in the bezel, D3.4 clearance and a D7.2 counterbore from the back in the dome, the heads' seat 7.5 mm in front of the ball's centre |
 | Glass hold | four D5 posts on the box's lid press the glass's border at 0°, 60°, 120° and 180° (56.5 mm out), and a ledge at the bottom of the dome's opening presses it at 240°–300°; 0.6 mm gap, so 1 mm foam is squeezed by 0.4 mm |
 | Speaker box | the ball's inside less 1 mm, behind the plane 1 mm behind the PCB and above the sound chamber, notched round the four screw bosses; 2.4 mm walls; inside about 0.45 l (0.42 l with the driver in it): a closed box tuned near 235 Hz (the old 0.16 l box: 300 Hz). Its front wall is the lid |
+| Lid joint | the box's rim stops 0.5 mm behind the lid, for a 1 mm foam gasket squeezed to 0.5 mm; six M3 × 10 from the front through D3.4 holes in the lid into D7 bosses inside the rim, with blind D2.5 pilots 8.5 mm deep (7 mm of thread; 1 mm of plastic round and beyond each pilot): four 61 mm out from the ball's centre at 0°, 60°, 120° and 180° (0° to the right seen from the front), two at the floor 30 mm either side of the middle and 41 mm below the centre. The lid and its posts stay where they were, so the glass is held as before |
 | Speaker | FRS 5 X face down on its foam ring (squeezed to 0.6 mm) on the box's floor, its axis 22 mm behind the centre (standing pose), 0.18 mm from the box's back wall; a clamp ring 4 mm thick round the front of its basket lies on its two lugs and holds their nuts in hexagonal pockets |
 | Sound chamber | 9 mm tall between the dome's 2.4 mm floor and the box's floor, closed toward the front by a wall with a cable notch; a deflector cone D18 × 8.5 under the driver; 89 holes D3.4 in two rows (45 and 44) round the back 220° of the base, 808 mm² open (65% of the driver's cone) |
 | Floor | flat at 54 mm below the centre, D87.5; three posts D10 with M3 holes, D7.2 counterbores from below; a cable slot 8 × 6.5 mm at the back |
 | Board | Waveshare's 3D model, turned USB-C down: PCB 85.5 × 65 × 1.6 mm, its front 7.5 mm behind the glass's front, from 28 mm below the glass's centre to 37 mm above (not centred), R8 notches at its two top corners; a 2 mm clear back plate 15.1 mm behind the glass's front. Bottom edge: "USB" port 12.4 mm and "UART" port 26.9 mm right of the middle (seen from the front), the camera port from 14.7 mm left to 6.7 mm right. Left edge: the SPK header, 16.7 to 24.6 mm above the glass's centre, its plug going in from the left; the USB-A port 10 to 22 mm below. Right edge: BOOT and RESET |
 | Microphones | 2 × 5 holes D1.2 in the top, above the board's two mics (25.7 mm left and 24.1 mm right of the middle, seen from the front, 35.5 mm above the glass's centre), in front of the box |
-| Speaker lead | through a D3 hole in the lid 20 mm left of the middle, near the board's SPK header (about 3 cm away) |
+| Speaker lead | through a D3 hole in the lid 20 mm left of the middle, near the board's SPK header (about 3 cm away), sealed with putty |
 
 Checked in SolidCraft, each as an empty intersection:
 
@@ -134,7 +140,12 @@ Checked in SolidCraft, each as an empty intersection:
   under its bottom edge, into the camera port) and the speaker lead's plug clear everything
 - the driver (basket, magnet and lugs) on its foam ring clears the box, the lid and the dome; the clamp ring and the
   two nuts clear the box; the box clears the dome
-- the box clears the dome 10, 25 and 45 mm further forward on its way in
+- the box clears the dome 10, 25 and 45 mm further forward on its way in, with its lid and gasket
+- the lid's six screw heads (D5.6 × 2.4 stand-ins; an ISO 7045 head is at most D6) clear the bezel, the dome, the glass,
+  the PCB, the USB plug, the adapter, the ribbon and the speaker plug by 2.9 mm or more; the six bosses clear the
+  driver, the clamp ring and the nuts, and stay inside the box's outside (2.0 mm from the dome); a sleeve 1 mm round
+  and beyond each pilot lies wholly in plastic, so the pilots are blind
+- the gasket stand-in (the rim's outline 0.5 mm thick, with the six tabs) touches only the box and the lid
 
 Three controls do collide with the bezel, as they should: a glass 0.7 mm larger in radius, a camera holder 0.6 mm
 wider, and a view cone 7° wider on each side.
@@ -146,12 +157,13 @@ only the parts fitted by then in place: a screwdriver (a D6 shaft 60 mm long fro
 long, swept over the screw's whole way in) must keep 0.5 mm from every part with its shaft and must not touch with its
 handle; the screw itself (head and shank) is swept over its length plus 10 mm before it meets its thread; a finger is
 a D16 probe with a round end, 60 mm long, and a socket's flip lock is reached with a D5 probe. Smallest clearance of
-each, from the latest run (37 checks, none failed):
+each, from the latest run (55 checks, none failed):
 
 | Screw, nut or plug | Step | Tool | Smallest clearance |
 |---|---|---|---|
 | 2 lug nuts, into the clamp ring's pockets | 2 | finger, from above (ring in hand) | 0.49 mm to the ring |
 | 2 × M3 × 10, driver's lugs | 2 | screwdriver from below the box's floor | 2.40 mm (shaft), handle clear; screw 0.20 mm in its hole |
+| 6 × M3 × 10, lid to the box | 2 | screwdriver from the front, box on the bench | 2.00 mm (shaft to the lid's posts at the sides); handle clear; screw 0.20 mm in its hole |
 | 3 × M3 × 16, box to the posts | 4 | screwdriver from below the dome's floor | 0.60 mm (shaft in the D7.2 counterbore); screw 0.20 mm |
 | ribbon into the adapter's 15-pin socket, and its latch | 5 | finger and D5 probe, from the front | 4.10 mm to the lid |
 | camera flex into the adapter's 24-pin socket, and its latch | 7 | finger and D5 probe, from the front, bezel swung up | 1.83 mm to the dome (finger), 4.10 mm (probe) |

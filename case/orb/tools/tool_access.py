@@ -98,8 +98,13 @@ for s, n in ((1, "R"), (-1, "L")):
           UP, 16, ["Clamp"], [])
     screw(f"Lug{n}", f"driver lug screw, {'right' if s > 0 else 'left'}", 2, [s * 30.0, 22.0, -42.6], DOWN, 3, 10,
           5.5, 5.6, 2.4, s2, f"LugNut{n}")
+# 2. (end) The lid on its foam gasket, six M3 x 10 pan head from the front through the lid into the bosses inside the
+# box's rim (the box on the bench, lid up)
+s2l = s2 + ["BoxLid", "LidGasket"]
+for i, (x, z) in enumerate(((61.0, 0.0), (30.5, 52.83), (-30.5, 52.83), (-61.0, 0.0), (-30.0, -41.0), (30.0, -41.0))):
+    screw(f"Lid{i+1}", f"lid screw {i+1}", 2, w([x, -4.3, z]), w([0, -1, 0]), 3, 10, 2.95, 5.6, 2.4, s2l, "Box")
 # 4. Box into the dome: three M3 x 16 from below through the floor's posts into the box
-s4 = ["Orb", "Box", "BoxLid", "Driver", "Clamp", "LugNutR", "LugNutL"]
+s4 = ["Orb", "Box", "BoxLid", "LidGasket", "Driver", "Clamp", "LugNutR", "LugNutL"]
 for i, (x, y) in enumerate(((36.0, 10.0), (-36.0, 10.0), (0.0, -16.0))):
     screw(f"Post{i+1}", f"box screw {i+1}", 4, [x, y, -51.0], DOWN, 3, 16, 8.4, 5.6, 2.4, s4, "Box")
 # 5. The camera adapter on the lid's front, then the ribbon into its 15-pin socket (on its lower edge, assumed
@@ -128,7 +133,7 @@ probe("Spk", "speaker plug into the SPK header", 8, w([-49.5, -6.0 - g, 14.65]),
       ["SpkPlugFwd", "PCBFwd"])
 probe("Usb", "USB-C plug into the board", 8, w([12.4, -6.0 - g, -46.65]), w(DOWN), 16, s8, ["PlugFwd"])
 # 9. Close: the bezel on the dome, four M3 x 12 from the back through the dome into the bezel
-s9 = ["Orb", "Bezel", "Box", "BoxLid", "Driver", "Clamp", "LugNutR", "LugNutL", "Glass", "PCB", "Plug", "Adapter",
+s9 = ["Orb", "Bezel", "Box", "BoxLid", "LidGasket", "Driver", "Clamp", "LugNutR", "LugNutL", "Glass", "PCB", "Plug", "Adapter",
       "Head", "Ribbon", "SpkPlug"]
 for i, (x, z) in enumerate(((43.134, 37.134), (-43.134, 37.134), (-57.321, -26.863), (57.321, -26.863))):
     screw(f"Bezel{i+1}", f"bezel screw {i+1}", 9, w([x, -7.5, z]), w([0, 1, 0]), 3, 12, 6.7, 5.6, 2.4, s9, "Bezel")

@@ -20,15 +20,16 @@ def c(cmd, **p):
 
 
 CASE = ["Bezel", "Orb", "Box", "BoxLid", "Clamp"]
-STAND_INS = ["Glass", "PCB", "Plug", "Adapter", "Head", "FOV", "Driver", "Ribbon", "SpkPlug", "LugNutR", "LugNutL"]
+STAND_INS = ["Glass", "PCB", "Plug", "Adapter", "Head", "FOV", "Driver", "Ribbon", "SpkPlug", "LugNutR", "LugNutL",
+             "LidGasket"]
 c("inspect.interference", bodies=CASE + STAND_INS)
 
 # the box slides in through the open front, back first: copies 10, 25 and 45 mm further forward along the screen's axis
 t = math.radians(24)
 for d in (10, 25, 45):
-    c("solid.move", name=f"BoxIn{d}", bodies=["Box", "BoxLid"], copy=True, body_names=[f"BoxAt{d}", f"LidAt{d}"],
-      translate=[0, round(-d * math.cos(t), 4), round(d * math.sin(t), 4)])
-    c("inspect.interference", bodies=[f"BoxAt{d}", f"LidAt{d}"], against=["Orb"])
+    c("solid.move", name=f"BoxIn{d}", bodies=["Box", "BoxLid", "LidGasket"], copy=True,
+      body_names=[f"BoxAt{d}", f"LidAt{d}", f"GasketAt{d}"], translate=[0, round(-d * math.cos(t), 4), round(d * math.sin(t), 4)])
+    c("inspect.interference", bodies=[f"BoxAt{d}", f"LidAt{d}", f"GasketAt{d}"], against=["Orb"])
 
 if len(sys.argv) > 2:
     # Waveshare's model, turned and placed as the Orb holds the board: device = (-x, -17.05 - z, -6 - y), then tilted
@@ -39,7 +40,7 @@ if len(sys.argv) > 2:
     # leave only the case and the stand-ins, so every other body after the insert is one of the board's
     c("solid.remove", name="OnlyAssembly", bodies=["BoxFront", "BackHalf", "BossClear", "FitTest", "BezelPrint",
       "DomePrint", "BoxPrint", "LidPrint", "FitTestPrint", "ClampPrint", "HBz", "HDm", "HBx", "HLd", "HDr", "Glass", "PCB", "FOV"]
-      + [f"{b}At{d}" for d in (10, 25, 45) for b in ("Box", "Lid")])
+      + [f"{b}At{d}" for d in (10, 25, 45) for b in ("Box", "Lid", "Gasket")])
     c("file.insert_step", path=sys.argv[2], flatten=True, matrix=m)
     # the glass lies on the lip, face to face, which the exact intersection cannot decide: check a copy of the
     # display 0.05 mm further back instead (its distance to the bezel is then 0.05 mm when it lies on the lip)
