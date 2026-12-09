@@ -1,5 +1,6 @@
 // The screen: the Crescent face, its idle life (blinks, glances), the clock card, the setup hotspot text, the Matter
-// pairing card and the camera mark. The agent's cards live in ui_agent.cpp, the swipe screens in faces.cpp.
+// pairing card and the camera mark. The agent's cards live in ui_agent.cpp, the swipe screens in faces.cpp,
+// and the relay's extra screens after them in ui_screens.cpp.
 //
 // The Crescent (docs/design/faces/README.md) is one round-capped stroke style in the face colour on warm black. Idle:
 // two smiling arcs. Listening: they open into rings with pupils, thicker as the microphone gets louder. Thinking: two
@@ -17,6 +18,7 @@
 #include "board.h"
 #include "faces.h"
 #include "i18n.h"
+#include "ui_screens.h"
 #include "net.h"
 #include <Preferences.h>
 #include <math.h>
@@ -340,10 +342,15 @@ int chosenScreen = FACE_EYES;                            // the swipe position, 
 bool alarmRinging = false;
 
 // The alarm screen while ringing; the face while a turn is on; otherwise the screen the owner swiped to.
+// The relay's screens (ui_screens.cpp) come after the faces; when the one shown goes away, the swipe falls back to the
+// last one left, or the face.
 void show_current_view() {
+  int pages = ui_screens_count();
+  if (chosenScreen >= FACE_COUNT + pages) chosenScreen = pages ? FACE_COUNT + pages - 1 : FACE_EYES;
   int view = alarmRinging ? FACE_ALERT : uiState != UI_IDLE ? FACE_EYES : chosenScreen;
   face.show(view == FACE_EYES);
-  faces_show(view);
+  faces_show(view < FACE_COUNT ? view : FACE_EYES);      // FACE_EYES hides the canvas
+  ui_screens_show(view < FACE_COUNT ? -1 : view - FACE_COUNT);
 }
 
 // ==== touch ===========================================================================================================
@@ -413,11 +420,14 @@ void on_swipe(lv_event_t*) {
     return;
   }
   if ((dir != LV_DIR_LEFT && dir != LV_DIR_RIGHT) || uiState != UI_IDLE || alarmRinging) return;
-  chosenScreen = (chosenScreen + (dir == LV_DIR_LEFT ? 1 : FACE_COUNT - 1)) % FACE_COUNT;
-  Preferences nvs;
-  nvs.begin("ui", false);
-  nvs.putUChar("face", (uint8_t)chosenScreen);
-  nvs.end();
+  int views = FACE_COUNT + ui_screens_count();           // the relay's screens after the faces
+  chosenScreen = (chosenScreen + (dir == LV_DIR_LEFT ? 1 : views - 1)) % views;
+  if (chosenScreen < FACE_COUNT) {                       // a relay screen is gone after a restart: not kept
+    Preferences nvs;
+    nvs.begin("ui", false);
+    nvs.putUChar("face", (uint8_t)chosenScreen);
+    nvs.end();
+  }
   clockCard.hide();
   show_current_view();
   release_finger();
@@ -555,11 +565,13 @@ void ui_init() {
   lv_obj_add_event_cb(screen, on_still_pressed, LV_EVENT_PRESSING, nullptr);
   lv_obj_add_event_cb(screen, on_release, LV_EVENT_RELEASED, nullptr);
 
-  // Bottom to top: face, swipe screens, banner, clock card, setup text, pairing card, agent cards, camera mark.
+  // Bottom to top: face, swipe screens, relay screens, banner, clock card, setup text, pairing card, agent cards,
+  // camera mark.
   face.build(screen);
   face.blink.start_in(millis(), 1500);
   lv_timer_create(face_timer, 30, nullptr);
   faces_init(screen);
+  ui_screens_init(screen);
   {
     Preferences nvs;
     nvs.begin("ui", true);
@@ -639,6 +651,7 @@ void ui_loop() {
   }
   if (clockCard.hideAt && ui_after(now, clockCard.hideAt)) clockCard.hide();
   faces_tick();
+  if (ui_screens_changed()) show_current_view();
   ui_agent_loop();
 }
 

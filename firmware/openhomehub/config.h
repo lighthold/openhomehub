@@ -22,6 +22,19 @@
 #define APPROVE_BUTTONS 1
 #endif
 #endif
+// The relay's extra swipe screens (ui_screens.cpp): how many the device keeps, items and buttons on each. hello reports
+// them; the relay sends no more. The minis keep fewer (S3 memory) and have one button, for the same reason as above.
+#ifndef SCREENS_MAX
+#if defined(CHIP_S3)
+#define SCREENS_MAX 4
+#define SCREEN_ITEMS 4
+#define SCREEN_BUTTONS 1
+#else
+#define SCREENS_MAX 8
+#define SCREEN_ITEMS 6
+#define SCREEN_BUTTONS 2
+#endif
+#endif
 #ifndef BACKLIGHT_PERCENT
 #define BACKLIGHT_PERCENT 80      // 0-100
 #endif

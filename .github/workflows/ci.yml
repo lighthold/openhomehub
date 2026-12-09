@@ -106,6 +106,16 @@ jobs:
           persist-credentials: false
       - run: firmware/openhomehub/preroll_host/build.sh
 
+  screens:
+    name: Relay screens (host)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: firmware/openhomehub/screens_host/build.sh
+
   speaker-dsp:
     name: Speaker DSP (host)
     runs-on: ubuntu-latest

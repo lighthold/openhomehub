@@ -255,6 +255,15 @@ per model in `wake_tflm.cpp`). The relay uses it to start the question where the
 its speech-to-text and to pick the clearer of two devices (relay/README.md, "Pre-roll and the wake-word check"). A tap
 starts without one. `preroll_host/build.sh` tests the ring and the rise on the Mac.
 
+**Relay screens.** After the idle screens a swipe reaches the pages the relay sends (protocol 4): a title, up to
+`SCREEN_ITEMS` items (a big value, a line of text, a list row with a status dot, a bar) and up to `SCREEN_BUTTONS`
+buttons, at most `SCREENS_MAX` of them (`config.h`: 8 / 6 / 2 on the P4 boards, 4 / 4 / 1 on the minis). hello
+announces the limits and the relay sends no more; a relay that does not know them sends nothing. The device keeps
+them in PSRAM (`screens.h`) and draws one at a time (`ui_screens.cpp`); a button sends only the page id and its index
+back, and the relay asks the agent the question behind it (relay/README.md, "Extra screens"). They are gone after a
+reconnect until the relay sends them again, and the serial log shows `[relay] screen` without their texts.
+`screens_host/build.sh` tests the limits and the store on the Mac.
+
 ### Stop word
 
 The minis also stop on **"Stopp"** or **"stop"** while they speak or an alarm rings: the answer ends and the device

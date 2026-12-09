@@ -83,6 +83,7 @@ firmware/openhomehub/ota_sig_host/build.sh        # OTA signature check; needs l
 firmware/openhomehub/dsp_host/build.sh            # speaker processing
 firmware/openhomehub/cancel_gate_host/build.sh    # which relay messages count after a cancel
 firmware/openhomehub/preroll_host/build.sh        # the wake word's pre-roll ring and score rise
+firmware/openhomehub/screens_host/build.sh        # what the device keeps of the relay's extra screens
 ```
 
 **Case**: the cases are SolidCraft timelines (`case/*/*.solidcraft.json`) with STEP and STL exports. Change the

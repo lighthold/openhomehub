@@ -10,11 +10,13 @@
 //                 {"t":"greet","reason":"alarm","label"}, {"t":"alarms","list"}, {"t":"timer","left"},
 //                 {"t":"snap_error","id","err"}, {"t":"home",...} (Home Assistant's answer, home.cpp),
 //                 {"t":"approve","id","allow"}, {"t":"notify_seen","id"}, {"t":"meeting_stop"},
-//                 {"t":"wake","bot","pre","det","rise"} (right before a wake word's mic stream), {"t":"ww","loaded","failed"}
+//                 {"t":"wake","bot","pre","det","rise"} (right before a wake word's mic stream),
+//                 {"t":"ww","loaded","failed"}, {"t":"screen_button","id","b"}
 //   down, binary  the assistant's voice: PCM16 LE mono 24 kHz
 //   down, text    one JSON object; each key present is one command: state, chime, volume, alarm, timer, ww, ota,
 //                 snap, home, usage, card, matter, wx (+f), status, notify, notify_seen, approve, approve_done,
-//                 listen, meeting, look, busy, proto, cancelled. The handlers below say what each does.
+//                 listen, meeting, look, busy, proto, cancelled, screen, screen_rm. The handlers below say what each
+//                 does.
 // A wake word's turn: when the relay said {"proto":3} or more, the mic stream starts with the PREROLL_MS before the
 // detection ("pre": its bytes, the first ones of the stream; "det": how many ms of it came after the detection; "rise":
 // how long before the detection the model's score rose, absent when the engine cannot say). The relay starts the command
@@ -25,6 +27,12 @@
 // While the relay records a meeting the mic streams whenever no turn runs, and the REC mark stays up (ui_agent.cpp)
 // until {"meeting":{"on":false}} or the connection drops. A picture is taken only when asked for, shown on the
 // screen while it is taken (ui_camera_mark), sent once and freed.
+// Relay screens (protocol 4): hello announces "screens":{"max","items","buttons"} (config.h SCREENS_MAX ...), and only
+// then does the relay send {"screen":{"id","title","items":[...],"buttons":["label",...]}} (set or replace) and
+// {"screen_rm":"<id>"}. Items: {"t":"value","l","v","u"}, {"t":"text","x"}, {"t":"row","x","v","d":"on"|"warn"|"off"},
+// {"t":"bar","l","p","v"}; an unknown "t" is left out. A button press goes up as {"t":"screen_button","id","b":index};
+// the relay keeps the question it stands for. They are forgotten when the connection drops and sent again after
+// hello. ui_screens.cpp draws them, screens.h keeps them; relay/src/screens.ts is the relay's side.
 #include "relay_client.h"
 #include <ArduinoJson.h>
 #include <WebSocketsClient.h>
@@ -40,6 +48,7 @@
 #include "matter_accessory.h"
 #include "ota.h"
 #include "ui.h"
+#include "ui_screens.h"
 #include "wake_store.h"
 
 extern void onRelayState(const char*);
@@ -90,6 +99,7 @@ void send_hello() {
   hello["matter"] = matter_available();
   hello["home"] = home_available();
   hello["touch"] = (bool)APPROVE_BUTTONS;   // whether the approval card has Allow/Deny buttons
+  ui_screens_hello(hello["screens"].to<JsonObject>());
 #if !WAKE_ESPSR
   wake_store_hello(hello["ww"].to<JsonObject>());
 #endif
@@ -229,6 +239,14 @@ void cmd_meeting(JsonVariantConst v, JsonObjectConst) {
   if (!meeting) relay_end_turn();
 }
 
+void cmd_screen(JsonVariantConst v, JsonObjectConst) {
+  if (v.is<JsonObjectConst>()) ui_screen_set(v.as<JsonObjectConst>());
+}
+
+void cmd_screen_rm(JsonVariantConst v, JsonObjectConst) {
+  if (v.is<const char*>()) ui_screen_remove(v.as<const char*>());
+}
+
 void cmd_look(JsonVariantConst v, JsonObjectConst) {
   if (!v.is<JsonObjectConst>()) return;
   ui_set_look(v["name"] | "", hex_colour(v["eye"] | "", FACE_RGB_DEFAULT), hex_colour(v["accent"] | "", ACCENT_RGB_DEFAULT));
@@ -245,6 +263,7 @@ const Command kCommands[] = {
   {"card", cmd_card},       {"matter", cmd_matter},       {"wx", cmd_weather},          {"status", cmd_status},
   {"notify", cmd_notify},   {"notify_seen", cmd_notices_seen}, {"approve", cmd_approve}, {"approve_done", cmd_approve_done},
   {"listen", cmd_listen},   {"meeting", cmd_meeting},     {"look", cmd_look},
+  {"screen", cmd_screen},   {"screen_rm", cmd_screen_rm},
 };
 
 // {"busy":{"reason":...}}: the relay is serving another connection with this token. Retry later, doubling the wait up
@@ -264,7 +283,8 @@ bool refused_as_busy(JsonObjectConst message) {
 }
 
 void on_text(const uint8_t* text, size_t len) {
-  Serial.printf("[relay] %.*s\n", (int)min<size_t>(len, 120), (const char*)text);
+  if (len > 9 && !memcmp(text, "{\"screen", 8)) Serial.println("[relay] screen");   // its texts stay off the log
+  else Serial.printf("[relay] %.*s\n", (int)min<size_t>(len, 120), (const char*)text);
   JsonDocument doc;
   if (deserializeJson(doc, text, len) != DeserializationError::Ok) return;
   JsonObjectConst message = doc.as<JsonObjectConst>();
@@ -283,6 +303,7 @@ void on_lost() {
   }
   g_ws_connected = false;
   gate.reset();                            // nothing of the old connection is still on its way
+  ui_screens_clear();                      // the relay sends them again after hello
   micUp = false;
   askListen = false;
   if (meeting) {                           // the recording is the relay's; hello brings the mark back
@@ -525,6 +546,11 @@ void relay_loop() {
   while (home_take_result(homeAnswer)) send_text(homeAnswer);
   uint32_t seen;
   while (ui_notice_take_seen(&seen)) send_text("{\"t\":\"notify_seen\",\"id\":" + String(seen) + "}");
+  char screenId[33];
+  int button;
+  if (ui_screen_take_button(screenId, sizeof screenId, &button)) {   // the id is [a-z0-9_-] only (screens.h valid_id)
+    send_text("{\"t\":\"screen_button\",\"id\":\"" + String(screenId) + "\",\"b\":" + String(button) + "}");
+  }
   if (micUp && sock.isConnected()) {
     static int16_t frame[320];             // 20 ms
     size_t n = audio_read_mic(frame, 320, 5);

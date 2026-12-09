@@ -2,7 +2,8 @@
 # Generates the LVGL UI fonts, firmware/openhomehub/fonts/{large,mid,mini}/ui_font_{small,medium,clock}.c, from the vendored
 # OpenMono SemiCondensed Medium (tools/fonts/openmono, SIL OFL 1.1) with lv_font_conv (pinned, run through npx).
 # 4 bpp, no kerning (OpenMono is monospaced), and only the glyphs the UI can draw: printable ASCII, Latin-1 (umlauts,
-# ß, the degree sign) and typographic dashes, quotes, ellipsis and euro for the text fonts; digits and ':' for the clock.
+# ß, the degree sign) and typographic dashes, quotes, ellipsis and euro for the text fonts; for the clock digits, ':'
+# and ".,+-%" (the time, and the big number of a relay screen: firmware ui_screens.cpp).
 # large: the P4 boards (orb, cube; 720-800 px). mid: the orb mini (360 px). mini: the cube mini (240 px). ui_fonts.c
 # picks the set per board.
 # Usage: tools/make_ui_fonts.sh   (needs Node; rerun after changing a size or a range)
@@ -12,7 +13,7 @@ LV_FONT_CONV="lv_font_conv@1.5.3"
 TTF="tools/fonts/openmono/OpenMono-SemiCondensedMedium.ttf"
 OUT="firmware/openhomehub/fonts"
 TEXT="0x20-0x7E,0xA0-0xFF,0x2013-0x2014,0x2018-0x201E,0x2026,0x20AC"
-CLOCK="0123456789:"
+CLOCK="0123456789:.,+-%"
 
 gen() {   # set name px glyph-args...
   local set="$1" name="$2" px="$3"; shift 3
