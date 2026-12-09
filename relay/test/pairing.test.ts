@@ -106,6 +106,9 @@ describe("pairing", () => {
     expect(statSync(r.cfg.file).mode & 0o777).toBe(0o600);
     expect(p.token.length).toBeGreaterThanOrEqual(16);
     const ws = new WebSocket(`ws://127.0.0.1:${r.port}/ws`, { headers: { authorization: `Bearer ${p.token}` } });
+    // The relay can attach the socket before the client has seen the handshake's answer; closing it then would
+    // raise an unhandled "closed before the connection was established", so the client must be open first.
+    await new Promise<void>((resolve, reject) => { ws.once("open", () => resolve()); ws.once("error", reject); });
     await until(() => r.attached.includes(p.token));
     ws.close();
     expect(JSON.stringify(r.logs)).not.toContain(p.token);
