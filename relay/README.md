@@ -665,8 +665,11 @@ This key only signs wake-word models; firmware still needs your OTA key, which t
 
 **Licences.** "Okay Nabu" is the ESPHome micro_wake_word model (Apache-2.0, Open Home Foundation; `models/NOTICE`).
 ESPHome's "stop" model is no longer published under a licence
-([esphome/home-assistant-voice-pe#611](https://github.com/esphome/home-assistant-voice-pe/issues/611)), so there is
-none: a tap stops an alarm. The models the relay trains are yours.
+([esphome/home-assistant-voice-pe#611](https://github.com/esphome/home-assistant-voice-pe/issues/611)), so the minis
+carry their own "Stopp"/"stop" model, trained with this project's trainer and built into the firmware (Apache-2.0
+with the project; NOTICE, "Stop-word model"). It listens only while the device speaks or an alarm rings
+(firmware/openhomehub/README_BUILD.md, "Stop word"); on the Orb and the Cube a tap stops an alarm. The models the
+relay trains are yours.
 
 ### Pre-roll and the wake-word check
 

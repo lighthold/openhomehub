@@ -190,7 +190,8 @@ yet, so for now there is nothing to store.
 
 The device keeps the last 1.5 s of its microphone, so the relay hears the name too: it starts your question where
 the name ended, checks with Hex that the name was really said (a wake word the television set off ends without a
-word), and when two devices hear you, the one that heard you more clearly answers. Details, limits and licences:
+word), and when two devices hear you, the one that heard you more clearly answers. On the minis, "Stopp" or "stop"
+ends an answer or an alarm (a tap works everywhere). Details, limits and licences:
 [Bots and wake words](relay/README.md#bots-and-wake-words).
 
 ## Credits and licence

@@ -35,6 +35,7 @@ enum class Session { SETUP, JOINING, IDLE, LISTENING, THINKING, SPEAKING, FAILED
 static volatile Session session = Session::IDLE;
 static volatile bool replyClosing = false;            // the relay went idle; the reply's audio is still playing
 static volatile bool wakeFlag = false;                // set by the wake-word task, handled in loop()
+static volatile bool stopFlag = false;                // the stop word was heard (wake task), handled in loop()
 static esp_reset_reason_t resetCause;                 // shown in the status line (1 power-on, 3 software, 4 panic, 5-7 watchdog)
 
 static bool time_reached(uint32_t at) { return (int32_t)(millis() - at) >= 0; }   // safe across the millis() wrap
@@ -91,10 +92,11 @@ void onRelayState(const char* state) {
 }
 
 static void on_wake_word() { wakeFlag = true; }
+static void on_stop_word() { stopFlag = true; }
 
 // ==== alarms and the countdown ========================================================================================
-// A due alarm or a finished timer rings until a tap, with the alarm chime every 2.2 s, and stops by itself after
-// ten minutes. It is heard even when muted, and it ends any turn in progress.
+// A due alarm or a finished timer rings until a tap (or the stop word on the minis), with the alarm chime every 2.2 s,
+// and stops by itself after ten minutes. It is heard even when muted, and it ends any turn in progress.
 struct Ringing {
   bool on = false;
   uint32_t since = 0, nextChime = 0;
@@ -235,6 +237,26 @@ static void handle_wake_word() {
   }
 #endif
   start_turn(bot);
+}
+
+// The stop word (STOP_WORD builds, the minis): heard only while the device speaks or an alarm rings, and then does what
+// a tap would. A real alarm gets its good morning, as after a tap.
+static void handle_stop_word() {
+  bool speaking = session == Session::SPEAKING || (replyClosing && audio_playing());
+  wake_stop_listen(ringing.on || speaking);
+  if (!stopFlag) return;
+  stopFlag = false;
+  Serial.println("[wake] stop word");
+  if (ringing.on) {
+    ring_stop(ringing.label != "timer" && ringing.label != "test");
+    if (session == Session::IDLE) wake_resume();      // the detection paused the engine
+  } else if (speaking) {
+    relay_cancel();
+    audio_flush_playback();
+    back_to_idle();
+  } else {
+    wake_resume();
+  }
 }
 
 // Meeting recording: the mic streams whenever nothing else needs it; an alarm takes it back.
@@ -399,6 +421,7 @@ void setup() {
   log_memory("wake_begin");
 #if WAKE_WORD_ENABLED
   if (!wake_begin(on_wake_word)) Serial.println("[boot] wake word unavailable, tap to talk");
+  else if (wake_stop_begin(on_stop_word)) Serial.println("[boot] stop word ready while it speaks or rings");
 #endif
   log_memory("setup done");
   net_boot_counter_clear_later();
@@ -416,6 +439,7 @@ void loop() {
   net_loop();
   for (int pass = 0; pass < 4; pass++) relay_loop();  // several pumps per loop so incoming speech never backs up
   handle_wake_word();
+  handle_stop_word();
   if (relay_take_listen() && session != Session::IDLE) {   // the relay asked a yes/no question
     enter(Session::LISTENING);
     relay_begin_turn();

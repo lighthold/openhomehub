@@ -16,6 +16,9 @@
 // 0.985 at 50 %). Tune both on the board: README_BUILD.md, "Wake word".
 // Each model keeps its last raw scores (preroll.h ScoreTrail); a detection records when its audio was heard and how
 // long before it the score began to rise, for the pre-roll the turn starts with (relay/src/preroll.ts).
+// The stop word: one more slot past the bots' (kStopSlot) holds the firmware's own "Stopp"/"stop" model (stop_model.h,
+// built for the boards with echo cancelling). It runs only while wake_engine_set_stop(true) (the device speaks or an
+// alarm rings) and fires its own callback instead of a wake word's.
 // Not built with WAKE_ESPSR=1 (esp-sr's WakeNet in audio.cpp instead).
 #include "config.h"
 #if !WAKE_ESPSR
@@ -49,6 +52,7 @@ constexpr size_t kArenaUnknown = 64 * 1024;       // a manifest without an arena
 constexpr size_t kStateArena = 2 * 1024;          // resource variables (the streaming layers' state)
 constexpr int kStateVariables = 20;
 constexpr size_t kPcmBufferBytes = kRate * sizeof(int16_t);   // 1 s
+constexpr int kStopSlot = WAKE_MAX_MODELS;        // the stop word's slot, after the bots' ones
 #ifndef WAKE_ECHO_HOLD_MS
 #define WAKE_ECHO_HOLD_MS 700
 #endif
@@ -191,9 +195,10 @@ bool make_frontend(FrontendState* fe) {
 // Shared by the wake task and the loop task (which adds, removes and tunes models).
 struct {
   void (*onFire)(int slot) = nullptr;
+  void (*onStop)() = nullptr;
   StreamBufferHandle_t pcm = nullptr;
   SemaphoreHandle_t lock = nullptr;               // guards `slots`
-  Detector* slots[WAKE_MAX_MODELS] = {nullptr};
+  Detector* slots[WAKE_MAX_MODELS + 1] = {nullptr};   // the bots' models, then the stop word's
   FrontendState frontend{};
   std::atomic<bool> listening{false};             // off during a turn; the app turns it back on
   std::atomic<bool> justResumed{false};
@@ -203,6 +208,8 @@ struct {
   std::atomic<uint32_t> echoSince{0};             // millis() when it started
   std::atomic<uint32_t> echoHoldMs{WAKE_ECHO_HOLD_MS};
   std::atomic<int> echoGapPct{WAKE_ECHO_GAP_PCT};
+  std::atomic<bool> stopOn{false};                // the stop word may fire (the device speaks, an alarm rings)
+  std::atomic<bool> stopJustOn{false};
   std::atomic<int64_t> lastFeedUs{0};             // when the newest sample in `pcm` was fed
   std::atomic<int64_t> fireUs{0};                 // when the audio of the last detection was heard
   std::atomic<uint32_t> fireRiseMs{0};            // how long before it the firing model's score began to rise
@@ -215,7 +222,7 @@ struct Locked {
 
 // WAKETEST: one line per utterance and model with the highest mean it reached (from 0.10 up, done when it halves).
 void tuning_report(const Detector& d) {
-  static float peak[WAKE_MAX_MODELS] = {0};
+  static float peak[WAKE_MAX_MODELS + 1] = {0};
   float& p = peak[d.slot];
   p = max(p, d.recent);
   if (p >= 0.10f && d.recent < p * 0.5f) {
@@ -232,7 +239,7 @@ int run_models(const uint16_t* mel) {
   if (echo && millis() - eng.echoSince.load() < eng.echoHoldMs.load()) mayFire = false;
   int gap = echo ? eng.echoGapPct.load() : 0;
   for (Detector* d : eng.slots) {
-    if (!d || !d->push(mel)) continue;
+    if (!d || (d->slot == kStopSlot && !eng.stopOn.load()) || !d->push(mel)) continue;
     if (eng.tuning.load()) tuning_report(*d);
     else if (fired < 0 && mayFire && d->over_threshold(gap)) fired = d->slot;
   }
@@ -248,6 +255,7 @@ void wake_task(void*) {
       Locked guard;
       if (eng.justResumed.exchange(false))
         for (Detector* d : eng.slots) if (d) d->settle();
+      if (eng.stopJustOn.exchange(false) && eng.slots[kStopSlot]) eng.slots[kStopSlot]->settle();
       size_t used = 0;
       for (; used < n && fired < 0;) {
         size_t took = 0;
@@ -266,7 +274,11 @@ void wake_task(void*) {
         for (Detector* d : eng.slots) if (d) d->clear_history();
       }
     }
-    if (fired >= 0 && eng.onFire) eng.onFire(fired);
+    if (fired == kStopSlot) {
+      if (eng.onStop) eng.onStop();
+    } else if (fired >= 0 && eng.onFire) {
+      eng.onFire(fired);
+    }
   }
 }
 
@@ -286,7 +298,7 @@ bool wake_engine_begin(void (*onFire)(int slot)) {
 }
 
 const char* wake_engine_add(int slot, uint8_t* data, size_t len, uint8_t cutoff, uint8_t window, uint32_t arenaBytes) {
-  if (slot < 0 || slot >= WAKE_MAX_MODELS) { heap_caps_free(data); return "bad_slot"; }
+  if (slot < 0 || slot > kStopSlot) { heap_caps_free(data); return "bad_slot"; }
   flatbuffers::Verifier check(data, len);
   if (!tflite::VerifyModelBuffer(check)) { heap_caps_free(data); return "bad_model"; }
   if (tflite::GetModel(data)->version() != TFLITE_SCHEMA_VERSION) { heap_caps_free(data); return "bad_schema"; }
@@ -307,7 +319,7 @@ const char* wake_engine_add(int slot, uint8_t* data, size_t len, uint8_t cutoff,
 }
 
 void wake_engine_remove(int slot) {
-  if (slot < 0 || slot >= WAKE_MAX_MODELS || !eng.lock) return;
+  if (slot < 0 || slot > kStopSlot || !eng.lock) return;
   Detector* d;
   {
     Locked guard;
@@ -320,7 +332,7 @@ void wake_engine_remove(int slot) {
 
 int wake_engine_count() {
   int n = 0;
-  for (Detector* d : eng.slots) n += d != nullptr;
+  for (int i = 0; i < WAKE_MAX_MODELS; i++) n += eng.slots[i] != nullptr;
   return n;
 }
 
@@ -336,6 +348,15 @@ bool wake_engine_last_fire(int64_t* atUs, uint32_t* riseMs) {
   *riseMs = eng.fireRiseMs.load();
   return true;
 }
+
+void wake_engine_set_stop_callback(void (*onStop)()) { eng.onStop = onStop; }
+
+void wake_engine_set_stop(bool on) {
+  if (!on) eng.stopOn = false;
+  else if (!eng.stopOn.exchange(true)) eng.stopJustOn = true;
+}
+
+bool wake_engine_has_stop() { return eng.slots[kStopSlot] != nullptr; }
 
 void wake_engine_set_enabled(bool on) {
   if (!on) eng.listening = false;
@@ -362,7 +383,7 @@ void wake_engine_test_mode(bool on) {
 }
 
 void wake_engine_set_cutoff(int slot, uint8_t cutoff) {
-  if (slot < 0 || slot >= WAKE_MAX_MODELS || !eng.lock) return;
+  if (slot < 0 || slot > kStopSlot || !eng.lock) return;
   Locked guard;
   if (eng.slots[slot]) eng.slots[slot]->threshold = cutoff;
 }

@@ -255,6 +255,38 @@ per model in `wake_tflm.cpp`). The relay uses it to start the question where the
 its speech-to-text and to pick the clearer of two devices (relay/README.md, "Pre-roll and the wake-word check"). A tap
 starts without one. `preroll_host/build.sh` tests the ring and the rise on the Mac.
 
+### Stop word
+
+The minis also stop on **"Stopp"** or **"stop"** while they speak or an alarm rings: the answer ends and the device
+goes back to idle, an alarm or timer goes quiet (a tap does the same as before). The model is the firmware's own,
+not a bot's: `stop_model.h`, trained with this project's wake-word trainer (`tools/wakeword/train.sh --name Stopp
+--lang de`; the English voices among its training voices say "stop") and written by `tools/wakeword/embed_stop.py`.
+It sits in one more engine slot after the bots' (`kStopSlot` in `wake_tflm.cpp`) and runs only while
+`wake_engine_set_stop(true)`, so it costs nothing while the device is idle and cannot start a turn. The echo guard
+above applies to it too. `config.h` builds it in (`STOP_WORD`) when the board has an echo reference
+(`AUDIO_ECHO_REF`), the TFLM engine runs and `stop_model.h` exists; `EXTRA_FLAGS=-DSTOP_WORD=0` leaves it out.
+
+**How well it hears.** Measured by the trainer on clips no training heard (model.json in the header's comment): 57 %
+of "Stopp" from held-out voices, 32 % of them in test rooms and noise, 18 of 27 from the Mac's own voices, 18.5 % of
+similar sounding words, and 1.9 false accepts per hour of real read speech (10 h, German and English). That is the
+operating point `train.py` picks with `--max-fa 2 --max-near 0.2` (window 20, cutoff 0.44). Its default limits (0.5 false
+accepts per hour, 10 % near misses) left 40 % recall and 1 of 27 Mac voices; a word that only listens while the device
+speaks or rings can afford more false accepts than a wake word that listens all day. While the device hears itself
+the echo guard raises the cutoff (to 0.72 with the defaults), where the held-out recall is about 40 %. A one-syllable
+word is hard for a model this size: say it clearly, and tap when it does not hear you. Not yet tried on a device.
+
+To train it again and replace the model:
+
+```sh
+tools/wakeword/train.sh --home <dir> --name Stopp --lang de --out <dir>/stop --max-fa 2 --max-near 0.2
+python3 tools/wakeword/embed_stop.py <dir>/stop/model.tflite <dir>/stop/model.json > firmware/openhomehub/stop_model.h
+```
+
+**Not on the Orb and the Cube yet.** The P4 boards have no echo canceller running: their microphones hear the
+speaker at full level, so the wake-word engine pauses for the whole answer, and a stop word would hear mostly the
+device itself, over an answer and over the alarm tone alike (untested: no P4 board has run it). It comes with the echo reference described in "Next step after the first
+hardware test" below; until then a tap stops them.
+
 Fallback: `EXTRA_FLAGS=-DWAKE_ESPSR=1 BOARD=orb ./build.sh` builds esp-sr WakeNet "Hi ESP" instead (no bots; flash its
 `srmodels.bin` to the model partition). It stays only in case TFLite Micro will not run on a board.
 

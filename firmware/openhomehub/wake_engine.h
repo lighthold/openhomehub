@@ -19,3 +19,8 @@ void wake_engine_print_stats();
 // The last detection: when its audio was heard (esp_timer_get_time) and how long before that the firing model's score
 // began to rise (preroll.h). false before the first one.
 bool wake_engine_last_fire(int64_t* atUs, uint32_t* riseMs);
+// The stop word: the model goes in slot WAKE_MAX_MODELS (wake_engine_add); it runs only while set_stop(true), and its
+// detection calls this callback (in the wake task) instead of the wake word's.
+void wake_engine_set_stop_callback(void (*onStop)());
+void wake_engine_set_stop(bool on);
+bool wake_engine_has_stop();

@@ -13,6 +13,22 @@ tools/wakeword/train.sh --home /tmp/ww --name Kira --lang de --out /tmp/ww/eval 
 `model.json` in `--out` holds the operating point the device uses (`probability_cutoff`, `sliding_window_size`), the
 measured quality and the full tables per window and cutoff.
 
+## The stop word
+
+The minis' "Stopp"/"stop" (firmware/openhomehub/README_BUILD.md, "Stop word") is trained with this recipe as a German
+name; the English voices among the training voices say it in their own phonemes, so it learns "stop" too. A word
+that listens only while the device speaks or rings gets looser limits than a wake word:
+
+```sh
+tools/wakeword/train.sh --home /tmp/ww --name Stopp --lang de --out /tmp/ww/stop --max-fa 2 --max-near 0.2
+python3 tools/wakeword/embed_stop.py /tmp/ww/stop/model.tflite /tmp/ww/stop/model.json > firmware/openhomehub/stop_model.h
+```
+
+`embed_stop.py` writes the model and its operating point as a C header; the boards with echo cancelling build it in.
+Measured on the held-out sets (December 2026): 57 % recall, 32 % in noise, 18 of 27 Mac voices, 1.9 false accepts per
+hour, 18.5 % of near misses (window 20, cutoff 0.44). At the default limits the same model kept 40 % recall and 1 of 27
+Mac voices.
+
 ## The recipe
 
 Built on the microWakeWord training notebook (`notebooks/basic_training_notebook.ipynb` at the pinned commit

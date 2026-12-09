@@ -79,6 +79,16 @@
 #define WAKE_MAX_MODELS 16    // engine slots; the flash store and the relay's per-board limit allow fewer
 // A wake-word turn starts with this much of the microphone from before the detection (audio.cpp, relay/src/preroll.ts).
 #define PREROLL_MS 1500
+// The stop word ("Stopp"/"stop": stop_model.h, trained with tools/wakeword, see its README): heard only while the
+// device speaks or an alarm rings, which needs the echo canceller of the minis (AUDIO_ECHO_REF); the P4 boards hear
+// their own voice too loudly to listen while they speak (docs: firmware/openhomehub/README_BUILD.md, "Stop word").
+#ifndef STOP_WORD
+#if AUDIO_ECHO_REF && !WAKE_ESPSR && WAKE_WORD_ENABLED && __has_include("stop_model.h")
+#define STOP_WORD 1
+#else
+#define STOP_WORD 0
+#endif
+#endif
 
 // TLS (a wss:// RELAY_URL): check the relay's certificate (WebSocket and OTA download) against the CA bundle built into
 // the esp32 core. Without it anyone on the network path could read the device token and push firmware. 0 = old insecure

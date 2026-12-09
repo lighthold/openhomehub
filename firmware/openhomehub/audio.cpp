@@ -1375,6 +1375,33 @@ void wake_resume() {
 const char* wake_last_bot() { return modelsLoaded ? wake_store_last_bot() : ""; }
 
 bool wake_last_detection(int64_t* atUs, uint32_t* riseMs) { return modelsLoaded && wake_engine_last_fire(atUs, riseMs); }
+
+#if STOP_WORD
+#include "stop_model.h"
+#endif
+bool wake_stop_begin(void (*onStop)()) {
+#if STOP_WORD
+  if (!modelsLoaded) return false;                   // the engine runs only with the bots' models
+  auto* copy = (uint8_t*)heap_caps_aligned_alloc(16, sizeof kStopModel, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
+  if (!copy) return false;
+  memcpy(copy, kStopModel, sizeof kStopModel);
+  wake_engine_set_stop_callback(onStop);
+  const char* why = wake_engine_add(WAKE_MAX_MODELS, copy, sizeof kStopModel, kStopCutoff, kStopWindow, kStopArena);
+  Serial.printf("[wake] stop word %s\n", why ? why : "loaded");
+  return !why;
+#else
+  (void)onStop;
+  return false;
+#endif
+}
+
+void wake_stop_listen(bool on) {
+#if STOP_WORD
+  if (modelsLoaded) wake_engine_set_stop(on);
+#else
+  (void)on;
+#endif
+}
 #else
 // Build option WAKE_ESPSR=1: Espressif's WakeNet ("Hi ESP") from the srmodels partition, through the esp-sr audio
 // front end with every other stage (echo cancelling, noise suppression, VAD, AGC) switched off.
@@ -1468,6 +1495,8 @@ bool wake_last_detection(int64_t* atUs, uint32_t* riseMs) {   // WakeNet says no
   *riseMs = UINT32_MAX;
   return true;
 }
+bool wake_stop_begin(void (*)()) { return false; }
+void wake_stop_listen(bool) {}
 #endif
 
 // ==== serial diagnostics ==============================================================================================

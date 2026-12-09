@@ -49,7 +49,7 @@ export function toolDefs(d: DeviceInfo): ToolDef[] {
   const t: ToolDef[] = [
     { name: "get_time", description: "Current local date and time at home.", inputSchema: obj() },
     { name: "get_weather", description: "Current weather at home, today's high/low and tomorrow's forecast.", inputSchema: obj() },
-    { name: "set_alarm", description: "Set an alarm on the desk device. It rings until someone taps it.",
+    { name: "set_alarm", description: "Set an alarm on the desk device. It rings until someone taps it (or, on the small devices, says \"Stopp\").",
       inputSchema: obj({ time: { type: "string", description: "24-hour local time HH:MM, e.g. 06:30" }, label: { type: "string" } }, ["time"]) },
     { name: "cancel_alarm", description: "Cancel an alarm on the desk device by time, or all alarms.", inputSchema: obj({ time: { type: "string", description: "HH:MM, or 'all'" } }, ["time"]) },
     { name: "list_alarms", description: "List the alarms set on the desk device.", inputSchema: obj() },
