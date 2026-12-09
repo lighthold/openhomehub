@@ -37,8 +37,8 @@ int main(int argc, char** argv) {
     if (!eq) continue;
     *eq = 0;
     line[strcspn(eq + 1, "\n") + (eq + 1 - line)] = 0;
-    snprintf(vals[nvals][0], 300, "%s", line);
-    snprintf(vals[nvals][1], 300, "%s", eq + 1);
+    snprintf(vals[nvals][0], sizeof vals[nvals][0], "%.299s", line);   // the precision bounds it for gcc's -Wformat-truncation
+    snprintf(vals[nvals][1], sizeof vals[nvals][1], "%.299s", eq + 1);
     nvals++;
   }
   if (f) fclose(f);
