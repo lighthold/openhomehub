@@ -135,3 +135,10 @@ built on VCTK (CC BY 4.0, Centre for Speech Technology Research, University of E
 Yuma Koizumi et al., derived from LibriSpeech), the Thorsten-Voice and Kerstin voices (CC0), and negative speech
 from LibriSpeech and Multilingual LibriSpeech (CC BY 4.0). No recording is contained in the model or in this
 repository.
+
+The web installer (docs/install/, published on GitHub Pages by .github/workflows/release.yml) serves ESP Web Tools
+10.5.2 (https://github.com/esphome/esp-web-tools, Apache-2.0, Copyright the ESPHome and ESP Web Tools authors) next
+to the page, unmodified: the release workflow takes it from npm (esp-web-tools-10.5.2.tgz, checked against its npm
+integrity hash) with its LICENSE. It is not in this repository. Its bundle contains esptool-js
+(https://github.com/espressif/esptool-js, Apache-2.0, Copyright Espressif Systems) and the Improv Wi-Fi serial SDK
+(https://github.com/improv-wifi/sdk-serial-js, Apache-2.0), with Lit (BSD-3-Clause) and Material Web (Apache-2.0).

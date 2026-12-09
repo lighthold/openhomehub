@@ -1,0 +1,189 @@
+<!doctype html>
+<!-- The web installer (GitHub Pages; tools/install_site.mjs puts the firmware and ESP Web Tools next to it). German and
+     English in one page: the browser's language picks one, the switch at the top the other. No cookies, no analytics,
+     nothing loaded from another site: ESP Web Tools is served from this site. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenHomeHub installer</title>
+<meta name="description" content="Install the OpenHomeHub firmware from the browser over USB.">
+<script type="module" src="esp-web-tools/install-button.js"></script>
+<style>
+  :root { --bg: #faf7f2; --fg: #1d1a16; --muted: #6b645b; --card: #fff; --line: #e4ddd2; --accent: #b86a00; --on-accent: #fff; color-scheme: light dark; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #100e0c; --fg: #f4efe8; --muted: #a39b90; --card: #1b1815; --line: #332e28; --accent: #ffc56b; --on-accent: #100e0c; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 17px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 44rem; margin: 0 auto; padding: 2rem 1rem 4rem; }
+  h1 { font-weight: 650; font-size: 2rem; margin: .2em 0 .3em; }
+  h2 { font-size: 1.15rem; margin: 2.2em 0 .6em; }
+  a { color: var(--accent); }
+  code { font: .92em ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--card); border: 1px solid var(--line); border-radius: 4px; padding: .05em .3em; }
+  pre { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: .8em 1em; overflow-x: auto; }
+  pre code { border: 0; padding: 0; background: none; }
+  .muted { color: var(--muted); }
+  .top { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+  .lang button { font: inherit; background: none; border: 1px solid var(--line); color: var(--fg); border-radius: 1em; padding: .1em .7em; cursor: pointer; }
+  .lang button[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
+  .boards { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: .6rem; border: 0; padding: 0; margin: 0; }
+  .boards label { display: block; background: var(--card); border: 2px solid var(--line); border-radius: 12px; padding: .7em .8em; cursor: pointer; }
+  .boards input { position: absolute; opacity: 0; }
+  .boards input:checked + span { color: var(--accent); }
+  .boards label:has(input:checked) { border-color: var(--accent); }
+  .boards input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 4px; }
+  .boards small { display: block; color: var(--muted); font-size: .8rem; }
+  .install { margin: 1.2rem 0 .4rem; }
+  .install button { font: inherit; font-size: 1.1rem; font-weight: 600; background: var(--accent); color: var(--on-accent); border: 0; border-radius: 1.6em; padding: .6em 1.6em; cursor: pointer; }
+  .install button:disabled { opacity: .5; cursor: default; }
+  .note { border-left: 3px solid var(--accent); padding: .2em 0 .2em .9em; margin: 1em 0; }
+  ol li { margin: .35em 0; }
+  footer { margin-top: 3rem; font-size: .85rem; color: var(--muted); }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+<div class="top">
+  <span class="muted">OpenHomeHub <span id="version"></span></span>
+  <span class="lang" role="group" aria-label="Language / Sprache">
+    <button type="button" data-set-lang="de" aria-pressed="false">Deutsch</button>
+    <button type="button" data-set-lang="en" aria-pressed="true">English</button>
+  </span>
+</div>
+
+<!-- ============================================================ Deutsch -->
+<div data-lang="de" hidden>
+<h1>OpenHomeHub installieren</h1>
+<p>Die Firmware kommt per USB direkt aus dem Browser aufs Gerät. Du brauchst weder eine Toolchain noch Schlüssel: Das
+Gerät sucht danach im WLAN das Relay auf deinem Mac und koppelt sich mit ihm.</p>
+
+<h2>Vorher</h2>
+<ul>
+  <li>Chrome oder Edge auf einem Computer (Firefox und Safari können kein Web Serial).</li>
+  <li>Ein USB-C-Kabel, das Daten überträgt. Bei Orb und Cube die Buchse „USB“, nicht „UART“.</li>
+  <li>Das Relay läuft auf deinem Mac (<a href="https://github.com/lighthold/openhomehub/blob/main/relay/README.md#install">Relay installieren</a>).</li>
+</ul>
+
+<h2>1. Gerät wählen</h2>
+<fieldset class="boards" aria-label="Gerät">
+  <label><input type="radio" name="board-de" value="orb" checked><span>Orb<small>rund, 800 px (ESP32-P4)</small></span></label>
+  <label><input type="radio" name="board-de" value="cube"><span>Cube<small>eckig, 720 px (ESP32-P4)</small></span></label>
+  <label><input type="radio" name="board-de" value="orb-mini"><span>Orb mini<small>rund, 360 px (ESP32-S3)</small></span></label>
+  <label><input type="radio" name="board-de" value="cube-mini"><span>Cube mini<small>eckig, 240 px (ESP32-S3)</small></span></label>
+</fieldset>
+<p class="muted">Orb Music und Cube Music nehmen die Firmware von Orb und Cube. Danach einmal über USB
+<code>SPK PROFILE nd65</code> senden (<a href="https://github.com/lighthold/openhomehub/blob/main/docs/sound.md">Klang</a>).</p>
+
+<h2>2. Installieren</h2>
+<p>Gerät per USB anschließen, dann:</p>
+<div class="install">
+  <esp-web-install-button class="installer">
+    <button slot="activate">Verbinden und installieren</button>
+    <span slot="unsupported">Dieser Browser kann kein Web Serial. Bitte Chrome oder Edge auf einem Computer nehmen.</span>
+    <span slot="not-allowed">Die Seite muss über https geöffnet sein.</span>
+  </esp-web-install-button>
+</div>
+<p class="muted">Taucht das Gerät nicht in der Liste auf: BOOT gedrückt halten, während du das Kabel einsteckst.
+„Gerät löschen“ im Dialog setzt WLAN und Kopplung zurück; für ein Update lass es aus.</p>
+
+<h2>3. WLAN</h2>
+<p>Nach dem Neustart öffnet das Gerät ein WLAN <code>Orb-XXXX</code> und zeigt das Passwort auf dem Bildschirm. Tritt
+ihm mit dem Handy bei und wähle auf der Seite, die sich öffnet, dein WLAN. Findet das Gerät das Relay später nicht
+(manche Mesh- und Gäste-WLANs lassen mDNS nicht durch), trag dort die IP-Adresse des Macs ein.</p>
+
+<h2>4. Koppeln</h2>
+<p>Im WLAN sucht das Gerät das Relay und zeigt einen sechsstelligen Code. Bestätige ihn auf dem Mac im Ordner
+<code>relay</code>, mit einem Namen und einem Raum für das Gerät:</p>
+<pre><code>npm run pair -- 123456 --name Küche --room kitchen</code></pre>
+<p>Das Relay trägt das Gerät in <code>config.json</code> ein, und das Gerät startet neu und hört auf „Okay Nabu“.</p>
+
+<div class="note">
+  <p>Updates kommen danach von deinem Relay, signiert mit deinem eigenen Schlüssel: Das Gerät nimmt bei der Kopplung
+  deinen öffentlichen OTA-Schlüssel an und installiert nur, was damit signiert ist. Mit einem anderen Mac koppeln:
+  Gerät dreimal kurz aus- und wieder einstecken, auf der WLAN-Seite „Kopplung aufheben“ ankreuzen.</p>
+</div>
+</div>
+
+<!-- ============================================================ English -->
+<div data-lang="en">
+<h1>Install OpenHomeHub</h1>
+<p>The firmware goes onto the device over USB, straight from the browser. You need no toolchain and no keys: the
+device then finds the relay on your Mac over Wi-Fi and pairs with it.</p>
+
+<h2>Before you start</h2>
+<ul>
+  <li>Chrome or Edge on a computer (Firefox and Safari have no Web Serial).</li>
+  <li>A USB-C cable that carries data. On the Orb and the Cube, the port marked "USB", not "UART".</li>
+  <li>The relay running on your Mac (<a href="https://github.com/lighthold/openhomehub/blob/main/relay/README.md#install">install the relay</a>).</li>
+</ul>
+
+<h2>1. Pick your device</h2>
+<fieldset class="boards" aria-label="Device">
+  <label><input type="radio" name="board-en" value="orb" checked><span>Orb<small>round, 800 px (ESP32-P4)</small></span></label>
+  <label><input type="radio" name="board-en" value="cube"><span>Cube<small>square, 720 px (ESP32-P4)</small></span></label>
+  <label><input type="radio" name="board-en" value="orb-mini"><span>Orb mini<small>round, 360 px (ESP32-S3)</small></span></label>
+  <label><input type="radio" name="board-en" value="cube-mini"><span>Cube mini<small>square, 240 px (ESP32-S3)</small></span></label>
+</fieldset>
+<p class="muted">The Orb Music and the Cube Music take the Orb's and the Cube's firmware. Afterwards send
+<code>SPK PROFILE nd65</code> over USB once (<a href="https://github.com/lighthold/openhomehub/blob/main/docs/sound.md">sound</a>).</p>
+
+<h2>2. Install</h2>
+<p>Plug the device in over USB, then:</p>
+<div class="install">
+  <esp-web-install-button class="installer">
+    <button slot="activate">Connect and install</button>
+    <span slot="unsupported">This browser has no Web Serial. Please use Chrome or Edge on a computer.</span>
+    <span slot="not-allowed">The page has to be opened over https.</span>
+  </esp-web-install-button>
+</div>
+<p class="muted">If the device does not show up in the list, hold BOOT while you plug the cable in. "Erase device" in
+the dialog clears Wi-Fi and the pairing; leave it off for an update.</p>
+
+<h2>3. Wi-Fi</h2>
+<p>After the restart the device opens a Wi-Fi network <code>Orb-XXXX</code> and shows its password on the screen. Join
+it on your phone and pick your Wi-Fi in the page that opens. If the device later cannot find the relay (some mesh
+and guest networks block mDNS), type the Mac's IP address into that page.</p>
+
+<h2>4. Pair</h2>
+<p>On your Wi-Fi the device looks for the relay and shows a six-digit code. Confirm it on the Mac in the
+<code>relay</code> folder, with a name and a room for the device:</p>
+<pre><code>npm run pair -- 123456 --name Kitchen --room kitchen</code></pre>
+<p>The relay adds the device to <code>config.json</code>, and the device restarts and listens for "Okay Nabu".</p>
+
+<div class="note">
+  <p>Updates then come from your relay, signed with your own key: when it pairs, the device takes your public OTA key
+  and installs only what is signed with it. To pair with another Mac: unplug and plug the device in three times
+  quickly, then tick "Forget the pairing" on the Wi-Fi page.</p>
+</div>
+</div>
+
+<footer>
+  <p><a href="https://github.com/lighthold/openhomehub">Source</a> · Apache-2.0 ·
+  <a href="https://github.com/lighthold/openhomehub/releases">Releases</a> (the same images for esptool) ·
+  Installer: <a href="https://github.com/esphome/esp-web-tools">ESP Web Tools</a> (Apache-2.0)</p>
+</footer>
+</main>
+<script>
+  // The board picker sets the manifest; the language switch shows one half of the page. Both remember nothing.
+  const installers = document.querySelectorAll(".installer");
+  function pick(board) {
+    installers.forEach(i => i.setAttribute("manifest", `manifest-${board}.json`));
+    document.querySelectorAll(`.boards input[value="${board}"]`).forEach(r => { r.checked = true; });
+  }
+  document.querySelectorAll(".boards input").forEach(r => r.addEventListener("change", () => pick(r.value)));
+  function lang(l) {
+    document.documentElement.lang = l;
+    document.querySelectorAll("[data-lang]").forEach(d => { d.hidden = d.dataset.lang !== l; });
+    document.querySelectorAll("[data-set-lang]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.setLang === l)));
+  }
+  document.querySelectorAll("[data-set-lang]").forEach(b => b.addEventListener("click", () => lang(b.dataset.setLang)));
+  lang((navigator.language || "").toLowerCase().startsWith("de") ? "de" : "en");
+  pick("orb");
+  fetch("version.json").then(r => r.ok ? r.json() : null).then(v => {
+    if (v && typeof v.version === "string") document.getElementById("version").textContent = v.version;
+  }).catch(() => {});
+</script>
+</body>
+</html>

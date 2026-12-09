@@ -1,0 +1,160 @@
+name: Release
+
+# The web installer's firmware: the generic image of every board (GENERIC=1 firmware/build.sh: no secrets.h, no keys;
+# the device pairs with the owner's relay), attached to the GitHub release of a v* tag and published with the
+# installer page on GitHub Pages (tools/install_site.mjs, docs/install/). A manual run builds and publishes the
+# installer from the chosen branch without a release.
+# Nothing here signs anything: a device takes the owner's OTA key when it pairs, so release images reach a paired
+# device only when its owner signs them (relay/README.md, "Devices from the installer").
+# Needs two repository settings once; until then the deploy job fails and the release still gets its files:
+# Settings > Pages > Source "GitHub Actions", and Settings > Environments > github-pages > Deployment branches and
+# tags: a rule of type Tag, "v*" (GitHub makes that environment for the default branch only, so a tag's run is refused).
+# A manual run deploys only from the default branch.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  firmware:
+    name: Generic image (${{ matrix.board }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: true
+      matrix:
+        board: [orb, cube, orb-mini, cube-mini]
+    env:
+      ARDUINO_CLI_VERSION: 1.6.0
+      ARDUINO_CLI_SHA256: 321ee249f44c78053234fec0f36101092bc6021bf24939e15e0cc2449c5ed250
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+      - name: Version
+        id: version
+        run: |
+          fw=$(sed -n 's/^#define FW_VERSION "\([^"]*\)".*/\1/p' firmware/openhomehub/config.h)
+          if [ "$GITHUB_REF_TYPE" = tag ]; then
+            # The relay offers updates by this number and ota_push.sh signs it: the tag must say the same.
+            [ "$GITHUB_REF_NAME" = "v$fw" ] || { echo "::error::tag $GITHUB_REF_NAME, but config.h FW_VERSION is $fw"; exit 1; }
+            echo "version=$fw" >> "$GITHUB_OUTPUT"
+          else
+            echo "version=$fw-dev.${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Install arduino-cli
+        run: |
+          curl -fsSL -o cli.tar.gz \
+            "https://github.com/arduino/arduino-cli/releases/download/v${ARDUINO_CLI_VERSION}/arduino-cli_${ARDUINO_CLI_VERSION}_Linux_64bit.tar.gz"
+          echo "${ARDUINO_CLI_SHA256}  cli.tar.gz" | sha256sum -c -
+          tar xzf cli.tar.gz arduino-cli
+          sudo mv arduino-cli /usr/local/bin/
+          rm cli.tar.gz
+      - name: Toolchain
+        run: firmware/setup_toolchain.sh
+      - name: Build
+        run: GENERIC=1 BOARD=${{ matrix.board }} firmware/build.sh
+      - name: Release files
+        env:
+          BOARD: ${{ matrix.board }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          w="firmware/build/$BOARD-generic/web"
+          mkdir -p out/release
+          cp -r "$w" "out/web-$BOARD"
+          cp "$w/openhomehub-$BOARD.bin" "out/release/openhomehub-$BOARD-$VERSION.bin"
+          cp "$w/app.bin" "out/release/openhomehub-$BOARD-$VERSION-app.bin"
+          cp "$w/FLASH.txt" "out/release/openhomehub-$BOARD-$VERSION-FLASH.txt"
+          sed -i "s/openhomehub-$BOARD.bin/openhomehub-$BOARD-$VERSION.bin/" "out/release/openhomehub-$BOARD-$VERSION-FLASH.txt"
+          ls -l out/release
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: firmware-${{ matrix.board }}
+          path: out/
+          if-no-files-found: error
+          retention-days: 7
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+
+  release:
+    name: Attach to the release
+    if: github.ref_type == 'tag'
+    needs: firmware
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: firmware-*
+          merge-multiple: true
+          path: out
+      - name: Upload to the release (made as a draft when the tag has none)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 ||
+            gh release create "$TAG" -R "$GITHUB_REPOSITORY" --draft --verify-tag --title "$TAG" \
+              --notes "Generic images for the web installer and esptool. They pair with your relay; see the README's Setup."
+          (cd out/release && sha256sum * > SHA256SUMS.txt)
+          gh release upload "$TAG" -R "$GITHUB_REPOSITORY" --clobber out/release/*
+
+  site:
+    name: Installer site
+    needs: firmware
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      EWT_VERSION: 10.5.2
+      # npm's integrity for esp-web-tools-10.5.2.tgz (registry.npmjs.org/esp-web-tools/10.5.2, dist.integrity)
+      EWT_INTEGRITY: sha512-i5qsHv1bnrb/9gmKEN7qIaDTMOMy6OctrgFVXStrU2s79erY2Z7IKydveNk0eDhQTarfwyR4eXspOUIF6kYawg==
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: firmware-*
+          merge-multiple: true
+          path: out
+      - name: ESP Web Tools
+        run: |
+          curl -fsSL -o ewt.tgz "https://registry.npmjs.org/esp-web-tools/-/esp-web-tools-${EWT_VERSION}.tgz"
+          [ "sha512-$(openssl dgst -sha512 -binary ewt.tgz | base64 -w0)" = "$EWT_INTEGRITY" ] || { echo "::error::esp-web-tools integrity"; exit 1; }
+          mkdir ewt && tar xzf ewt.tgz -C ewt
+          cp ewt/package/LICENSE ewt/package/dist/web/LICENSE
+      - name: Site
+        run: node tools/install_site.mjs "${{ needs.firmware.outputs.version }}" site ewt/package/dist/web out/web-*
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: site
+
+  deploy:
+    name: Publish the installer
+    needs: site
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
