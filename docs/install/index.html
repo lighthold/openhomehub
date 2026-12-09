@@ -100,8 +100,10 @@ ihm mit dem Handy bei und wähle auf der Seite, die sich öffnet, dein WLAN. Fin
 <p>Das Relay trägt das Gerät in <code>config.json</code> ein, und das Gerät startet neu und hört auf „Okay Nabu“.</p>
 
 <div class="note">
-  <p>Updates kommen danach von deinem Relay, signiert mit deinem eigenen Schlüssel: Das Gerät nimmt bei der Kopplung
-  deinen öffentlichen OTA-Schlüssel an und installiert nur, was damit signiert ist. Mit einem anderen Mac koppeln:
+  <p>Updates kommen danach nur über dein Relay: Es sucht neue Releases dieses Projekts, prüft ihre Signatur, und das
+  Gerät zeigt „Update verfügbar“. Installiert wird erst, wenn du auf dem Mac <code>npm run update -- --install</code>
+  ausführst. Das Gerät nimmt nur Images an, die mit dem Schlüssel des Projekts oder mit deinem eigenen signiert sind,
+  und vom Projekt nie eine ältere Version. Mit einem anderen Mac koppeln:
   Gerät dreimal kurz aus- und wieder einstecken, auf der WLAN-Seite „Kopplung aufheben“ ankreuzen.</p>
 </div>
 </div>
@@ -153,8 +155,10 @@ and guest networks block mDNS), type the Mac's IP address into that page.</p>
 <p>The relay adds the device to <code>config.json</code>, and the device restarts and listens for "Okay Nabu".</p>
 
 <div class="note">
-  <p>Updates then come from your relay, signed with your own key: when it pairs, the device takes your public OTA key
-  and installs only what is signed with it. To pair with another Mac: unplug and plug the device in three times
+  <p>Updates then come only through your relay: it looks for new releases of this project, checks their signature,
+  and the device shows "Update available". Nothing installs until you run <code>npm run update -- --install</code> on
+  the Mac. The device takes only images signed with the project's key or your own, and never an older version from the
+  project. To pair with another Mac: unplug and plug the device in three times
   quickly, then tick "Forget the pairing" on the Wi-Fi page.</p>
 </div>
 </div>
