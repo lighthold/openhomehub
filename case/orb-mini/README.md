@@ -12,7 +12,8 @@ cable plugs into the board's own socket through a tunnel in the back.
 It prints as four parts: the **bezel** (the face, the glass seat, the camera pocket), the **ring** that clamps the
 display (a disc with a rim), the **dome** (the rest of the ball, with the foot, the sound chamber and the speaker
 box) and the **lid** that closes the box and carries the board. Eleven M2 screws hold it together, nothing is loose,
-and the only glue is a dab that seals the speaker's lead where it passes through the lid. What keeps it standing when the screen is tapped is printed plastic placed low and in front:
+and nothing is glued: a pea of non-hardening putty seals the speaker's lead where it passes through the lid, so the
+box can be opened again. What keeps it standing when the screen is tapped is printed plastic placed low and in front:
 the base under the display's back, the ring, the bezel's back, a block on the lid and two on the box's roof are all
 printed solid. Parts, connections and pins are in [`firmware/openhomehub/MINIS.md`](../../firmware/openhomehub/MINIS.md).
 
@@ -76,7 +77,7 @@ Prices and shops are in [MINIS.md](../../firmware/openhomehub/MINIS.md#parts-per
 | 7 × M2 × 6 pan head | Ring to the bezel (3), board to the lid (2), speaker (2). They cut their own thread in D1.6 pilots. |
 | 2 × M2 × 6 countersunk | From under the foot into the bezel's two tabs. |
 | 2 × M2 × 8 pan head | Lid to the box's two columns. |
-| A dab of silicone sealant or hot glue | Round the speaker's lead in the lid's hole, so the box stays closed. |
+| Non-hardening putty (plumber's putty or Blu Tack) | A pea round the speaker's lead in the lid's hole, so the box stays closed. It does not set, so the lead can be pulled out again. |
 | 1 mm craft foam (EVA) | A 32 × 32 mm square with a D30 hole under the speaker's flange; a frame round the hatch under the lid and down the front wall under the lid's panel, 2 mm wide. |
 | 2 mm soft foam | Two rings D8 with a D4.8 hole, round the microphones. |
 | 3 mm soft foam | A 15 × 15 mm piece on the speaker's magnet; the lid presses it to half. |
@@ -90,8 +91,8 @@ Prices and shops are in [MINIS.md](../../firmware/openhomehub/MINIS.md#parts-per
    4, 10, 11, 15 and 24, and contact 24 against contacts 4, 10 and 11. There must be no connection in either; if
    there is, MINIS.md says which 0 Ω resistor on the board to remove.
 3. **Speaker:** push the speaker's lead, plug first, up through the D1.8 hole in the lid (left of the middle, seen from
-   the front) and draw it through until about 50 mm hangs under the lid; seal the hole round it with a dab of
-   silicone. Solder the two wires to the BF 32's lugs
+   the front) and draw it through until about 50 mm hangs under the lid; press a pea of putty into the hole round
+   it from above. Solder the two wires to the BF 32's lugs
    ([MINIS.md, Connections](../../firmware/openhomehub/MINIS.md#connections)). Lay the 1 mm foam square round the
    hole in the box's floor and lower the BF 32 straight down through the hatch, face down, lugs up, until it sits
    between its stops. Two M2 × 6 through its two front holes. Stick the 3 mm foam on the magnet. The lid now lies
@@ -132,7 +133,7 @@ Prices and shops are in [MINIS.md](../../firmware/openhomehub/MINIS.md#parts-per
 | Sound path | the speaker fires down through a D29.5 hole into a 3.65 mm chamber with a deflector cone; 18 holes 3.0 × 3.05 mm round the back and the sides, 9° apart, 130 mm² in all. The chamber's front is solid |
 | Printed weight | solid from the desk to the baffle's top between the plane 0.4 mm behind the flat cable on the display's back and the chamber; the wall beside the lid's panel solid out to that plane; a block on each side of the box's roof, beside the lid, up to 20 mm above the ball's centre; a block on the lid under the board, up to the flat cable and its stack; the ring; the bezel's back 3.3 mm thicker round the ring |
 | Foot | a groove 4.6 mm wide and 0.6 mm deep for the silicone ring, open over 30 mm at the front, where the bezel's rim and the thin floor under the display's flex tail are |
-| Speaker lead | from the board's speaker socket down into a 6 × 7.4 mm pocket in the lid, through a D1.8 hole 14.3 mm left of the middle (sealed round the lead), then down the box to the lugs: 68.8 mm from the plug to the lugs, 26.9 mm the shortest way |
+| Speaker lead | from the board's speaker socket down into a 6 × 7.4 mm pocket in the lid, through a D1.8 hole 14.3 mm left of the middle (sealed round the lead with putty), then down the box to the lugs: 68.8 mm from the plug to the lugs, 26.9 mm the shortest way |
 | Cables | the 200 mm flat cable's path is 198.6 mm with the stack; the camera flex's path is 59.0 mm of the 62 mm between its head and its end. Both, and the speaker's lead, are modelled as bodies and checked against everything else |
 
 ## Checks (SolidCraft)
