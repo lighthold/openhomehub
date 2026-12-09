@@ -210,7 +210,10 @@ The result was checked against the stock `versions.txt`: ESP-IDF, esp_hosted 2.1
 runs (lib-builder always pulls it; the stock build used ad7c83db8). The P4 boards use the USB-Serial-JTAG port
 (`USBMode=hwcdc`), not TinyUSB.
 
-`build.sh` prints `matter: in this image` or `not in this image` after every build.
+`build.sh` prints `matter: in this image` or `not in this image` after every build. The release workflow
+(`.github/workflows/release.yml`) builds the installer's images the same way: its `p4-matter-libs` job runs this script
+on the runner (Docker, the lib-builder on `/mnt`, `LIB_BUILDER_DIR`) and caches the libraries per script, patch and
+core version, and every board's build fails unless it says `matter: in this image`.
 
 ## Controlling the home by voice
 

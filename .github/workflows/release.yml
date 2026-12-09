@@ -10,6 +10,10 @@ name: Release
 # Settings > Pages > Source "GitHub Actions", and Settings > Environments > github-pages > Deployment branches and
 # tags: a rule of type Tag, "v*" (GitHub makes that environment for the default branch only, so a tag's run is refused).
 # A manual run deploys only from the default branch.
+# Matter: the core's stock ESP32-P4 libraries have no esp-matter, so the p4-matter-libs job rebuilds them with
+# firmware/build_p4_matter_libs.sh, as a local build does, and caches the result (keyed by the script, its patch and
+# the pinned core); the first run of a ref takes 30-90 minutes. Every board's build must report Matter in the image:
+# an image without it fails the workflow instead of shipping.
 on:
   push:
     tags: ["v*"]
@@ -23,8 +27,52 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  p4-matter-libs:
+    name: ESP32-P4 libraries with Matter
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    env:
+      ARDUINO_CLI_VERSION: 1.6.0
+      ARDUINO_CLI_SHA256: 321ee249f44c78053234fec0f36101092bc6021bf24939e15e0cc2449c5ed250
+    outputs:
+      key: ${{ steps.key.outputs.key }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Cache key
+        id: key
+        run: |
+          core=$(sed -n 's/^ESP32_CORE_VERSION="\(.*\)"/\1/p' firmware/arduino_env.sh)
+          echo "key=p4-matter-libs-$core-${{ hashFiles('firmware/build_p4_matter_libs.sh', 'firmware/p4_matter_patch.py', 'firmware/arduino_env.sh') }}" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: cache
+        with:
+          path: p4-matter-libs
+          key: ${{ steps.key.outputs.key }}
+          lookup-only: true
+      - name: Install arduino-cli
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          curl -fsSL -o cli.tar.gz \
+            "https://github.com/arduino/arduino-cli/releases/download/v${ARDUINO_CLI_VERSION}/arduino-cli_${ARDUINO_CLI_VERSION}_Linux_64bit.tar.gz"
+          echo "${ARDUINO_CLI_SHA256}  cli.tar.gz" | sha256sum -c -
+          tar xzf cli.tar.gz arduino-cli
+          sudo mv arduino-cli /usr/local/bin/
+          rm cli.tar.gz
+      - name: Build the libraries (lib-builder in Docker, about 25 GB on the runner's /mnt)
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          firmware/setup_toolchain.sh
+          sudo mkdir -p /mnt/lib-builder && sudo chown "$(id -u):$(id -g)" /mnt/lib-builder
+          LIB_BUILDER_DIR=/mnt/lib-builder firmware/build_p4_matter_libs.sh
+          source firmware/arduino_env.sh
+          cp -R "$ARDUINO_DIRECTORIES_DATA/packages/esp32/tools/esp32p4-libs/$ESP32_CORE_VERSION" p4-matter-libs
+          grep -q '^CONFIG_ESP_MATTER_ENABLE_DATA_MODEL=y' p4-matter-libs/sdkconfig
+
   firmware:
     name: Generic image (${{ matrix.board }})
+    needs: p4-matter-libs
     runs-on: ubuntu-latest
     timeout-minutes: 90
     strategy:
@@ -62,8 +110,24 @@ jobs:
           rm cli.tar.gz
       - name: Toolchain
         run: firmware/setup_toolchain.sh
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        if: matrix.board == 'orb' || matrix.board == 'cube'
+        with:
+          path: p4-matter-libs
+          key: ${{ needs.p4-matter-libs.outputs.key }}
+          fail-on-cache-miss: true
+      - name: ESP32-P4 libraries with Matter in place of the stock ones
+        if: matrix.board == 'orb' || matrix.board == 'cube'
+        run: |
+          source firmware/arduino_env.sh
+          libs="$ARDUINO_DIRECTORIES_DATA/packages/esp32/tools/esp32p4-libs/$ESP32_CORE_VERSION"
+          rm -rf "$libs" && cp -R p4-matter-libs "$libs"
       - name: Build
-        run: GENERIC=1 BOARD=${{ matrix.board }} firmware/build.sh
+        run: |
+          set -o pipefail
+          GENERIC=1 BOARD=${{ matrix.board }} firmware/build.sh 2>&1 | tee build.log
+          # No image ships without Matter (build.sh says which it built).
+          grep -q '^matter: in this image' build.log || { echo "::error::${{ matrix.board }}: Matter is not in this image"; exit 1; }
       - name: Release files
         env:
           BOARD: ${{ matrix.board }}

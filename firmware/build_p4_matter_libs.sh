@@ -15,7 +15,7 @@
 set -euo pipefail
 source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/arduino_env.sh"
 
-LB_DIR="$FW_DIR/.lib-builder"
+LB_DIR="${LIB_BUILDER_DIR:-$FW_DIR/.lib-builder}"   # CI puts it on the runner's big disk
 LB_REPO="https://github.com/espressif/esp32-arduino-lib-builder.git"
 LB_COMMIT="c26041d"
 IDF_COMMIT="a45de8ccca1"
