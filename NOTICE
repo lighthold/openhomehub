@@ -97,6 +97,10 @@ into the relay's data directory; they are not in this repository and not redistr
 They run with onnxruntime-node (https://github.com/microsoft/onnxruntime, Copyright Microsoft Corporation, MIT licence),
 an npm dependency. relay/src/mel.ts computes the same log-mel features as Hugging Face transformers'
 WhisperFeatureExtractor (Apache-2.0); it is written from the published algorithm and copies no code.
+relay/src/arbiter.ts and relay/src/vad.ts follow two methods of Home Assistant's Voice Support
+(https://github.com/OHF-Voice/app-voice-support, Apache-2.0, Open Home Foundation): picking the device that heard the
+wake word most clearly by the spread of its frame levels (voice/arbitration.py), and levelling the voice-activity
+detector's copy of the audio (voice/vad.py). They are written anew and copy no code.
 
 The relay ships one wake-word model, relay/models/okay_nabu.tflite and okay_nabu.json: the "Okay Nabu" model of the
 ESPHome micro_wake_word model collection (https://github.com/esphome/micro-wake-word-models, models/v2, commit

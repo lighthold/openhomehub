@@ -131,7 +131,7 @@ OPENHOMEHUB_DATA=/path/to/data node src/main.ts      # reads /path/to/data/confi
 | `stt.command`, `stt.model`, `stt.language`, `stt.timeoutSeconds` | Hex helper, `cohere_transcribe_2`, `auto`, `20` | Speech to text. |
 | `stt.pool`, `tts.pool` | `0`, `0` | How many Hex helpers and macOS speech helpers run: `0` is one per device, at most 4. |
 | `agent.idleStopMinutes` | `30` | A device's agent process stops after this long without a question and starts again with the next one (`0`: keep it running). |
-| `duplicateWake.windowMs` | `1500` | Two devices that hear the same question within this time: only the one that heard it louder answers (`0`: off). |
+| `duplicateWake.windowMs` | `1500` | Two devices that hear the same question within this time: only the one that heard the wake word more clearly (or, without a pre-roll, the question louder) answers (`0`: off). |
 | `tts.engine` | `qwen` | The voice of every device: `qwen` (Qwen3-TTS on the Mac), `macos`, `elevenlabs` or `fishaudio` (cloud, your API key). A device can switch by voice. Older values: `auto` is `qwen`, `speechd` is `macos`, `say` is `macos` through `say` only. |
 | `tts.firstChunkMs` | `1500` | A sentence whose engine sends no audio within this time (after it started on it) is spoken by the next engine: cloud, then Qwen, then macOS. |
 | `tts.qwen.model`, `tts.qwen.speaker.de`, `tts.qwen.speaker.en` | `0.6B`, `eric`, `eric` | Qwen3-TTS model size (`0.6B` or `1.7B`) and preset speaker per language ([Voice](#voice)). |
@@ -766,11 +766,24 @@ a room ("mach das Licht an") means that room. The agent passes the room on to Ho
 Kinderzimmer, das Essen ist fertig" speaks "Küche. Das Essen ist fertig." in the kids' room and leaves a card there. A
 name, a room or "all" works; the device that asked never plays it.
 
-**One question, two devices.** When two devices hear the same person, both start a turn. If they started within
-`duplicateWake.windowMs` (1.5 s) of each other and Hex heard nearly the same words on both, only the device that heard
-it louder answers; the other goes back to idle without a word (logged as `duplicate_wake`). Different questions at the
-same moment are both answered. A device with its transcript waits for the other device's transcript (about 0.1 s), and
-for a device that is still listening at most 0.6 s past its own end of speech.
+**One question, two devices.** When two devices hear the same person, both start a turn. If they woke the same bot
+within `duplicateWake.windowMs` (1.5 s) of each other and Hex heard nearly the same words on both, only one answers;
+the other goes back to idle without a word (logged as `duplicate_wake`). Different questions at the same moment are
+both answered. Which one answers:
+
+- **With the pre-roll** (firmware with protocol 3, wake-word turns): the device that heard the wake word more clearly.
+  Clarity is the spread of the wake word's 20 ms frame levels, the 90th percentile minus the 10th in dB: how far the
+  voice stood above that device's own background. It is known before any transcript, does not depend on how each
+  board's microphone gain is set, and favours the near device over a far one in a loud room. Home Assistant's Voice
+  Support picks its satellite the same way ([voice/arbitration.py](https://github.com/OHF-Voice/app-voice-support),
+  Apache-2.0). The clearer device does not wait: it answers as soon as its own transcript is in, and the less clear one
+  drops out when its transcript turns out to be the same question.
+- **Without it** (a tap, older firmware, a device whose pre-roll did not arrive): the device that heard the question
+  louder. A device with its transcript waits for the other device's transcript (about 0.1 s), and for a device that is
+  still listening at most 0.6 s past its own end of speech.
+
+The log line names both devices and, with the pre-roll, both clarities:
+`{"ev":"duplicate_wake","dropped":"kinderzimmer","kept":"kueche","db":-31,"kept_db":-24,"clarity":18.2,"kept_clarity":31.5}`.
 
 **Agents and memory.** Each device gets its own `opencode acp` process, so conversations stay apart and run in
 parallel. It starts with the device's first question and stops after `agent.idleStopMinutes` (30) without one.
