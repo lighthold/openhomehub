@@ -189,11 +189,12 @@ export class Household implements HouseholdView {
     }
     this.syncWake(m);
   }
-  private wakeBot(m: Member, agent: string): { agent: string; wake: string } | null {
+  private wakeBot(m: Member, agent: string): { agent: string; wake: string; phrase: string } | null {
     const b = this.d.bots?.get(agent);
     if (!b || (!b.builtin && m.dev.bots && !m.dev.bots.includes(agent))) return null;
     const here = [...b.models].reverse().find(x => m.wake.loaded.has(x.id));
-    return here ? { agent, wake: b.builtin ? "" : here.wake } : null;   // the default bot keeps the device's own name
+    // The default bot keeps the device's own name; the phrase is what the model listens for ("Okay Nabu" for it).
+    return here ? { agent, wake: b.builtin ? "" : here.wake, phrase: here.wake } : null;
   }
   // Events from the bot registry: new models go out, removed bots end their conversations everywhere.
   botEvent(e: BotEvent) {

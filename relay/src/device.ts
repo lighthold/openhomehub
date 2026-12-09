@@ -15,7 +15,8 @@
 // A wake-word turn from firmware that knows protocol 3 starts with the 1.5 s the device heard before its detection
 // ({"t":"wake","bot","pre","det","rise"}, then `pre` bytes of it in the mic stream): the command starts where the name
 // ended, not at the detection (preroll.ts), Silero is warmed on the wake word, the wake word's clarity goes to the
-// duplicate-wake check (arbiter.ts). A tap-started turn has no pre-roll.
+// duplicate-wake check (arbiter.ts), and with wakeVerify on, speech to text checks that the bot's name was said
+// (verify.ts); a refusal sends the device back to idle without a word. A tap-started turn has no pre-roll.
 // Turns the relay starts itself (the good-morning greeting after an alarm, a high-priority notification read out, the
 // meeting summary) skip the listening part.
 //
@@ -54,6 +55,7 @@ import { ENGINES, OUT_RATE, type Engine, type Synthesizer } from "./tts.ts";
 import { Endpointer, RATE, vadGain, type Detector, type OnVadEvent, type VadEvent } from "./vad.ts";
 import { SpeechPacer } from "./pacer.ts";
 import { commandStart, detectionAt, preRollOf, wakeAudio, type PreRoll } from "./preroll.ts";
+import { verifyWake } from "./verify.ts";
 
 const MIC_GAP_MS = 400;                 // mic frames closer together than this belong to the same (finished) turn
 const SNAP_TIMEOUT_MS = 10_000;         // the device has this long to answer a picture request
@@ -164,7 +166,9 @@ export type Deps = {
 export type WakeReport = { slots?: number; loaded: string[]; failed: { id: string; err: string }[] };
 export type WakeHooks = {
   report(r: WakeReport): void;
-  bot(agent: string): { agent: string; wake: string } | null;   // the bot a wake event names, if it may be woken here
+  // The bot a wake event names, if it may be woken here: its name for the persona ("" keeps the device's own) and the
+  // phrase its wake-word model listens for (for the check in verify.ts).
+  bot(agent: string): { agent: string; wake: string; phrase?: string } | null;
 };
 export function wakeReport(v: unknown): WakeReport | null {
   if (typeof v !== "object" || v === null) return null;
@@ -198,7 +202,9 @@ type Turn = {
   claim?: Claim;                        // this turn's place in the duplicate-wake check (arbiter.ts)
   pre?: { p: PreRoll; parts: Uint8Array[]; got: number };   // the device's pre-roll, still arriving
   wakeAt?: number;                      // when the wake event came (a wake-word turn)
+  phrase?: string;                      // the wake phrase the device's model listens for
   clarity?: number | null;              // how clearly the wake word was heard (arbiter.ts), from the pre-roll
+  verdict?: Promise<boolean>;           // the wake-word check (verify.ts): false when the name was not said
 };
 type Approval = {
   id: number; t: Turn; listening: boolean; busy: boolean; vad: Detector | null; audio: Uint8Array[]; bytes: number;
@@ -217,7 +223,7 @@ export class DeviceSession implements DeviceLink {
   private homeWait = new Map<number, (r: HomeAnswer) => void>();
   private approval: Approval | null = null;
   // The last {"t":"wake"} not yet used by a turn: the bot it named and the pre-roll it announced.
-  private woken: { bot?: string; wake?: string; pre: PreRoll | null; at: number } | null = null;
+  private woken: { bot?: string; wake?: string; phrase?: string; pre: PreRoll | null; at: number } | null = null;
   private approvalSeq = 0;
   private notes_: Notes;
   private noticeQ: Notices;
@@ -454,7 +460,7 @@ export class DeviceSession implements DeviceLink {
       if (id && !bot) this.log({ ev: "wake_unknown_bot" });
       const pre = preRollOf(m);
       if (!bot && !pre) { this.woken = null; return; }
-      this.woken = { ...(bot ? { bot: bot.agent, wake: bot.wake } : {}), pre, at: Date.now() };
+      this.woken = { ...(bot ? { bot: bot.agent, wake: bot.wake, phrase: bot.phrase } : {}), pre, at: Date.now() };
       if (pre) this.dropMic = false;                                    // what follows is this wake's stream, not a finished turn's
     }
     else if (m.t === "ww") { const r = wakeReport(m); if (r) this.d.wake?.report(r); }
@@ -522,6 +528,14 @@ export class DeviceSession implements DeviceLink {
     t.vad!.warm?.(wake, vadGain(wake));
     this.log({ ev: "preroll", ms: Math.round(pcm.length / 32), cut_ms: Math.round((det - cut) / 32), rise: pre.p.riseMs !== null,
                clarity: t.clarity === null ? null : Math.round(t.clarity * 10) / 10 });
+    const vc = this.d.cfg.wakeVerify;
+    if (vc.enabled && t.phrase) {
+      t.verdict = verifyWake(this.d.stt, heard, t.phrase, vc.timeoutMs).then(v => {
+        this.log({ ev: "wake_verify", ok: v.ok, why: v.why, ms: v.ms });
+        if (!v.ok && this.turn === t) { this.stopTurn("not_wake"); this.dropMic = t.phase === "capture"; this.state("idle"); }
+        return v.ok;
+      });
+    }
     if (cut < pcm.length) this.capture(t, pcm.subarray(cut));
     return b.subarray(take);
   }
@@ -549,7 +563,7 @@ export class DeviceSession implements DeviceLink {
     const t = this.newTurn("voice", "capture");
     const w = this.woken && Date.now() - this.woken.at < WAKE_BOT_MS ? this.woken : null;
     this.woken = null;
-    if (w?.bot) { t.bot = w.bot; t.botName = w.wake || undefined; }
+    if (w?.bot) { t.bot = w.bot; t.botName = w.wake || undefined; t.phrase = w.phrase || undefined; }
     if (w) t.wakeAt = w.at;
     if (w?.pre) t.pre = { p: w.pre, parts: [], got: 0 };
     t.vad = this.detector(ev => this.onVad(t, ev));
@@ -597,6 +611,8 @@ export class DeviceSession implements DeviceLink {
     let lang: Lang = cfg.defaultLanguage, text = input.text ?? "";
     if (input.pcm) {
       timings.speech_ms = Math.round(input.pcm.byteLength / (RATE * 2 / 1000));
+      if (t.verdict && !(await t.verdict)) return;                        // not the wake word: the check stopped the turn
+      if (sig.aborted) return;
       const t1 = Date.now();
       try { text = await this.d.stt.transcribe(wav(input.pcm, RATE), AbortSignal.any([sig, AbortSignal.timeout(cfg.stt.timeoutSeconds * 1000)])); }
       catch (e) {

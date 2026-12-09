@@ -186,7 +186,11 @@ listens for it. Saying that name talks to that agent, in a conversation of its o
 word is gone. A trained name is weaker than "Okay Nabu", which was trained on recordings of real people: in tests
 it catches about seven of ten calls by voices it never heard. The relay can store opt-in personal recordings (off by
 default, kept on your Mac) so a retrain learns your household's voices, but the firmware does not send any recordings
-yet, so for now there is nothing to store. Details, limits and licences:
+yet, so for now there is nothing to store.
+
+The device keeps the last 1.5 s of its microphone, so the relay hears the name too: it starts your question where
+the name ended, checks with Hex that the name was really said (a wake word the television set off ends without a
+word), and when two devices hear you, the one that heard you more clearly answers. Details, limits and licences:
 [Bots and wake words](relay/README.md#bots-and-wake-words).
 
 ## Credits and licence

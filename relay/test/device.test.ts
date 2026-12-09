@@ -132,30 +132,60 @@ describe("protocol", () => {
   });
 });
 
-// Firmware with protocol 3: a wake word's turn starts with the 1.5 s before the detection (preroll.ts).
-describe("pre-roll", () => {
-  const kira = { report() {}, bot: (a: string) => a === "kira" ? { agent: "kira", wake: "Kira" } : null };
+// Firmware with protocol 3: a wake word's turn starts with the 1.5 s before the detection (preroll.ts, verify.ts).
+describe("pre-roll and the wake-word check", () => {
+  const kira = { report() {}, bot: (a: string) => a === "kira" ? { agent: "kira", wake: "Kira", phrase: "Kira" } : null };
   // 1.5 s: quiet, the name (900 ms of "speech"), quiet until the detection 400 ms later (rise 300 ms before it).
   const PRE = [silence(200), talk(900), silence(400)];
   const preRoll = () => { const out = new Uint8Array(PRE.reduce((n, p) => n + p.length, 0)); let o = 0; for (const p of PRE) { out.set(p, o); o += p.length; } return out; };
   const wake = { t: "wake", bot: "kira", pre: preRoll().length, det: 0, rise: 300 };
 
-  it("transcribes the command from where the name ended", async () => {
+  it("transcribes the command from where the name ended, after the check heard the name", async () => {
     const h = harness(() => {}, { wake: kira });
-    h.stt.next = ["Wie spät ist es?"];
+    h.stt.next = ["Kira", "Wie spät ist es?"];
     await h.text(wake);
     for (const f of frames(preRoll())) await h.dev.onMessage(f);
     await h.speak(talk(800));
     await h.until(() => h.ws.states().includes("idle"));
-    expect(h.stt.calls).toBe(1);
+    expect(h.stt.calls).toBe(2);
     expect(h.got.transcript).toBe("Wie spät ist es?");
     expect(h.brain.inputs[0].bot).toBe("kira");
     // The command's audio: the pre-roll after the cut (300 + 60 ms before the detection) and what came after.
     const log = h.logs.find(l => l.ev === "preroll")!;
     expect(log).toMatchObject({ ms: Math.round(preRoll().length / 32), cut_ms: 360, rise: true });
+    expect(h.logs.find(l => l.ev === "wake_verify")).toMatchObject({ ok: true, why: "heard" });
+    expect(h.logged()).not.toContain("Kira\"");                     // what was heard is never logged
   });
 
-  it("a tap-started turn and older firmware's wake have no pre-roll", async () => {
+  it("a refusal sends the device back to idle without a word, and the command is never transcribed", async () => {
+    const h = harness(() => {}, { wake: kira });
+    h.stt.next = ["Wie war das Wetter?"];
+    await h.text(wake);
+    for (const f of frames(preRoll())) await h.dev.onMessage(f);
+    await h.speak(talk(800));
+    await h.until(() => h.ws.states().includes("idle"));
+    expect(h.stt.calls).toBe(1);
+    expect(h.brain.inputs).toEqual([]);
+    expect(h.ws.audioBytes()).toBe(0);
+    expect(h.logs.find(l => l.ev === "turn")).toMatchObject({ result: "not_wake" });
+  });
+
+  it("fails open when speech to text is down, and is off with wakeVerify.enabled false", async () => {
+    for (const off of [false, true]) {
+      const h = harness(c => { c.wakeVerify.enabled = !off; }, { wake: kira });
+      h.stt.next = ["nichts"];
+      if (!off) h.stt.fail = true;
+      await h.text(wake);
+      for (const f of frames(preRoll())) await h.dev.onMessage(f);
+      if (!off) setTimeout(() => { h.stt.fail = false; }, 50);
+      await h.speak(talk(800));
+      await h.until(() => h.ws.states().includes("idle"));
+      expect(h.brain.inputs).toHaveLength(1);
+      expect(h.logs.some(l => l.ev === "wake_verify")).toBe(!off);
+    }
+  });
+
+  it("a tap-started turn and older firmware's wake have no pre-roll and no check", async () => {
     const h = harness(() => {}, { wake: kira });
     await h.speak(talk(800));                                      // a tap: just the mic stream
     await h.until(() => h.ws.states().includes("idle"));
@@ -165,10 +195,10 @@ describe("pre-roll", () => {
     await h.until(() => h.ws.states().filter(s => s === "idle").length === 2);
     expect(h.stt.calls).toBe(2);
     expect(h.brain.inputs.map(i => i.bot)).toEqual([undefined, "kira"]);
-    expect(h.logs.some(l => l.ev === "preroll")).toBe(false);
+    expect(h.logs.some(l => l.ev === "preroll" || l.ev === "wake_verify")).toBe(false);
   });
 
-  it("a pre-roll without a bot (esp-sr's WakeNet) still cuts the command", async () => {
+  it("a pre-roll without a bot (the default model) still cuts the command, without a check", async () => {
     const h = harness();
     await h.text({ ...wake, bot: "" });
     for (const f of frames(preRoll(), 1000)) await h.dev.onMessage(f);   // frames that straddle the cut

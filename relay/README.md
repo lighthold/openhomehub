@@ -134,6 +134,7 @@ OPENHOMEHUB_DATA=/path/to/data node src/main.ts      # reads /path/to/data/confi
 | `stt.pool`, `tts.pool` | `0`, `0` | How many Hex helpers and macOS speech helpers run: `0` is one per device, at most 4. |
 | `agent.idleStopMinutes` | `30` | A device's agent process stops after this long without a question and starts again with the next one (`0`: keep it running). |
 | `duplicateWake.windowMs` | `1500` | Two devices that hear the same question within this time: only the one that heard the wake word more clearly (or, without a pre-roll, the question louder) answers (`0`: off). |
+| `wakeVerify.enabled`, `wakeVerify.timeoutMs` | `true`, `1000` | Check the wake word in the device's pre-roll with Hex and drop a turn whose pre-roll holds running speech without the bot's name; a check that fails or takes longer than `timeoutMs` accepts ([Pre-roll and the wake-word check](#pre-roll-and-the-wake-word-check)). |
 | `tts.engine` | `qwen` | The voice of every device: `qwen` (Qwen3-TTS on the Mac), `macos`, `elevenlabs` or `fishaudio` (cloud, your API key). A device can switch by voice. Older values: `auto` is `qwen`, `speechd` is `macos`, `say` is `macos` through `say` only. |
 | `tts.firstChunkMs` | `1500` | A sentence whose engine sends no audio within this time (after it started on it) is spoken by the next engine: cloud, then Qwen, then macOS. |
 | `tts.qwen.model`, `tts.qwen.speaker.de`, `tts.qwen.speaker.en` | `0.6B`, `eric`, `eric` | Qwen3-TTS model size (`0.6B` or `1.7B`) and preset speaker per language ([Voice](#voice)). |
@@ -685,6 +686,42 @@ late (in the first word) in 6 % and earlier in 29 % (a piece of the name stays i
 less than a clipped first word). Cutting at the detection, as before, was late in every turn. The log line:
 `{"ev":"preroll","ms":1500,"cut_ms":370,"rise":true,"clarity":27.4}` (`cut_ms`: how far before the detection the
 question starts).
+
+**The second check.** With `wakeVerify.enabled` the relay transcribes the pre-roll up to the detection with Hex,
+while the device already listens to the question, and looks for the bot's name in it. The words are compared by
+sound, not spelling ("Kyra", "Kiera" and "Kira" are the same; "Okay Nabu" also passes as "OK Na Boo" or just
+"Nabu"), so it works for any name a bot is given, with no model per name ([src/verify.ts](src/verify.ts)). It refuses
+only running speech without the name: two or more words, none of which sounds like it (a television, people talking
+near the device). The device then goes back to idle without a word and the question never reaches the agent
+(`{"ev":"wake_verify","ok":false,"why":"not_heard","ms":68}`). A name said alone gives Hex no context, so it often
+writes it as some other short word ("Here.", "Cure." for "Kira") or, guessing the language, in Arabic script; an empty
+transcript, one without Latin letters or a single word is `unclear` and accepted. The check also fails open: Hex down,
+an error, no answer within `timeoutMs` or a turn without a pre-roll all accept (`why`: `failed`, `timeout`). The
+question's own transcription waits for the verdict, which is in long before the question ends. Nothing Hex heard in
+the pre-roll is logged.
+
+**Measured** on an M4 Pro with a "Kira" model the trainer made (`tools/wakeword/train.sh --name Kira --lang de`:
+cutoff 0.85, window 10) and the trainer's own held-out test material: each clip run through the model the firmware's
+way, and the 1.5 s up to every detection checked with Hex (`cohere_transcribe_2`, language `auto`), 200 clips per set:
+
+| Test set | Fired at cutoff 0.85 | Of those, the check accepts |
+| --- | --- | --- |
+| The name, voices no training heard | 412 of 500 | 199 of 200 (124 heard, 75 unclear) |
+| The same in test rooms and noise | 205 of 500 | 194 of 200 |
+| Similar sounding words | 20 of 200 | 19 of 20 |
+| 10 h of real read speech (LibriSpeech, MLS German) | 3 false accepts | 0 of 3 |
+
+The check took 64 to 91 ms per wake (median 64 ms). At lower cutoffs the model fires on more speech, and the check
+refuses most of it: at 0.65, 11 false accepts in the 10 h of which it lets 2 through, at 0.45, 35 of which it lets 4
+through, while it still accepts 98 to 100 % of the real wakes (94 to 97 % in noise). Refusing every transcript without the name, as a first
+version did, lost 34 to 46 % of the real wakes to "Here." and Arabic script.
+
+**The device's cutoff stays where the trainer put it.** A lower cutoff with the check on would find more of the name
+(93 % instead of 82 % of the held-out clips at 0.65, 52 % instead of 40 % in noise) at fewer false accepts on speech
+than now (0.2 instead of 0.3 per hour). But the check cannot tell a similar sounding word from the name (it passes as
+one unclear word), so the device would take 19 % of the near-miss words instead of 9.5 %, twice the
+trainer's limit, and with Hex down every false accept of the lower cutoff would get through. Eleven false accepts are
+also too few to set a default on. The check therefore runs on top of the trained cutoff.
 
 ## Device tools
 

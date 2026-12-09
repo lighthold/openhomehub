@@ -81,6 +81,9 @@ export type Config = {
   // Two devices that hear the same person: turns that start within windowMs of each other with nearly the same
   // transcript are one question; the device that heard it louder answers (0 turns this off).
   duplicateWake: { windowMs: number };
+  // The second opinion on a wake word (verify.ts): with the device's pre-roll, speech to text checks that the bot's name
+  // was said, and a refusal sends the device back to idle. Every error and a check slower than timeoutMs accept.
+  wakeVerify: { enabled: boolean; timeoutMs: number };
   look: { eyeColor: string; accentColor: string };   // the device's eye and accent colours, "#RRGGBB"
   approvals: ApprovalConfig;
   notes: { dir: string };                            // quick notes, one markdown file each ("" = <data dir>/notes)
@@ -125,6 +128,7 @@ export function defaults(dataDir: string): Config {
       fishaudio: { referenceId: "", model: "s3-pro", latency: "balanced", baseUrl: "https://api.fish.audio" },
     },
     duplicateWake: { windowMs: 1500 },
+    wakeVerify: { enabled: true, timeoutMs: 1000 },
     look: { eyeColor: "#FFC56B", accentColor: "#FFC56B" },
     approvals: { enabled: true, timeoutSeconds: 60, voice: true, touchOnly: ["execute", "edit", "delete", "move", "other", "fetch", "switch_mode"] },
     notes: { dir: join(dataDir, "notes") },
@@ -275,6 +279,8 @@ export function validate(c: Config): Config {
   for (const [k, v] of Object.entries({ "stt.pool": c.stt.pool, "tts.pool": c.tts.pool }))
     if (!Number.isInteger(v) || v < 0 || v > 8) errs.push(`${k} must be 0 (one per device) to 8`);
   if (!(c.duplicateWake.windowMs >= 0 && c.duplicateWake.windowMs <= 5000)) errs.push("duplicateWake.windowMs must be 0 (off) to 5000");
+  if (typeof c.wakeVerify.enabled !== "boolean") errs.push("wakeVerify.enabled must be true or false");
+  if (!(c.wakeVerify.timeoutMs >= 200 && c.wakeVerify.timeoutMs <= 5000)) errs.push("wakeVerify.timeoutMs must be 200 to 5000");
   if (!(c.meeting.maxMinutes >= 1 && c.meeting.maxMinutes <= 600)) errs.push("meeting.maxMinutes must be 1 to 600");
   if (!(c.meeting.chunkSeconds >= 5 && c.meeting.chunkSeconds <= 120)) errs.push("meeting.chunkSeconds must be 5 to 120");
   const vad = c.vad;

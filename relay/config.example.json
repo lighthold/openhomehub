@@ -51,6 +51,7 @@
     "fishaudio": { "referenceId": "", "model": "s3-pro", "latency": "balanced", "baseUrl": "https://api.fish.audio" }
   },
   "duplicateWake": { "windowMs": 1500 },
+  "wakeVerify": { "enabled": true, "timeoutMs": 1000 },
   "look": { "eyeColor": "#FFFFFF", "accentColor": "#39FF14" },
   "approvals": { "enabled": true, "timeoutSeconds": 60, "voice": true, "touchOnly": ["execute", "edit", "delete", "move", "other", "fetch", "switch_mode"] },
   "notes": { "dir": "" },
