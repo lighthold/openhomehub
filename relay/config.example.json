@@ -62,5 +62,6 @@
   "mcpPort": 8788,
   "bots": { "enabled": true, "trainCommand": [], "quickTraining": false, "personalSamples": false, "personalRetrainAfter": 30 },
   "screens": { "apiKey": "REPLACE_ME_or_leave_empty_to_turn_the_screen_API_off" },
-  "agentMonitor": { "enabled": false, "devices": [], "keepDoneMinutes": 30, "serviceFile": "" }
+  "agentMonitor": { "enabled": false, "devices": [], "keepDoneMinutes": 30, "serviceFile": "" },
+  "updates": { "check": true, "auto": false, "repo": "lighthold/openhomehub" }
 }

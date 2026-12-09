@@ -166,6 +166,7 @@ OPENHOMEHUB_DATA=/path/to/data node src/main.ts      # reads /path/to/data/confi
 | `mcpPort` | `8788` | The device tools' MCP server on `127.0.0.1`. |
 | `screens.apiKey` | empty | Bearer key (at least 16 characters) of the screen API on the relay's port ([The screen API](#the-screen-api)). Empty turns the API off. |
 | `agentMonitor.enabled`, `.devices`, `.keepDoneMinutes`, `.serviceFile` | `false`, `[]`, `30`, empty | The agent monitor screen ([Agent monitor](#agent-monitor)): on or off, the devices that show it (names or rooms; empty: all), how long a finished session stays on it, and OpenCode's `service.json` (empty: `$XDG_STATE_HOME/opencode/service.json`, else `~/.local/state/opencode/service.json`). |
+| `updates.check`, `.auto`, `.repo` | `true`, `false`, `lighthold/openhomehub` | Release updates ([Firmware over the air](#firmware-over-the-air)): look for a newer release every 6 hours, install it without asking (off: the devices show a card and `npm run update -- --install` installs it), the GitHub repository. |
 
 The relay refuses to start with a `REPLACE_ME` device token, a token shorter than 16 characters, two devices with the
 same token or id, an unknown time zone or half a home location, and says why in `relay.err.log`.
@@ -1028,6 +1029,7 @@ is about 1 %. `SMOKE_TWO=1 npm run smoke` runs two devices with the real Hex, vo
 
 | `GET /id?n=<nonce>&at=<address>` | none | The relay's identity signature over the nonce and its own address ([Pairing a device](#pairing-a-device)); refused for any other address. |
 | `GET /pair` (WebSocket), `POST /pair`, `POST /unpair` | none for the socket (pairing only); the control token from 127.0.0.1 for the POSTs | Pairing (`npm run pair`). |
+| `POST /update` | the control token from 127.0.0.1 | Release updates waiting for you; `{"check":true}` looks now, `{"install":true}` agrees (`npm run update`). |
 
 An upload is refused unless the image header's chip id fits the board (ESP32-P4 for orb and cube, ESP32-S3 for the
 minis) and the image carries exactly one tag `OPENHOMEHUB-BOARD:<board>;`. On hello the relay offers the device the image
@@ -1047,10 +1049,29 @@ device built with one key takes no image signed with another, and then needs one
 stays as a transfer check.
 
 **Devices from the installer** have no key built in. They take the key the pair script sent at pairing (the same
-`ota-signing.key`) and refuse every image before that. To update them, download the next release's app image for the
-board (`openhomehub-<board>-<version>-app.bin`, attached to each [release](https://github.com/lighthold/openhomehub/releases))
-and push it signed with your key: `VERSION=<version> BOARD=<board> firmware/openhomehub/ota_push.sh <file>`. Or install
-it from the web page over USB: that keeps the Wi-Fi and the pairing unless you tick "erase" there.
+`ota-signing.key`) and refuse every image before that. They also trust the project's release key
+(`firmware/openhomehub/ota_project_pubkey.h`), for release images only, and only for a version newer than the one they
+run; a self-built image trusts your key alone. You can still push a release (or your own build) signed with your key:
+`VERSION=<version> BOARD=<board> firmware/openhomehub/ota_push.sh <file>`, or install it from the web page over USB
+(that keeps the Wi-Fi and the pairing unless you tick "erase" there).
+
+**Release updates.** Every 6 hours (the first time a minute after start) the relay asks GitHub for the latest release
+of `updates.repo` (a plain public request: no token, nothing about your devices). When it is newer than what a board's
+devices run and than the image the relay already offers, the relay downloads that board's app image and its signature
+(`openhomehub-<board>-<version>-app.bin` and `.sig`, which `.github/workflows/release.yml` signs with the project key)
+and checks the signature against the project key in `src/projectkey.ts`. A verified image waits in
+`<data dir>/firmware/available`, and the devices on an older version show a card "Update x.y.z verfügbar". Nothing is
+installed until you agree:
+
+```sh
+cd relay
+npm run update                 # what waits
+npm run update -- --install    # offer it to the devices; they install when idle
+```
+
+Then it is stored and offered like an `ota_push.sh` upload. With `"updates": {"auto": true}` the relay does that
+without asking; `"check": false` turns the checks off. Older releases and the same version are ignored, and a device
+refuses a release image that is not newer than its firmware, so a relay cannot roll a device back to an older release.
 
 Firmware 0.7 and older, from before the rename, checks the manifest under its old first line (`desk-orb-ota-v1`). Push
 the update that brings such a device to 0.8 with `LEGACY_SIG=1 firmware/openhomehub/ota_push.sh <board>`; 0.8 and newer

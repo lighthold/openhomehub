@@ -13,6 +13,8 @@ import { pairDevice, unpairDevice } from "./configfile.ts";
 import { devicesOf, loadConfig, type Config } from "./config.ts";
 import { PROTOCOL, type DeviceSession, type Deps } from "./device.ts";
 import { Firmware } from "./firmware.ts";
+import { PROJECT_OTA_PUBKEY } from "./projectkey.ts";
+import { Updates } from "./updates.ts";
 import { BotRegistry, DEFAULT_BOT } from "./bots.ts";
 import { BotDiscovery, opencodeConfigPaths, probeAgents } from "./discovery.ts";
 import { Household } from "./household.ts";
@@ -104,8 +106,16 @@ export async function startRelay(cfg: Config, debug?: Deps["debug"]): Promise<Re
     },
   }) : null;
   const controlToken = pairing ? writeControlToken(cfg.dataDir) : "";
+  // Release updates (updates.ts): only with the control route, through which the owner agrees.
+  const updates = pairing && cfg.updates.check && PROJECT_OTA_PUBKEY ? new Updates({
+    repo: cfg.updates.repo, key: Buffer.from(PROJECT_OTA_PUBKEY, "hex"), firmware, available: new Firmware(join(cfg.dataDir, "firmware", "available")),
+    devices: () => household.firmwareOf(), auto: cfg.updates.auto, log,
+    notify: (board, version) => household.updateNotice(board, version, cfg.defaultLanguage), offer: () => household.offerFirmware(),
+  }) : null;
+  if (!updates) log({ ev: "updates_off", why: !cfg.updates.check ? "config" : !PROJECT_OTA_PUBKEY ? "no_project_key" : "no_pairing" });
+  updates?.start();
   const server = createServer(cfg, household, firmware, log, pairing && identity ? {
-    pairing, identity, controlToken,
+    pairing, identity, controlToken, updates: updates ?? undefined,
     unpair: async id => { const gone = unpairDevice(cfg, id); if (!gone) return false; await h.remove(id); log({ ev: "unpaired", dev: id }); return true; },
   } : undefined);
   await new Promise<void>((res, rej) => { server.once("error", rej); server.listen(cfg.port, cfg.host, () => res()); });
@@ -137,7 +147,7 @@ export async function startRelay(cfg: Config, debug?: Deps["debug"]): Promise<Re
     household, devices, device: devices[0], stt, tts, turn, qwen, port, mcpUrl, ttsReady,
     async close() {
       monitor?.stop();
-      advert?.stop(); pairing?.close();
+      advert?.stop(); pairing?.close(); updates?.stop();
       server.closeAllConnections(); server.close(); mcp.closeAllConnections(); mcp.close();
       discovery?.close(); registry?.close();
       await household.close(); await stt.close(); tts.close(); await turn.close();

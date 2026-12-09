@@ -20,7 +20,7 @@ import { AcpBrain, type Brain, type TurnHooks } from "./brain.ts";
 import { devicesOf, type AgentConfig, type Config, type Device } from "./config.ts";
 import { DeviceSession, type Deps, type Household as HouseholdView, type WakeReport } from "./device.ts";
 import type { Firmware } from "./firmware.ts";
-import { safeEqual } from "./logic.ts";
+import { DEFAULT_BOARD, newer, safeEqual } from "./logic.ts";
 import type { Route, ToolHost } from "./mcp.ts";
 import { Notes, slug } from "./notes.ts";
 import { personal } from "./personal.ts";
@@ -188,6 +188,20 @@ export class Household implements HouseholdView {
     const t = target.trim().toLowerCase(), key = bare(target);
     const all = ALL.has(t);
     return this.members.filter(m => all || (key && (slug(m.dev.name) === key || slug(m.dev.room) === key || m.dev.id === key)));
+  }
+  // Release updates (updates.ts): the devices that said hello, with their board and firmware version, and a card on
+  // those of one board that run an older version than a release waiting for the owner.
+  firmwareOf(): { board: string; fw: string }[] {
+    return this.members.filter(m => m.store.data.device.fw).map(m => ({ board: m.store.data.device.board ?? DEFAULT_BOARD, fw: m.store.data.device.fw! }));
+  }
+  updateNotice(board: string, version: string, lang: "de" | "en") {
+    const title = lang === "de" ? `Update ${version} verfügbar` : `Update ${version} available`;
+    const body = lang === "de" ? "Zum Installieren am Mac im Ordner relay: npm run update -- --install"
+                               : "To install it, run this on the Mac in the relay folder: npm run update -- --install";
+    for (const m of this.members) {
+      const d = m.store.data.device;
+      if ((d.board ?? DEFAULT_BOARD) === board && d.fw && newer(version, d.fw)) m.session.notify(title, body, "normal");
+    }
   }
   // Speaks and shows a short message on the devices a name, a room or "all" names, never on the one that asked. It is a
   // notification there (a card, read out once that device is free), never an approval.

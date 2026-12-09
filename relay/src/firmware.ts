@@ -25,6 +25,7 @@ export class Firmware {
     if (!m) return null;
     try { const b = readFileSync(this.path(board, "bin")); return b.length === m.size ? b : null; } catch { return null; }
   }
+  remove(board: string) { rmSync(this.path(board, "json"), { force: true }); rmSync(this.path(board, "bin"), { force: true }); }
   // Stores an image, or returns why not. No half-written image is ever offered: the metadata goes last.
   put(board: string, version: string, img: Uint8Array, sig: string): { ok: true; meta: FwMeta } | { ok: false; error: string } {
     if (!/^\d+(\.\d+){0,3}$/.test(version)) return { ok: false, error: "x-fw-version must look like 0.5" };

@@ -17,8 +17,9 @@
 //                                         address the request came in on (pairing.ts); a paired device asks before it
 //                                         sends its token
 //   GET  /pair                            WebSocket upgrade without a token: pairing only (pairing.ts)
-//   POST /pair, POST /unpair              from 127.0.0.1 only, bearer control token (<data dir>/control.token, written at
-//                                         start, mode 600): the owner's pair script (scripts/pair.ts)
+//   POST /pair, /unpair, /update          from 127.0.0.1 only, bearer control token (<data dir>/control.token, written at
+//                                         start, mode 600): the owner's pair and update scripts (scripts/pair.ts,
+//                                         scripts/update.ts; release updates in updates.ts)
 // No board means orb. Firmware 0.6 and older sends the device token as ?token=<token> instead: still accepted for now,
 // logged as token_in_query (deprecated). Request URLs are never logged.
 import http from "node:http";
@@ -26,6 +27,7 @@ import { WebSocketServer } from "ws";
 import type { WebSocket } from "ws";
 import { devicesOf, type Config } from "./config.ts";
 import { answerId, endpoint, type Identity, type PairRequest, type Pairing } from "./pairing.ts";
+import type { Available } from "./updates.ts";
 import { FW_MAX, type Firmware } from "./firmware.ts";
 import { bearer, DEFAULT_BOARD, deviceTokenOk, safeEqual } from "./logic.ts";
 import { screenApi, type ScreenApiHost } from "./screenapi.ts";
@@ -45,7 +47,9 @@ export type Devices = {
 
 // Pairing (pairing.ts): absent in tests that do not need it. control: the token the pair script presents; unpair
 // removes a device (household.ts and configfile.ts).
-export type PairingSide = { pairing: Pairing; identity: Identity; controlToken: string; unpair(id: string): Promise<boolean> };
+// updates: release updates (updates.ts) for POST /update, the same Mac-only control route.
+export type PairingSide = { pairing: Pairing; identity: Identity; controlToken: string; unpair(id: string): Promise<boolean>; updates?: UpdateSide };
+export type UpdateSide = { waiting(): Available[]; check(): Promise<Available[]>; install(boards?: string[]): Available[] };
 
 const loopback = (a: string | undefined) => a === "127.0.0.1" || a === "::1" || a === "::ffff:127.0.0.1";
 const CONTROL_MAX = 4096;
@@ -78,7 +82,7 @@ export function createServer(cfg: Config, devices: Devices, firmware: Firmware, 
       if (!sig) { log({ ev: "id_refused" }); return reply(res, 403, "not this relay's address"); }
       return reply(res, 200, { sig });
     }
-    if ((url.pathname === "/pair" || url.pathname === "/unpair") && req.method === "POST" && pair) {
+    if ((url.pathname === "/pair" || url.pathname === "/unpair" || url.pathname === "/update") && req.method === "POST" && pair) {
       if (!loopback(req.socket.remoteAddress) || !safeEqual(bearer(req.headers.authorization), pair.controlToken)) return reply(res, 401, "unauthorized");
       const parts: Buffer[] = []; let n = 0;
       req.on("data", (c: Buffer) => { n += c.length; if (n > CONTROL_MAX) { reply(res, 413, "too large"); req.destroy(); } else parts.push(c); });
@@ -87,6 +91,13 @@ export function createServer(cfg: Config, devices: Devices, firmware: Firmware, 
         let body: Record<string, unknown>;
         try { body = JSON.parse(Buffer.concat(parts).toString("utf8")); } catch { return reply(res, 400, { ok: false, code: "bad_request", message: "not JSON" }); }
         const str = (v: unknown) => (typeof v === "string" ? v : "");
+        if (url.pathname === "/update") {                                   // npm run update: the owner's agreement
+          const up = pair.updates;
+          if (!up) return reply(res, 404, { ok: false, code: "off", message: "release updates are off (updates.check, or no project key in this relay)" });
+          if (body.install === true) return reply(res, 200, { ok: true, installed: up.install() });
+          if (body.check === true) { void up.check().then(w => reply(res, 200, { ok: true, waiting: w })); return; }
+          return reply(res, 200, { ok: true, waiting: up.waiting() });
+        }
         if (url.pathname === "/unpair") {
           void pair.unpair(str(body.id)).then(ok => reply(res, ok ? 200 : 404, ok ? { ok } : { ok, code: "unknown", message: "no paired device has that id" }),
                                               e => reply(res, 500, { ok: false, code: "error", message: (e as Error).message }));

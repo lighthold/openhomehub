@@ -11,7 +11,8 @@
     "check": "tsc -p .",
     "test": "vitest run",
     "smoke": "node scripts/smoke.ts",
-    "pair": "node scripts/pair.ts"
+    "pair": "node scripts/pair.ts",
+    "update": "node scripts/update.ts"
   },
   "dependencies": {
     "@agentclientprotocol/sdk": "2.12.0",

@@ -110,6 +110,9 @@ export type Config = {
   // titles, on every device unless devices names some). devices: names, rooms or ids ([] = all); keepDoneMinutes: how long
   // a finished session stays listed; serviceFile: OpenCode's registration file ("" = its default place).
   agentMonitor: { enabled: boolean; devices: string[]; keepDoneMinutes: number; serviceFile: string };
+  // Release updates (updates.ts): check: look at repo's latest GitHub release every 6 hours; auto: install a verified
+  // release without asking (off: the devices show a card and `npm run update -- --install` installs it).
+  updates: { check: boolean; auto: boolean; repo: string };
 };
 
 // The default Qwen speaker: among the clearest to Hex in German and English on the test Mac (README, Voice), the same
@@ -154,6 +157,7 @@ export function defaults(dataDir: string): Config {
     bots: { enabled: true, trainCommand: [], quickTraining: false, personalSamples: false, personalRetrainAfter: 30 },
     screens: { apiKey: "" },
     agentMonitor: { enabled: false, devices: [], keepDoneMinutes: 30, serviceFile: "" },
+    updates: { check: true, auto: false, repo: "lighthold/openhomehub" },
   };
 }
 
@@ -274,6 +278,9 @@ export function validate(c: Config): Config {
   if (typeof am?.enabled !== "boolean" || !Array.isArray(am.devices) || !am.devices.every(x => typeof x === "string") || typeof am.serviceFile !== "string")
     errs.push('agentMonitor must be {"enabled": true|false, "devices": [names or rooms], "keepDoneMinutes": 30, "serviceFile": ""}');
   else if (!(Number.isFinite(am.keepDoneMinutes) && am.keepDoneMinutes >= 0 && am.keepDoneMinutes <= 1440)) errs.push("agentMonitor.keepDoneMinutes must be 0 to 1440");
+  const up = c.updates;
+  if (typeof up?.check !== "boolean" || typeof up.auto !== "boolean" || typeof up.repo !== "string" || !/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(up.repo))
+    errs.push('updates must be {"check": true|false, "auto": true|false, "repo": "owner/name"}');
   try { new Intl.DateTimeFormat("en", { timeZone: c.timezone }); } catch { errs.push(`timezone "${c.timezone}" is not an IANA time zone such as Europe/Berlin`); }
   const { lat, lon } = c.home;
   if ((lat === null) !== (lon === null) || (lat !== null && (typeof lat !== "number" || lat < -90 || lat > 90)) || (lon !== null && (typeof lon !== "number" || lon < -180 || lon > 180)))
