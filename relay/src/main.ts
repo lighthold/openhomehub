@@ -3,17 +3,21 @@
 // Logs are JSON lines: events, codes and timings only (see device.ts); every line about a device names it ("dev"). They go to stdout, or to the file OPENHOMEHUB_LOG
 // (the launchd agent sets ~/Library/Logs/openhomehub/relay.log), which is moved to relay.log.1 at 10 MB.
 // An install from before the rename (Desk Orb) is moved over on the first start (names.ts): event "renamed_dir".
-import { appendFileSync, existsSync, mkdirSync, renameSync, statSync } from "node:fs";
+import { randomBytes } from "node:crypto";
+import { appendFileSync, chmodSync, existsSync, mkdirSync, renameSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { AgentMonitor, defaultServiceFile, relayDirs } from "./agentmonitor.ts";
+import { Advert } from "./advertise.ts";
 import { WakeArbiter } from "./arbiter.ts";
+import { pairDevice, unpairDevice } from "./configfile.ts";
 import { devicesOf, loadConfig, type Config } from "./config.ts";
-import type { DeviceSession, Deps } from "./device.ts";
+import { PROTOCOL, type DeviceSession, type Deps } from "./device.ts";
 import { Firmware } from "./firmware.ts";
 import { BotRegistry, DEFAULT_BOT } from "./bots.ts";
 import { BotDiscovery, opencodeConfigPaths, probeAgents } from "./discovery.ts";
 import { Household } from "./household.ts";
 import { loadKey } from "./otasign.ts";
+import { CONTROL_TOKEN_FILE, identityOf, Pairing, type Identity } from "./pairing.ts";
 import { PersonalSamples } from "./wakeclips.ts";
 import { defaultModel, scriptTrainer, WAKE_KEY_FILE } from "./wakeword.ts";
 import { startMcp } from "./mcp.ts";
@@ -65,10 +69,11 @@ export async function startRelay(cfg: Config, debug?: Deps["debug"]): Promise<Re
   const samples = new PersonalSamples(join(cfg.dataDir, "wakeword", "personal"));
   if (!cfg.bots.personalSamples && existsSync(samples.dir)) { samples.dropAll(); log({ ev: "wake_clips_deleted" }); }
   let registry: BotRegistry | undefined, discovery: BotDiscovery | null = null;
-  let household: Household | undefined;
+  let household: Household | undefined, identity: Identity | undefined;
   try {
     const { key, created } = loadKey(WAKE_KEY_FILE(), true);
     if (created) log({ ev: "wake_key_created" });
+    identity = identityOf(key);   // the same key proves the relay to paired devices (pairing.ts)
     registry = new BotRegistry({
       dir: botsDir, defaultModel: defaultModel(modelsDir, key, DEFAULT_BOT), defaultLanguage: cfg.defaultLanguage,
       train: scriptTrainer({ command: cfg.bots.trainCommand, home: join(cfg.dataDir, "wakeword"), modelsDir, quick: cfg.bots.quickTraining, log,
@@ -86,9 +91,29 @@ export async function startRelay(cfg: Config, debug?: Deps["debug"]): Promise<Re
     arbiter: new WakeArbiter(cfg.duplicateWake.windowMs, log),
   });
   const mcp = await startMcp(household.route, cfg.mcpPort, log);
-  const server = createServer(cfg, household, firmware, log);
+  // Pairing (pairing.ts): devices without a token get one once the owner confirms the code they show. Needs the
+  // identity key; without it devices keep their built-in tokens and nothing pairs.
+  const h = household;
+  const pairing = identity ? new Pairing({
+    identity, log,
+    add: d => {
+      const { entry, replaced } = pairDevice(cfg, d);
+      const dev = devicesOf(cfg).find(x => x.token === entry.token)!;
+      h.add(dev);
+      return { token: entry.token, id: dev.id, name: dev.name, replaced };
+    },
+  }) : null;
+  const controlToken = pairing ? writeControlToken(cfg.dataDir) : "";
+  const server = createServer(cfg, household, firmware, log, pairing && identity ? {
+    pairing, identity, controlToken,
+    unpair: async id => { const gone = unpairDevice(cfg, id); if (!gone) return false; await h.remove(id); log({ ev: "unpaired", dev: id }); return true; },
+  } : undefined);
   await new Promise<void>((res, rej) => { server.once("error", rej); server.listen(cfg.port, cfg.host, () => res()); });
   const port = (server.address() as { port: number }).port;
+  const advert = cfg.advertise && identity && cfg.host !== "127.0.0.1" ? new Advert({ name: "OpenHomeHub", port, log,
+    txt: { v: String(PROTOCOL), path: "/ws", pair: "/pair", id: identity.fp } }) : null;
+  advert?.start();
+  if (!household.members.length) log({ ev: "no_devices", hint: "pair a device: npm run pair -- <code> --name <name>" });
   log({ ev: "relay_started", port, mcp: mcpUrl, agent: cfg.agent.command[0], session: cfg.agent.session,
         mcp_scope: cfg.agent.mcpScope, extra_mcp: cfg.agent.extraMcpServers.length,
         devices: household.members.map(m => m.dev.id), stt_helpers: stt.size, tts_helpers: poolSize(cfg.tts.pool, n),
@@ -112,6 +137,7 @@ export async function startRelay(cfg: Config, debug?: Deps["debug"]): Promise<Re
     household, devices, device: devices[0], stt, tts, turn, qwen, port, mcpUrl, ttsReady,
     async close() {
       monitor?.stop();
+      advert?.stop(); pairing?.close();
       server.closeAllConnections(); server.close(); mcp.closeAllConnections(); mcp.close();
       discovery?.close(); registry?.close();
       await household.close(); await stt.close(); tts.close(); await turn.close();
@@ -131,6 +157,15 @@ function startMonitor(cfg: Config, household: Household): AgentMonitor {
   monitor.start();
   log({ ev: "agent_monitor", state: "started", devices: targets().length });
   return monitor;
+}
+
+// The control token the pair script presents (server.ts POST /pair): new at every start, readable only by the owner.
+function writeControlToken(dataDir: string): string {
+  const token = randomBytes(24).toString("base64url"), file = join(dataDir, CONTROL_TOKEN_FILE);
+  mkdirSync(dataDir, { recursive: true, mode: 0o700 });
+  writeFileSync(file, token + "\n", { mode: 0o600 });
+  chmodSync(file, 0o600);
+  return token;
 }
 
 // The engines besides the macOS voices: Qwen when it is installed (scripts/install-qwen.sh), and each cloud voice whose

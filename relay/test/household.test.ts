@@ -296,4 +296,22 @@ describe("household: conversations", () => {
     expect(shared.inputs.map(i => i.context)).toEqual(expect.arrayContaining([expect.stringMatching(/"Küche"/), expect.stringMatching(/"Kinderzimmer"/)]));
     expect(shared.inputs.every(i => !/Whoever talks to you/.test(i.persona))).toBe(true);   // the persona names no single device
   });
+
+  it("a paired device joins while the relay runs, a device paired again gets its new token, an unpaired one leaves", async () => {
+    const h = house();
+    const office = { token: "office-token-0123456789", name: "Büro", room: "office", id: "buero", conversationGroup: "", sessionId: "", bots: null };
+    h.household.add(office);
+    expect(h.household.byToken("office-token-0123456789")?.dev.id).toBe("buero");
+    const ws = new FakeWs(); sockets.push(ws);
+    h.household.attach(ws as unknown as WebSocket, "office-token-0123456789");
+    expect(h.household.byId("buero")!.session.online()).toBe(true);
+    h.household.add({ ...office, token: "office-token-new-0123456789" });            // paired again: same member, new token
+    expect(h.household.members.filter(m => m.dev.id === "buero")).toHaveLength(1);
+    expect(ws.closed?.[0]).toBe(4401);
+    expect(h.household.byToken("office-token-0123456789")).toBeNull();
+    expect(await h.household.remove("buero")).toBe(true);
+    expect(h.household.byToken("office-token-new-0123456789")).toBeNull();
+    expect(h.household.members.map(m => m.dev.id)).toEqual(["kueche", "kinderzimmer"]);
+    expect(await h.household.remove("buero")).toBe(false);
+  });
 });

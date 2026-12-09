@@ -1,13 +1,13 @@
 {
   "host": "0.0.0.0",
   "port": 8787,
-  "devices": [
-    { "token": "REPLACE_ME_with_DEVICE_TOKEN_from_firmware_secrets_h", "name": "Küche", "room": "kitchen" }
-  ],
+  "advertise": true,
+  "devices": [],
   "deviceTokens": [],
   "otaToken": "REPLACE_ME_or_leave_empty_to_turn_firmware_uploads_off",
   "timezone": "",
   "home": { "lat": null, "lon": null, "place": "" },
+  "homeAssistant": { "url": "", "token": "" },
   "assistantName": "Orb",
   "ownerName": "",
   "defaultLanguage": "de",

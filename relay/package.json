@@ -10,7 +10,8 @@
     "start": "node src/main.ts",
     "check": "tsc -p .",
     "test": "vitest run",
-    "smoke": "node scripts/smoke.ts"
+    "smoke": "node scripts/smoke.ts",
+    "pair": "node scripts/pair.ts"
   },
   "dependencies": {
     "@agentclientprotocol/sdk": "2.12.0",

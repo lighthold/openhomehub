@@ -22,7 +22,7 @@ afterEach(() => {
   dirs = []; sockets = [];
 });
 
-function harness(over: (c: Config) => void = () => {}, extra: Partial<Pick<Deps, "endpointer" | "engines" | "rateWorks" | "tts" | "wake">> = {}) {
+function harness(over: (c: Config) => void = () => {}, extra: Partial<Pick<Deps, "endpointer" | "engines" | "rateWorks" | "tts" | "wake" | "fetch">> = {}) {
   const dir = mkdtempSync(join(tmpdir(), "device-test-")); dirs.push(dir);
   const cfg = defaults(dir);
   cfg.deviceTokens = ["device-token-0123456789"];
@@ -343,7 +343,27 @@ describe("voice turns", () => {
     await h.text({ t: "cancel", seq: -1 });                           // not a sequence number: treated like none
     expect(h.ws.json()).toEqual([{ cancelled: 3 }]);
     await h.text({ t: "hello", fw: "0.9", board: "orb-mini" });
-    expect(h.ws.json()[1]).toEqual({ proto: 4 });                     // the first answer to hello
+    expect(h.ws.json()[1]).toEqual({ proto: 5 });                     // the first answer to hello
+  });
+
+  it("asks Home Assistant itself when config.json has it: nothing goes to the device, the token stays on the Mac", async () => {
+    const calls: { url: string; auth: string; body: string }[] = [];
+    const fake = (async (url: string, init: RequestInit) => {
+      calls.push({ url, auth: String((init.headers as Record<string, string>).authorization), body: String(init.body) });
+      return new Response(JSON.stringify({ response: { response_type: "action_done", speech: { plain: { speech: "Licht ist aus" } } } }), { status: 200 });
+    }) as unknown as typeof fetch;
+    const h = harness(c => { c.homeAssistant = { url: "http://192.0.2.10:8123/", token: "example-home-assistant-token-0123456789" }; }, { fetch: fake });
+    await h.text({ t: "hello", fw: "0.9", board: "orb", proto: 5, home: false });
+    expect(h.dev.info().home).toBe(true);                                 // the agent gets home_control
+    expect(await h.dev.requestHome("Licht aus", "de")).toEqual({ ok: true, type: "action_done", speech: "Licht ist aus" });
+    expect(calls).toEqual([{ url: "http://192.0.2.10:8123/api/conversation/process", auth: "Bearer example-home-assistant-token-0123456789",
+                             body: JSON.stringify({ text: "Licht aus", language: "de" }) }]);
+    expect(h.ws.json().some(m => "home" in m || "ha" in m)).toBe(false);
+    expect(h.logged()).not.toContain("example-home-assistant-token");
+    const own = harness();                                                // not set: the device asks, as before
+    await own.text({ t: "hello", fw: "0.9", board: "orb", home: true });
+    void own.dev.requestHome("Licht aus", "de");
+    expect(own.ws.json().filter(m => "home" in m)).toHaveLength(1);
   });
 
   it("a tap while still listening drops the turn before Hex", async () => {

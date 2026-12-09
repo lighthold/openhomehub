@@ -36,13 +36,15 @@ describe("config", () => {
     const keys = (o: object, p = ""): string[] => Object.entries(o).flatMap(([k, v]) =>
       v && typeof v === "object" && !Array.isArray(v) && Object.keys(v).length ? keys(v, p + k + ".") : [p + k]);
     const ex = JSON.parse(readFileSync(EXAMPLE, "utf8"));
-    const want = keys(defaults("/x")).filter(k => k !== "dataDir").sort();
+    const want = keys(defaults("/x")).filter(k => k !== "dataDir" && k !== "file").sort();
     expect(keys(ex).sort()).toEqual(want);
   });
-  it("the example is refused until the device token is filled in, then works", () => {
+  it("the example works as it is (devices pair later), and a placeholder token is refused", () => {
     const ex = JSON.parse(readFileSync(EXAMPLE, "utf8"));
-    expect(() => load(ex)).toThrow(/REPLACE_ME placeholder/);
-    const c = load({ ...ex, devices: [{ ...ex.devices[0], token: TOKEN }] });
+    expect(devicesOf(load(ex))).toEqual([]);
+    expect(load(ex).homeAssistant).toEqual({ url: "", token: "" });
+    expect(() => load({ ...ex, devices: [{ token: "REPLACE_ME_with_a_token", name: "Küche", room: "kitchen" }] })).toThrow(/REPLACE_ME placeholder/);
+    const c = load({ ...ex, devices: [{ token: TOKEN, name: "Küche", room: "kitchen" }] });
     expect(devicesOf(c)).toEqual([{ token: TOKEN, name: "Küche", room: "kitchen", id: "kueche", conversationGroup: "", sessionId: "", bots: null }]);
     expect(c.otaToken).toBe("");                                        // placeholder: uploads off
     expect(c.timezone).toBe(Intl.DateTimeFormat().resolvedOptions().timeZone);
@@ -60,7 +62,10 @@ describe("config", () => {
   });
   it("says what is wrong", () => {
     expect(() => load("{ nope")).toThrow(/cannot read .*config.json.*config.example.json/);
-    expect(() => load({})).toThrow(/devices \(and deviceTokens\) is empty/);
+    expect(devicesOf(load({}))).toEqual([]);                            // no devices yet: they pair (pairing.ts)
+    expect(() => load({ homeAssistant: { url: "http://192.0.2.10:8123", token: "" } })).toThrow(/both url and token/);
+    expect(() => load({ homeAssistant: { url: "ftp://x", token: "t".repeat(40) } })).toThrow(/homeAssistant.url/);
+    expect(() => load({ devices: [{ token: TOKEN, name: "A", room: "", hw: "nope" }] })).toThrow(/hw must be/);
     expect(() => load({ deviceTokens: ["short"] })).toThrow(/at least 16/);
     expect(() => load({ deviceTokens: [TOKEN], otaToken: "short" })).toThrow(/otaToken/);
     expect(() => load({ deviceTokens: [TOKEN], timezone: "Mars/Olympus" })).toThrow(/IANA/);

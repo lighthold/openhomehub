@@ -68,9 +68,10 @@ export class Household implements HouseholdView {
     this.screens = new ScreenBoard(() => this.members.map(m => ({ id: m.dev.id, name: m.dev.name, online: () => m.session.online(),
       caps: () => m.session.screenCaps, send: (msg: object) => m.session.send(msg) })), d.log);
     const { cfg } = d, devices = devicesOf(cfg);
-    if (migrateState(cfg.dataDir, devices[0].id)) d.log({ ev: "state_migrated", dev: devices[0].id });
+    if (devices.length && migrateState(cfg.dataDir, devices[0].id)) d.log({ ev: "state_migrated", dev: devices[0].id });
     const notes = new Notes(cfg.notes.dir, cfg.timezone);
-    devices.forEach((dev, i) => {
+    // One device's member: at start for each configured device, and later for one that pairs (add()).
+    const addOne = (dev: Device, i: number) => {
       const log = (ev: object) => d.log({ dev: dev.id, ...ev });
       const store = new Store(deviceStateFile(cfg.dataDir, dev.id));
       if (!store.data.mcpToken) store.update(s => { s.mcpToken = randomBytes(24).toString("base64url"); });
@@ -123,7 +124,37 @@ export class Household implements HouseholdView {
       Object.assign(m, { dev, store, session, brain, router: own, log, wake: { loaded: new Set<string>(), skipped: "" },
         host: { list: () => session.tools(), call: (n: string, a: Record<string, unknown>) => session.callTool(n, a), log } satisfies ToolHost });
       this.members.push(m);
-    });
+    };
+    devices.forEach(addOne);
+    this.addOne = addOne;
+  }
+  private addOne: (dev: Device, i: number) => void;
+
+  // A device that just paired (pairing.ts; configfile.ts already wrote it into config.json and cfg.devices): a new
+  // member, or for a device paired again the new token on its member, whose old connection is closed.
+  add(dev: Device): Member {
+    const had = this.byId(dev.id);
+    if (had) {
+      had.dev.token = dev.token; had.dev.name = dev.name; had.dev.room = dev.room;
+      had.session.disconnect("paired again");
+      return had;
+    }
+    this.addOne(dev, this.members.length);
+    return this.members.at(-1)!;
+  }
+  // An unpaired device: its connection closes and its token stops working at once; its agent stops.
+  async remove(id: string): Promise<boolean> {
+    const m = this.byId(id);
+    if (!m) return false;
+    this.members.splice(this.members.indexOf(m), 1);
+    for (const g of this.groups.values()) g.members = g.members.filter(x => x !== m);
+    m.dev.token = "";
+    await m.session.stopMeeting("unpaired", false).catch(() => {});
+    m.session.disconnect("unpaired");
+    m.session.close();
+    await m.brain.close();
+    m.store.flush();
+    return true;
   }
 
   // The device a token belongs to. Compares every token, so timing does not tell which one matched.

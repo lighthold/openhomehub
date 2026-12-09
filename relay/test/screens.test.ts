@@ -95,7 +95,7 @@ describe("screens: devices, tools and buttons", () => {
     const h = house();
     await h.hello();
     expect(h.ws.kueche.json().find(m => m.proto)).toEqual({ proto: PROTOCOL });
-    expect(PROTOCOL).toBe(4);
+    expect(PROTOCOL).toBeGreaterThanOrEqual(4);                          // screens came with 4; 5 added pairing
     const tools = h.session("kueche").tools().map(t => t.name);
     expect(tools).toContain("show_screen");
     const r = await h.session("kueche").callTool("show_screen", { id: "pv", target: "all", ...pv });

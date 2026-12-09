@@ -13,12 +13,19 @@
 //                                         real wake or a near miss, only when the relay said "clips":true (wakeclips.ts);
 //                                         204 stored, 403 personal samples are off
 //   GET/PUT/DELETE /api/screens[/<id>]    bearer screens.apiKey: the owner's extra screens (screenapi.ts)
+//   GET  /id?n=<32 hex>&at=<host:port>    no token: the relay's ed25519 signature over its identity message, only for the
+//                                         address the request came in on (pairing.ts); a paired device asks before it
+//                                         sends its token
+//   GET  /pair                            WebSocket upgrade without a token: pairing only (pairing.ts)
+//   POST /pair, POST /unpair              from 127.0.0.1 only, bearer control token (<data dir>/control.token, written at
+//                                         start, mode 600): the owner's pair script (scripts/pair.ts)
 // No board means orb. Firmware 0.6 and older sends the device token as ?token=<token> instead: still accepted for now,
 // logged as token_in_query (deprecated). Request URLs are never logged.
 import http from "node:http";
 import { WebSocketServer } from "ws";
 import type { WebSocket } from "ws";
 import { devicesOf, type Config } from "./config.ts";
+import { answerId, endpoint, type Identity, type PairRequest, type Pairing } from "./pairing.ts";
 import { FW_MAX, type Firmware } from "./firmware.ts";
 import { bearer, DEFAULT_BOARD, deviceTokenOk, safeEqual } from "./logic.ts";
 import { screenApi, type ScreenApiHost } from "./screenapi.ts";
@@ -36,20 +43,29 @@ export type Devices = {
   screenApi?(): ScreenApiHost;
 };
 
-export function createServer(cfg: Config, devices: Devices, firmware: Firmware, log: (ev: object) => void): http.Server {
+// Pairing (pairing.ts): absent in tests that do not need it. control: the token the pair script presents; unpair
+// removes a device (household.ts and configfile.ts).
+export type PairingSide = { pairing: Pairing; identity: Identity; controlToken: string; unpair(id: string): Promise<boolean> };
+
+const loopback = (a: string | undefined) => a === "127.0.0.1" || a === "::1" || a === "::ffff:127.0.0.1";
+const CONTROL_MAX = 4096;
+
+export function createServer(cfg: Config, devices: Devices, firmware: Firmware, log: (ev: object) => void, pair?: PairingSide): http.Server {
   const wss = new WebSocketServer({ noServer: true, maxPayload: WS_MAX, perMessageDeflate: false });
+  const pairWss = new WebSocketServer({ noServer: true, maxPayload: 1024, perMessageDeflate: false });
   const reply = (res: http.ServerResponse, code: number, body: string | object, headers: http.OutgoingHttpHeaders = {}) => {
     const json = typeof body !== "string";
     res.writeHead(code, { "content-type": json ? "application/json" : "text/plain", ...headers }).end(json ? JSON.stringify(body) : body);
   };
-  const tokens = devicesOf(cfg).map(d => d.token);                     // every device's token (devices and deviceTokens)
+  // Every device's token (devices and deviceTokens), read each time: pairing adds devices while the relay runs.
+  const tokensNow = () => devicesOf(cfg).map(d => d.token).filter(Boolean);
   const otaOk = (req: http.IncomingMessage) => !!cfg.otaToken && safeEqual(bearer(req.headers.authorization), cfg.otaToken);
   // The device token: the Authorization header, else (older firmware, deprecated) the query string.
   const deviceToken = (req: http.IncomingMessage, url: URL, route: string): string => {
     const h = bearer(req.headers.authorization);
     if (h) return h;
     const q = url.searchParams.get("token") ?? "";
-    if (q && deviceTokenOk(tokens, q)) log({ ev: "token_in_query", route, deprecated: true });
+    if (q && deviceTokenOk(tokensNow(), q)) log({ ev: "token_in_query", route, deprecated: true });
     return q;
   };
 
@@ -57,6 +73,30 @@ export function createServer(cfg: Config, devices: Devices, firmware: Firmware, 
     const url = new URL(req.url ?? "/", "http://relay");
     const board = url.searchParams.get("board") || DEFAULT_BOARD;
     if (url.pathname === "/health") return reply(res, 200, "ok");
+    if (url.pathname === "/id" && pair) {
+      const sig = answerId(pair.identity, url.searchParams.get("n") ?? "", url.searchParams.get("at") ?? "", endpoint(req.socket.localAddress, req.socket.localPort));
+      if (!sig) { log({ ev: "id_refused" }); return reply(res, 403, "not this relay's address"); }
+      return reply(res, 200, { sig });
+    }
+    if ((url.pathname === "/pair" || url.pathname === "/unpair") && req.method === "POST" && pair) {
+      if (!loopback(req.socket.remoteAddress) || !safeEqual(bearer(req.headers.authorization), pair.controlToken)) return reply(res, 401, "unauthorized");
+      const parts: Buffer[] = []; let n = 0;
+      req.on("data", (c: Buffer) => { n += c.length; if (n > CONTROL_MAX) { reply(res, 413, "too large"); req.destroy(); } else parts.push(c); });
+      req.on("end", () => {
+        if (res.headersSent) return;
+        let body: Record<string, unknown>;
+        try { body = JSON.parse(Buffer.concat(parts).toString("utf8")); } catch { return reply(res, 400, { ok: false, code: "bad_request", message: "not JSON" }); }
+        const str = (v: unknown) => (typeof v === "string" ? v : "");
+        if (url.pathname === "/unpair") {
+          void pair.unpair(str(body.id)).then(ok => reply(res, ok ? 200 : 404, ok ? { ok } : { ok, code: "unknown", message: "no paired device has that id" }),
+                                              e => reply(res, 500, { ok: false, code: "error", message: (e as Error).message }));
+          return;
+        }
+        const r: PairRequest = { code: str(body.code), name: str(body.name), room: str(body.room), ota: str(body.ota) };
+        void pair.pairing.confirm(r).then(out => reply(res, out.ok ? 200 : out.code === "bad_request" ? 400 : 409, out));
+      });
+      return;
+    }
     if (url.pathname === "/ws") return reply(res, 426, "expected websocket");
     if (url.pathname === "/fw" && req.method === "POST") {
       if (!otaOk(req)) return reply(res, 401, "unauthorized");
@@ -80,7 +120,7 @@ export function createServer(cfg: Config, devices: Devices, firmware: Firmware, 
       return reply(res, 200, { board, stored: firmware.meta(board), device_fw: d?.fw ?? null, device_board: d?.board ?? null, device_cam: d?.cam ?? null, devices: all });
     }
     if (url.pathname === "/fw/bin") {
-      if (!deviceTokenOk(tokens, deviceToken(req, url, "fw_bin"))) return reply(res, 401, "unauthorized");
+      if (!deviceTokenOk(tokensNow(), deviceToken(req, url, "fw_bin"))) return reply(res, 401, "unauthorized");
       const img = firmware.image(board), meta = firmware.meta(board);
       if (!img || !meta) return reply(res, 404, "no firmware");
       log({ ev: "fw_download", board, version: meta.version, signed: !!meta.sig });
@@ -90,7 +130,7 @@ export function createServer(cfg: Config, devices: Devices, firmware: Firmware, 
     }
     if (url.pathname === "/ww/bin") {
       const token = bearer(req.headers.authorization);
-      if (!deviceTokenOk(tokens, token)) return reply(res, 401, "unauthorized");
+      if (!deviceTokenOk(tokensNow(), token)) return reply(res, 401, "unauthorized");
       const id = url.searchParams.get("id") ?? "";
       const m = /^[0-9a-f]{16}$/.test(id) ? devices.wakeModel?.(token, id) : null;
       if (!m) return reply(res, 404, "no such model");
@@ -100,7 +140,7 @@ export function createServer(cfg: Config, devices: Devices, firmware: Firmware, 
     }
     if (url.pathname === "/ww/clip" && req.method === "POST") {
       const token = bearer(req.headers.authorization);
-      if (!deviceTokenOk(tokens, token)) return reply(res, 401, "unauthorized");
+      if (!deviceTokenOk(tokensNow(), token)) return reply(res, 401, "unauthorized");
       if (Number(req.headers["content-length"] || 0) > CLIP_MAX_BYTES) return reply(res, 413, "too large");
       const parts: Buffer[] = []; let n = 0;
       req.on("data", (c: Buffer) => { n += c.length; if (n > CLIP_MAX_BYTES) { reply(res, 413, "too large"); req.destroy(); } else parts.push(c); });
@@ -119,9 +159,14 @@ export function createServer(cfg: Config, devices: Devices, firmware: Firmware, 
   server.on("upgrade", (req, socket, head) => {
     const url = new URL(req.url ?? "/", "http://relay");
     const refuse = (code: number, text: string) => { socket.end(`HTTP/1.1 ${code} ${text}\r\nConnection: close\r\nContent-Length: 0\r\n\r\n`); };
+    if (url.pathname === "/pair" && pair) {                              // no token: the pairing exchange and nothing else
+      const ip = req.socket.remoteAddress ?? "", at = endpoint(req.socket.localAddress, req.socket.localPort);
+      pairWss.handleUpgrade(req, socket, head, ws => pair.pairing.attach(ws, ip, at));
+      return;
+    }
     if (url.pathname !== "/ws") return refuse(404, "Not Found");
     const token = deviceToken(req, url, "ws");
-    if (!deviceTokenOk(tokens, token)) { log({ ev: "ws_unauthorized" }); return refuse(401, "Unauthorized"); }
+    if (!deviceTokenOk(tokensNow(), token)) { log({ ev: "ws_unauthorized" }); return refuse(401, "Unauthorized"); }
     wss.handleUpgrade(req, socket, head, ws => devices.attach(ws, token));
   });
   return server;

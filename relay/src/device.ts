@@ -10,10 +10,12 @@
 // the order, so everything the device receives before that answer was sent before the relay saw the cancel: the device
 // drops states, {"listen"} and speech until it arrives (relay_client.cpp), and a turn it opens right after the cancel
 // (the wake word said over a reply) is not ended by the cancelled turn's late "idle". Hello is answered with
-// {"proto":3} so the device knows to wait for the answer (2 and up) and may send its pre-roll (3). A cancel without seq
+// {"proto":5} so the device knows to wait for the answer (2 and up) and may send its pre-roll (3). A cancel without seq
 // (firmware before this change) gets the old answer: "idle" when something ran. 4: the relay takes button presses on
 // the extra screens it puts on a device whose hello says what it can show ("screens", screens.ts); a press starts a
 // turn with the button's fixed question (ask), answered by the agent like a spoken one.
+// 5: the relay pairs devices that have no token (pairing.ts: the /pair socket, GET /id); a device that knows it says
+// "proto":5 in its hello. Nothing on this socket changed for older firmware.
 // A wake-word turn from firmware that knows protocol 3 starts with the 1.5 s the device heard before its detection
 // ({"t":"wake","bot","pre","det","rise"}, then `pre` bytes of it in the mic stream): the command starts where the name
 // ended, not at the detection (preroll.ts), Silero is warmed on the wake word, the wake word's clarity goes to the
@@ -59,6 +61,7 @@ import { SpeechPacer } from "./pacer.ts";
 import { commandStart, detectionAt, preRollOf, wakeAudio, type PreRoll } from "./preroll.ts";
 import { verifyWake } from "./verify.ts";
 import { screenCaps, type ScreenCaps } from "./screens.ts";
+import { askHomeAssistant, homeAssistantSet } from "./homeassistant.ts";
 
 const MIC_GAP_MS = 400;                 // mic frames closer together than this belong to the same (finished) turn
 const SNAP_TIMEOUT_MS = 10_000;         // the device has this long to answer a picture request
@@ -164,6 +167,7 @@ export type Deps = {
   engines?(): Engine[];                  // the voice engines set up on this Mac (tts.ts AutoTts.available); absent: all
   rateWorks?(engine: Engine): boolean;   // whether the engine follows the speaking rate (Qwen 0.6B does not); absent: yes
   endpointer?(onEvent: OnVadEvent): Detector;   // end-of-speech detector per turn (turnmodels.ts); absent: the energy one
+  fetch?: typeof fetch;                 // Home Assistant's HTTP (homeassistant.ts); tests pass a fake
   // Test and smoke-test hooks only; production leaves them out, and nothing here is logged.
   debug?: { transcript?(t: string, dev: string): void; answer?(t: string, dev: string): void; timings?(t: Timings, dev: string): void };
 };
@@ -189,8 +193,9 @@ export function wakeReport(v: unknown): WakeReport | null {
 }
 const WAKE_BOT_MS = 3000;               // a wake event names the bot of the mic stream that starts within this
 // 2: a cancel that carries "seq" is answered with {"cancelled":seq}; 3: a wake event may announce a pre-roll; 4: button
-// presses on extra screens (see the top of this file). Sent after every hello.
-export const PROTOCOL = 4;
+// presses on extra screens; 5: the relay pairs devices and proves who it is (pairing.ts; see the top of this file).
+// Sent after every hello.
+export const PROTOCOL = 5;
 // The sequence number of a device's cancel: a positive integer, or null for firmware that sends none.
 export function cancelSeq(v: unknown): number | null {
   return typeof v === "number" && Number.isSafeInteger(v) && v > 0 ? v : null;
@@ -320,7 +325,7 @@ export class DeviceSession implements DeviceLink {
   private state(s: "listening" | "thinking" | "speaking" | "idle") { this.send({ state: s }); }
 
   // ---------- DeviceLink (the tools' view) ----------
-  info(): DeviceInfo { const x = this.d.store.data.device; return { camera: x.cam === true, home: x.home === true, matter: x.matter === true, touch: x.touch === true, board: x.board ?? DEFAULT_BOARD, household: this.household() }; }
+  info(): DeviceInfo { const x = this.d.store.data.device; return { camera: x.cam === true, home: x.home === true || homeAssistantSet(this.d.cfg.homeAssistant), matter: x.matter === true, touch: x.touch === true, board: x.board ?? DEFAULT_BOARD, household: this.household() }; }
   // Where this device is, for the agent: its name and room. Only in a household of several devices or with a room set.
   where(): Where | undefined {
     if (!this.d.name || (!this.d.room && !this.d.household)) return undefined;
@@ -357,7 +362,9 @@ export class DeviceSession implements DeviceLink {
       this.send({ snap: { id } });
     });
   }
+  // Home Assistant: the relay asks it itself when config.json has homeAssistant (homeassistant.ts), else the device does.
   requestHome(text: string, lang: string): Promise<HomeAnswer> {
+    if (homeAssistantSet(this.d.cfg.homeAssistant)) return askHomeAssistant(this.d.cfg.homeAssistant, text, lang, this.d.fetch);
     if (!this.online()) return Promise.resolve({ err: "offline" });
     const id = (Math.floor(Math.random() * 0x7fffffff) >>> 0) + 1;
     return new Promise<HomeAnswer>(resolve => {
@@ -966,4 +973,6 @@ export class DeviceSession implements DeviceLink {
   }
 
   close() { if (this.meetingTimer) clearTimeout(this.meetingTimer); }
+  // The device's token changed or it was unpaired (household.ts): the open connection ends; a new one needs the new token.
+  disconnect(reason: string) { const ws = this.ws; if (ws) { try { ws.close(4401, reason); } catch { /* gone */ } this.detached(ws); } }
 }

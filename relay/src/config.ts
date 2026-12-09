@@ -36,7 +36,8 @@ export type AgentConfig = {
 // the name in lower case (ä -> ae) unless set. conversationGroup: devices with the same group share one agent
 // conversation (opt-in, for an open-plan space); sessionId: this device's long-lived agent session (persistent mode).
 // bots: the OpenCode agents (bots.ts) this device may wake besides the default bot (absent: every bot).
-export type DeviceConfig = { token: string; name: string; room: string; id?: string; conversationGroup?: string; sessionId?: string; bots?: string[] };
+// hw: the chip id a paired device reported (pairing.ts), so pairing it again replaces its token instead of adding it twice.
+export type DeviceConfig = { token: string; name: string; room: string; id?: string; conversationGroup?: string; sessionId?: string; bots?: string[]; hw?: string };
 export type Device = { token: string; name: string; room: string; id: string; conversationGroup: string; sessionId: string; bots: string[] | null };
 
 // On-device approvals of the agent's permission requests (brain.ts permissionOutcome, device.ts approve).
@@ -65,7 +66,13 @@ export type TtsConfig = {
 
 export type Config = {
   dataDir: string;
+  file: string;                    // config.json itself: pairing writes new devices into it (configfile.ts)
   host: string; port: number;
+  // Announce the relay on the LAN as _openhomehub._tcp (advertise.ts), so devices without an address find it.
+  advertise: boolean;
+  // Home Assistant for the devices' smart-home control, asked by the relay (homeassistant.ts); the token never leaves
+  // this Mac. Empty: each device asks with what it was built or set up with (firmware home.cpp), if anything.
+  homeAssistant: { url: string; token: string };
   devices: DeviceConfig[];
   deviceTokens: string[];          // the older form: tokens only, each a device named "Device <n>"
   otaToken: string;
@@ -113,8 +120,9 @@ const SYSTEM_TZ = () => Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC
 
 export function defaults(dataDir: string): Config {
   return {
-    dataDir,
-    host: "0.0.0.0", port: 8787,
+    dataDir, file: join(dataDir, "config.json"),
+    host: "0.0.0.0", port: 8787, advertise: true,
+    homeAssistant: { url: "", token: "" },
     devices: [], deviceTokens: [], otaToken: "",
     timezone: SYSTEM_TZ(),                                                 // the Mac's own time zone unless set
     home: { lat: null, lon: null, place: "" },
@@ -233,7 +241,6 @@ export function validate(c: Config): Config {
   if (!Array.isArray(c.devices) || !Array.isArray(c.deviceTokens)) errs.push("devices and deviceTokens must be lists");
   const devs = devicesOf({ devices: Array.isArray(c.devices) ? c.devices : [], deviceTokens: Array.isArray(c.deviceTokens) ? c.deviceTokens : [] });
   const tokens = devs.map(d => d.token);
-  if (!devs.length) errs.push("devices (and deviceTokens) is empty: no device can connect");
   if (tokens.some(t => typeof t !== "string" || t.length < 16)) errs.push("every device token must be a string of at least 16 characters");
   if (tokens.some(t => placeholder(t))) errs.push("a device token still holds the REPLACE_ME placeholder: put the token from firmware secrets.h there");
   if (new Set(tokens).size !== tokens.length) errs.push("two devices have the same token: give each device its own");
@@ -249,6 +256,17 @@ export function validate(c: Config): Config {
   if (typeof c.bots?.personalSamples !== "boolean") errs.push("bots.personalSamples must be true or false");
   if (!(Number.isInteger(c.bots?.personalRetrainAfter) && c.bots.personalRetrainAfter >= 0 && c.bots.personalRetrainAfter <= 1000))
     errs.push("bots.personalRetrainAfter must be 0 (off) to 1000 recordings");
+  (Array.isArray(c.devices) ? c.devices : []).forEach((d, i) => {
+    if (d?.hw !== undefined && (typeof d.hw !== "string" || !/^[0-9A-F]{4,16}$/.test(d.hw))) errs.push(`devices[${i}].hw must be the chip id the device reported when it was paired`);
+  });
+  if (typeof c.advertise !== "boolean") errs.push("advertise must be true or false");
+  const ha = c.homeAssistant;
+  if (typeof ha?.url !== "string" || typeof ha.token !== "string") errs.push('homeAssistant must be {"url": "", "token": ""}');
+  else {
+    if (ha.url && !/^https?:\/\/[^\s"\\]+$/.test(ha.url)) errs.push("homeAssistant.url must be an http:// or https:// address, e.g. http://192.0.2.10:8123");
+    if (!ha.url !== !ha.token) errs.push("homeAssistant needs both url and token (or neither)");
+    if (ha.token && (ha.token.length > 400 || /[\s"\\]/.test(ha.token) || placeholder(ha.token))) errs.push("homeAssistant.token must be a Home Assistant long-lived access token");
+  }
   if (c.otaToken && c.otaToken.length < 16) errs.push("otaToken must be at least 16 characters (or empty to turn uploads off)");
   if (typeof c.screens?.apiKey !== "string" || (c.screens.apiKey && c.screens.apiKey.length < 16))
     errs.push("screens.apiKey must be at least 16 characters (or empty to turn the screen API off)");
@@ -322,6 +340,7 @@ export function loadConfig(env = process.env): Config {
   catch (e) { throw new Error(`cannot read ${file}: ${(e as Error).message} (copy relay/config.example.json there)`); }
   const c = merge(defaults(dataDir), raw);
   c.dataDir = dataDir;
+  c.file = file;
   c.agent = resolveAgent(c.agent);
   return validate(normalize(c));
 }

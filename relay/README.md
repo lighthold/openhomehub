@@ -65,9 +65,9 @@ as a companion to the agent, through ACP and the relay's MCP tools:
 
 ```sh
 cd relay
-./scripts/install.sh       # first run: creates the data directory and config.json from config.example.json
-$EDITOR ~/Library/Application\ Support/openhomehub/config.json
-./scripts/install.sh       # second run: checks the config, installs and starts the launchd agent
+./scripts/install.sh       # creates the data directory and config.json, installs and starts the launchd agent
+$EDITOR ~/Library/Application\ Support/openhomehub/config.json   # your home location (and Home Assistant), then:
+./scripts/install.sh       # again after editing, to check the config and restart
 ```
 
 `install.sh` installs the npm dependencies, checks `config.json`, builds the macOS speech helper, installs the Qwen3-TTS
@@ -88,9 +88,10 @@ one is used). The relay itself makes the same moves for the data and key folders
 `desk-orb-fishaudio`) are still read when the new ones are not set. Devices on firmware 0.7 or older take the first
 update only when it is signed in the old form (see [Firmware over the air](#firmware-over-the-air)).
 
-Then point the firmware at the Mac: `RELAY_URL=ws://<name>.local:8787/ws`, where `<name>` is what
-`scutil --get LocalHostName` prints ([firmware/openhomehub/README_BUILD.md](../firmware/openhomehub/README_BUILD.md)).
-macOS may ask once whether `node` may accept incoming connections: allow it.
+Then pair each device ([Pairing a device](#pairing-a-device)): a device from the installer finds the relay on its
+own and shows a code. macOS may ask once whether `node` may accept incoming connections: allow it. A device you build
+yourself with a token in it (`make_secrets.sh`) needs the Mac's fixed address in `RELAY_URL`, not `<name>.local`
+([`../SECURITY.md`](../SECURITY.md), [firmware/openhomehub/README_BUILD.md](../firmware/openhomehub/README_BUILD.md)).
 
 Without installing anything:
 
@@ -114,7 +115,9 @@ OPENHOMEHUB_DATA=/path/to/data node src/main.ts      # reads /path/to/data/confi
 | `.../openhomehub/qwen/venv/`, `.../openhomehub/qwen/models/<model>/` | The Qwen3-TTS voice: its Python environment (from `qwend/requirements.txt`) and model files, installed by `scripts/install-qwen.sh`. Delete the folder to remove it. |
 | `.../openhomehub/bots/` | `bots.json` (the bots, their wake words and which device loaded which model) and `models/` (the signed models). |
 | `.../openhomehub/wakeword/` | The training pipeline's Python environment, voices, speech data and one folder per trained name (about 6.5 GB). Safe to delete; the next training sets it up again. |
-| `~/.config/openhomehub/wake-signing.key` | The relay's key for wake-word models (mode 600). |
+| `.../openhomehub/control.token` | The key the pair script uses to ask the running relay (`POST /pair`), new at every start, mode 600. |
+| `~/.config/openhomehub/wake-signing.key` | The relay's key for wake-word models (mode 600). It is also the relay's identity: paired devices pin its public half ([Pairing a device](#pairing-a-device)). |
+| `~/.config/openhomehub/ota-signing.key` | Your OTA signing key (mode 600), made by `build.sh` or the pair script on first use ([Firmware over the air](#firmware-over-the-air)). |
 | `~/Library/Logs/openhomehub/relay.log` | JSON lines, moved to `relay.log.1` at 10 MB. |
 | `~/Library/Logs/openhomehub/relay.err.log` | Start errors and crashes. |
 
@@ -125,11 +128,13 @@ OPENHOMEHUB_DATA=/path/to/data node src/main.ts      # reads /path/to/data/confi
 | Key | Default | Meaning |
 | --- | --- | --- |
 | `host`, `port` | `0.0.0.0`, `8787` | Where the device's WebSocket and the firmware routes listen. |
-| `devices` | | The devices: `{"token": ..., "name": "Küche", "room": "kitchen"}` each. The token (at least 16 characters, one per device) is `DEVICE_TOKEN` in that device's `secrets.h`; the firmware sends it in the `Authorization: Bearer` header (firmware 0.6 and older sends `?token=`, still accepted for now and logged as `token_in_query`). Optional: `id` (the state folder and log name; default the name in lower case, `Küche` becomes `kueche`; set it before you rename a device), `conversationGroup`, `sessionId`. See [Several devices](#several-devices). |
+| `advertise` | `true` | Announce the relay on the LAN as `_openhomehub._tcp` (`dns-sd -R`), so devices without an address find it ([Pairing a device](#pairing-a-device)). |
+| `devices` | `[]` | The devices: `{"token": ..., "name": "Küche", "room": "kitchen"}` each. Pairing writes these entries for you, with `hw` (the chip id the device reported, so pairing it again replaces its token). A device built with its own token has it as `DEVICE_TOKEN` in its `secrets.h` (at least 16 characters, one per device); the firmware sends it in the `Authorization: Bearer` header (firmware 0.6 and older sends `?token=`, still accepted for now and logged as `token_in_query`). Optional: `id` (the state folder and log name; default the name in lower case, `Küche` becomes `kueche`; set it before you rename a device), `conversationGroup`, `sessionId`. See [Several devices](#several-devices). |
 | `deviceTokens` | `[]` | The older form: tokens only. Each becomes a device named `Device 1`, `Device 2` ... without a room. |
 | `otaToken` | empty | Bearer token for `POST /fw` and `GET /fw`. Empty turns firmware uploads off. |
 | `timezone` | the Mac's | IANA name such as `Europe/Berlin`, for `get_time` and the agent's turn context. |
 | `home.lat`, `home.lon`, `home.place` | `null`, `null`, empty | Your home for the weather tool and the persona. Without coordinates the weather tool says the location isn't set up. |
+| `homeAssistant.url`, `homeAssistant.token` | empty | Home Assistant and a long-lived access token for every device's smart-home tool. The relay asks Home Assistant itself; the token stays in this file and never goes to a device. Empty: a device asks with what it was built with (`HA_URL`/`HA_TOKEN`), if anything ([`../docs/home_assistant.md`](../docs/home_assistant.md)). |
 | `assistantName`, `ownerName` | `Orb`, empty | Names the persona uses. Keep `assistantName` the same as `ASSISTANT_NAME` in the firmware. |
 | `defaultLanguage` | `de` | `de` or `en`: the language of turns the relay starts and of error phrases when it could not tell. |
 | `conversationIdleSeconds` | `300` | A device's conversation (its agent session) ends this long after its last turn; the next question starts a fresh one. "Neues Gespräch" starts one at once. |
@@ -883,6 +888,41 @@ agent session cannot take pictures. The agent's model needs image input.
 Assistant's conversation API on the LAN and answers `{"t":"home","id":n,...}`. The relay holds no Home Assistant
 address or token. Setup: [`../docs/home_assistant.md`](../docs/home_assistant.md).
 
+## Pairing a device
+
+A device from the [web installer](../README.md#setup) (or built without `secrets.h`) has no token and no relay address.
+After it joins your Wi-Fi it looks for the relay on the LAN (multicast DNS, `_openhomehub._tcp`, which the relay
+announces with macOS's own `dns-sd`; `advertise`), connects to the address that answers and shows a six-digit code.
+Confirm it on the Mac, where the relay runs:
+
+```sh
+cd relay
+npm run pair -- 123456 --name Küche --room kitchen
+```
+
+The relay makes the device a token, writes `{"token", "name", "room", "hw"}` into `devices` in `config.json` and starts
+its session at once (no restart). The device keeps the token, the relay's address and two public keys: the relay's
+identity (its wake-model key) and your OTA signing key, which the pair script reads from
+`~/.config/openhomehub/ota-signing.key` (created on first use). From then on the device installs only firmware you
+signed ([Firmware over the air](#firmware-over-the-air)) and, before it sends its token, checks that the relay signs
+a fresh challenge for the address it dialled (`GET /id`). When the Mac's address changes the device finds its relay
+again by the identity's fingerprint in the advert.
+
+- **No mDNS on your network** (some mesh systems and guest networks block it): type the Mac's address into the
+  device's setup page (the "relay address" field, `192.0.2.10` or `192.0.2.10:8787`).
+- **Codes** live 5 minutes; then the device shows a new one. A wrong code is refused by the device, and after three
+  it waits a minute (then longer) before it makes a new one.
+- **Two devices waiting at once:** the relay refuses to pick one. Pair them one after another. If you see only one
+  code, a device you do not know is asking: unplug yours and wait 5 minutes.
+- **Paired again** (after "forget pairing" on the device's setup page or `PAIR-FORGET` over USB): the same chip gets a
+  new token in its old entry; the old token stops working at once.
+- **Unpair:** `npm run pair -- --unpair kueche` removes the entry; the device's connection ends and its token is
+  refused. The device keeps its pairing until you forget it there.
+
+The exchange and why it is built this way are at the top of [`src/pairing.ts`](src/pairing.ts); the threats it
+answers are in [`../SECURITY.md`](../SECURITY.md#pairing-and-finding-the-relay). An unpaired connection gets
+nothing but the pairing exchange.
+
 ## Several devices
 
 The relay serves every device in `devices` at once. A device is known by its token; devices with different tokens
@@ -892,10 +932,11 @@ never wait for each other.
 | --- | --- |
 | The connection, turns and speech | The notes folder: one household notebook, each note says which device and room took it |
 | Its own agent process and conversation | The speech helpers (`stt.pool`, `tts.pool`, `tts.qwen.pool`: one per device) |
-| `devices/<id>/state.json`: hello, alarms, timer, saved agent session, name, colours and voice, MCP token | Home Assistant (each device reaches it itself) |
+| `devices/<id>/state.json`: hello, alarms, timer, saved agent session, name, colours and voice, MCP token | Home Assistant (`homeAssistant`, or each device with its own) |
 | Approvals, meeting recording, notifications | Firmware images, `config.json` |
 
-**A second device.** Give it its own token and add it to `devices`:
+**A second device.** Pair it ([Pairing a device](#pairing-a-device)). A device you build yourself gets its own
+token by hand instead; add it to `devices`:
 
 ```sh
 security add-generic-password -a openhomehub -s openhomehub-device-token-kids -w "$(openssl rand -hex 24)"
@@ -980,6 +1021,9 @@ is about 1 %. `SMOKE_TWO=1 npm run smoke` runs two devices with the real Hex, vo
 | `GET /fw/bin?board=<board>` | `Authorization: Bearer <device token>` (`?token=` from firmware 0.6 and older, deprecated) | The image, with `x-fw-version` and `x-fw-sig`. |
 | `GET /health` | none | `ok`. |
 
+| `GET /id?n=<nonce>&at=<address>` | none | The relay's identity signature over the nonce and its own address ([Pairing a device](#pairing-a-device)); refused for any other address. |
+| `GET /pair` (WebSocket), `POST /pair`, `POST /unpair` | none for the socket (pairing only); the control token from 127.0.0.1 for the POSTs | Pairing (`npm run pair`). |
+
 An upload is refused unless the image header's chip id fits the board (ESP32-P4 for orb and cube, ESP32-S3 for the
 minis) and the image carries exactly one tag `OPENHOMEHUB-BOARD:<board>;`. On hello the relay offers the device the image
 for its board when it is newer. `firmware/openhomehub/ota_push.sh` uploads a build. You can also place `<board>.bin`
@@ -996,6 +1040,12 @@ another board or version. The relay never holds the private key: whoever control
 the LAN, can withhold updates but cannot make a device run an image you did not sign. Keep the key (back it up): a
 device built with one key takes no image signed with another, and then needs one USB flash. The MD5 in the offer
 stays as a transfer check.
+
+**Devices from the installer** have no key built in. They take the key the pair script sent at pairing (the same
+`ota-signing.key`) and refuse every image before that. To update them, download the next release's app image for the
+board (`openhomehub-<board>-<version>-app.bin`, attached to each [release](https://github.com/lighthold/openhomehub/releases))
+and push it signed with your key: `VERSION=<version> BOARD=<board> firmware/openhomehub/ota_push.sh <file>`. Or install
+it again from the web page (that erases the Wi-Fi and the pairing).
 
 Firmware 0.7 and older, from before the rename, checks the manifest under its old first line (`desk-orb-ota-v1`). Push
 the update that brings such a device to 0.8 with `LEGACY_SIG=1 firmware/openhomehub/ota_push.sh <board>`; 0.8 and newer
@@ -1030,9 +1080,11 @@ an approval; it starts none of the MCP servers of your own OpenCode configuratio
 someone talks the model into trying.
 
 On the LAN the WebSocket and the firmware download are plain `ws://` and `http://`. The device token crosses your
-home network unencrypted. Put a TLS reverse proxy in front and use `wss://` if your network is shared. Point
+home network unencrypted. Put a TLS reverse proxy in front and use `wss://` if your network is shared. A paired device
+checks the relay's identity before it sends its token; a device with a token built in does not, so point its
 `RELAY_URL` at the Mac's fixed IP address (a DHCP reservation), not at `<name>.local`: any device on the LAN can answer
 a multicast DNS query and receive the token, which also lets it answer approvals ([`../SECURITY.md`](../SECURITY.md)).
+Pairing logs events only (`pair_waiting`, `paired`, `pair_wrong_code`, `pair_refused`), never a code or a token.
 
 ## Limits
 
@@ -1054,6 +1106,9 @@ a multicast DNS query and receive the token, which also lets it answer approvals
   the macOS voice speaks until it is ready. The 0.6B model ignores the speaking rate.
 - Notifications are kept in memory; a restart of the relay forgets them. Notes and meetings are files and stay.
 - No video clips: the devices have no video pipeline, so meetings and `look` use audio and single pictures only.
+- Pairing and the identity check bind to the address the device dials (`ws://`), so a relay behind a TLS proxy or a
+  port forward does not pair: build those devices with a token (`make_secrets.sh`). The relay is announced only where
+  `/usr/bin/dns-sd` exists (macOS); elsewhere type its address into the device's setup page.
 
 ## Development
 

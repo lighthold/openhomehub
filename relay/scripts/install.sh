@@ -58,8 +58,7 @@ chmod 700 "$DATA_DIR"
 if [ ! -f "$DATA_DIR/config.json" ]; then
   cp "$RELAY_DIR/config.example.json" "$DATA_DIR/config.json"
   chmod 600 "$DATA_DIR/config.json"
-  printf '\nCreated %s\nPut your device token (DEVICE_TOKEN from firmware secrets.h) and home location there, then run this script again.\n' "$DATA_DIR/config.json"
-  exit 0
+  printf '    created %s (devices are added when you pair them; set your home location there)\n' "${DATA_DIR/#$HOME/~}/config.json"
 fi
 chmod 600 "$DATA_DIR/config.json"
 OPENHOMEHUB_DATA="$DATA_DIR" "$NODE" --input-type=module -e "
@@ -155,10 +154,12 @@ launchctl bootstrap "$DOMAIN" "$PLIST"
 launchctl kickstart -k "$DOMAIN/$LABEL"
 sleep 2
 launchctl print "$DOMAIN/$LABEL" | grep -E '^\s*(state|pid) =' || true
-# The device's RELAY_URL: this Mac's LAN address, not its .local name. Any guest on the LAN can answer a multicast DNS
-# query for <name>.local (no control of the Wi-Fi needed), and the device would hand its token to whoever answers first.
+# Devices from the installer find the relay by itself and pair (README "Pairing a device"). A self-built device's
+# RELAY_URL: this Mac's LAN address, not its .local name. Any guest on the LAN can answer a multicast DNS query for
+# <name>.local (no control of the Wi-Fi needed), and a device with a built-in token would hand it to whoever answers.
 LAN_IP=$(ipconfig getifaddr en0 2>/dev/null || ipconfig getifaddr en1 2>/dev/null || true)
 printf '\nLogs: %s\n' "$LOG_DIR/relay.log"
-printf 'RELAY_URL for the firmware (secrets.h): ws://%s:<port>/ws\n' "${LAN_IP:-<the IP address of this Mac>}"
-printf 'Give this Mac a fixed address (a DHCP reservation in the router) so it stays the same. Avoid ws://<name>.local:\n'
-printf 'any device on the LAN can answer that name and collect the device token.\n'
+printf 'Pair a device: plug it in; once it shows a code, run  npm run pair -- <code> --name <name> --room <room>\n'
+printf 'No mDNS on your network? Type %s into the device'"'"'s setup page.\n' "${LAN_IP:-<the IP address of this Mac>}"
+printf 'A device you build with a token (secrets.h) needs RELAY_URL=ws://%s:<port>/ws; give this Mac a fixed address\n' "${LAN_IP:-<the IP address of this Mac>}"
+printf '(a DHCP reservation in the router). Avoid ws://<name>.local: any device on the LAN can answer that name.\n'
