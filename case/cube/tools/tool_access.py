@@ -123,7 +123,7 @@ def pliers(rid, what, step, tip, out, up, present):
     rows.append((what, step, "flat pliers", [f"{rid}Nose"], present, 0.0, None))
 
 
-BASE = ["Lower", "Baffle", "Dome", "Driver", "UsbBoard"]
+BASE = ["Lower", "Baffle", "Gasket", "Dome", "Driver", "UsbBoard"]
 HEAD = ["Shell", "Cover", "Boss", "WireBoss", "Module", "Adapter", "CamHead", "Flex"]
 HW = ["Bolt", "WasherHead", "DiscSprings", "WasherR", "WasherL", "Nut", "WireDome"]
 
@@ -132,18 +132,19 @@ F, BZ = 32.4, 4.4
 for s, n in ((1, "R"), (-1, "L")):
     screw(f"Usb{n}", f"socket board screw, {'right' if s > 0 else 'left'}", 2, [s * 7.62, YC + F - 2.64, BZ + 1.57],
           [0, 0, 1], 2, 5, 1.57, 4.0, 1.6, ["Lower", "UsbBoard"], ["Lower", "UsbBoard"])
-# 3. Speaker: the driver face down on the baffle (on the bench), two M3 x 10 from below through the baffle and its
-# lugs, the nuts on top held with flat pliers from outside (the basket leaves 0.6 mm beside them); the driver stand-in's
-# lugs have no holes, so the screw's sweep is not checked against it
+# 3. Speaker: the gasket on the baffle and the driver face down on it (on the bench), two M3 x 10 from below through
+# the baffle, the gasket and its lugs, the nuts on top held with flat pliers from outside (the basket leaves 0.6 mm
+# beside them); the driver stand-in's lugs have no holes, so the screw's sweep is not checked against it
 for s, n in ((1, "R"), (-1, "L")):
     screw(f"Lug{n}", f"driver lug screw, {'right' if s > 0 else 'left'}", 3, [s * 30.0, YC, 16.0], [0, 0, -1], 3, 10,
-          4.4, 5.6, 2.4, ["Baffle", "Driver"], ["Driver"])
+          4.4, 5.6, 2.4, ["Baffle", "Gasket", "Driver"], ["Driver"])
     pliers(f"LugNut{n}", f"lug nut, {'right' if s > 0 else 'left'}: held from outside", 3, [s * 27.0, YC, 20.5],
-           [s, 0, 0], [0, 0, 1], ["Baffle", "Driver"])
-# 5. Bottom: upside down, four M3 x 20 from below through the plinth into the dome's pads
+           [s, 0, 0], [0, 0, 1], ["Baffle", "Gasket", "Driver"])
+# 5. Bottom: upside down, four M3 x 25 from below through the plinth, the baffle and the gasket into the dome's pads
+# (the thread starts at the dome's underside, z 18.9)
 q = 32 / math.sqrt(2)
 for i, (x, y) in enumerate([(q, YC - q), (-q, YC - q), (31.0, YC - 8.0), (-31.0, YC - 8.0)]):
-    screw(f"Bottom{i+1}", f"bottom screw {i+1}", 5, [x, y, 3.3], [0, 0, -1], 3, 20, 12.7, 5.6, 2.4, BASE, ["Dome"])
+    screw(f"Bottom{i+1}", f"bottom screw {i+1}", 5, [x, y, 3.3], [0, 0, -1], 3, 25, 15.6, 5.6, 2.4, BASE, ["Dome"])
 # 6. Yoke: two M3 x 12 countersunk from the front through its trough into the dome's seat
 s6 = BASE + ["Yoke"]
 for s, n in ((1, "R"), (-1, "L")):

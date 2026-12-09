@@ -148,8 +148,8 @@ Everything in the [Cube's list](../cube/README.md#parts-besides-the-print) excep
 
 - the Visaton driver;
 - the two M3 × 10 driver screws;
-- the four M3 × 20 bottom screws;
-- the glue;
+- the four M3 × 25 bottom screws;
+- the putty (the Music needs its own, below);
 - the silicone sheet cut to the Cube's plinth (the Music has no plinth);
 - the power socket board, when you build with the amplifier kit.
 

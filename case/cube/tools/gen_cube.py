@@ -55,9 +55,11 @@ ZS = B[1] - (BOSS_OUT + R) * S            # height of the dome's centre (top of 
 def world(yd, zd):
     return (yd * C + zd * S, -yd * S + zd * C + Z0)
 
+# the base's stack: the bottom part up to ZB, the 2.4 mm baffle, a 1 mm EVA gasket pressed to 0.5 mm, the dome from ZD
+ZB, ZD = 16.0, 18.9
 # the dome's solid back (base): behind a plane PY mm behind the dome's axis (clear of the driver's lugs), less the
 # driver's space RK, from the dome's rim ZL0 up; the base's back two screw posts move to the sides, in front of the lugs
-PY, RK, ZL0 = 4.4, 28.0, 16.0
+PY, RK, ZL0 = 4.4, 28.0, ZD
 SIDE_POST = (31.0, -8.0)                  # (x, y - YC) of the two side posts, mirrored
 # the plinth under the bottom part: T_PL thick, round at the back (R_PL about the dome's axis), straight at the front
 # (PL_YF, world y) under the head, with R PL_RC corners
@@ -272,31 +274,26 @@ elif part == "base":
     c("solid.fillet", name="UsbMouthRound", body="UsbMouth", radius=2.5,
       edges=[[7.0, YC + F + 2, UZ - 4.0], [-7.0, YC + F + 2, UZ - 4.0], [7.0, YC + F + 2, UZ + 4.0], [-7.0, YC + F + 2, UZ + 4.0]])
     comb("UsbMouthCut", "Lower", ["UsbMouth"], "cut", keep=False)
-    # Baffle: glued into the dome's open bottom, carries the driver face down
-    cyl("BaffleDisc", [0, YC, 16.0], RI - 0.2, 2.4, "Z", "new_body", new="Baffle")
-    for i, (x, y) in enumerate(posts):
-        cyl(f"BaffleNotch{i+1}", [x, y, 15.9], 4.2, 2.6, "Z", "cut", "Baffle")
-        if abs(y - YC) < 10:              # the side two open to the rim, so no sliver is left beside them
-            box(f"BaffleSlot{i+1}", [x, y - 4.2, 15.9] if x > 0 else [x - 10, y - 4.2, 15.9], 10, 8.4, 2.6, "cut", "Baffle")
-    # the dome's solid back takes the back of the ring: the baffle stops 0.2 mm short of it
-    box("BaffleBackBox", [-40, YC + PY - 0.2, 15.9], 80, 40, 2.6, "new_body", new="BaffleBack")
-    cyl("BaffleBackKeep", [0, YC, 15.8], RK - 0.2, 2.8, "Z", "cut", "BaffleBack")
-    comb("BaffleBackCut", "Baffle", ["BaffleBack"], "cut", keep=False)
-    cyl("DriverHole", [0, YC, 15.9], 23, 2.6, "Z", "cut", "Baffle")
-    for s, n in ((1, "R"), (-1, "L")):
-        cyl(f"LugHole{n}", [s * 30, YC, 15.9], 1.7, 2.6, "Z", "cut", "Baffle")
-    # the two power wires, sealed with glue: at the front left, clear of the solid back behind the driver
-    cyl("PowerWireHole", [-27.0, YC - 15.5, 15.9], 1.75, 2.6, "Z", "cut", "Baffle")
+    # Baffle: a disc as wide as the dome, clamped between the bottom part and the dome by the bottom's four screws, so
+    # nothing is glued; it carries the driver face down. A 1 mm EVA disc of the same outline on it seals the dome
+    # (pressed to 0.5 mm under the dome's rim, its solid back and its four pads) and is the driver's gasket too.
+    cyl("BaffleDisc", [0, YC, ZB], R, 2.4, "Z", "new_body", new="Baffle")
+    holes = [("DriverHole", 0, YC, 23)] + [(f"BaffleScrew{i+1}", x, y, 1.7) for i, (x, y) in enumerate(posts)] + \
+            [("LugHoleR", 30, YC, 1.7), ("LugHoleL", -30, YC, 1.7)] + \
+            [("PowerWireHole", -27.0, YC - 15.5, 1.75)]   # the two power wires, sealed with putty: front left, clear of the solid back
+    for nm, x, y, r in holes:
+        cyl(nm, [x, y, ZB - 0.1], r, 2.6, "Z", "cut", "Baffle")
     # Dome: the sealed box, a cylinder with a half sphere on top; inside, a 45 degree cone roof so it prints upright
-    cyl("DomeWall", [0, YC, 16.0], R, ZS - 16.0, "Z", "new_body", new="Dome")
+    cyl("DomeWall", [0, YC, ZD], R, ZS - ZD, "Z", "new_body", new="Dome")
     c("solid.sphere", name="DomeTop", center=[0, round(YC, 4), round(ZS, 4)], radius=R, operation="join", participants=["Dome"])
-    cyl("DomeCavity", [0, YC, 15.9], RI, ZS - 15.9, "Z", "new_body", new="DomeCav")
+    # (the cavity starts 2 mm below the rim: the outer half sphere reaches 1.8 mm below it, and that cap goes too)
+    cyl("DomeCavity", [0, YC, ZD - 2.0], RI, ZS - ZD + 2.0, "Z", "new_body", new="DomeCav")
     cone("DomeRoof", [0, YC, ZS], RI, 0.01, RI - 0.01, "Z", "join", "DomeCav")
     comb("DomeHollow", "Dome", ["DomeCav"], "cut", keep=False)
     for i, (x, y) in enumerate(posts):
-        cyl(f"DomePad{i+1}", [x, y, 16.0], 4, 10, "Z", "join", "Dome")
-        cone(f"DomePadTaper{i+1}", [x, y, 25.99], 4, 0.5, 3.5, "Z", "join", "Dome")
-        cyl(f"DomePadPilot{i+1}", [x, y, 15.9], 1.25, 9.1, "Z", "cut", "Dome")
+        cyl(f"DomePad{i+1}", [x, y, ZD], 4, 10, "Z", "join", "Dome")
+        cone(f"DomePadTaper{i+1}", [x, y, ZD + 9.99], 4, 0.5, 3.5, "Z", "join", "Dome")
+        cyl(f"DomePadPilot{i+1}", [x, y, ZD - 0.1], 1.25, 10.1, "Z", "cut", "Dome")   # 10 mm for an M3 x 25
     # solid block inside the front wall behind the boss seat, for the two pilots; its underside slopes 45 degrees to
     # the wall so it prints without supports, and it stays clear of the driver's magnet (front at y = YC - 25)
     yf = YC - 36.1
@@ -311,9 +308,15 @@ elif part == "base":
     # The dome's back is printed solid: everything inside it behind a plane PY mm behind the axis, from the rim up the
     # back wall and over the magnet into the dome's thick roof, except a D56 space round the driver (1.75 mm round its
     # basket, so its back can breathe) up to just over the magnet, with a 45 degree roof above it. It stands on the bed,
-    # so the dome still prints without supports; the bottom part's ledge carries it beside the baffle.
+    # so the dome still prints without supports; it presses the gasket onto the baffle like the rim.
     back_fill("BackFill", "BackFill", PY, ZL0)
     comb("BackFillJoin", "Dome", ["BackFill"], "join", keep=False)
+    # the gasket: 1 mm EVA, D76 like the baffle (0.05 mm smaller here, so its edge is not the dome's own face), with the
+    # baffle's holes; where the dome stands on it, it is pressed to 0.5 mm
+    cyl("GasketDisc", [0, YC, ZB + 2.4], R - 0.05, 1.0, "Z", "new_body", new="Gasket")
+    for nm, x, y, r in holes:
+        cyl("Gasket" + nm, [x, y, ZB + 2.3], r, 1.2, "Z", "cut", "Gasket")
+    comb("GasketPressed", "Gasket", ["Dome"], "cut")
     # driver stand-in: Visaton FRS 5 X face down on 1 mm foam on the baffle
     cyl("DriverBasket", [0, YC, 19.4], 26.25, 15.2, "Z", "new_body", new="Driver")
     cyl("DriverMagnet", [0, YC, 34.6], 25, 20.3, "Z", "join", "Driver")
@@ -326,12 +329,12 @@ elif part == "base":
 elif part == "verify":
     # run on the saved Cube: the base's parts against each other and the bought parts in it, at the hinge's three
     # positions every part against every other, the bottom's four screw paths through the plinth, the box's air
-    base = ["Lower", "Baffle", "Dome", "Driver", "UsbBoard", "UsbPlug", "Yoke", "WireDome"]
+    base = ["Lower", "Baffle", "Gasket", "Dome", "Driver", "UsbBoard", "UsbPlug", "Yoke", "WireDome"]
     for h in ("-15 deg", "0 deg", "15 deg"):
         c("parameters.change", name="hinge", expression=h)
         c("inspect.interference", bodies=["Shell", "Cover", "Boss", "Yoke", "Bolt", "WasherHead", "DiscSprings",
           "WasherR", "WasherL", "Nut", "WireBoss", "WireDome", "Module", "Adapter", "CamHead", "Flex", "Plug", "Lower",
-          "Baffle", "Dome", "Driver", "UsbBoard", "UsbPlug"])
+          "Baffle", "Gasket", "Dome", "Driver", "UsbBoard", "UsbPlug"])
     c("parameters.change", name="hinge", expression="0 deg")
     c("inspect.clearance", pairs=[[a, b] for i, a in enumerate(base) for b in base[i + 1:]], clearance=5)
     q = 32 / math.sqrt(2)
@@ -341,23 +344,53 @@ elif part == "verify":
         cyl(f"HeadProbe{i+1}", [x, y, -T_PL + 0.05], 3.2, T_PL + 3.4 - 0.2, "Z", "new_body", new=f"HeadProbe{i+1}")
         comb(f"ScrewPath{i+1}", f"ScrewProbe{i+1}", ["Lower"], "cut")
         comb(f"HeadPath{i+1}", f"HeadProbe{i+1}", ["Lower"], "cut")
-    # the box's air: the dome's inside above the baffle, less the dome's own plastic (driver, pads and block included
-    # in the plastic, the driver not taken out)
-    cyl("AirCyl", [0, YC, 18.4], RI, ZS - 18.4, "Z", "new_body", new="Air")
+        # on through the baffle and the gasket (D3.2: all of it should stay), and the M3 x 25's last 9.4 mm in the
+        # dome's pad (head at z 3.3, tip at 28.3): a D3 probe there keeps only the D2.5 pilot (45.9 mm3) when the
+        # plastic round it is whole
+        cyl(f"StackProbe{i+1}", [x, y, ZB + 0.05], 1.6, ZD - ZB - 0.1, "Z", "new_body", new=f"StackProbe{i+1}")
+        comb(f"StackPath{i+1}", f"StackProbe{i+1}", ["Baffle", "Gasket"], "cut")
+        cyl(f"BiteProbe{i+1}", [x, y, ZD + 0.05], 1.5, 28.3 - ZD - 0.05, "Z", "new_body", new=f"BiteProbe{i+1}")
+        comb(f"BitePath{i+1}", f"BiteProbe{i+1}", ["Dome"], "cut")
+    # the box's air: the dome's inside above the baffle, less the dome's own plastic (pads and block included) and the
+    # gasket (the driver not taken out)
+    cyl("AirCyl", [0, YC, ZB + 2.4], RI, ZS - ZB - 2.4, "Z", "new_body", new="Air")
     c("solid.sphere", name="AirTop", center=[0, round(YC, 4), round(ZS, 4)], radius=RI, operation="join", participants=["Air"])
-    comb("AirLessDome", "Air", ["Dome"], "cut")
-    c("inspect.measure", bodies=["Air", "ScrewProbe1", "ScrewProbe2", "ScrewProbe3", "ScrewProbe4", "HeadProbe1",
-      "HeadProbe2", "HeadProbe3", "HeadProbe4", "Lower", "Dome"])
+    comb("AirLessDome", "Air", ["Dome", "Gasket"], "cut")
+    c("inspect.measure", bodies=["Air"] + [f"{k}Probe{i}" for k in ("Screw", "Head", "Stack", "Bite") for i in range(1, 5)] +
+      ["Lower", "Baffle", "Gasket", "Dome"])
     c("browser.visibility", visible=True, items=["Lower", "Dome", "Baffle"], isolate=True)
     c("inspect.thickness", min=1.55)
     c("inspect.overhang.report", body="Dome", direction=[0, 0, 1], angle=45)
     c("inspect.overhang.report", body="Lower", direction=[0, 0, 1], angle=45)
+    c("inspect.overhang.report", body="Baffle", direction=[0, 0, 1], angle=45)
 elif part == "hinge":
     # the hinge: `hinge` turns the head about the bolt, 0 = the 15 degree middle, -15 = upright, +15 = 30 degrees back
     c("parameters.add", name="hinge", expression="0 deg", comment="screen tilt from the 15 degree middle, -15 to 15")
     A = world(YA, 0)
     c("solid.move", name="Hinge", bodies=["Shell", "Cover", "Boss", "WireBoss", "Module", "Adapter", "CamHead", "Flex",
       "Plug", "Fov", "FovWide"], angle="-hinge", axis=[1, 0, 0], origin=[0, round(A[0], 4), round(A[1], 4)])
+elif part == "export":
+    # run on the saved Cube from this case's folder: the printed parts as STEP, and the dome and the baffle as STL in
+    # their print position (upright, moved onto the bed, the dome's axis at x = y = 0); the other STLs were placed by
+    # hand and do not change with the base
+    printed = ["Shell", "Cover", "Boss", "Yoke", "Lower", "Baffle", "Dome"]
+    c("file.export", path="cube.step", bodies=printed)
+    for body, z, name in (("Dome", ZD, "base_dome"), ("Baffle", ZB, "base_baffle")):
+        c("solid.move", name=f"{body}ToBed", bodies=[body], translate=[0, round(-YC, 4), -z])
+        c("file.export", path=f"stl/{name}.stl", bodies=[body])
+elif part.startswith("meshes_"):
+    # meshes_<tag>: the meshes render.py reads, run on the saved Cube from the folder they should land in
+    tag = part.split("_")[1]
+    printed = ["Shell", "Cover", "Boss", "Yoke", "Lower", "Baffle", "Gasket", "Dome"]
+    c("parameters.change", name="hinge", expression=f"{int(tag) - 15} deg")
+    c("file.export", path=f"case_{tag}.stl", bodies=printed)
+    c("file.export", path=f"hw_{tag}.stl", bodies=["Bolt", "WasherHead", "DiscSprings", "WasherR", "WasherL", "Nut"])
+    c("file.export", path=f"wires_{tag}.stl", bodies=["WireBoss", "WireDome"])
+    c("solid.box", name="HalfCut", corner=[-300, -300, -100], length=300, width=800, height=500, operation="cut",
+      targets=printed + ["Bolt", "Driver"])
+    c("file.export", path=f"half_case_{tag}.stl", bodies=printed)
+    c("file.export", path=f"half_hw_{tag}.stl", bodies=["Bolt", "WasherHead", "DiscSprings", "WasherR"])
+    c("file.export", path=f"half_driver_{tag}.stl", bodies=["Driver"])
 json.dump({"commands": cmds}, open(OUT + f"{part}.json", "w"), indent=0)
 top_front = world(-LIP, ZT)
 print(part, len(cmds), "axis", [round(v, 4) for v in world(YA, 0)], "Z0", round(Z0, 4), "YC", round(YC, 4), "ZS", round(ZS, 4), "top", round(top_front[1], 2),

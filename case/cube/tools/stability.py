@@ -119,9 +119,10 @@ CUBE_HEAD = {
 }
 CUBE_BASE = {
     "yoke":   (solid_g(4092.16), (32.230, 65.448)),
-    "dome, solid at the back": (solid_g(130485.78), (74.130, 57.125)),
+    "dome, solid at the back": (solid_g(126849.65), (73.931, 58.308)),
     "bottom with the plinth": (solid_g(51640.84), (65.404, 0.663)),
-    "baffle": (solid_g(3214.04), (60.211, 17.2)),
+    "baffle": (solid_g(6745.11), (69.218, 17.2)),
+    "gasket and putty": (3.0, (66.2, 18.8)),       # 1 mm EVA disc D76 (about 0.5 g) and a few grams of putty
     "driver FRS 5 X": (140.0, (68.967, 36.704)),   # Visaton: 0.14 kg
     "socket board": (2.0, (95.446, 5.946)),
     "hinge hardware": (7.5, AXIS),                 # M4 x 40 button head, nylock, 3 washers, 2 disc springs, M3 screws

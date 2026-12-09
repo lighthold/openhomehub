@@ -27,8 +27,9 @@ It prints as seven parts:
 The yoke is screwed into a flat seat on the dome, the boss to the cover, and an M4 bolt through the yoke's cheeks and
 the boss's tongue is the hinge's axis. The head hooks onto the cover at the bottom and takes two screws at the top. Nothing is
 loose: the dome's back is printed solid and the bottom part stands on a solid plinth, 82 × 86 mm and 5 mm thick, so
-the printed weight and the footprint keep it standing when the screen is tapped. Only the baffle is glued into the
-dome, because the box must be airtight.
+the printed weight and the footprint keep it standing when the screen is tapped. Nothing is glued: the baffle is
+clamped between the bottom part and the dome on a foam gasket by the bottom's four screws, and non-hardening putty
+seals the wire holes and the driver's screw holes, so the box is airtight and can be opened again.
 Modelled in SolidCraft: the source is `cube.solidcraft.json` (the full timeline), with `cube.step` for other CAD tools;
 `tools/gen_cube.py` writes the SolidCraft batch files the timeline was built from. The earlier 16:9 Cube (for the LCD-5)
 and the first square Cube are in the git history.
@@ -60,7 +61,7 @@ Only the dome, the baffle, the bottom and the driver differ.
 | `stl/boss.stl` | on its front face (the face that meets the cover), tongue up (already placed), no supports | 1 |
 | `stl/yoke.stl` | on its back face (the face that sits in the dome's seat), cheeks up (already placed), no supports | 1 |
 | `stl/base_dome.stl` | upright, open side down (already placed), no supports | 1 |
-| `stl/base_baffle.stl` | flat, no supports | 1 |
+| `stl/base_baffle.stl` | flat (already placed), no supports | 1 |
 | `stl/base_bottom.stl` | plinth down (already placed), no supports | 1 |
 
 ## Print settings
@@ -69,10 +70,10 @@ Only the dome, the baffle, the bottom and the driver differ.
   0.4 mm nozzle, 0.2 mm layers, 3 walls, **100% infill for every part**: the printed weight is what keeps the Cube
   standing (see Stability). Bambu Studio refuses 100% sparse infill; set 99%. Give the baffle 4 walls so it stays
   stiff and quiet, and the boss and the yoke 4 walls: the hinge's clamp presses on them.
-- Solid, the seven parts are 234.5 cm³ (shell 19.9, cover 21.3, boss 3.9, yoke 4.1, dome 130.5, baffle 3.2, bottom
+- Solid, the seven parts are 234.4 cm³ (shell 19.9, cover 21.3, boss 3.9, yoke 4.1, dome 126.8, baffle 6.7, bottom
   51.6), 298 g of PETG at 1.27 g/cm³. Bambu Studio (P2S, 0.20 mm Standard, Bambu PETG HF, 3 walls, 99% infill)
   slices all seven on one plate to 281 g and 7 h 38 min (sliced before the bottom's counterbores and the yoke's
-  recesses took 0.2 cm³ out).
+  recesses took 0.2 cm³ out, and before the baffle grew to the dome's full width, 0.1 cm³ less in all).
 - No supports anywhere:
   - The shell stands on its face. The camera pocket and the screw bosses grow straight up, and the USB-C hole is a
     14 mm bridge.
@@ -84,6 +85,7 @@ Only the dome, the baffle, the bottom and the driver differ.
   - The dome stands upright. Inside, its roof is a 45° cone rather than a half sphere, the block behind the boss
     seat slopes 45° down to the wall, and the four screw pads stand on the bed. The solid back stands on the bed
     too; the space it leaves round the driver has a 45° roof.
+  - The baffle is a flat 2.4 mm disc with eight round holes.
   - The bottom stands on its plinth, a plain slab on the bed with a 0.6 mm round at the bed.
   - The bottom's sound holes are 2 mm wide, small enough to print without supports; the power socket's mouth has
     rounded ends and bridges 9 mm.
@@ -109,10 +111,10 @@ Only the dome, the baffle, the bottom and the driver differ.
 | M4 nylock nut (DIN 985) | Sits in the hexagonal pocket in the yoke's left cheek, so only the bolt is turned; its nylon ring keeps the friction setting. |
 | 3 × M4 washers, 4.3 × 9 × 0.8 mm (DIN 125) | One on each side of the tongue (the two faces that slip when you tilt the head) and one under the disc springs. |
 | 2 × disc springs 8 × 4.2 × 0.3 mm (DIN 2093 series B) | Under the bolt's head, stacked with their outer edges together. Each gives 119 N at 0.19 mm of its 0.25 mm travel ([Schnorr's handbook](https://www.schnorr.com/_files/ugd/c85325_bc9df82fc7144a1086b8d691a7d8401c.pdf?index=true), [table](http://www.discspringsource.com/DIN-2093-disc-spring.html)), so the clamp stays near its setting as the plastic settles. A DIN 6796 conical washer is far too stiff here (about 3.7 kN flat). |
-| 4 × M3 × 20 screws | Hold the bottom to the dome, from below, through the plinth; their heads sit in D7.2 counterbores 8.4 mm deep, wide enough for a 6 mm screwdriver. |
+| 4 × M3 × 25 pan-head screws (ISO 7045 / DIN 7985, A2), e.g. [schraubenkasten.de](https://www.schraubenkasten.de/schrauben/sontige/din-7985-linsenschraube-h/m-3-din-7985-a2-edelstahl-linsenschrauben-mit-kreuzschlitz-h_200643_15806) | Clamp the bottom, the baffle and the dome together, from below, through the plinth; they cut their own thread in the dome's four 10 mm deep D2.5 pilots (9.4 mm of thread). Their heads sit in D7.2 counterbores 8.4 mm deep, wide enough for a 6 mm screwdriver. |
 | 2 × M3 × 10 screws with nuts | Hold the driver's lugs to the baffle; flat pliers hold each nut from the side. |
-| Glue for PLA or PETG | Seals the baffle into the dome and the wire holes. |
-| 1 mm craft foam (EVA) | A ring D53 / D46 under the driver and four 6 mm pads on the cover's four pads. |
+| Non-hardening putty (plumber's putty or Bostik Blu Tack), e.g. [Kaufland](https://www.kaufland.de/product/458922020/) | Seals the two wire holes (the baffle's and the dome's) and the driver's two screw holes. It stays soft, so the box can be opened again. |
+| 1 mm craft foam (EVA) | A D76 disc on the baffle, the box's gasket and the driver's: cut a D46 hole at its centre, D3.4 holes over the baffle's six small holes (four at the edge for the bottom screws, two beside the big hole for the driver's lugs) and a D3.5 hole over the power wires' hole at the front left. Four 6 mm pads on the cover's four pads. |
 | 1 mm double-sided foam tape | Holds the camera adapter board to the back of the module. |
 | 1 mm self-adhesive **soft silicone** sheet, 80 × 84 mm | Cut to the plinth's outline 1 mm inside its edge (R40 round the back, straight at the front with R11 corners), with four D8 holes over the bottom screws' counterbores, and stuck under the plinth. Soft silicone (μ about 0.95 on dry wood), not felt: felt lets it slide when you touch the screen. |
 
@@ -124,19 +126,19 @@ Only the dome, the baffle, the bottom and the driver differ.
 2. **Power socket:** solder 40 cm of red wire to the socket board's VBUS pad and 40 cm of black wire to GND. Set the
    board on the bottom part's two standoffs at the back, socket out through the mouth in the grille band, and screw it
    down with the two M2 × 5 screws.
-3. **Speaker:** lay the foam ring round the big hole on the baffle's top, set the driver on it face down with its lugs
-   over the two small holes, and screw it down with the two M3 × 10 screws from below, holding each nut on top of its lug with flat pliers from
-   the side; put a drop of glue
-   on each screw hole so the box stays airtight there. Solder 40 cm of red and black wire to the driver's tabs (red to
-   +) and twist the pair.
-4. **Close the box:** from below, pass the two power wires up through the small hole at the front left of the baffle.
-   Lead all four wires (power and speaker) from inside the dome out through the hole in the round flat on its front
-   (7 mm below the flat's centre). Glue the baffle into the dome's open bottom with a bead all round, along the dome's
-   wall in front and the solid back's face behind (its notches go round the dome's four screw pads: fill the
-   gaps there too), and seal both wire holes with glue. The box must be airtight.
+3. **Speaker:** lay the foam disc on the baffle's top, holes over holes, set the driver on it face down with its lugs
+   over the two small holes beside the big one, and screw it down with the two M3 × 10 screws from below, holding
+   each nut on top of its lug with flat pliers from the side. Press a pea of putty over each nut, so the screw holes
+   stay airtight. Solder 40 cm of red and black wire to the driver's tabs (red to +) and twist the pair.
+4. **Close the box:** from below, pass the two power wires up through the small hole at the front left of the baffle
+   and the foam. Lay the dome upside down and lead all four wires (power and speaker) from inside it out through the
+   hole in the round flat on its front (7 mm below the flat's centre). Set the baffle on the dome's rim, foam side
+   down and the driver inside, the four holes at its edge over the dome's four screw pads. Fill both wire holes with
+   putty from outside, round the wires. The box must be airtight.
 5. **Bottom:** still upside down, tape the power wires' slack flat to the bottom part's floor away from the deflector,
-   lay the bottom part on the dome, its spacers on the dome's four pads, and screw them together with the four
-   M3 × 20 screws through the plinth. Stick the silicone sheet on the plinth, its holes over the screw heads.
+   lay the bottom part on the baffle, its spacers over the four holes, and screw the three parts together with the
+   four M3 × 25 screws through the plinth. Tighten them in turn until the dome's rim presses the foam evenly all
+   round (to about half its thickness). Stick the silicone sheet on the plinth, its holes over the screw heads.
 6. **Yoke:** pass the four wires through the slot in the yoke's floor (below the bolt hole), set the yoke into the
    dome's round seat with its cheeks level (the nut pocket on the left, seen from the front) and screw it down with the
    two M3 × 12 countersunk screws through the countersinks in its trough (the recesses over them take a 6 mm
@@ -231,8 +233,8 @@ boss and the dome (in the standing pose at 15°, 27.4 mm behind the screen's cen
 
 The head hangs in front of the base, so the device's centre of mass sits close to the front of its footprint. These are
 estimates from SolidCraft's volumes and centres of mass (`tools/stability.py`): every printed part solid (100% infill,
-PETG at 1.27 g/cm³), nothing loose, a 150 g module, the 140 g driver, 7.5 g of hinge hardware and the 7 g silicone
-sheet. The device tips about the sheet's edge, taken 1 mm in from the plinth's. The loads: straight down anywhere on
+PETG at 1.27 g/cm³), nothing loose, a 150 g module, the 140 g driver, 7.5 g of hinge hardware, 3 g of gasket and
+putty and the 7 g silicone sheet. The device tips about the sheet's edge, taken 1 mm in from the plinth's. The loads: straight down anywhere on
 the picture's lower edge (the worst case for tipping forward), and square to the glass anywhere on the picture (a
 13 × 13 grid; the upper edge is the worst case for tipping backward). The design target is a 2 N tap anywhere on the
 screen with a margin of 1.5, so every case must hold 3 N:
@@ -243,22 +245,24 @@ screen with a margin of 1.5, so every case must hold 3 N:
 | Before (654 g, the previous version on its D74 foot ring): tips forward | 4.43 N | 3.59 N | 3.25 N |
 | tips backward | 3.24 N | 4.13 N | 5.98 N |
 | slides on rubber feet (μ 0.6) | 3.9 N | 4.8 N | 6.8 N |
-| **Now (611 g, solid PETG on the plinth): tips forward** | **5.32 N** | **4.10 N** | **3.63 N** |
-| **tips backward** | **3.40 N** | **4.28 N** | **5.96 N** |
+| **Now (614 g, solid PETG on the plinth): tips forward** | **5.36 N** | **4.13 N** | **3.66 N** |
+| **tips backward** | **3.41 N** | **4.30 N** | **5.98 N** |
 | slides on soft silicone (μ 0.95) | 5.7 N | 7.9 N | 14.6 N |
-| slides on harder rubber (μ 0.6) | 3.6 N | 4.4 N | 6.4 N |
+| slides on harder rubber (μ 0.6) | 3.6 N | 4.5 N | 6.4 N |
 
-Every case holds 3 N; the thinnest are backward at 0° (3.40 N) and forward at 30° (3.63 N). The plinth reaches 7 mm
+Every case holds 3 N; the thinnest are backward at 0° (3.41 N) and forward at 30° (3.66 N). The plinth reaches 7 mm
 ahead of the dome's front, toward the head, which moves the forward tipping edge out and holds the forward cases; the
 dome's solid back and the plinth's weight hold the backward ones. A push square to the glass never tips it forward at
 any angle (it presses the head down and back). Printed in PLA at 95% of solid
-(`RHO=1.24 INFILL=0.95 python3 tools/stability.py`) it is 590 g and still holds 3 N everywhere: 3.44 N forward at 30°
-and 3.30 N backward at 0°. A silicone sheet, not felt, stops the sliding.
+(`RHO=1.24 INFILL=0.95 python3 tools/stability.py`) it is 593 g and still holds 3 N everywhere: 3.47 N forward at 30°
+and 3.32 N backward at 0°. A silicone sheet, not felt, stops the sliding.
 
-The solid back takes the same room from the box as in the previous version: SolidCraft measures the air inside the
-dome above the baffle, less the dome's own plastic, as 152.9 cm³, unchanged (188.3 cm³ with the whole back hollow).
-With the driver, its pads and the block that leaves about 0.125 l, so the closed box stays tuned near 320 Hz with the
-FRS 5 X's Vas of about 0.23 l: no tuning shift.
+SolidCraft measures the air inside the dome above the baffle, less the dome's own plastic and the foam gasket, as
+150.9 cm³ (188.3 cm³ with the whole back hollow). The glued version had 152.9 cm³; the 2.0 cm³ less is the gasket's
+1 mm of foam lying on the baffle inside the box (0.5 cm³ of it is under the driver's rim, where the old foam ring lay
+but was not modelled). With the driver, its pads and the block that leaves about 0.123 l (0.125 l before), so the
+closed box stays tuned near 320 Hz with the FRS 5 X's Vas of about 0.22 l: from Visaton's data, fc 316 Hz and Qtc
+1.19 before, 318 Hz and 1.20 now, a shift no one hears; the firmware's `frs5x` profile stays as it is.
 
 ## Design numbers
 
@@ -280,15 +284,16 @@ axis).
 | Boss | D30 cut to 24 mm wide, on the head's axis: 6.5 mm from the cover's back to the hinge's axis, then a R5 tongue round the axis; four countersunk M3 screws from the cover into it at (±8, ±10); a 6 × 22 mm window through its middle for the wires, bridged by a R4.5 sleeve round the D4.4 bolt hole |
 | Yoke | D30, sunk 3.5 mm in the dome's seat, 8.5 mm from its floor to the axis; stop faces 15° either side of the boss's back; a R5.5 trough for the tongue and two 5 mm cheeks (R5.5) with D4.4 bolt holes, 0.9 mm from the tongue each side for a 0.8 mm washer; a 7.1 mm hexagonal pocket 3 mm deep for the nut in the left cheek and a D10 recess 1 mm deep for the washer and disc springs in the right; two countersunk M3 screws through its floor into the dome's pilots at (±7, 0), with D7.2 recesses 4 mm deep over the countersinks through the trough's curved floor, so a D6 screwdriver reaches the heads with 0.6 mm all round; a 6 × 8 mm wire slot 3 to 11 mm below the axis |
 | Hinge | M4 bolt along x; 11.5 mm between the head's back and the dome's seat; range 0° to 30° about the 15° middle, stops face to face |
-| Dome | D76, a cylinder with a half sphere on top, its top 93.1 mm above z = 0; 2.4 mm walls; the boss's axis meets the sphere square, 15° above its middle; a solid block inside behind the seat gives the yoke's two pilots 10 mm of plastic; a D5 wire hole through the seat, 7 mm below its centre |
-| Solid back | everything inside the dome behind a plane 4.4 mm behind its axis (1.4 mm behind the driver's lugs), from the dome's rim at z = 16 up, is printed solid, except a D56 space round the driver (1.75 mm round its basket, so its back can breathe) up to just over the magnet with a 45° roof above it. It rests on the bottom part's ledge beside the baffle. The dome is 130.5 cm³, its centre of mass 5.2 mm behind its axis and 57.1 mm up (SolidCraft) |
-| Speaker box | inside about 0.15 l (152.9 cm³ of air, SolidCraft), about 0.125 l with the driver, the pads and the block in it: a closed box tuned near 320 Hz |
-| Speaker | FRS 5 X face down on the baffle, on the dome's axis |
+| Dome | D76, a cylinder with a half sphere on top, its top 93.1 mm above z = 0; 2.4 mm walls; the boss's axis meets the sphere square, 15° above its middle; a solid block inside behind the seat gives the yoke's two pilots 10 mm of plastic; a D5 wire hole through the seat, 7 mm below its centre, sealed with putty; its rim at z = 18.9 |
+| Solid back | everything inside the dome behind a plane 4.4 mm behind its axis (1.4 mm behind the driver's lugs), from the dome's rim at z = 18.9 up, is printed solid, except a D56 space round the driver (1.75 mm round its basket, so its back can breathe) up to just over the magnet with a 45° roof above it. It presses the gasket onto the baffle like the rim. The dome is 126.8 cm³, its centre of mass 5.0 mm behind its axis and 58.3 mm up (SolidCraft) |
+| Speaker box | inside about 0.15 l (150.9 cm³ of air, SolidCraft), about 0.123 l with the driver, the pads and the block in it: a closed box tuned near 320 Hz |
+| Box joint | the D76 baffle, 2.4 mm, between the bottom (to z = 16) and the dome (from z = 18.9), on a 1 mm EVA disc of the same outline pressed to 0.5 mm by the dome's rim, its solid back and its four pads; the foam also seals the driver and the six small holes (under the pads and the lugs). Putty seals the two wire holes and the driver's two nuts. Nothing is glued |
+| Speaker | FRS 5 X face down on the gasket on the baffle, on the dome's axis |
 | Sound chamber | 13.6 mm tall between the 2.4 mm floor and the baffle; a deflector cone D22 × 12 under the driver; 250 holes D2 in four staggered rows round the base, 785 mm² open (about 63% of the driver's cone); the lower three rows leave out 14 holes round the power socket |
-| Power | the socket board's underside 4.4 mm above z = 0 on two D4.6 standoffs, its socket face 32.4 mm behind the base's centre; a 14 × 8 mm mouth with R2.5 corners in the back of the grille band takes plugs up to the USB-C maximum of 12.35 × 6.5 mm; the wires go up through a D3.5 hole at the front left of the baffle, clear of the solid back |
+| Power | the socket board's underside 4.4 mm above z = 0 on two D4.6 standoffs, its socket face 32.4 mm behind the base's centre; a 14 × 8 mm mouth with R2.5 corners in the back of the grille band takes plugs up to the USB-C maximum of 12.35 × 6.5 mm; the wires go up through a D3.5 hole at the front left of the baffle, clear of the solid back, sealed with putty |
 | Foot | the bottom 2 mm is 0.8 mm smaller in radius, as a slim foot ring on the plinth |
 | Plinth | part of the bottom: 5 mm thick under the foot ring, round at the back (R41 about the dome's axis), straight at the front 45 mm ahead of the axis (7 mm ahead of the dome), 82 mm wide with R12 corners; R1.5 round its top edge, R0.6 at the bed. The four screw holes and their D7.2 counterbores, 8.4 mm deep, go through it |
-| Fasteners into the base | the bottom's four screws go through its spacers into pads that stand on the dome's walls, two at the front (45° either side) and two at the sides, 31 mm out and 8 mm ahead of the axis, in front of the driver's lugs and clear of the solid back; the baffle and the solid back rest on a 1 mm ledge of the bottom, and only the baffle is glued into the dome |
+| Fasteners into the base | the bottom's four M3 × 25 go through its spacers, the baffle and the gasket into 10 mm deep D2.5 pilots in pads that stand on the dome's walls, two at the front (45° either side) and two at the sides, 31 mm out and 8 mm ahead of the axis, in front of the driver's lugs and clear of the solid back; heads at z = 3.3, tips at 28.3, 0.6 mm short of the pilots' blind ends, 9.4 mm of thread in the pads |
 
 The module's features are where Waveshare's 2D drawing puts them (`ESP32-P4-WIFI6-Touch-LCD-4B-2D.zip`, DXF and PDF,
 from the [module's repository](https://github.com/waveshareteam/ESP32-P4-WIFI6-Touch-LCD-4B/tree/main/hardware/mechanical);
@@ -315,17 +320,22 @@ Checked in SolidCraft, each as an empty intersection:
   crush ribs, which grip the holder by 0.15 mm a side (0.8 mm³ in all, as meant); the camera's 66° view cone clears the
   shell; the flex, up through the slot, back under the top and down behind the module to the adapter, clears the
   shell, the cover, the module and the adapter
-- the driver (basket, magnet and lugs) clears the dome, the baffle and the bottom, and stays 1.0 mm from the dome
-- the solid back clears the baffle by 0.2 mm, and the baffle held 5 mm below its place is clear of the dome, so it
-  slides straight up into it
+- the driver (basket, magnet and lugs) clears the dome, the baffle and the bottom, sits on the gasket, and stays
+  1.0 mm from the dome
+- the baffle, the gasket (modelled as 1 mm of foam, pressed to 0.5 mm where the dome stands on it) and the dome stack
+  without overlap: the baffle touches the bottom part and the gasket, the gasket the dome, and the dome stays 2.9 mm
+  above the bottom part
 - no part of the base is thinner than in the previous version (SolidCraft's thickness analysis at 1.55 mm: 376 points
-  on the dome, as before; on the bottom part, sampled densely, the same share of readings under 1.55 mm as before,
+  on the dome, as before; the verify batch's own sampling finds 131 on the dome before and after the change, on the
+  pads' tapers, and none on the screwed baffle (6 on the old one's notches); on the bottom part, sampled densely, the same share of readings under 1.55 mm as before,
   17%, all on the sound holes' rims; the plinth on its own has none, thinnest 1.92 mm, the floor over the sound
   chamber)
 - the yoke, with its two screw recesses, has no new thin places (SolidCraft's thickness analysis at 1.55 mm: 136 of
   2017 readings under, before the recesses 183 of 1885, the thinnest at the same edge of the trough)
 - the bottom's four screw paths through the plinth are open: a probe the screw's size and one the head's size in each
-  counterbore stay whole (168.1 and 263.8 mm³ each)
+  counterbore stay whole (168.1 and 263.8 mm³ each), and so does a D3.2 probe through the baffle and the gasket
+  (22.5 mm³ each); in each pad a D3 probe over the screw's last 9.4 mm keeps only the D2.5 pilot (45.9 mm³ of 66.1),
+  so the plastic round the thread is whole
 - the power socket board and a 12.35 × 6.5 mm plug in its socket clear the bottom
 - the base's three parts and the head's parts clear each other
 - the yoke's pilots in the dome stay 0.75 mm or more inside solid plastic over their full 10 mm (a 0.75 mm sleeve round
@@ -377,7 +387,7 @@ from the latest run (84 checks, none failed):
 | 2 × M2 × 5, socket board to its standoffs | 2 | D4 screwdriver from above | 1.15 mm (shaft to the board); handle and screw clear |
 | 2 × M3 × 10, driver's lugs to the baffle | 3 | screwdriver from below the baffle | 2.40 mm (shaft); handle clear; screw 0.20 mm in its hole |
 | 2 × M3 nuts on the driver's lugs | 3 | flat pliers from the side | 0.10 mm to the driver |
-| 4 × M3 × 20, bottom to the dome | 5 | screwdriver from below through the plinth | 0.60 mm (shaft in the D7.2 counterbore); handle clear; screw 0.20 mm |
+| 4 × M3 × 25, bottom to the dome | 5 | screwdriver from below through the plinth | 0.60 mm (shaft in the D7.2 counterbore); handle clear; screw 0.20 mm |
 | 2 × M3 × 12 countersunk, yoke to the dome | 6 | screwdriver from the front, into the trough | 0.60 mm (shaft in the D7.2 recess); its tip 0.42 mm from the countersink's rim; handle clear; screw 0.20 mm |
 | 4 × M3 × 8 countersunk, cover to the boss | 6 | screwdriver on the cover's front (cover and boss in your hands) | heads flush with the face: the shaft meets the face round the head without cutting in; handle clear; screw 0.20 mm |
 | M4 nylock into the yoke's pocket | 6 | finger from the left | 4.20 mm to the dome |
@@ -411,11 +421,14 @@ Checks: `solidcraft-cli run case/cube/cube.solidcraft.json --save cube.sc`, then
 (the interference at the hinge's three positions, the base's clearances, the screw paths, the air, the thickness and
 the overhangs); tool access: `python3 case/cube/tools/tool_access.py write tools.json`,
 `solidcraft-cli run tools.json --in cube.sc --results --json-out tools_out.json` and
-`python3 case/cube/tools/tool_access.py report tools_out.json`.
+`python3 case/cube/tools/tool_access.py report tools_out.json`. Exports: `python3 case/cube/tools/gen_cube.py export <dir>/`,
+then `solidcraft-cli run <dir>/export.json --in cube.sc` from `case/cube` (the STEP, `base_dome.stl` and
+`base_baffle.stl`).
 
 Renders: `/Applications/Blender.app/Contents/MacOS/Blender -b -P case/cube/tools/render.py -- <mesh_dir> case/cube/renders 45 -5`,
-where `<mesh_dir>` holds STLs exported from SolidCraft with `hinge` at −15, 0 and 15 deg (tagged 0, 15 and 30): the
-printed parts (`case_<t>.stl`), the hinge hardware (`hw_<t>.stl`), the wires (`wires_<t>.stl`), and the same cut at
+where `<mesh_dir>` holds STLs exported from SolidCraft with `hinge` at −15, 0 and 15 deg (tagged 0, 15 and 30;
+`gen_cube.py meshes_0 <dir>/`, `meshes_15` and `meshes_30` write the batches, run on `cube.sc` from `<mesh_dir>`): the
+printed parts and the gasket (`case_<t>.stl`), the hinge hardware (`hw_<t>.stl`), the wires (`wires_<t>.stl`), and the same cut at
 x = 0, the x ≥ 0 half (`half_case_<t>.stl`, `half_hw_<t>.stl`, `half_driver_<t>.stl`); `-5` puts the desk under
 the plinth.
 Stability and friction numbers: `python3 case/cube/tools/stability.py`.
