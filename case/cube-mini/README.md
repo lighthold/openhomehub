@@ -7,8 +7,8 @@ board hangs under it, microphone side up, with two short holes through the roof 
 USB-C socket behind an opening in the back. A **Visaton BF 32** fires down behind the screen from a closed box; the
 sound leaves through six holes low in each side and four in the back.
 
-It stands on its own floor. There is no plate, no neck and no plinth, nothing is loose, and the only glue is a dab
-that seals the speaker's lead where it passes through the lid: the back
+It stands on its own floor. There is no plate, no neck and no plinth, nothing is loose, and nothing is glued: a pea of
+non-hardening putty seals the speaker's lead where it passes through the lid, so the box can be opened again. The back
 wall is 6 mm of solid plastic and the floor 3.4 mm, and that printed weight keeps it where it is when the screen is
 tapped. Parts, connections and pins are in [`firmware/openhomehub/MINIS.md`](../../firmware/openhomehub/MINIS.md).
 
@@ -82,7 +82,7 @@ Prices and shops are in [MINIS.md](../../firmware/openhomehub/MINIS.md#parts-per
 | 4 × M2 × 5 countersunk | Plate to the display's standoffs. |
 | 8 × M2 × 6 pan head | Speaker (4), board to the cap (2), cap to the bezel (2). They cut their own thread in D1.6 pilots. |
 | 2 × M2 × 8 pan head, 1 × M2 × 8 countersunk | Lid; the countersunk one at the back, under the USB-C plug. |
-| A dab of silicone sealant or hot glue | Round the speaker's lead in the lid's hole, so the box stays closed. |
+| Non-hardening putty (plumber's putty or Blu Tack) | A pea round the speaker's lead in the lid's hole, so the box stays closed. It does not set, so the lead can be pulled out again. |
 | 1 mm craft foam (EVA) | A 32 × 32 mm square with a D30 hole under the speaker's flange; a frame round the hatch under the lid, 2 mm wide. |
 | 2 mm soft foam | Two rings D6.6 with a D4.8 hole, round the microphones. |
 | 6 mm soft foam | A 15 × 15 mm piece on the speaker's magnet; the lid presses it to 4.5 mm. |
@@ -111,8 +111,8 @@ Prices and shops are in [MINIS.md](../../firmware/openhomehub/MINIS.md#parts-per
    its two wires to the BF 32's lugs ([MINIS.md, Connections](../../firmware/openhomehub/MINIS.md#connections)). Lay
    the foam square round the hole in the baffle and screw the speaker down on it, lugs up, with four M2 × 6. Stick
    the 6 mm foam on the magnet and the foam frame round the hatch, and close the lid with its three M2 × 8. Draw the
-   lead up through the hole until about 12 mm is left under the lid, running short to the lugs, and seal the hole
-   round it with a dab of silicone.
+   lead up through the hole until about 12 mm is left under the lid, running short to the lugs, and press a pea of
+   putty into the hole round it from above.
 7. **Close:** lay the flat cable's spare length as a flat stack on the lid (five layers of 27 mm). Hold the hood
    about 30 mm above the body, plug the speaker's lead into the board from the left, and press the hood straight
    down onto the body until the seams close; the lead lies in a loop on the lid. The floor's tongue and the cap's
@@ -138,7 +138,7 @@ To open it again, pull the hood straight up.
 | Speaker box | Front wall 2.0 mm, leaning with the screen; baffle 1.6 mm; a roof that falls at 45° from a 34.4 × 33 mm hatch on three sides; the lid closes the hatch on 1 mm foam. Air inside: 31.4 cm³, **23.9 cm³** with the speaker, its lead, the columns and the screws out. The lid's two front M2 × 8 go into columns at the hatch's front corners, 17.7 mm either side of the middle. |
 | Sound path | The speaker fires down through a D29.5 hole into a 4.0 mm chamber with a deflector cone; six holes 3.0 × 3.4 mm low in each side and four in the back, 132 mm² in all. The chamber's front is solid. |
 | Foot | Four grooves 4.6 mm wide and 0.6 mm deep for the silicone strips, 38 × 63 mm over all. |
-| Speaker lead | From the board's speaker socket down onto the lid, a loop on the lid, through a D1.8 hole 12.5 mm left of the middle (sealed round the lead) and down to the lugs: 66.4 mm from the plug to the lugs, 23.5 mm the shortest way. |
+| Speaker lead | From the board's speaker socket down onto the lid, a loop on the lid, through a D1.8 hole 12.5 mm left of the middle (sealed round the lead with putty) and down to the lugs: 66.4 mm from the plug to the lugs, 23.5 mm the shortest way. |
 | Cables | The 200 mm flat cable's path is 199.9 mm with the stack; the camera flex's path is 58.8 mm of the 62 mm between its head and its end. Both, and the speaker's lead, are modelled as bodies and checked against everything else. |
 
 ## Checks (SolidCraft)
