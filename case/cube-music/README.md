@@ -177,7 +177,7 @@ The amplifier kit:
 | 2 × M2 × 5 screws | Hold the trigger board on its two standoffs (the Cube's two). |
 | Wire | Flexible stranded wire with silicone insulation. 0.25 mm² red and black: 2 × 40 cm for 5 V and GND to the head, 6 × 10 cm for the 9 V wiring in the base, 2 × 15 cm for the driver. AWG 30 in six colours, 40 cm each, for 3V3, SDA, SCL, BCLK, FSYNC and DIN. Heat-shrink tube. |
 | 8 single pins, 2.0 mm pitch (cut from a pin strip) | For the module's header P3; see Wiring. |
-| 1 mm double-sided foam tape | Holds the buck in the bay. |
+| 1 mm double-sided foam tape | Holds the buck in the bay (and the amplifier on its ledges, if they print badly). |
 | USB-C PD charger with a 9 V offer, 20 W or more, and a USB-C cable | 9 V at 2.2 A. Every PD charger from 18 W up offers 9 V. |
 
 ## Wiring
@@ -684,7 +684,8 @@ positions, the base's clearances, the walls round the bay and the volumes); tool
   shaft.
 - **The amplifier's seat.** The two ledges are 2.3 mm flat overhangs with an M2 pilot 1.65 mm from their inner edge,
   and the screws stand 0.5 mm outside the board's edges, where the notches are assumed 1.5 mm deep. If the ledges
-  print badly, a drop of glue on the board's edges does the same job.
+  print badly, a strip of the 1 mm double-sided foam tape between each ledge and the board's edge holds it instead
+  and peels off again; the board then hangs 1 mm lower, its terminal 1 mm above the baffle.
 - **The trigger.** That its terminal block fits on top with the wire openings toward the board's end, and that its
   top is no more than 10 mm above the board (8.6 mm assumed).
 - **The buck's output on a 5 V input**, for a charger without a 9 V offer.
