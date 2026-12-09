@@ -6,7 +6,7 @@
 // Frames (the relay's side is relay/src/device.ts):
 //   up, binary    the microphone: PCM16 LE mono 16 kHz, 20 ms (640 bytes) per frame; or one picture:
 //                 "SNAP" + the request id (uint32 LE) + the JPEG
-//   up, text      {"t":"hello","fw","board","cam","matter","home","touch","ww":{"slots","loaded"}}, {"t":"cancel","seq"},
+//   up, text      {"t":"hello","proto","fw","board","cam","matter","home","touch","ww":{"slots","loaded"}}, {"t":"cancel","seq"},
 //                 {"t":"greet","reason":"alarm","label"}, {"t":"alarms","list"}, {"t":"timer","left"},
 //                 {"t":"snap_error","id","err"}, {"t":"home",...} (Home Assistant's answer, home.cpp),
 //                 {"t":"approve","id","allow"}, {"t":"notify_seen","id"}, {"t":"meeting_stop"},
@@ -33,6 +33,9 @@
 // {"t":"bar","l","p","v"}; an unknown "t" is left out. A button press goes up as {"t":"screen_button","id","b":index};
 // the relay keeps the question it stands for. They are forgotten when the connection drops and sent again after
 // hello. ui_screens.cpp draws them, screens.h keeps them; relay/src/screens.ts is the relay's side.
+// Protocol 5: a device paired with the relay (no token built in, trust.h) checks the relay's identity before every
+// connection that would carry its token. The library then never reconnects by itself: relay_loop() asks trust.cpp,
+// and lets one connection attempt through when the relay proved itself (to the address it proved it on).
 #include "relay_client.h"
 #include <ArduinoJson.h>
 #include <WebSocketsClient.h>
@@ -46,7 +49,9 @@
 #include "faces.h"
 #include "home.h"
 #include "matter_accessory.h"
+#include "net.h"
 #include "ota.h"
+#include "trust.h"
 #include "ui.h"
 #include "ui_screens.h"
 #include "wake_store.h"
@@ -64,6 +69,12 @@ WebSocketsClient sock;
 // doubles up to 30 s, and it is 3 s again as soon as the relay accepts the device.
 constexpr uint32_t kRetryMs = 3000, kRetryBusyMaxMs = 30000;
 uint32_t busyWait = 0;
+constexpr unsigned long kNever = 0xFFFFFFFFUL;   // a paired device: no reconnect without relay_loop()'s check
+bool checked = false;                     // trust_paired() at relay_init
+String dialled;                           // the URL the socket was begun with
+String token;
+
+void set_retry() { sock.setReconnectInterval(checked ? kNever : busyWait ? busyWait : kRetryMs); }
 
 volatile bool micUp = false;              // a turn runs: the mic goes to the relay
 volatile bool meeting = false;            // the relay records a meeting
@@ -89,6 +100,7 @@ uint32_t hex_colour(const char* s, uint32_t fallback) {
 void send_hello() {
   JsonDocument hello;
   hello["t"] = "hello";
+  hello["proto"] = 5;                     // pairs and checks the relay's identity (relay/src/device.ts)
   hello["fw"] = FW_VERSION;
   hello["board"] = BOARD_NAME;
 #if HAS_CAMERA
@@ -277,7 +289,7 @@ bool refused_as_busy(JsonObjectConst message) {
   }
   if (busyWait) {
     busyWait = 0;
-    sock.setReconnectInterval(kRetryMs);
+    set_retry();
   }
   return false;
 }
@@ -296,7 +308,7 @@ void on_text(const uint8_t* text, size_t len) {
 }
 
 void on_lost() {
-  sock.setReconnectInterval(busyWait ? busyWait : kRetryMs);
+  set_retry();
   if (g_ws_connected) {
     Serial.println("[relay] disconnected");
     onRelayState("idle");                  // a turn cannot go on without the relay
@@ -423,7 +435,10 @@ const uint8_t* relay_ca_bundle(size_t& size) {
   return crt_bundle_start;
 }
 
-void relay_init(const String& url, const String& token) {
+namespace {
+
+void begin_socket(const String& url) {
+  dialled = url;
   String host, path;
   uint16_t port;
   if (!parse_ws_url(url, host, port, path)) sock.begin(host.c_str(), port, path.c_str());
@@ -439,8 +454,35 @@ void relay_init(const String& url, const String& token) {
   // The token is a header, never part of the URL. "Origin: file://" is what the library sends by default.
   sock.setExtraHeaders(("Origin: file://\r\nAuthorization: Bearer " + token).c_str());
   sock.onEvent(on_socket);
-  sock.setReconnectInterval(kRetryMs);
+  set_retry();
   sock.enableHeartbeat(15000, 3000, 2);
+}
+
+// A paired device's way in: the relay proves itself (trust_check_relay, which also finds it at a new address), then
+// one connection attempt. Every kRetryMs (or the busy wait) while not connected.
+void checked_connect() {
+  static uint32_t lastTry = 0;
+  static bool tried = false;
+  if (sock.isConnected() || !net_connected()) return;
+  if (tried && millis() - lastTry < (busyWait ? busyWait : kRetryMs)) return;
+  tried = true;
+  String url = net_relay_url();
+  bool ok = trust_check_relay(url);
+  lastTry = millis();                     // after the check, which can take a few seconds
+  if (!ok) return;
+  if (url != dialled) begin_socket(url);
+  sock.setReconnectInterval(0);
+  sock.loop();                            // the one attempt: TCP, then the upgrade request with the token
+  sock.setReconnectInterval(kNever);
+}
+
+}  // namespace
+
+void relay_init(const String& url, const String& tok) {
+  token = tok;
+  checked = trust_paired();
+  if (checked) dialled = "";              // begun in checked_connect(), with the address the relay proved
+  else begin_socket(url);
 }
 
 // Speech still muted after a cancel stays muted: the turn opening now is not what it belongs to.
@@ -537,6 +579,7 @@ bool relay_take_listen() {
 }
 
 void relay_loop() {
+  if (checked) checked_connect();
   sock.loop();
   if (uint32_t id = pictureId) {
     pictureId = 0;

@@ -599,8 +599,10 @@ void ui_set_state(UiState s) {
   lv_label_set_text(banner, line);
   ui_agent_state(s);
   // net_start_portal() must run first: it makes the password shown here.
-  if (s == UI_PORTAL) lv_label_set_text_fmt(setupText, TXT_PORTAL_FMT, net_portal_ssid().c_str(), net_portal_password().c_str());
-  else lv_label_set_text(setupText, "");
+  // Pairing mode uses the setup screen without a hotspot (no password): its text comes from ui_pair_text().
+  if (s == UI_PORTAL && !net_portal_password().isEmpty())
+    lv_label_set_text_fmt(setupText, TXT_PORTAL_FMT, net_portal_ssid().c_str(), net_portal_password().c_str());
+  else if (s != UI_PORTAL) lv_label_set_text(setupText, "");
   show_current_view();
 }
 
@@ -683,6 +685,7 @@ void ui_show_face(int id) {
 void ui_set_talk_left(float minutes, float limit) { UiLock lock; faces_set_talk_left(minutes, limit); }
 
 void ui_banner(const char* text) { UiLock lock; lv_label_set_text(banner, text); }
+void ui_pair_text(const char* text) { UiLock lock; lv_label_set_text(setupText, text); }
 
 void ui_camera_mark(bool on) {
   UiLock lock;

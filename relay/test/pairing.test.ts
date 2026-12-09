@@ -86,7 +86,7 @@ describe("pairing", () => {
     const dev = new FakeDevice(r.port); await dev.hello();
     await until(() => !!dev.rn);
     const res = await r.confirm({ code: "123456", name: "Kinderzimmer", room: "kids room", ota: OTA });
-    expect(res).toEqual({ status: 200, out: { ok: true, id: "kinderzimmer", name: "Kinderzimmer", board: "cube-mini", replaced: false } });
+    expect(res).toEqual({ status: 200, out: { ok: true, id: "kinderzimmer", name: "Kinderzimmer", board: "cube-mini", address: "127.0.0.1", replaced: false } });
     await until(() => !!dev.paired() && dev.closed !== null);
     const p = dev.paired()!;
     expect(p.id).toBe(Buffer.from(identity.pub).toString("hex"));

@@ -85,7 +85,8 @@ export function answerId(identity: Identity, nonce: string, at: string, local: s
 export type PairRequest = { code: string; name: string; room: string; ota: string };
 export type NewDevice = { hw: string; board: string; name: string; room: string };
 export type Added = { token: string; id: string; name: string; replaced: boolean };
-export type PairResult = { ok: true; id: string; name: string; board: string; replaced: boolean }
+// address: where the paired device connected from, for the owner to compare with the one on its screen (SECURITY.md).
+export type PairResult = { ok: true; id: string; name: string; board: string; address: string; replaced: boolean }
   | { ok: false; code: "bad_request" | "none_waiting" | "several_waiting" | "busy" | "wrong_code" | "timeout" | "gone" | "refused"; message: string };
 
 export type PairDeps = {
@@ -204,7 +205,8 @@ export class Pairing {
       this.send(p, { paired: { ...keys, mac: pairTag(r.code, pairMessage("keys", h.dn, h.rn, p.at, keys)) } });
       this.d.log({ ev: "paired", dev: added.id, board: h.board, replaced: added.replaced });
       setTimeout(() => this.drop(p, PAIR_CLOSE_DONE, "paired"), 200);   // let the message go out first
-      return { ok: true, id: added.id, name: added.name, board: h.board, replaced: added.replaced };
+      const address = p.ip.startsWith("::ffff:") ? p.ip.slice(7) : p.ip;
+      return { ok: true, id: added.id, name: added.name, board: h.board, address, replaced: added.replaced };
     } finally { this.confirming = false; }
   }
 

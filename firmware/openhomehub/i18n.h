@@ -8,6 +8,11 @@
 #define TXT_LISTENING   "JETZT SPRECHEN"
 #define TXT_UPDATING    "AKTUALISIERE"
 #define TXT_PORTAL_FMT  "WLAN verbinden:\n%s\nPasswort: %s"        // hotspot name, hotspot password
+#define TXT_PAIR_SEARCH "Suche das Relay ..."                       // pairing mode (pairing.cpp), on the setup screen
+#define TXT_PAIR_CODE_FMT "Code am Mac eingeben:\n%s\n%s"             // the six digits "123 456", this device's IP
+#define TXT_PAIR_WRONG_FMT "Falscher Code. Nochmal:\n%s\n%s"
+#define TXT_PAIR_WAIT   "Zu viele Versuche.\nBitte warten."
+#define TXT_PAIR_DONE   "Gekoppelt"
 #define TXT_MATTER_TITLE "Matter"                                    // pairing card (ui_matter_card); a tap closes it
 #define TXT_MATTER_HINT  "In der Home-App scannen"
 #define TXT_ALLOW        "Erlauben"                                  // approval card (ui_approval): the agent asks
@@ -38,11 +43,20 @@ static const char* const TXT_WX[][2] = { { "Clear", "Klar" }, { "Partly cloudy",
 #define TXT_WEB_TIP     "Tipp: %NAME% dreimal kurz aus- und wieder einstecken, um hierher zurückzukommen."
 #define TXT_WEB_NOREACH "Ich erreiche „%SSID%“ nicht. Wähle unten dein WLAN."
 #define TXT_WEB_SAVED   "Gespeichert. Starte neu …"
+#define TXT_WEB_RELAY   "Adresse des Relays (leer lassen: wird im WLAN gesucht)"
+#define TXT_WEB_RELAY_HINT "z. B. 192.0.2.10 oder 192.0.2.10:8787"
+#define TXT_WEB_FORGET  "Kopplung mit dem Relay aufheben (danach neu koppeln)"
+#define TXT_WEB_BADRELAY "Relay-Adresse: IP-Adresse oder Name, wahlweise mit :Port. Bitte zurück und nochmal."
 #define TXT_WEB_BAD     "WLAN-Name 1–32 Zeichen, Passwort leer, 8–63 Zeichen oder 64 Hex-Ziffern. Bitte zurück und nochmal."
 #else
 #define TXT_LISTENING   "LISTENING"
 #define TXT_UPDATING    "UPDATING"
 #define TXT_PORTAL_FMT  "Join Wi-Fi\n%s\npassword %s"
+#define TXT_PAIR_SEARCH "Looking for the relay..."
+#define TXT_PAIR_CODE_FMT "Enter this code on the Mac:\n%s\n%s"
+#define TXT_PAIR_WRONG_FMT "Wrong code. Try again:\n%s\n%s"
+#define TXT_PAIR_WAIT   "Too many tries.\nPlease wait."
+#define TXT_PAIR_DONE   "Paired"
 #define TXT_MATTER_TITLE "Matter"
 #define TXT_MATTER_HINT  "Scan in your home app"
 #define TXT_ALLOW        "Allow"
@@ -70,5 +84,9 @@ static const char* const TXT_WX[][2] = { { "", "" } };                  // shown
 #define TXT_WEB_TIP     "Tip: unplug and plug %NAME% in 3 times to come back here."
 #define TXT_WEB_NOREACH "I can't reach \"%SSID%\". Pick your Wi-Fi below."
 #define TXT_WEB_SAVED   "Saved. Restarting..."
+#define TXT_WEB_RELAY   "Relay address (leave empty to find it on the Wi-Fi)"
+#define TXT_WEB_RELAY_HINT "e.g. 192.0.2.10 or 192.0.2.10:8787"
+#define TXT_WEB_FORGET  "Forget the pairing with the relay (pair again afterwards)"
+#define TXT_WEB_BADRELAY "Relay address: an IP address or a name, optionally with :port. Please go back and try again."
 #define TXT_WEB_BAD     "Wi-Fi name 1-32 characters, password empty, 8-63 characters or 64 hex digits. Please go back and try again."
 #endif

@@ -4,30 +4,39 @@
 # The image lands in firmware/build/$BOARD/. With EXTRA_FLAGS set (one-off compiler flags, e.g.
 # EXTRA_FLAGS=-DAIRPLAY_ENABLED=1) it lands in firmware/build/$BOARD-custom/ instead, so ota_push.sh (which takes
 # build/$BOARD/) never ships such an image by accident.
-# A fresh clone has no secrets.h: this writes a placeholder (dummy relay URL and token) through make_secrets.sh so
-# the build works. A device flashed with it cannot reach a relay: run make_secrets.sh with your RELAY_URL first.
-# OTA signing: the firmware takes only images signed with your key, so every build needs ota_pubkey.h (generated,
-# git-ignored). It is written from ~/.config/openhomehub/ota-signing.key (OPENHOMEHUB_OTA_KEY elsewhere), which is created
-# on first use; keep that key, or devices built with it can no longer be updated over the air. Without Node 24 and
-# without an existing ota_pubkey.h the build stops.
+# Without secrets.h the image holds no relay address and no token: the device finds the relay on the LAN and pairs
+# with it (relay/README.md, "Pairing a device"). secrets.h (make_secrets.sh) builds them in, as before.
+# OTA signing: the firmware takes only images signed with your key. A build writes ota_pubkey.h (generated,
+# git-ignored) from ~/.config/openhomehub/ota-signing.key (OPENHOMEHUB_OTA_KEY elsewhere), which is created on first
+# use; keep that key, or devices built with it can no longer be updated over the air. Without Node 24 and without an
+# existing ota_pubkey.h the build stops.
+# GENERIC=1 builds the web installer's image (.github/workflows/release.yml) into firmware/build/$BOARD-generic/:
+# nothing of the builder's goes in (no secrets.h, no ota_pubkey.h, no signing key; baked.h), the device takes its keys
+# when it pairs, and openhomehub-$BOARD.bin is the whole flash in one file (esptool merge-bin) next to the parts.
 set -euo pipefail
 source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/arduino_env.sh"
 
-PLACEHOLDER_URL="ws://relay.invalid:8787/ws"
+GENERIC="${GENERIC:-0}"
 OUT_DIR="$FW_DIR/build/$BOARD"
 [ -n "${EXTRA_FLAGS:-}" ] && OUT_DIR="$FW_DIR/build/$BOARD-custom"
+[ "$GENERIC" = 1 ] && OUT_DIR="$FW_DIR/build/$BOARD-generic"
 
 [ -d "$ARDUINO_DIRECTORIES_DATA/packages/esp32/hardware/esp32/$ESP32_CORE_VERSION" ] || {
   echo "esp32 core $ESP32_CORE_VERSION not installed in $ARDUINO_HOME: run ./setup_toolchain.sh" >&2; exit 1; }
 
-if [ ! -f "$SKETCH_DIR/secrets.h" ]; then
-  echo "no secrets.h: writing a placeholder (relay $PLACEHOLDER_URL)"
-  RELAY_URL="$PLACEHOLDER_URL" DEVICE_TOKEN="placeholder-device-token" "$SKETCH_DIR/make_secrets.sh"
-fi
-grep -q "relay.invalid" "$SKETCH_DIR/secrets.h" &&
-  echo "WARNING: secrets.h is the placeholder; this image cannot reach a relay (RELAY_URL=ws://<your-mac-ip>:8787/ws ./openhomehub/make_secrets.sh)"
 SIGN="$FW_DIR/../relay/scripts/ota-sign.ts"
-if command -v node >/dev/null 2>&1 && node "$SIGN" header "$SKETCH_DIR/ota_pubkey.h"; then
+if [ "$GENERIC" = 1 ]; then
+  echo "generic image: no secrets.h, no built-in keys; the device pairs with the relay (baked.h)"
+  # The wake-word store's model is signed with a throwaway key: a stored model is checked by its SHA-256, and new ones
+  # from the relay with the key the device pins when it pairs (wake_store.cpp).
+  THROWAWAY="$(mktemp -d)"
+  trap 'rm -rf "$THROWAWAY"' EXIT
+  export OPENHOMEHUB_WAKE_KEY="$THROWAWAY/wake.key"
+elif [ ! -f "$SKETCH_DIR/secrets.h" ] || grep -q "relay.invalid" "$SKETCH_DIR/secrets.h"; then
+  echo "no secrets.h: the device finds the relay on the LAN and pairs with it (make_secrets.sh builds an address in)"
+else echo "secrets.h: relay address and token built in"; fi
+if [ "$GENERIC" = 1 ]; then :
+elif command -v node >/dev/null 2>&1 && node "$SIGN" header "$SKETCH_DIR/ota_pubkey.h"; then
   echo "OTA signing key: $(node "$SIGN" pubkey | cut -c1-16)... (${OPENHOMEHUB_OTA_KEY:-${DESK_ORB_OTA_KEY:-~/.config/openhomehub/ota-signing.key}})"
 elif [ -f "$SKETCH_DIR/ota_pubkey.h" ]; then
   echo "WARNING: could not read the OTA signing key; building with the existing ota_pubkey.h"
@@ -47,6 +56,7 @@ S="$SKETCH_DIR"
 cp -f "$S/partitions_$CHIP.csv" "$S/partitions.csv"
 echo "board: $BOARD ($BOARD_DEFINE, $CHIP)"
 FLAGS="-D$BOARD_DEFINE -DLV_CONF_INCLUDE_SIMPLE -I$S -I$S/src/microfrontend -I$S/kissfft_inc"
+[ "$GENERIC" = 1 ] && FLAGS="$FLAGS -DOPENHOMEHUB_GENERIC=1"
 # esp_audio_codec 2.6 (AirPlay's AAC decoder, setup_toolchain.sh) supports P4 silicon v3 only: ap_config.h leaves AAC
 # out of pre-v3 images (AirPlay there plays ALAC, our own decoder).
 if [ "$CHIP" = p4 ] && [ "$CHIP_VARIANT" = prev3 ]; then FLAGS="$FLAGS -DCHIP_P4_PREV3=1"; fi
@@ -115,4 +125,33 @@ BOOT_OFF=0x2000; [ "$CHIP" = s3 ] && BOOT_OFF=0x0
     || echo "  $APP0_OFF openhomehub.ino.bin"
 } > "$OUT_DIR/FLASH.txt"
 echo "flash: $OUT_DIR/FLASH.txt ($MERGED_NOTE)"
+
+# The generic image's files for the web installer and the release (.github/workflows/release.yml): the parts under the
+# names the installer's manifests use, and the whole flash in one file. merge-bin puts every part at its offset and
+# fills the gaps with 0xFF, so writing the merged file also clears nvs (Wi-Fi, pairing): a fresh install. It starts at
+# the bootloader's offset (0x2000 on the P4), so it is written there (FLASH.txt).
+if [ "$GENERIC" = 1 ]; then
+  [ -n "$MODEL_FILE" ] || { echo "ERROR: the generic image needs wakewords.bin" >&2; exit 1; }
+  ESPTOOL="$(ls -d "$ARDUINO_DIRECTORIES_DATA"/packages/esp32/tools/esptool_py/*/esptool 2>/dev/null | tail -1)"
+  BOOT_APP0="$ARDUINO_DIRECTORIES_DATA/packages/esp32/hardware/esp32/$ESP32_CORE_VERSION/tools/partitions/boot_app0.bin"
+  [ -x "$ESPTOOL" ] && [ -f "$BOOT_APP0" ] || { echo "ERROR: esptool or boot_app0.bin missing: run ./setup_toolchain.sh" >&2; exit 1; }
+  W="$OUT_DIR/web"
+  rm -rf "$W"; mkdir -p "$W"
+  cp "$OUT_DIR/openhomehub.ino.bootloader.bin" "$W/bootloader.bin"
+  cp "$OUT_DIR/openhomehub.ino.partitions.bin" "$W/partitions.bin"
+  cp "$BOOT_APP0" "$W/boot_app0.bin"
+  cp "$OUT_DIR/openhomehub.ino.bin" "$W/app.bin"
+  cp "$OUT_DIR/$MODEL_FILE" "$W/wakewords.bin"
+  "$ESPTOOL" --chip "esp32$CHIP" merge-bin -o "$W/openhomehub-$BOARD.bin" --target-offset "$BOOT_OFF" \
+    --flash-mode keep --flash-freq keep --flash-size keep \
+    "$BOOT_OFF" "$W/bootloader.bin" 0x8000 "$W/partitions.bin" "$OTADATA_OFF" "$W/boot_app0.bin" \
+    "$APP0_OFF" "$W/app.bin" "$MODEL_OFF" "$W/wakewords.bin"
+  # Offsets for the installer's manifest (tools/make_install_site.mjs).
+  printf '{"board":"%s","chip":"esp32%s","bootloader":"%s","otadata":"%s","app0":"%s","model":"%s"}\n' \
+    "$BOARD" "$CHIP" "$BOOT_OFF" "$OTADATA_OFF" "$APP0_OFF" "$MODEL_OFF" > "$W/offsets.json"
+  { echo "# $BOARD, generic image: the whole flash in one file, from the bootloader's offset. It clears Wi-Fi and pairing."
+    echo "esptool --chip esp32$CHIP --port \$P -b 921600 write-flash $BOOT_OFF openhomehub-$BOARD.bin"
+  } > "$W/FLASH.txt"
+  echo "generic: $W/openhomehub-$BOARD.bin ($(wc -c < "$W/openhomehub-$BOARD.bin" | tr -d ' ') bytes, write at $BOOT_OFF)"
+fi
 exit 0

@@ -12,7 +12,8 @@
 //
 // What the relay sends is checked before it is stored: the size, the SHA-256 (whose first 16 hex digits are the id),
 // the ed25519 signature over openhomehub-wake-v1\nid=..\nbot=..\nsize=..\nsha256=..\ncutoff=..\nwindow=..\narena=..\n
-// with the relay's wake key (WAKE_PUBKEY in ota_pubkey.h, built by build.sh), and the model must load. A stored model
+// with the relay's wake key (WAKE_PUBKEY in ota_pubkey.h, built by build.sh, or the relay's identity key pinned at
+// pairing: trust.h), and the model must load. A stored model
 // is checked against its SHA-256 again at every boot.
 #include "config.h"
 #if !WAKE_ESPSR
@@ -26,7 +27,7 @@
 #include <sodium.h>
 #include <vector>
 #include "esp_heap_caps.h"
-#include "ota_pubkey.h"
+#include "trust.h"
 #include "relay_client.h"
 
 namespace {
@@ -134,14 +135,14 @@ uint8_t* fetch(const Want& w, const String& base, const String& token, const cha
   if (got != w.size) err = "short";
   else if (crypto_hash_sha256(sha, buf, w.size) != 0 || !unhex(w.sha, want, 32) || memcmp(sha, want, 32)) err = "bad_sha";
   else if ((hex(sha, 32, shaHex), strncmp(shaHex, w.id.c_str(), 16))) err = "bad_id";
-  else if (sig != w.sig || !unhex(sig, sg, 64)) err = "bad_sig";
+  else if (sig != w.sig || !unhex(sig, sg, 64) || !trust_wake_key()) err = "bad_sig";
   else {
     // A model signed by a relay from before the rename (first line desk-orb-wake-v1) is taken too.
     for (const char* first : {"openhomehub-wake-v1", "desk-orb-wake-v1"}) {
       char m[400];
       int n = snprintf(m, sizeof m, "%s\nid=%s\nbot=%s\nsize=%lu\nsha256=%s\ncutoff=%u\nwindow=%u\narena=%lu\n", first, w.id.c_str(), w.bot.c_str(),
                        (unsigned long)w.size, shaHex, w.cutoff, w.window, (unsigned long)w.arena);
-      if (n > 0 && n < (int)sizeof m && crypto_sign_verify_detached(sg, (const unsigned char*)m, n, WAKE_PUBKEY) == 0) return buf;
+      if (n > 0 && n < (int)sizeof m && crypto_sign_verify_detached(sg, (const unsigned char*)m, n, trust_wake_key()) == 0) return buf;
     }
     err = "bad_sig";
   }

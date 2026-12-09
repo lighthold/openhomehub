@@ -3,19 +3,12 @@
 // entities exposed to Assist (Settings > Voice assistants > Expose) can be switched.
 #include "home.h"
 #include "relay_client.h"   // relay_ca_bundle(): an https:// Home Assistant URL is checked against the same CA bundle
-#include "secrets.h"
+#include "baked.h"          // HA_URL, HA_TOKEN from secrets.h when the image was built with one, else ""
 #include <WiFi.h>
 #include <WiFiClientSecure.h>
 #include <HTTPClient.h>
 #include <ArduinoJson.h>
 #include <Preferences.h>
-
-#ifndef HA_URL
-#define HA_URL ""       // secrets.h from before make_secrets.sh knew about Home Assistant
-#endif
-#ifndef HA_TOKEN
-#define HA_TOKEN ""
-#endif
 
 static const uint32_t HTTP_TIMEOUT_MS = 8000;   // the relay waits HOME_TIMEOUT_MS (12 s) per request
 static const size_t MAX_TEXT = 240;

@@ -24,6 +24,7 @@ void ui_set_talk_left(float minutes, float limit);     // talk-minutes screen
 void ui_banner(const char* text);                      // one line under the face, e.g. while updating
 void ui_camera_mark(bool on);                          // edge ring and camera icon while a picture is taken
 void ui_matter_card(bool show, const char* qr, const char* code);   // Matter pairing QR and manual code; a tap closes it
+void ui_pair_text(const char* text);                   // pairing with the relay (pairing.cpp), on the UI_PORTAL screen
 
 // --- touch, each consumed when read ---
 bool ui_tapped();

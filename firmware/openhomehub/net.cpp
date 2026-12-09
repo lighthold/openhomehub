@@ -1,4 +1,6 @@
 // Wi-Fi, the setup hotspot, and the settings kept in NVS (the network, the relay's address and token, the time zone).
+// The setup page also takes the relay's address (for a LAN where mDNS does not reach the device) and can forget the
+// pairing with the relay (trust.cpp): both need someone at the device, who reads the hotspot's password off its screen.
 //
 // On the P4 boards Wi-Fi is an ESP32-C6 module that ESP-Hosted (esp_wifi_remote) drives over SDIO. The WiFi API is the
 // same, with two differences that matter here:
@@ -20,8 +22,10 @@
 #include "bootloader_random.h"
 #include "config.h"
 #include "i18n.h"
+#include "baked.h"          // RELAY_URL, DEVICE_TOKEN when the image was built with secrets.h (make_secrets.sh), else ""
+#include "pair_proto.h"
 #include "relay_client.h"   // relay_ca_bundle(), which also checks the C6 firmware server
-#include "secrets.h"        // RELAY_URL, DEVICE_TOKEN (written by make_secrets.sh, git-ignored)
+#include "trust.h"
 #if CONFIG_ESP_HOSTED_ENABLED
 #include "esp32-hal-hosted.h"
 #endif
@@ -71,6 +75,8 @@ const char kForm[] PROGMEM = R"(<!doctype html><meta charset=utf-8><meta name=vi
 <datalist id=found>%NETS%</datalist>
 <p><label>)" TXT_WEB_PASS R"(<br><input name=pass id=key type=password maxlength=64 style="width:100%;font-size:1.1em"></label>
 <p><label><input type=checkbox onchange="key.type=this.checked?'text':'password'"> )" TXT_WEB_SHOW R"(</label>
+<p><label>)" TXT_WEB_RELAY R"(<br><input name=relay value="%RELAY%" maxlength=120 autocomplete=off placeholder=")" TXT_WEB_RELAY_HINT R"(" style="width:100%;font-size:1.1em"></label>
+<p><label><input type=checkbox name=forget value=1> )" TXT_WEB_FORGET R"(</label>
 <p><button style="font-size:1.2em;padding:.5em 1.4em;background:#ffc56b;color:#100e0c;border:0;border-radius:1.5em">)" TXT_WEB_BUTTON R"(</button>
 </form><p style="color:#9a948c">)" TXT_WEB_TIP R"(</p>)";
 
@@ -103,6 +109,10 @@ void serve_form() {
   // The device token is never part of the page: anyone who joins the hotspot could read it.
   Serial.printf("[portal] http %s %s\n", page.hostHeader().c_str(), page.uri().c_str());
   String html = FPSTR(kForm);
+  // The relay's address as typed in or found (never the token), first: the network names below could hold "%RELAY%".
+  String relay = stored("relay");
+  if (relay.startsWith("ws://") && relay.endsWith(":8787/ws")) relay = relay.substring(5, relay.length() - 8);
+  html.replace("%RELAY%", html_escape(relay));
   String note;
   if (!lastNetwork.isEmpty()) {
     note = String("<p style=\"color:#ffb000\">") + TXT_WEB_NOREACH + "</p>";
@@ -123,8 +133,15 @@ void save_from_form() {
     page.send(400, "text/html; charset=utf-8", String(kReply) + TXT_WEB_BAD);
     return;
   }
+  char relay[140] = "";
+  if (!page.arg("relay").isEmpty() && !pair_relay_url(page.arg("relay").c_str(), relay, sizeof relay)) {
+    page.send(400, "text/html; charset=utf-8", String(kReply) + TXT_WEB_BADRELAY);
+    return;
+  }
   store.putString("ssid", ssid);
   store.putString("pass", pass);
+  if (page.arg("forget") == "1") trust_forget();   // the token, the address and the pinned keys: pair again
+  if (relay[0]) store.putString("relay", relay);
   if (!page.arg("token").isEmpty()) store.putString("token", page.arg("token"));   // for scripted setups
   page.send(200, "text/html; charset=utf-8", String(kReply) + TXT_WEB_SAVED);
   delay(800);
@@ -229,8 +246,8 @@ void net_wipe_wifi() {
 }
 
 bool net_has_credentials() { return !stored("ssid").isEmpty(); }
-String net_relay_url() { return stored("relay", RELAY_URL); }
-String net_device_token() { return stored("token", DEVICE_TOKEN); }
+String net_relay_url() { return stored("relay", baked_relay_url()); }
+String net_device_token() { return stored("token", baked_device_token()); }
 String net_tz() { return stored("tz", DEFAULT_TZ); }
 
 // The P4 has no radio of its own, so esp_random() draws real entropy only while the SAR ADC source is on (ESP-IDF,

@@ -14,6 +14,8 @@
 #include "board.h"
 #include "ui.h"
 #include "net.h"
+#include "pairing.h"
+#include "trust.h"
 #include "audio.h"
 #include "relay_client.h"
 #include "alarms.h"
@@ -37,6 +39,7 @@ static volatile bool replyClosing = false;            // the relay went idle; th
 static volatile bool wakeFlag = false;                // set by the wake-word task, handled in loop()
 static volatile bool stopFlag = false;                // the stop word was heard (wake task), handled in loop()
 static esp_reset_reason_t resetCause;                 // shown in the status line (1 power-on, 3 software, 4 panic, 5-7 watchdog)
+static bool pairingMode = false;                      // no token yet: pairing.cpp runs instead of everything else
 
 static bool time_reached(uint32_t at) { return (int32_t)(millis() - at) >= 0; }   // safe across the millis() wrap
 
@@ -174,6 +177,7 @@ static void run_command(const String& cmd) {
   airplay_serial_command(cmd);
   matter_serial_command(cmd);
   home_serial_command(cmd);
+  trust_serial_command(cmd);
   if (cmd == "TALK") {
     Serial.println("[talk] simulated wake");
     start_turn();
@@ -415,6 +419,12 @@ void setup() {
     return;
   }
   configTzTime(net_tz().c_str(), "pool.ntp.org", "time.google.com");
+  if (net_device_token().isEmpty()) {                 // the installer's image, or a forgotten pairing: pair first
+    pairingMode = true;
+    pairing_begin();                                  // restarts into normal use once paired
+    net_boot_counter_clear_later();
+    return;
+  }
   log_memory("relay_init");
   home_begin();                                       // first: hello reports whether Home Assistant is set up
   relay_init(net_relay_url(), net_device_token());
@@ -434,6 +444,15 @@ void setup() {
 }
 
 void loop() {
+  if (pairingMode) {                                  // no relay, no wake word, no Matter yet: only pairing
+    read_console();
+    net_loop();
+    pairing_loop();
+    boot_key();
+    ui_loop();
+    delay(5);
+    return;
+  }
   read_console();
   status_line();
   net_loop();

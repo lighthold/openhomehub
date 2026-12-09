@@ -1,5 +1,6 @@
 #!/bin/sh
-# Generates secrets.h (git-ignored), which the firmware build needs, from environment variables or the macOS Keychain.
+# Generates secrets.h (git-ignored) from environment variables or the macOS Keychain. It is optional: without it the
+# image pairs with the relay on the LAN (README_BUILD.md). With it, the relay address and token are built in.
 #
 #   RELAY_URL      required. The relay's WebSocket: ws://<fixed LAN address>:8787/ws for a relay on your Mac (give
 #                  the Mac a DHCP reservation), or wss://<host>/ws behind TLS. Avoid <name>.local: any device on the

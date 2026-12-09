@@ -9,7 +9,7 @@
 #include <time.h>
 #include "relay_client.h"
 #include "ota_sig.h"
-#include "ota_pubkey.h"     // written by build.sh from the owner's signing key (git-ignored, like secrets.h)
+#include "trust.h"          // the owner's OTA key: built in (ota_pubkey.h from build.sh) or pinned at pairing
 
 // Every image names its board; the relay and ota_push.sh read this string from an uploaded image and refuse one built
 // for another board. ota_offer() prints it, which keeps it in the image.
@@ -96,9 +96,10 @@ bool write_image(WiFiClient& body, const String& signature, const String& versio
     Serial.printf("[ota] failed after %u bytes: %s\n", (unsigned)done, Update.errorString());
     return false;
   }
-  int verdict = ota_sig_finish(&sig, signature.c_str(), OTA_PUBKEY, BOARD_NAME, version.c_str());
+  const uint8_t* key = trust_ota_key();   // none (a generic image not yet paired): nothing is installed
+  int verdict = key ? ota_sig_finish(&sig, signature.c_str(), key, BOARD_NAME, version.c_str()) : OTA_SIG_BAD;
   if (verdict != OTA_SIG_OK) {
-    Serial.printf("[ota] refused: %s\n", ota_sig_error(verdict));
+    Serial.printf("[ota] refused: %s\n", key ? ota_sig_error(verdict) : "no OTA key yet (not paired)");
     return false;
   }
   if (!Update.end()) {
