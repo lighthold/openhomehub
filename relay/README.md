@@ -36,6 +36,10 @@ as a companion to the agent, through ACP and the relay's MCP tools:
 - **Personal settings by voice:** "nenne dich Nova", "mach deine Augen blau", "Akzentfarbe orange", "sprich
   langsamer", "nimm die Stimme Petra" ("call yourself Nova", "make your eyes blue", "speak faster", "use the voice
   Daniel"). They are kept across restarts, per device.
+- **Extra screens:** pages after the idle screens that the relay defines and the device only draws: a title, a few
+  values, rows, bars and up to two buttons whose question goes to the agent. The agent sets them with `show_screen`,
+  your scripts over an HTTP API, and the agent monitor shows your own OpenCode sessions
+  ([Extra screens](#extra-screens)).
 - **Several devices:** each device has its own conversation, alarms, settings and approvals, and two can be asked at
   the same moment. The agent knows which room a question came from, and can speak a message on another device ("sag
   dem Kinderzimmer, das Essen ist fertig").
@@ -155,6 +159,8 @@ OPENHOMEHUB_DATA=/path/to/data node src/main.ts      # reads /path/to/data/confi
 | `vad.maxTurnSeconds`, `vad.noSpeechSeconds`, `vad.minSpeechMs` | `15`, `8`, `200` | The longest question; no speech within this ends the turn without Hex; speech needed before a turn counts as started. |
 | `vad.endSilenceMs`, `vad.thresholdDb`, `vad.marginDb` | `700`, `-45`, `12` | The energy detector: quiet that ends a turn, the fixed level floor and the margin above the background (also used by the model-based detector to tell a hum from speech). |
 | `mcpPort` | `8788` | The device tools' MCP server on `127.0.0.1`. |
+| `screens.apiKey` | empty | Bearer key (at least 16 characters) of the screen API on the relay's port ([The screen API](#the-screen-api)). Empty turns the API off. |
+| `agentMonitor.enabled`, `.devices`, `.keepDoneMinutes`, `.serviceFile` | `false`, `[]`, `30`, empty | The agent monitor screen ([Agent monitor](#agent-monitor)): on or off, the devices that show it (names or rooms; empty: all), how long a finished session stays on it, and OpenCode's `service.json` (empty: `$XDG_STATE_HOME/opencode/service.json`, else `~/.local/state/opencode/service.json`). |
 
 The relay refuses to start with a `REPLACE_ME` device token, a token shorter than 16 characters, two devices with the
 same token or id, an unknown time zone or half a home location, and says why in `relay.err.log`.
@@ -747,9 +753,89 @@ kitchen's agent sets the kitchen's timer, without choosing a device.
 | `add_note`, `list_notes`, `read_note` | Quick notes: save one, list or search them (newest first), read one by id. |
 | `personalize` | Name, `eye_color`, `accent_color` (`#RRGGBB`), `engine` (`qwen`, `macos`, `elevenlabs`, `fishaudio`), `voice` (a Qwen speaker or a macOS voice) and `speech_rate` (words per minute, 0 = normal), for this device. |
 | `list_devices` | With more than one device: every device's name, room, whether it is connected, and which one asks. |
+| `show_screen` | An extra swipe screen ([Extra screens](#extra-screens)): `id`, `title`, `items`, `buttons` (`label` and the question `ask`), optional `target` (a device name, a room or `all`; default this device) and `minutes` (it goes away after that; default never). The same id replaces it. |
+| `remove_screen` | Removes one by `id`, from this device or a `target`. |
 | `announce` | With more than one device: `target` (a device name, a room or `all`) and `text`. Speaks the message on those devices once they are free and shows it as a card (a notification, never an approval). Never on the device that asked; a device that is offline gets the card when it is back, unspoken. |
 
 The notification, note and household tools work while the device is not connected.
+
+## Extra screens
+
+Extensions without a firmware build: the relay defines extra pages that come after the device's idle screens (swipe
+left or right), and the device only draws them in the faces' amber. Nothing on the device runs code from a screen.
+
+A screen is an `id` (`a-z`, `0-9`, `_`, `-`, up to 32), a `title` (up to 24 characters), up to 6 items and up to 2
+buttons:
+
+| Item | Fields | Shows |
+| --- | --- | --- |
+| `value` | `label`, `value` (up to 10), `unit` (up to 6) | a big number with its unit and a label above it ("PV now", "3,2", "kW") |
+| `text` | `text` (up to 48) | one line of text |
+| `row` | `text`, `value`, `dot` (`on`, `warn`, `off` or none) | a list row: a status dot, the text and a short value on the right |
+| `progress` | `label`, `percent` (0 to 100), `value` | a bar with a label and a value text |
+
+A button is a `label` (up to 16) and a question `ask` (up to 300). A press sends the question to the agent as a turn
+from the device it was pressed on, as if it had been asked aloud, and the answer is spoken there. The question stays
+on the relay; the device knows only the label. So a button can do only what the agent may do anyway.
+
+Texts may use the characters the device's fonts hold: Latin letters (others fold to their plain form, as in answers),
+digits, punctuation, `°`, `€` and typographic quotes. A screen with an emoji, another script, a control character or a
+line break is refused with the reason, never cut: the relay checks every screen once where it arrives, and what it
+accepts fits every board. Labels and lines that are too wide for a small screen end in "...".
+
+The P4 boards (orb, cube) keep 8 screens with 6 items and 2 buttons each, the minis 4 with 4 items and 1 button; hello
+announces this (protocol 4) and the relay sends no more. Firmware without extra screens gets nothing. A device that
+is offline gets its screens when it connects, and after a reconnect the relay sends them all again. `minutes`
+(tool) or `ttlSeconds` (API) takes a screen down by itself. The relay keeps screens in memory: they are gone after it
+restarts, until the agent or your script sends them again.
+
+### The screen API
+
+Your scripts (a PV inverter, a heater, a build) put screens on the devices over HTTP on the relay's port, with the
+key from `screens.apiKey` in the `Authorization: Bearer` header:
+
+```sh
+curl -X PUT http://127.0.0.1:8787/api/screens/pv -H "Authorization: Bearer $SCREEN_KEY" \
+  -H "content-type: application/json" -d '{
+    "title": "Solar", "devices": ["kitchen"], "ttlSeconds": 900,
+    "items": [{"type": "value", "label": "Jetzt", "value": "3,2", "unit": "kW"},
+              {"type": "progress", "label": "Akku", "percent": 76, "value": "76 %"}],
+    "buttons": [{"label": "Prognose", "ask": "Wie wird der Solarertrag morgen?"}]}'
+```
+
+| Request | Does |
+| --- | --- |
+| `GET /api/screens` | Every screen: id, where it came from (`agent`, `api`, `monitor`) and the devices that have it. |
+| `PUT /api/screens/<id>` | Sets or replaces it. `devices`: a device name, a room, an id, `all`, or a list of them (default `all`); `ttlSeconds` (up to a week, default never). Answers `{"shown":[...],"later":[...],"full":[...],"old":[...]}`: the devices that show it now, that get it when they connect, that already have as many screens as they can show, and whose firmware shows none. |
+| `DELETE /api/screens/<id>` | Removes it from every device, or from those named by `?device=...` (repeatable). |
+
+Errors: 401 without the key or with a wrong one (logged as `screen_api_unauthorized`, without the key), 403 while
+`screens.apiKey` is empty, 400 with the reason for a screen that does not fit, 404 when no device matches, 409 for
+the id `agents` (the agent monitor's), 413 for a body over 16 KB. The API listens where the devices connect
+(`host`, `port`); anyone on your LAN who has the key can put text on your screens and buttons that ask your agent
+something, so treat the key like a password.
+
+### Agent monitor
+
+One screen, "OpenCode", with your own OpenCode sessions on this Mac: one row per session with the project folder and
+the title, a coral dot when it waits for you (a permission or a question), an amber dot while it works and a dim one
+when it is done, and how long it has been in that state (`4m`, `2h`; `!` when it failed). Sessions that wait come
+first. Finished ones stay `agentMonitor.keepDoneMinutes`. Sub-agent sessions count towards their parent. With more
+than six sessions the P4 boards show five and "and N more"; the minis show four items, so the first four sessions.
+
+It is off by default (`agentMonitor.enabled`): it shows the titles of your sessions, and a device in the kids' room or
+the kitchen need not. Turn it on and name the devices for your desk in `agentMonitor.devices`.
+
+How it knows: OpenCode 2 runs one background service per user that the TUI, `opencode run` and the desktop app all
+talk to. The service writes its address, process id and a password for HTTP Basic auth to
+`~/.local/state/opencode/service.json` ([OpenCode server](https://opencode.ai/docs/server/),
+[OpenAPI](https://opencode.ai/docs/openapi.json)). The monitor reads that file, checks the process with `GET /api/info`
+as OpenCode's own clients do, takes a snapshot (`GET /api/session`, `/api/session/active`, and the open permissions
+and questions of the running sessions) and then follows the service's event stream (`GET /api/event`), with a new
+snapshot every minute and whenever the stream mentions a session it does not know. It only reads: it never starts
+the service, answers a permission or touches a session, and it talks only to a loopback address. With no service
+running the screen goes away and the monitor looks again every 30 s. The relay's own sessions (the devices' agents,
+which work in `agent.cwd` inside the relay's data directory) are left out.
 
 ## Voice commands
 
@@ -925,6 +1011,10 @@ them). A turn logs a line like:
 ```json
 {"dev":"kueche","ev":"timings","kind":"voice","speech_ms":2080,"stt_ms":86,"first_text_ms":4235,"first_audio_ms":5451}
 ```
+
+Extra screens are not logged either: no titles, texts, button labels or questions, no session titles or folders
+from the agent monitor (it logs whether it is connected and how many sessions it shows), and the screen API logs a
+refused key but not the key. The device's serial log shows `[relay] screen` without the content.
 
 Every line about a device carries its id (`"dev":"kueche"`; a conversation group's agent `"group":...`).
 `first_audio_ms` counts from the end of speech to the first audio sent to the device; `text_to_audio_ms` from the

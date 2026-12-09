@@ -46,6 +46,12 @@ not on the minis.
 - **Volume:** 10 levels: swipe up or down on the screen, or say "louder".
 - **More screens:** swipe left or right for an analog clock, the timer, today's talk minutes, a digital clock and the
   alarm screen, all in the face's amber.
+- **Your own screens, no firmware build:** your agent or your scripts (over a small HTTP API with a key) add pages
+  after those: big values, lines, rows with a status dot, bars, and up to two buttons that ask your agent a fixed
+  question. The relay defines them and the device only draws them
+  ([`relay/README.md`](relay/README.md#extra-screens)).
+- **Agent monitor (off by default):** a screen with your own OpenCode sessions on the Mac: which ones work, which wait
+  for your permission or answer, and which are done.
 - **Your own agent:** questions go to OpenCode on your Mac over the Agent Client Protocol, with the model and provider
   you choose there. It can look things up on the web, and with a long-lived session it remembers earlier conversations.
   A device's agent gets only the device tools, not the MCP servers of your own OpenCode setup

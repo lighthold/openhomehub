@@ -24,7 +24,9 @@ In scope:
   and download (`otaToken`, board and chip checks), the device tools' MCP server on `127.0.0.1` (`mcpToken`), the
   agent permission policy (a voice question that gets the agent to run a command, edit a file or take a picture
   outside a conversation), anything that lets a device or a stranger on the LAN reach the agent, another device's
-  session, its alarms or its pictures, and anything spoken, seen or answered that ends up in a log or a file.
+  session, its alarms or its pictures, and anything spoken, seen or answered that ends up in a log or a file. Also
+  the screen API (`/api/screens`, `screens.apiKey`) and the agent monitor, which reads OpenCode's service password
+  from `service.json` and must only ever send it to a loopback address.
 - **Firmware** (`firmware/`): the Wi-Fi setup portal and USB setup commands, OTA image checks (the ed25519
   signature, `firmware/openhomehub/ota_sig.h`), TLS certificate checks
   towards a `wss://` relay, the Home Assistant client, the Matter accessory and its setup code, the AirPlay receiver
@@ -68,6 +70,8 @@ on the device or in the relay's data directory on the owner's Mac:
 | Secret | Where it lives | Example |
 |---|---|---|
 | `devices[].token` (`deviceTokens`), `otaToken` (and the home location) | `~/Library/Application Support/openhomehub/config.json` on the relay's Mac, mode 600 (`OPENHOMEHUB_DATA` moves it) | `relay/config.example.json` |
+| `screens.apiKey` (the screen API: whoever has it can put text on the screens and buttons that ask the agent) | `config.json`, mode 600 | `relay/config.example.json` |
+| OpenCode's service password (read by the agent monitor, when it is on) | OpenCode's `~/.local/state/opencode/service.json`, written by OpenCode; the relay reads it at each connect, sends it only to the loopback URL in the same file, and never logs or stores it | none |
 | `mcpToken` (the device tools' MCP server, one per device; it binds the tools to that device) | `devices/<id>/state.json` in the same directory, generated on first start | none |
 | OTA upload token for `ota_push.sh` | `OTA_TOKEN` in the environment or the macOS Keychain (service `openhomehub-relay-ota`) | none |
 | OTA signing key (ed25519; its public half goes into the firmware) | `~/.config/openhomehub/ota-signing.key`, mode 600, created by `firmware/build.sh` on first use (`OPENHOMEHUB_OTA_KEY` moves it); the generated `firmware/openhomehub/ota_pubkey.h` holds only the public key and is git-ignored | none |
