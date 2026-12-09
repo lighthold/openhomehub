@@ -70,39 +70,46 @@ What the device token is worth, and how it can leak without any control of the W
 
 A device from the web installer holds nothing of its owner. It finds the relay over mDNS (`_openhomehub._tcp`, or the
 address typed into its setup page), shows a six-digit code, and the owner confirms the code on the Mac
-(`npm run pair`). The exchange is described at the top of `relay/src/pairing.ts`; this is what it is meant to stop
-and what it does not.
+(`npm run pair`). The code is the password of a CPace run (draft-irtf-cfrg-cpace-21, ristretto255 with SHA-512;
+`relay/src/cpace.ts`, `firmware/openhomehub/cpace.h`); the exchange is described at the top of
+`relay/src/pairing.ts`. This is what it is meant to stop and what it does not.
+
+The fact the design rests on: what goes over the network during pairing (nonces, the relay's identity key, each side's
+CPace share, key confirmation tags) lets nobody test codes offline. A share is a uniformly random group element
+whatever the code. A tag is made with a key that only someone who used the right code in that run can compute, and
+the relay sends its tag only after the device's tag matched. So each run is one online guess at a six-digit code for
+whoever takes part in it, and both sides count runs. The run binds the session (both nonces), the relay's identity
+key, the device's id and the address the device dialled, so a run cannot be relayed into another connection.
+Both implementations pass the draft's test vectors and each other's (`relay/test/cpace.test.ts`,
+`firmware/openhomehub/pair_host`).
 
 What an attacker on the same LAN can do, and what stops it:
 
-- **A rogue relay** (answers the device's mDNS query, or takes the relay's IP address) gets nothing from an unpaired
-  device: the relay must show an HMAC tag made with the code first, over both nonces and the address the device dialled,
-  and the device answers nothing keyed by the code before that tag checks out. Guessing online gives three tries per
-  code, then a wait of a minute that doubles up to an hour (`pair_guard`, `pair_proto.h`). So it cannot hand the device
-  its own token, identity or OTA key.
+- **A rogue relay** (answers the device's mDNS query, or takes the relay's IP address) gets one guess per run: the
+  device answers its share, and the answer tells it only whether the code it used was right. After three failed runs
+  the device waits a minute, then twice as long each round up to an hour, and shows a new code (`pair_guard`,
+  `pair_proto.h`). So it cannot hand the device its own token, identity or OTA key.
 - **A paired device** pins the relay's identity key (the relay's wake-model key) and the owner's OTA key. Before every
   connection that carries its token it asks `GET /id` with a fresh nonce and the address it dials and checks the
   ed25519 signature; the relay signs only for the address the request reached it on, so a host that took over the
   relay's IP address or forwards to it cannot answer. When the address stops answering, the device searches mDNS for
   the advert with the identity's fingerprint and checks that one the same way. It installs only firmware signed with
   the pinned OTA key, and wake-word models signed with the pinned identity key.
-- **A rogue device** that connects to `/pair` gets nothing but the relay's nonce: no session, a 1 KB message limit,
-  at most 2 waiting connections per address and 8 in all, 10 hellos per address in 10 minutes. The relay sends its
-  tag only when exactly one device is waiting, so a stranger's device waiting next to the owner's makes the pairing
-  fail instead of pick.
+- **A rogue device** that connects to `/pair` gets nothing but the relay's nonce and identity key: no session, a
+  1 KB message limit, at most 2 waiting connections per address and 8 in all, 10 hellos per address in 10 minutes.
+  When the owner confirms a code, every waiting device gets its own run; only the one that shows that code can answer
+  it, and a stranger's device spends one guess (5 wrong answers close its connection).
+- **A rogue relay and a rogue device together** (the attacker's relay holds the owner's device while the attacker's
+  device waits at the real relay) get the same: the real relay's share gives the attacker's device one guess, not an
+  offline search.
 - **`POST /pair` and `/unpair`** answer only on loopback with the control token (`control.token` in the relay's data
   folder, mode 600, new at every start), so only someone on the Mac can confirm a code.
 
 What it does not stop:
 
-- **A rogue relay and a rogue device together.** If an attacker's relay holds the owner's device (it won the mDNS
-  answer) while the attacker's own device is the only one waiting at the real relay, the owner types the code into the
-  real relay, which sends its tag to the attacker's device. Six digits do not survive an offline search of that tag,
-  so the attacker's device can prove the code and gets a device token (with what a device token is worth, above). It
-  needs an active attacker on the LAN at the minute of pairing. The device shows its own IP address under the code and
-  `npm run pair` prints the address the paired device connected from: if they differ, unpair it at once
-  (`npm run pair -- --unpair <id>`). A password-authenticated key exchange (SPAKE2 or CPace) would close this; it is
-  not built yet.
+- **Someone who reads the code off the device's screen** and runs a device that answers before the owner's. The device
+  shows its own IP address under the code and `npm run pair` prints the address the paired device connected from: if
+  they differ, unpair it at once (`npm run pair -- --unpair <id>`).
 - **Someone between the device and the relay** (ARP spoofing, a hostile access point) who passes the traffic through
   unchanged sees the token: the device socket is plain `ws://` on the LAN, as before. The identity check only proves
   that the relay at that address answers.

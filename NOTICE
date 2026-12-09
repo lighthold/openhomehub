@@ -142,3 +142,9 @@ to the page, unmodified: the release workflow takes it from npm (esp-web-tools-1
 integrity hash) with its LICENSE. It is not in this repository. Its bundle contains esptool-js
 (https://github.com/espressif/esptool-js, Apache-2.0, Copyright Espressif Systems) and the Improv Wi-Fi serial SDK
 (https://github.com/improv-wifi/sdk-serial-js, Apache-2.0), with Lit (BSD-3-Clause) and Material Web (Apache-2.0).
+
+Pairing runs CPace as specified in draft-irtf-cfrg-cpace-21 (https://datatracker.ietf.org/doc/draft-irtf-cfrg-cpace/,
+IETF Trust, Revised BSD licence for code components); relay/src/cpace.ts and firmware/openhomehub/cpace.h are written
+from the draft's text and test vectors and copy no code. The relay takes ristretto255 from @noble/curves 2.4.0
+(https://github.com/paulmillr/noble-curves, MIT licence, Copyright (c) 2022 Paul Miller) with @noble/hashes 2.4.0
+(MIT licence, same author), npm dependencies. The firmware uses the libsodium (ISC licence) of the Arduino-ESP32 core.
