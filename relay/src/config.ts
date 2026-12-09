@@ -97,6 +97,12 @@ export type Config = {
   // kept in <data>/wakeword/personal and added to the bot's next training (wakeclips.ts; off deletes them at start);
   // personalRetrainAfter: that many new recordings of a bot start a retraining (0: only a new wake word trains).
   bots: { enabled: boolean; trainCommand: string[]; quickTraining: boolean; personalSamples: boolean; personalRetrainAfter: number };
+  // Extra screens (screens.ts). apiKey: bearer key of the HTTP API for the owner's scripts (screenapi.ts; "" = off).
+  screens: { apiKey: string };
+  // The agent monitor (agentmonitor.ts): a screen with the owner's OpenCode sessions. Off by default (it shows session
+  // titles, on every device unless devices names some). devices: names, rooms or ids ([] = all); keepDoneMinutes: how long
+  // a finished session stays listed; serviceFile: OpenCode's registration file ("" = its default place).
+  agentMonitor: { enabled: boolean; devices: string[]; keepDoneMinutes: number; serviceFile: string };
 };
 
 // The default Qwen speaker: among the clearest to Hex in German and English on the test Mac (README, Voice), the same
@@ -138,6 +144,8 @@ export function defaults(dataDir: string): Config {
            speechThreshold: 0.5, silenceThreshold: 0.35, pauseMs: 200, maxPauseMs: 2000, turnThreshold: 0.5 },
     mcpPort: 8788,
     bots: { enabled: true, trainCommand: [], quickTraining: false, personalSamples: false, personalRetrainAfter: 30 },
+    screens: { apiKey: "" },
+    agentMonitor: { enabled: false, devices: [], keepDoneMinutes: 30, serviceFile: "" },
   };
 }
 
@@ -185,6 +193,7 @@ export function normalize(c: Config): Config {
   if (!c.notes.dir) c.notes.dir = join(c.dataDir, "notes");
   if (!c.meeting.dir) c.meeting.dir = join(c.dataDir, "meetings");
   if (!c.otaToken || placeholder(c.otaToken)) c.otaToken = "";        // no OTA token: firmware uploads are off
+  if (typeof c.screens?.apiKey === "string" && placeholder(c.screens.apiKey)) c.screens.apiKey = "";   // no key: the screen API is off
   // tts.engine of older versions: "auto" (the best voice there is) is Qwen now; "speechd" and "say" were macOS renderers.
   const engine = c.tts.engine as string;
   if (engine === "auto" || !engine) c.tts.engine = "qwen";
@@ -241,6 +250,12 @@ export function validate(c: Config): Config {
   if (!(Number.isInteger(c.bots?.personalRetrainAfter) && c.bots.personalRetrainAfter >= 0 && c.bots.personalRetrainAfter <= 1000))
     errs.push("bots.personalRetrainAfter must be 0 (off) to 1000 recordings");
   if (c.otaToken && c.otaToken.length < 16) errs.push("otaToken must be at least 16 characters (or empty to turn uploads off)");
+  if (typeof c.screens?.apiKey !== "string" || (c.screens.apiKey && c.screens.apiKey.length < 16))
+    errs.push("screens.apiKey must be at least 16 characters (or empty to turn the screen API off)");
+  const am = c.agentMonitor;
+  if (typeof am?.enabled !== "boolean" || !Array.isArray(am.devices) || !am.devices.every(x => typeof x === "string") || typeof am.serviceFile !== "string")
+    errs.push('agentMonitor must be {"enabled": true|false, "devices": [names or rooms], "keepDoneMinutes": 30, "serviceFile": ""}');
+  else if (!(Number.isFinite(am.keepDoneMinutes) && am.keepDoneMinutes >= 0 && am.keepDoneMinutes <= 1440)) errs.push("agentMonitor.keepDoneMinutes must be 0 to 1440");
   try { new Intl.DateTimeFormat("en", { timeZone: c.timezone }); } catch { errs.push(`timezone "${c.timezone}" is not an IANA time zone such as Europe/Berlin`); }
   const { lat, lon } = c.home;
   if ((lat === null) !== (lon === null) || (lat !== null && (typeof lat !== "number" || lat < -90 || lat > 90)) || (lon !== null && (typeof lon !== "number" || lon < -180 || lon > 180)))

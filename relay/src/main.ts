@@ -5,6 +5,7 @@
 // An install from before the rename (Desk Orb) is moved over on the first start (names.ts): event "renamed_dir".
 import { appendFileSync, existsSync, mkdirSync, renameSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
+import { AgentMonitor, defaultServiceFile, relayDirs } from "./agentmonitor.ts";
 import { WakeArbiter } from "./arbiter.ts";
 import { devicesOf, loadConfig, type Config } from "./config.ts";
 import type { DeviceSession, Deps } from "./device.ts";
@@ -105,15 +106,31 @@ export async function startRelay(cfg: Config, debug?: Deps["debug"]): Promise<Re
   // The fast voice: build the speech helper once (swiftc) and load the voices, in the background; `say` until then.
   const ttsReady = cfg.tts.sayOnly ? Promise.resolve(false)
     : buildSpeechd(join(cfg.dataDir, "bin")).then(bin => tts.useSpeechd(bin ? [bin] : null, poolSize(cfg.tts.pool, n)));
+  const monitor = cfg.agentMonitor.enabled ? startMonitor(cfg, household) : null;
   const devices = household.sessions();
   return {
     household, devices, device: devices[0], stt, tts, turn, qwen, port, mcpUrl, ttsReady,
     async close() {
+      monitor?.stop();
       server.closeAllConnections(); server.close(); mcp.closeAllConnections(); mcp.close();
       discovery?.close(); registry?.close();
       await household.close(); await stt.close(); tts.close(); await turn.close();
     },
   };
+}
+
+// The agent monitor (agentmonitor.ts) on the devices agentMonitor.devices names (all when empty).
+function startMonitor(cfg: Config, household: Household): AgentMonitor {
+  const am = cfg.agentMonitor;
+  const targets = () => am.devices.length ? [...new Set(am.devices.flatMap(t => household.match(t).map(m => m.dev.id)))] : household.members.map(m => m.dev.id);
+  const monitor = new AgentMonitor({
+    serviceFile: am.serviceFile || defaultServiceFile(), keepDoneMinutes: am.keepDoneMinutes, lang: cfg.defaultLanguage, log,
+    ignore: relayDirs([cfg.dataDir, cfg.agent.cwd]),
+    show: s => { if (s) household.screens.set(targets(), s, "monitor"); else household.screens.remove(targets(), "agents", "monitor"); },
+  });
+  monitor.start();
+  log({ ev: "agent_monitor", state: "started", devices: targets().length });
+  return monitor;
 }
 
 // The engines besides the macOS voices: Qwen when it is installed (scripts/install-qwen.sh), and each cloud voice whose

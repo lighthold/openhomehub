@@ -60,5 +60,7 @@
   "vad": { "engine": "auto", "endSilenceMs": 700, "maxTurnSeconds": 15, "noSpeechSeconds": 8, "minSpeechMs": 200, "thresholdDb": -45, "marginDb": 12,
            "speechThreshold": 0.5, "silenceThreshold": 0.35, "pauseMs": 200, "maxPauseMs": 2000, "turnThreshold": 0.5 },
   "mcpPort": 8788,
-  "bots": { "enabled": true, "trainCommand": [], "quickTraining": false, "personalSamples": false, "personalRetrainAfter": 30 }
+  "bots": { "enabled": true, "trainCommand": [], "quickTraining": false, "personalSamples": false, "personalRetrainAfter": 30 },
+  "screens": { "apiKey": "REPLACE_ME_or_leave_empty_to_turn_the_screen_API_off" },
+  "agentMonitor": { "enabled": false, "devices": [], "keepDoneMinutes": 30, "serviceFile": "" }
 }

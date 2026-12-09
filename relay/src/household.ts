@@ -9,6 +9,8 @@
 // firmware store, Home Assistant (reached through each device), the config.
 // Opt-in: devices with the same conversationGroup share one agent and conversation (an open-plan space); their turns
 // take turns, and the group's MCP token binds the tools to the device whose turn is running.
+// Extra screens (screens.ts): one board for the household; the agent's tools, the HTTP API (screenapi.ts) and the agent
+// monitor name devices by name, room, id or "all" (match).
 import { randomBytes } from "node:crypto";
 import { readFileSync } from "node:fs";
 import type { WebSocket } from "ws";
@@ -22,6 +24,7 @@ import { safeEqual } from "./logic.ts";
 import type { Route, ToolHost } from "./mcp.ts";
 import { Notes, slug } from "./notes.ts";
 import { personal } from "./personal.ts";
+import { runScreenTool, ScreenBoard } from "./screens.ts";
 import { deviceStateFile, migrateState, Store } from "./store.ts";
 import type { Transcriber } from "./stt.ts";
 import type { AnnounceResult, DeviceSummary } from "./tools.ts";
@@ -57,10 +60,13 @@ const bare = (s: string) => slug(s.trim().replace(/^(?:(?:in|im|to|zu|zum|zur)\s
 
 export class Household implements HouseholdView {
   readonly members: Member[] = [];
+  readonly screens: ScreenBoard;
   private groups = new Map<string, Group>();
   private d: HouseholdDeps;
   constructor(d: HouseholdDeps) {
     this.d = d;
+    this.screens = new ScreenBoard(() => this.members.map(m => ({ id: m.dev.id, name: m.dev.name, online: () => m.session.online(),
+      caps: () => m.session.screenCaps, send: (msg: object) => m.session.send(msg) })), d.log);
     const { cfg } = d, devices = devicesOf(cfg);
     if (migrateState(cfg.dataDir, devices[0].id)) d.log({ ev: "state_migrated", dev: devices[0].id });
     const notes = new Notes(cfg.notes.dir, cfg.timezone);
@@ -146,12 +152,16 @@ export class Household implements HouseholdView {
   devices(self: string): DeviceSummary[] {
     return this.members.map(m => ({ id: m.dev.id, name: m.dev.name, room: m.dev.room, online: m.session.online(), self: m.dev.id === self }));
   }
+  // The devices a name, a room, an id or "all" names.
+  match(target: string): Member[] {
+    const t = target.trim().toLowerCase(), key = bare(target);
+    const all = ALL.has(t);
+    return this.members.filter(m => all || (key && (slug(m.dev.name) === key || slug(m.dev.room) === key || m.dev.id === key)));
+  }
   // Speaks and shows a short message on the devices a name, a room or "all" names, never on the one that asked. It is a
   // notification there (a card, read out once that device is free), never an approval.
   announce(from: string, target: string, text: string): AnnounceResult {
-    const t = target.trim().toLowerCase(), key = bare(target);
-    const all = ALL.has(t);
-    const hits = this.members.filter(m => all || (key && (slug(m.dev.name) === key || slug(m.dev.room) === key || m.dev.id === key)));
+    const hits = this.match(target);
     const others = hits.filter(m => m.dev.id !== from);
     const sender = this.byId(from)?.dev.name ?? from, out: AnnounceResult = { sent: [], offline: [], unknown: !hits.length };
     for (const m of others) {
@@ -161,6 +171,19 @@ export class Household implements HouseholdView {
     }
     this.d.log({ ev: "announce", dev: from, to: others.length, offline: out.offline.length });
     return out;
+  }
+
+  // ---- extra screens (screens.ts) ----
+  screenHello(self: string) { this.screens.hello(self); }
+  screenApi() { return { board: this.screens, match: (target: string) => this.match(target).map(m => m.dev.id) }; }
+  screenAsk(self: string, screen: string, button: number) { return this.screens.ask(self, screen, button); }
+  // A tool call of the agent on device `self`: an empty target is that device.
+  screenTool(self: string, name: string, args: Record<string, unknown>) {
+    return runScreenTool(name, args, self, { board: this.screens, match: (from, target) => {
+      if (!target.trim()) return [from];
+      const hits = this.match(target).map(m => m.dev.id);
+      return hits.length ? hits : null;
+    } });
   }
 
   // ---- bots and wake words ----
@@ -240,5 +263,6 @@ export class Household implements HouseholdView {
     for (const m of this.members) m.session.close();
     await Promise.all([...this.members.map(m => m.brain.close()), ...[...this.groups.values()].map(g => g.brain.close())]);
     for (const m of this.members) m.store.flush();
+    this.screens.close();
   }
 }

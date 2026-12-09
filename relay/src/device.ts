@@ -11,7 +11,9 @@
 // drops states, {"listen"} and speech until it arrives (relay_client.cpp), and a turn it opens right after the cancel
 // (the wake word said over a reply) is not ended by the cancelled turn's late "idle". Hello is answered with
 // {"proto":3} so the device knows to wait for the answer (2 and up) and may send its pre-roll (3). A cancel without seq
-// (firmware before this change) gets the old answer: "idle" when something ran.
+// (firmware before this change) gets the old answer: "idle" when something ran. 4: the relay takes button presses on
+// the extra screens it puts on a device whose hello says what it can show ("screens", screens.ts); a press starts a
+// turn with the button's fixed question (ask), answered by the agent like a spoken one.
 // A wake-word turn from firmware that knows protocol 3 starts with the 1.5 s the device heard before its detection
 // ({"t":"wake","bot","pre","det","rise"}, then `pre` bytes of it in the mic stream): the command starts where the name
 // ended, not at the detection (preroll.ts), Silero is warmed on the wake word, the wake word's clarity goes to the
@@ -56,6 +58,7 @@ import { Endpointer, RATE, vadGain, type Detector, type OnVadEvent, type VadEven
 import { SpeechPacer } from "./pacer.ts";
 import { commandStart, detectionAt, preRollOf, wakeAudio, type PreRoll } from "./preroll.ts";
 import { verifyWake } from "./verify.ts";
+import { screenCaps, type ScreenCaps } from "./screens.ts";
 
 const MIC_GAP_MS = 400;                 // mic frames closer together than this belong to the same (finished) turn
 const SNAP_TIMEOUT_MS = 10_000;         // the device has this long to answer a picture request
@@ -142,6 +145,10 @@ export type Voice = { name: string; locale: string };
 export type Household = {
   devices(self: string): DeviceSummary[];
   announce(from: string, target: string, text: string): AnnounceResult;
+  // Extra screens (screens.ts): this device said hello, a button was pressed on it (the question, or null), a tool call.
+  screenHello?(self: string): void;
+  screenAsk?(self: string, screen: string, button: number): string | null;
+  screenTool?(self: string, name: string, args: Record<string, unknown>): string;
 };
 export type Deps = {
   cfg: Config; store: Store; firmware: Firmware; stt: Transcriber; brain: Brain; tts: Synthesizer;
@@ -181,9 +188,9 @@ export function wakeReport(v: unknown): WakeReport | null {
   return { ...(Number.isInteger(r.slots) ? { slots: r.slots as number } : {}), loaded: ids(r.loaded), failed };
 }
 const WAKE_BOT_MS = 3000;               // a wake event names the bot of the mic stream that starts within this
-// 2: a cancel that carries "seq" is answered with {"cancelled":seq}; 3: a wake event may announce a pre-roll (see the
-// top of this file). Sent after every hello.
-export const PROTOCOL = 3;
+// 2: a cancel that carries "seq" is answered with {"cancelled":seq}; 3: a wake event may announce a pre-roll; 4: button
+// presses on extra screens (see the top of this file). Sent after every hello.
+export const PROTOCOL = 4;
 // The sequence number of a device's cancel: a positive integer, or null for firmware that sends none.
 export function cancelSeq(v: unknown): number | null {
   return typeof v === "number" && Number.isSafeInteger(v) && v > 0 ? v : null;
@@ -191,7 +198,7 @@ export function cancelSeq(v: unknown): number | null {
 
 type Turn = {
   bot?: string; botName?: string;       // the bot that was woken (bots.ts) and its wake word; absent: the default bot
-  kind: "voice" | "inject" | "announce" | "meeting";
+  kind: "voice" | "inject" | "announce" | "meeting" | "button";
   abort: AbortController;
   phase: "capture" | "answer";
   vad: Detector | null;
@@ -233,6 +240,9 @@ export class DeviceSession implements DeviceLink {
   private meetingTimer: ReturnType<typeof setTimeout> | null = null;
   private meetingStarting: { cancelled: string } | null = null;   // "Meeting starten" said, the announcement still playing
   private toolsOff = false;              // the meeting summary turn: the device tools refuse every call
+  // What the device can show of the relay's extra screens (its hello's "screens"): undefined before the first hello,
+  // null for firmware without them.
+  screenCaps: ScreenCaps | null | undefined = undefined;
   snapTimeoutMs = SNAP_TIMEOUT_MS;
   aliveTimeoutMs = ALIVE_TIMEOUT_MS;
   homeTimeoutMs = HOME_TIMEOUT_MS;
@@ -320,6 +330,9 @@ export class DeviceSession implements DeviceLink {
   devices(): DeviceSummary[] { return this.d.household?.devices(this.id) ?? []; }
   announce(target: string, text: string): AnnounceResult {
     return this.d.household ? this.d.household.announce(this.id, target, text) : { sent: [], offline: [], unknown: true };
+  }
+  screenTool(name: string, args: Record<string, unknown>): string {
+    return this.d.household?.screenTool?.(this.id, name, args) ?? "Extra screens are not available here.";
   }
   noteBy() { return this.d.name ? { device: this.d.name, room: this.d.room } : undefined; }
   inTurn(): boolean { return this.turn !== null; }
@@ -450,6 +463,8 @@ export class DeviceSession implements DeviceLink {
       const ww = wakeReport(m.ww);
       this.d.wake?.report(ww ?? { loaded: [], failed: [] });
       this.look();
+      this.screenCaps = screenCaps(m.screens);
+      this.d.household?.screenHello?.(this.id);
       if (this.meeting) this.send({ meeting: { on: true, secs: Math.floor(this.meeting.elapsedMs() / 1000) } });
       for (const n of this.noticeQ.unseen().slice(-5)) this.sendNotice(n, true);   // what was missed while offline
       this.announceNext();
@@ -483,6 +498,7 @@ export class DeviceSession implements DeviceLink {
     else if (m.t === "approve") { if (this.approval && this.approval.id === Number(m.id)) this.approval.done(m.allow === true, "touch"); }
     else if (m.t === "notify_seen") this.noticeQ.seen(Number(m.id));
     else if (m.t === "meeting_stop") void this.stopMeeting("touch");
+    else if (m.t === "screen_button") this.button(str(m.id, 32) ?? "", Number(m.b));
     else if (m.t === "home") this.homeWait.get(Number(m.id))?.({ ok: m.ok === true, type: str(m.type, 20), speech: str(m.speech, 400), code: str(m.code, 40), err: str(m.err, 40) });
     else if (m.t === "snap_error") { if (this.snapWait && this.snapWait.id === Number(m.id)) this.snapWait.done({ err: String(m.err || "failed").slice(0, 40) }); }
     else if (m.t === "greet" && !this.turn && !this.meeting && !this.meetingStarting) {
@@ -581,6 +597,18 @@ export class DeviceSession implements DeviceLink {
     const pcm = Buffer.concat(t.audio); t.audio = [];
     this.answer(t, { pcm }).catch(e => this.log({ ev: "turn_error", err: (e as Error).message }));
   }
+  // A button on an extra screen: its fixed question goes to the agent as a turn from this device, never anything else
+  // (no voice command, no action of the relay's own). Ignored while the device is busy.
+  private button(screen: string, b: number) {
+    const ask = this.d.household?.screenAsk?.(this.id, screen, b) ?? null;
+    if (!ask) { this.log({ ev: "screen_button", result: "unknown" }); return; }
+    if (this.turn || this.meeting || this.meetingStarting || this.approval) { this.log({ ev: "screen_button", result: "busy" }); return; }
+    this.log({ ev: "screen_button", result: "asked" });
+    if (this.pacer.busy) this.dropAudio();
+    const t = this.newTurn("button", "answer");
+    this.state("thinking");
+    this.answer(t, { text: ask }).catch(e => this.log({ ev: "turn_error", err: (e as Error).message }));
+  }
   private inject(text: string) {
     if (this.pacer.busy) this.dropAudio();
     const t = this.newTurn("inject", "answer");
@@ -609,6 +637,7 @@ export class DeviceSession implements DeviceLink {
   private async answer(t: Turn, input: { pcm?: Uint8Array; text?: string }) {
     const { cfg } = this.d, log = this.log, sig = t.abort.signal, timings: Partial<Timings> = { kind: t.kind };
     let lang: Lang = cfg.defaultLanguage, text = input.text ?? "";
+    if (t.kind === "button") lang = detectLanguage(text, cfg.defaultLanguage);
     if (input.pcm) {
       timings.speech_ms = Math.round(input.pcm.byteLength / (RATE * 2 / 1000));
       if (t.verdict && !(await t.verdict)) return;                        // not the wake word: the check stopped the turn

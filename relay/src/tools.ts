@@ -1,12 +1,14 @@
 // The device tools the agent can call (through the relay's MCP server, mcp.ts): time, weather, alarms, timer, volume,
 // the camera, the Matter pairing code, the smart home, notifications on the screen, quick notes, the personal
-// settings, and in a household of several devices the other devices (list_devices) and messages to them (announce). Results are short English sentences for the agent to put into words; the camera returns the picture
+// settings, extra swipe screens (show_screen, remove_screen: screens.ts), and in a household of several devices the other
+// devices (list_devices) and messages to them (announce). Results are short English sentences for the agent to put into words; the camera returns the picture
 // itself. Nothing a tool sees or hears is logged; notes are the only thing written to disk (notes.ts).
 import type { Config } from "./config.ts";
 import { cToF, sayDuration, wxText } from "./logic.ts";
 import type { Notes, NoteBy } from "./notes.ts";
 import { asPriority, type Notice, type Priority } from "./notices.ts";
 import type { DeviceInfo } from "./persona.ts";
+import { SCREEN_TOOLS, SCREEN_TOOL_NAMES } from "./screens.ts";
 import type { Alarm } from "./store.ts";
 import { ENGINES, type Engine } from "./tts.ts";
 
@@ -36,6 +38,7 @@ export interface DeviceLink {
   devices?(): DeviceSummary[];               // every device of the household, this one marked self
   announce?(target: string, text: string): AnnounceResult;
   personalize(req: PersonalRequest): PersonalResult;
+  screenTool?(name: string, args: Record<string, unknown>): string;   // show_screen, remove_screen (screens.ts)
 }
 
 export type PersonalRequest = { name?: string; eyeColor?: string; accentColor?: string; voice?: string; rate?: number; engine?: Engine };
@@ -73,6 +76,7 @@ export function toolDefs(d: DeviceInfo): ToolDef[] {
                          engine: { type: "string", enum: [...ENGINES], description: "qwen (the local Qwen3-TTS voice), macos (the Mac's voices), elevenlabs or fishaudio (cloud voices with the owner's API key)." },
                          voice: { type: "string", description: "A Qwen speaker (eric, ryan, aiden, dylan, serena, vivian, sohee, ono_anna, uncle_fu) or a macOS voice name, e.g. Anna or Samantha." },
                          speech_rate: { type: "integer", minimum: 0, maximum: 320 } }) },
+    ...SCREEN_TOOLS,
   ];
   if (d.household) {
     t.push({ name: "list_devices", description: "The desk devices in this home: name, room, whether each is connected, and which one you are talking through.", inputSchema: obj() });
@@ -159,6 +163,7 @@ export async function runTool(name: string, a: Record<string, unknown>, dev: Dev
     if (typeof a.engine === "string") req.engine = a.engine.trim().toLowerCase() as Engine;
     return text(dev.personalize(req).message);
   }
+  if (SCREEN_TOOL_NAMES.includes(name)) return text(dev.screenTool?.(name, a) ?? "Extra screens are not available here.");
   if (name === "list_devices" && dev.devices && info.household) {
     const list = dev.devices();
     return text(list.map(d => `${d.name}${d.room ? ` (${d.room})` : ""}: ${d.online ? "connected" : "offline"}${d.self ? ", this device" : ""}`).join("\n"));

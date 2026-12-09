@@ -343,7 +343,7 @@ describe("voice turns", () => {
     await h.text({ t: "cancel", seq: -1 });                           // not a sequence number: treated like none
     expect(h.ws.json()).toEqual([{ cancelled: 3 }]);
     await h.text({ t: "hello", fw: "0.9", board: "orb-mini" });
-    expect(h.ws.json()[1]).toEqual({ proto: 3 });                     // the first answer to hello
+    expect(h.ws.json()[1]).toEqual({ proto: 4 });                     // the first answer to hello
   });
 
   it("a tap while still listening drops the turn before Hex", async () => {

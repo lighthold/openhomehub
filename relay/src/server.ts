@@ -12,6 +12,7 @@
 //   POST /ww/clip?kind=wake|near&bot=<agent>  bearer device token, body 0.5-4 s of PCM16 16 kHz mono: a recording of a
 //                                         real wake or a near miss, only when the relay said "clips":true (wakeclips.ts);
 //                                         204 stored, 403 personal samples are off
+//   GET/PUT/DELETE /api/screens[/<id>]    bearer screens.apiKey: the owner's extra screens (screenapi.ts)
 // No board means orb. Firmware 0.6 and older sends the device token as ?token=<token> instead: still accepted for now,
 // logged as token_in_query (deprecated). Request URLs are never logged.
 import http from "node:http";
@@ -20,6 +21,7 @@ import type { WebSocket } from "ws";
 import { devicesOf, type Config } from "./config.ts";
 import { FW_MAX, type Firmware } from "./firmware.ts";
 import { bearer, DEFAULT_BOARD, deviceTokenOk, safeEqual } from "./logic.ts";
+import { screenApi, type ScreenApiHost } from "./screenapi.ts";
 import { CLIP_MAX_BYTES } from "./wakeclips.ts";
 
 const WS_MAX = 2 * 1024 * 1024;   // a camera picture is up to 900 KB (firmware camera_p4.cpp JPEG_MAX)
@@ -31,6 +33,7 @@ export type Devices = {
   reports(): { id: string; name: string; room: string; online: boolean; fw: string | null; board: string | null; cam: boolean | null }[];
   wakeModel?(token: string, id: string): { bytes: Uint8Array; sig: string } | null;
   wakeClip?(token: string, kind: string, bot: string, pcm: Uint8Array): number;
+  screenApi?(): ScreenApiHost;
 };
 
 export function createServer(cfg: Config, devices: Devices, firmware: Firmware, log: (ev: object) => void): http.Server {
@@ -109,6 +112,7 @@ export function createServer(cfg: Config, devices: Devices, firmware: Firmware, 
       });
       return;
     }
+    if (screenApi(req, res, url, cfg.screens.apiKey, devices.screenApi?.(), log)) return;
     reply(res, 404, "not found");
   });
 
