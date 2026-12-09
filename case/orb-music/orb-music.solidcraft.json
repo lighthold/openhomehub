@@ -1,9 +1,9 @@
 {
   "about": {
-    "design": "orb_fixed",
-    "format": "solidcraft/79",
+    "design": "orb-music",
+    "format": "solidcraft/84",
     "replay": "solidcraft-cli eval script.json (timeline.add steps need a build that reads this design format)",
-    "version": "0.56.0"
+    "version": "0.59.0"
   },
   "commands": [
     {
@@ -5170,12 +5170,12 @@
           ],
           "corner": [
             3.5,
-            -1.9,
-            11.0
+            -1.4,
+            6.75
           ],
-          "height": "15",
+          "height": "23.5",
           "id": 1085,
-          "length": "36.5",
+          "length": "34.7",
           "name": "CupFlange",
           "operation": "new_body",
           "param_names": [
@@ -5198,7 +5198,7 @@
         "feature": {
           "corner": [
             5.3,
-            -1.9,
+            -1.4,
             12.8
           ],
           "height": "11.4",
@@ -5226,7 +5226,7 @@
         "feature": {
           "corner": [
             6.5,
-            -3.0,
+            -2.5,
             14.0
           ],
           "height": "9",
@@ -5258,11 +5258,11 @@
           "corner": [
             3.5,
             -1.9,
-            11.0
+            6.75
           ],
-          "height": "15",
+          "height": "23.5",
           "id": 1088,
-          "length": "36.5",
+          "length": "34.7",
           "name": "CupSolidBox",
           "operation": "new_body",
           "param_names": [
@@ -5275,7 +5275,342 @@
           ],
           "suppressed": false,
           "type": "box",
-          "width": "3.1"
+          "width": "1.7"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "corner": [
+            5.3,
+            -1.9,
+            12.8
+          ],
+          "height": "11.4",
+          "id": 1158,
+          "length": "32.9",
+          "name": "CupSolidWall",
+          "operation": "join",
+          "param_names": [
+            "d162",
+            "d163",
+            "d164"
+          ],
+          "participants": [
+            "CupSolid"
+          ],
+          "suppressed": false,
+          "type": "box",
+          "width": "3.6"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "base": [
+            11.0,
+            -1.4,
+            9.5
+          ],
+          "height": "6.6",
+          "id": 1159,
+          "name": "CupBoss1",
+          "operation": "join",
+          "param_names": [
+            "d165",
+            "d166"
+          ],
+          "participants": [
+            "HeaderCup"
+          ],
+          "radius": "2.75",
+          "suppressed": false,
+          "type": "cylinder"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "base": [
+            11.0,
+            -1.5,
+            9.5
+          ],
+          "height": "5.7",
+          "id": 1160,
+          "name": "CupPilot1",
+          "operation": "cut",
+          "param_names": [
+            "d167",
+            "d168"
+          ],
+          "participants": [
+            "HeaderCup"
+          ],
+          "radius": "0.8",
+          "suppressed": false,
+          "type": "cylinder"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "base": [
+            11.0,
+            -1.9,
+            9.5
+          ],
+          "height": "7.1",
+          "id": 1161,
+          "name": "CupSolidBoss1",
+          "operation": "join",
+          "param_names": [
+            "d169",
+            "d170"
+          ],
+          "participants": [
+            "CupSolid"
+          ],
+          "radius": "2.75",
+          "suppressed": false,
+          "type": "cylinder"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "base": [
+            32.0,
+            -1.4,
+            27.5
+          ],
+          "height": "6.6",
+          "id": 1162,
+          "name": "CupBoss2",
+          "operation": "join",
+          "param_names": [
+            "d171",
+            "d172"
+          ],
+          "participants": [
+            "HeaderCup"
+          ],
+          "radius": "2.75",
+          "suppressed": false,
+          "type": "cylinder"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "base": [
+            32.0,
+            -1.5,
+            27.5
+          ],
+          "height": "5.7",
+          "id": 1163,
+          "name": "CupPilot2",
+          "operation": "cut",
+          "param_names": [
+            "d173",
+            "d174"
+          ],
+          "participants": [
+            "HeaderCup"
+          ],
+          "radius": "0.8",
+          "suppressed": false,
+          "type": "cylinder"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "base": [
+            32.0,
+            -1.9,
+            27.5
+          ],
+          "height": "7.1",
+          "id": 1164,
+          "name": "CupSolidBoss2",
+          "operation": "join",
+          "param_names": [
+            "d175",
+            "d176"
+          ],
+          "participants": [
+            "CupSolid"
+          ],
+          "radius": "2.75",
+          "suppressed": false,
+          "type": "cylinder"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "body_names": [
+            "CupGasket"
+          ],
+          "corner": [
+            3.5,
+            -1.9,
+            6.75
+          ],
+          "height": "23.5",
+          "id": 1165,
+          "length": "34.7",
+          "name": "CupGasketBody",
+          "operation": "new_body",
+          "param_names": [
+            "d177",
+            "d178",
+            "d179"
+          ],
+          "requested_body_names": [
+            "CupGasket"
+          ],
+          "suppressed": false,
+          "type": "box",
+          "width": "0.5"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "corner": [
+            6.5,
+            -2.0,
+            14.0
+          ],
+          "height": "9",
+          "id": 1166,
+          "length": "30.5",
+          "name": "CupGasketWindow",
+          "operation": "cut",
+          "param_names": [
+            "d180",
+            "d181",
+            "d182"
+          ],
+          "participants": [
+            "CupGasket"
+          ],
+          "suppressed": false,
+          "type": "box",
+          "width": "0.7"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "base": [
+            11.0,
+            -2.0,
+            9.5
+          ],
+          "height": "0.7",
+          "id": 1167,
+          "name": "CupGasketHole1",
+          "operation": "cut",
+          "param_names": [
+            "d183",
+            "d184"
+          ],
+          "participants": [
+            "CupGasket"
+          ],
+          "radius": "1.1",
+          "suppressed": false,
+          "type": "cylinder"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "base": [
+            32.0,
+            -2.0,
+            27.5
+          ],
+          "height": "0.7",
+          "id": 1168,
+          "name": "CupGasketHole2",
+          "operation": "cut",
+          "param_names": [
+            "d185",
+            "d186"
+          ],
+          "participants": [
+            "CupGasket"
+          ],
+          "radius": "1.1",
+          "suppressed": false,
+          "type": "cylinder"
         }
       }
     },
@@ -5597,7 +5932,8 @@
             "J8PlugB",
             "Harness",
             "HarnessG",
-            "HarnessBk"
+            "HarnessBk",
+            "CupGasket"
           ],
           "id": 105,
           "name": "TiltToDesk",
@@ -9821,6 +10157,1861 @@
         "feature": {
           "axis": [
             0.0,
+            0.9135452493092732,
+            -0.40673711099979293
+          ],
+          "base": [
+            0.0,
+            6.1559,
+            64.5794
+          ],
+          "body_names": [
+            "LB1"
+          ],
+          "height": "15.5",
+          "id": 1169,
+          "name": "LidBoss1",
+          "operation": "new_body",
+          "param_names": [
+            "d187",
+            "d267"
+          ],
+          "radius": "3.5",
+          "requested_body_names": [
+            "LB1"
+          ],
+          "suppressed": false,
+          "type": "cylinder"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            -0.0,
+            0.2723738582648523,
+            -0.9621914993045398
+          ],
+          "base": [
+            0.0,
+            20.5836,
+            60.9908
+          ],
+          "height": "30",
+          "id": 1170,
+          "name": "LidBossSlope1",
+          "operation": "cut",
+          "param_names": [
+            "d268",
+            "d269"
+          ],
+          "participants": [
+            "LB1"
+          ],
+          "radius": "40",
+          "suppressed": false,
+          "type": "cylinder"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "corner": [
+            -100.0,
+            -100.0,
+            -145.8
+          ],
+          "height": "100",
+          "id": 1171,
+          "length": "200",
+          "name": "LidBossFloor1",
+          "operation": "cut",
+          "param_names": [
+            "d406",
+            "d407",
+            "d408"
+          ],
+          "participants": [
+            "LB1"
+          ],
+          "suppressed": false,
+          "type": "box",
+          "width": "200"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            0.0,
+            0.9135452493092732,
+            -0.40673711099979293
+          ],
+          "base": [
+            39.5,
+            0.2989,
+            51.4243
+          ],
+          "body_names": [
+            "LB2"
+          ],
+          "height": "15.5",
+          "id": 1172,
+          "name": "LidBoss2",
+          "operation": "new_body",
+          "param_names": [
+            "d409",
+            "d410"
+          ],
+          "radius": "3.5",
+          "requested_body_names": [
+            "LB2"
+          ],
+          "suppressed": false,
+          "type": "cylinder"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            -0.4936448837483713,
+            0.34542191865435673,
+            -0.7981218120451289
+          ],
+          "base": [
+            41.183,
+            14.4895,
+            47.303
+          ],
+          "height": "30",
+          "id": 1173,
+          "name": "LidBossSlope2",
+          "operation": "cut",
+          "param_names": [
+            "d411",
+            "d412"
+          ],
+          "participants": [
+            "LB2"
+          ],
+          "radius": "40",
+          "suppressed": false,
+          "type": "cylinder"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "corner": [
+            -100.0,
+            -100.0,
+            -145.8
+          ],
+          "height": "100",
+          "id": 1174,
+          "length": "200",
+          "name": "LidBossFloor2",
+          "operation": "cut",
+          "param_names": [
+            "d413",
+            "d414",
+            "d415"
+          ],
+          "participants": [
+            "LB2"
+          ],
+          "suppressed": false,
+          "type": "box",
+          "width": "200"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            0.0,
+            0.9135452493092732,
+            -0.40673711099979293
+          ],
+          "base": [
+            -39.5,
+            0.2989,
+            51.4243
+          ],
+          "body_names": [
+            "LB3"
+          ],
+          "height": "15.5",
+          "id": 1175,
+          "name": "LidBoss3",
+          "operation": "new_body",
+          "param_names": [
+            "d416",
+            "d417"
+          ],
+          "radius": "3.5",
+          "requested_body_names": [
+            "LB3"
+          ],
+          "suppressed": false,
+          "type": "cylinder"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            0.4936448837483713,
+            0.34542191865435673,
+            -0.7981218120451289
+          ],
+          "base": [
+            -41.183,
+            14.4895,
+            47.303
+          ],
+          "height": "30",
+          "id": 1176,
+          "name": "LidBossSlope3",
+          "operation": "cut",
+          "param_names": [
+            "d418",
+            "d419"
+          ],
+          "participants": [
+            "LB3"
+          ],
+          "radius": "40",
+          "suppressed": false,
+          "type": "cylinder"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "corner": [
+            -100.0,
+            -100.0,
+            -145.8
+          ],
+          "height": "100",
+          "id": 1177,
+          "length": "200",
+          "name": "LidBossFloor3",
+          "operation": "cut",
+          "param_names": [
+            "d420",
+            "d421",
+            "d422"
+          ],
+          "participants": [
+            "LB3"
+          ],
+          "suppressed": false,
+          "type": "box",
+          "width": "200"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            0.0,
+            0.9135452493092732,
+            -0.40673711099979293
+          ],
+          "base": [
+            -39.5,
+            -38.0157,
+            -34.6317
+          ],
+          "body_names": [
+            "LB4"
+          ],
+          "height": "15.5",
+          "id": 1178,
+          "name": "LidBoss4",
+          "operation": "new_body",
+          "param_names": [
+            "d423",
+            "d424"
+          ],
+          "radius": "3.5",
+          "requested_body_names": [
+            "LB4"
+          ],
+          "suppressed": false,
+          "type": "cylinder"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            0.49364478727986816,
+            0.8242526448151875,
+            0.2773488804855395
+          ],
+          "base": [
+            -41.183,
+            -25.4577,
+            -42.4197
+          ],
+          "height": "30",
+          "id": 1179,
+          "name": "LidBossSlope4",
+          "operation": "cut",
+          "param_names": [
+            "d425",
+            "d426"
+          ],
+          "participants": [
+            "LB4"
+          ],
+          "radius": "40",
+          "suppressed": false,
+          "type": "cylinder"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "corner": [
+            -100.0,
+            -100.0,
+            -145.8
+          ],
+          "height": "100",
+          "id": 1180,
+          "length": "200",
+          "name": "LidBossFloor4",
+          "operation": "cut",
+          "param_names": [
+            "d427",
+            "d428",
+            "d429"
+          ],
+          "participants": [
+            "LB4"
+          ],
+          "suppressed": false,
+          "type": "box",
+          "width": "200"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            0.0,
+            0.9135452493092732,
+            -0.40673711099979293
+          ],
+          "base": [
+            39.5,
+            -38.0157,
+            -34.6317
+          ],
+          "body_names": [
+            "LB5"
+          ],
+          "height": "15.5",
+          "id": 1181,
+          "name": "LidBoss5",
+          "operation": "new_body",
+          "param_names": [
+            "d430",
+            "d431"
+          ],
+          "radius": "3.5",
+          "requested_body_names": [
+            "LB5"
+          ],
+          "suppressed": false,
+          "type": "cylinder"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            -0.49364478727986816,
+            0.8242526448151875,
+            0.2773488804855395
+          ],
+          "base": [
+            41.183,
+            -25.4577,
+            -42.4197
+          ],
+          "height": "30",
+          "id": 1182,
+          "name": "LidBossSlope5",
+          "operation": "cut",
+          "param_names": [
+            "d432",
+            "d433"
+          ],
+          "participants": [
+            "LB5"
+          ],
+          "radius": "40",
+          "suppressed": false,
+          "type": "cylinder"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "corner": [
+            -100.0,
+            -100.0,
+            -145.8
+          ],
+          "height": "100",
+          "id": 1183,
+          "length": "200",
+          "name": "LidBossFloor5",
+          "operation": "cut",
+          "param_names": [
+            "d434",
+            "d435",
+            "d436"
+          ],
+          "participants": [
+            "LB5"
+          ],
+          "suppressed": false,
+          "type": "box",
+          "width": "200"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            0.0,
+            0.9135452493092732,
+            -0.40673711099979293
+          ],
+          "base": [
+            15.0,
+            -40.4155,
+            -40.0216
+          ],
+          "body_names": [
+            "LB6"
+          ],
+          "height": "14.5",
+          "id": 1184,
+          "name": "LidBoss6",
+          "operation": "new_body",
+          "param_names": [
+            "d437",
+            "d438"
+          ],
+          "radius": "3.5",
+          "requested_body_names": [
+            "LB6"
+          ],
+          "suppressed": false,
+          "type": "cylinder"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            -0.20920397314814876,
+            0.8854918863449099,
+            0.41489494674719984
+          ],
+          "base": [
+            14.0927,
+            -29.3886,
+            -41.4219
+          ],
+          "height": "30",
+          "id": 1185,
+          "name": "LidBossSlope6",
+          "operation": "cut",
+          "param_names": [
+            "d439",
+            "d440"
+          ],
+          "participants": [
+            "LB6"
+          ],
+          "radius": "40",
+          "suppressed": false,
+          "type": "cylinder"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "corner": [
+            -100.0,
+            -100.0,
+            -145.8
+          ],
+          "height": "100",
+          "id": 1186,
+          "length": "200",
+          "name": "LidBossFloor6",
+          "operation": "cut",
+          "param_names": [
+            "d441",
+            "d442",
+            "d443"
+          ],
+          "participants": [
+            "LB6"
+          ],
+          "suppressed": false,
+          "type": "box",
+          "width": "200"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            0.0,
+            0.9135452493092732,
+            -0.40673711099979293
+          ],
+          "base": [
+            -15.0,
+            -40.4155,
+            -40.0216
+          ],
+          "body_names": [
+            "LB7"
+          ],
+          "height": "14.5",
+          "id": 1187,
+          "name": "LidBoss7",
+          "operation": "new_body",
+          "param_names": [
+            "d444",
+            "d445"
+          ],
+          "radius": "3.5",
+          "requested_body_names": [
+            "LB7"
+          ],
+          "suppressed": false,
+          "type": "cylinder"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            0.20920397314814876,
+            0.8854918863449099,
+            0.41489494674719984
+          ],
+          "base": [
+            -14.0927,
+            -29.3886,
+            -41.4219
+          ],
+          "height": "30",
+          "id": 1188,
+          "name": "LidBossSlope7",
+          "operation": "cut",
+          "param_names": [
+            "d446",
+            "d447"
+          ],
+          "participants": [
+            "LB7"
+          ],
+          "radius": "40",
+          "suppressed": false,
+          "type": "cylinder"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "corner": [
+            -100.0,
+            -100.0,
+            -145.8
+          ],
+          "height": "100",
+          "id": 1189,
+          "length": "200",
+          "name": "LidBossFloor7",
+          "operation": "cut",
+          "param_names": [
+            "d448",
+            "d449",
+            "d450"
+          ],
+          "participants": [
+            "LB7"
+          ],
+          "suppressed": false,
+          "type": "box",
+          "width": "200"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "id": 1190,
+          "keep_tools": false,
+          "name": "LidBossJoin",
+          "operation": "join",
+          "suppressed": false,
+          "target": "Box",
+          "tools": [
+            "LB1",
+            "LB2",
+            "LB3",
+            "LB4",
+            "LB5",
+            "LB6",
+            "LB7"
+          ],
+          "type": "combine"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            0.0,
+            0.9135452493092732,
+            -0.40673711099979293
+          ],
+          "base": [
+            0.0,
+            -19.1325,
+            8.5183
+          ],
+          "body_names": [
+            "GasketSlab"
+          ],
+          "height": "0.8",
+          "id": 1191,
+          "name": "GasketSlab",
+          "operation": "new_body",
+          "param_names": [
+            "d451",
+            "d452"
+          ],
+          "radius": "70",
+          "requested_body_names": [
+            "GasketSlab"
+          ],
+          "suppressed": false,
+          "type": "cylinder"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "bodies": [
+            "Box"
+          ],
+          "body_names": [
+            "LidGasket"
+          ],
+          "copy": true,
+          "copy_frames": [
+            [
+              [
+                1.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                1.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                1.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            ]
+          ],
+          "id": 1192,
+          "name": "GasketCopy",
+          "param_names": [
+            "d453",
+            "d454",
+            "d455"
+          ],
+          "requested_body_names": [
+            "LidGasket"
+          ],
+          "suppressed": false,
+          "translate": [
+            "0",
+            "0",
+            "0"
+          ],
+          "type": "move"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "id": 1193,
+          "keep_tools": false,
+          "name": "GasketShape",
+          "operation": "intersect",
+          "suppressed": false,
+          "target": "LidGasket",
+          "tools": [
+            "GasketSlab"
+          ],
+          "type": "combine"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            0.0,
+            0.9135452493092732,
+            -0.40673711099979293
+          ],
+          "base": [
+            0.0,
+            -19.4522,
+            8.6607
+          ],
+          "height": "1.15",
+          "id": 1194,
+          "name": "RimRecess",
+          "operation": "cut",
+          "param_names": [
+            "d456",
+            "d457"
+          ],
+          "participants": [
+            "Box"
+          ],
+          "radius": "70",
+          "suppressed": false,
+          "type": "cylinder"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            0.0,
+            0.9135452493092732,
+            -0.40673711099979293
+          ],
+          "base": [
+            0.0,
+            6.5213,
+            64.4167
+          ],
+          "height": "8.6",
+          "id": 1195,
+          "name": "LidPilot1",
+          "operation": "cut",
+          "param_names": [
+            "d458",
+            "d459"
+          ],
+          "participants": [
+            "Box"
+          ],
+          "radius": "1.25",
+          "suppressed": false,
+          "type": "cylinder"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            0.0,
+            0.9135452493092732,
+            -0.40673711099979293
+          ],
+          "base": [
+            0.0,
+            3.872,
+            65.5962
+          ],
+          "height": "2.6",
+          "id": 1196,
+          "name": "LidHole1",
+          "operation": "cut",
+          "param_names": [
+            "d460",
+            "d461"
+          ],
+          "participants": [
+            "BoxLid"
+          ],
+          "radius": "1.7",
+          "suppressed": false,
+          "type": "cylinder"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            0.0,
+            0.9135452493092732,
+            -0.40673711099979293
+          ],
+          "base": [
+            39.5,
+            0.6643,
+            51.2616
+          ],
+          "height": "8.6",
+          "id": 1197,
+          "name": "LidPilot2",
+          "operation": "cut",
+          "param_names": [
+            "d462",
+            "d463"
+          ],
+          "participants": [
+            "Box"
+          ],
+          "radius": "1.25",
+          "suppressed": false,
+          "type": "cylinder"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            0.0,
+            0.9135452493092732,
+            -0.40673711099979293
+          ],
+          "base": [
+            39.5,
+            -1.985,
+            52.4411
+          ],
+          "height": "2.6",
+          "id": 1198,
+          "name": "LidHole2",
+          "operation": "cut",
+          "param_names": [
+            "d464",
+            "d465"
+          ],
+          "participants": [
+            "BoxLid"
+          ],
+          "radius": "1.7",
+          "suppressed": false,
+          "type": "cylinder"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            0.0,
+            0.9135452493092732,
+            -0.40673711099979293
+          ],
+          "base": [
+            -39.5,
+            0.6643,
+            51.2616
+          ],
+          "height": "8.6",
+          "id": 1199,
+          "name": "LidPilot3",
+          "operation": "cut",
+          "param_names": [
+            "d466",
+            "d467"
+          ],
+          "participants": [
+            "Box"
+          ],
+          "radius": "1.25",
+          "suppressed": false,
+          "type": "cylinder"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            0.0,
+            0.9135452493092732,
+            -0.40673711099979293
+          ],
+          "base": [
+            -39.5,
+            -1.985,
+            52.4411
+          ],
+          "height": "2.6",
+          "id": 1200,
+          "name": "LidHole3",
+          "operation": "cut",
+          "param_names": [
+            "d468",
+            "d469"
+          ],
+          "participants": [
+            "BoxLid"
+          ],
+          "radius": "1.7",
+          "suppressed": false,
+          "type": "cylinder"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            0.0,
+            0.9135452493092732,
+            -0.40673711099979293
+          ],
+          "base": [
+            -39.5,
+            -37.6503,
+            -34.7944
+          ],
+          "height": "8.6",
+          "id": 1201,
+          "name": "LidPilot4",
+          "operation": "cut",
+          "param_names": [
+            "d470",
+            "d471"
+          ],
+          "participants": [
+            "Box"
+          ],
+          "radius": "1.25",
+          "suppressed": false,
+          "type": "cylinder"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            0.0,
+            0.9135452493092732,
+            -0.40673711099979293
+          ],
+          "base": [
+            -39.5,
+            -40.2996,
+            -33.6148
+          ],
+          "height": "2.6",
+          "id": 1202,
+          "name": "LidHole4",
+          "operation": "cut",
+          "param_names": [
+            "d472",
+            "d473"
+          ],
+          "participants": [
+            "BoxLid"
+          ],
+          "radius": "1.7",
+          "suppressed": false,
+          "type": "cylinder"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            0.0,
+            0.9135452493092732,
+            -0.40673711099979293
+          ],
+          "base": [
+            39.5,
+            -37.6503,
+            -34.7944
+          ],
+          "height": "8.6",
+          "id": 1203,
+          "name": "LidPilot5",
+          "operation": "cut",
+          "param_names": [
+            "d474",
+            "d475"
+          ],
+          "participants": [
+            "Box"
+          ],
+          "radius": "1.25",
+          "suppressed": false,
+          "type": "cylinder"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            0.0,
+            0.9135452493092732,
+            -0.40673711099979293
+          ],
+          "base": [
+            39.5,
+            -40.2996,
+            -33.6148
+          ],
+          "height": "2.6",
+          "id": 1204,
+          "name": "LidHole5",
+          "operation": "cut",
+          "param_names": [
+            "d476",
+            "d477"
+          ],
+          "participants": [
+            "BoxLid"
+          ],
+          "radius": "1.7",
+          "suppressed": false,
+          "type": "cylinder"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            0.0,
+            0.9135452493092732,
+            -0.40673711099979293
+          ],
+          "base": [
+            15.0,
+            -40.05,
+            -40.1843
+          ],
+          "height": "8.6",
+          "id": 1205,
+          "name": "LidPilot6",
+          "operation": "cut",
+          "param_names": [
+            "d478",
+            "d479"
+          ],
+          "participants": [
+            "Box"
+          ],
+          "radius": "1.25",
+          "suppressed": false,
+          "type": "cylinder"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            0.0,
+            0.9135452493092732,
+            -0.40673711099979293
+          ],
+          "base": [
+            15.0,
+            -42.6993,
+            -39.0048
+          ],
+          "height": "2.6",
+          "id": 1206,
+          "name": "LidHole6",
+          "operation": "cut",
+          "param_names": [
+            "d480",
+            "d481"
+          ],
+          "participants": [
+            "BoxLid"
+          ],
+          "radius": "1.7",
+          "suppressed": false,
+          "type": "cylinder"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            0.0,
+            0.9135452493092732,
+            -0.40673711099979293
+          ],
+          "base": [
+            -15.0,
+            -40.05,
+            -40.1843
+          ],
+          "height": "8.6",
+          "id": 1207,
+          "name": "LidPilot7",
+          "operation": "cut",
+          "param_names": [
+            "d482",
+            "d483"
+          ],
+          "participants": [
+            "Box"
+          ],
+          "radius": "1.25",
+          "suppressed": false,
+          "type": "cylinder"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            0.0,
+            0.9135452493092732,
+            -0.40673711099979293
+          ],
+          "base": [
+            -15.0,
+            -42.6993,
+            -39.0048
+          ],
+          "height": "2.6",
+          "id": 1208,
+          "name": "LidHole7",
+          "operation": "cut",
+          "param_names": [
+            "d484",
+            "d485"
+          ],
+          "participants": [
+            "BoxLid"
+          ],
+          "radius": "1.7",
+          "suppressed": false,
+          "type": "cylinder"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            0.0,
+            0.9135452493092732,
+            -0.40673711099979293
+          ],
+          "base": [
+            11.0,
+            -17.2783,
+            18.0918
+          ],
+          "height": "2.6",
+          "id": 1209,
+          "name": "CupScrewHole1",
+          "operation": "cut",
+          "param_names": [
+            "d486",
+            "d487"
+          ],
+          "participants": [
+            "BoxLid"
+          ],
+          "radius": "1.1",
+          "suppressed": false,
+          "type": "cylinder"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            0.0,
+            0.9135452493092732,
+            -0.40673711099979293
+          ],
+          "base": [
+            32.0,
+            -9.957,
+            34.5356
+          ],
+          "height": "2.6",
+          "id": 1211,
+          "name": "CupScrewHole2",
+          "operation": "cut",
+          "param_names": [
+            "d491",
+            "d492"
+          ],
+          "participants": [
+            "BoxLid"
+          ],
+          "radius": "1.1",
+          "suppressed": false,
+          "type": "cylinder"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "body": "BoxLid",
+          "distance": "0.95",
+          "edge_names": [
+            "F1209:side|F59:+y~2"
+          ],
+          "edge_refs": [
+            {
+              "dir": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "max": [
+                57.20000000000002,
+                8.178015795490218,
+                70.0972752673125
+              ],
+              "min": [
+                -57.199999999999996,
+                -51.87655334712368,
+                -45.80000000000002
+              ]
+            }
+          ],
+          "edges": [
+            [
+              12.1,
+              -17.1869,
+              18.0512
+            ]
+          ],
+          "id": 1228,
+          "name": "CupCsk1",
+          "param_names": [
+            "d488"
+          ],
+          "suppressed": false,
+          "type": "chamfer"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "body": "BoxLid",
+          "distance": "0.95",
+          "edge_names": [
+            "F1211:side|F59:+y~2"
+          ],
+          "edge_refs": [
+            {
+              "dir": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "max": [
+                57.20000000000002,
+                8.178015795490218,
+                70.0972752673125
+              ],
+              "min": [
+                -57.199999999999996,
+                -51.87655334712368,
+                -45.80000000000002
+              ]
+            }
+          ],
+          "edges": [
+            [
+              33.1,
+              -9.8657,
+              34.495
+            ]
+          ],
+          "id": 1229,
+          "name": "CupCsk2",
+          "param_names": [
+            "d489"
+          ],
+          "suppressed": false,
+          "type": "chamfer"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            0.0,
+            0.9135452493092732,
+            -0.40673711099979293
+          ],
+          "base": [
+            0.0,
+            6.0645,
+            64.62
+          ],
+          "height": "0.7",
+          "id": 1213,
+          "name": "GasketHole1",
+          "operation": "cut",
+          "param_names": [
+            "d496",
+            "d497"
+          ],
+          "participants": [
+            "LidGasket"
+          ],
+          "radius": "1.7",
+          "suppressed": false,
+          "type": "cylinder"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            0.0,
+            0.9135452493092732,
+            -0.40673711099979293
+          ],
+          "base": [
+            39.5,
+            0.2075,
+            51.465
+          ],
+          "height": "0.7",
+          "id": 1214,
+          "name": "GasketHole2",
+          "operation": "cut",
+          "param_names": [
+            "d498",
+            "d499"
+          ],
+          "participants": [
+            "LidGasket"
+          ],
+          "radius": "1.7",
+          "suppressed": false,
+          "type": "cylinder"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            0.0,
+            0.9135452493092732,
+            -0.40673711099979293
+          ],
+          "base": [
+            -39.5,
+            0.2075,
+            51.465
+          ],
+          "height": "0.7",
+          "id": 1215,
+          "name": "GasketHole3",
+          "operation": "cut",
+          "param_names": [
+            "d500",
+            "d501"
+          ],
+          "participants": [
+            "LidGasket"
+          ],
+          "radius": "1.7",
+          "suppressed": false,
+          "type": "cylinder"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            0.0,
+            0.9135452493092732,
+            -0.40673711099979293
+          ],
+          "base": [
+            -39.5,
+            -38.1071,
+            -34.591
+          ],
+          "height": "0.7",
+          "id": 1216,
+          "name": "GasketHole4",
+          "operation": "cut",
+          "param_names": [
+            "d502",
+            "d503"
+          ],
+          "participants": [
+            "LidGasket"
+          ],
+          "radius": "1.7",
+          "suppressed": false,
+          "type": "cylinder"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            0.0,
+            0.9135452493092732,
+            -0.40673711099979293
+          ],
+          "base": [
+            39.5,
+            -38.1071,
+            -34.591
+          ],
+          "height": "0.7",
+          "id": 1217,
+          "name": "GasketHole5",
+          "operation": "cut",
+          "param_names": [
+            "d504",
+            "d505"
+          ],
+          "participants": [
+            "LidGasket"
+          ],
+          "radius": "1.7",
+          "suppressed": false,
+          "type": "cylinder"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            0.0,
+            0.9135452493092732,
+            -0.40673711099979293
+          ],
+          "base": [
+            15.0,
+            -40.5068,
+            -39.9809
+          ],
+          "height": "0.7",
+          "id": 1218,
+          "name": "GasketHole6",
+          "operation": "cut",
+          "param_names": [
+            "d506",
+            "d507"
+          ],
+          "participants": [
+            "LidGasket"
+          ],
+          "radius": "1.7",
+          "suppressed": false,
+          "type": "cylinder"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            0.0,
+            0.9135452493092732,
+            -0.40673711099979293
+          ],
+          "base": [
+            -15.0,
+            -40.5068,
+            -39.9809
+          ],
+          "height": "0.7",
+          "id": 1219,
+          "name": "GasketHole7",
+          "operation": "cut",
+          "param_names": [
+            "d508",
+            "d509"
+          ],
+          "participants": [
+            "LidGasket"
+          ],
+          "radius": "1.7",
+          "suppressed": false,
+          "type": "cylinder"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            0.0,
+            -0.9135452493092732,
+            0.40673711099979293
+          ],
+          "base": [
+            0.0,
+            3.9634,
+            65.5555
+          ],
+          "body_names": [
+            "LidScrews"
+          ],
+          "height": "2.4",
+          "id": 1220,
+          "name": "LidHead1",
+          "operation": "new_body",
+          "param_names": [
+            "d510",
+            "d511"
+          ],
+          "radius": "3",
+          "requested_body_names": [
+            "LidScrews"
+          ],
+          "suppressed": false,
+          "type": "cylinder"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            0.0,
+            -0.9135452493092732,
+            0.40673711099979293
+          ],
+          "base": [
+            39.5,
+            -1.8936,
+            52.4005
+          ],
+          "height": "2.4",
+          "id": 1221,
+          "name": "LidHead2",
+          "operation": "join",
+          "param_names": [
+            "d512",
+            "d513"
+          ],
+          "participants": [
+            "LidScrews"
+          ],
+          "radius": "3",
+          "suppressed": false,
+          "type": "cylinder"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            0.0,
+            -0.9135452493092732,
+            0.40673711099979293
+          ],
+          "base": [
+            -39.5,
+            -1.8936,
+            52.4005
+          ],
+          "height": "2.4",
+          "id": 1222,
+          "name": "LidHead3",
+          "operation": "join",
+          "param_names": [
+            "d514",
+            "d515"
+          ],
+          "participants": [
+            "LidScrews"
+          ],
+          "radius": "3",
+          "suppressed": false,
+          "type": "cylinder"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            0.0,
+            -0.9135452493092732,
+            0.40673711099979293
+          ],
+          "base": [
+            -39.5,
+            -40.2082,
+            -33.6555
+          ],
+          "height": "2.4",
+          "id": 1223,
+          "name": "LidHead4",
+          "operation": "join",
+          "param_names": [
+            "d516",
+            "d517"
+          ],
+          "participants": [
+            "LidScrews"
+          ],
+          "radius": "3",
+          "suppressed": false,
+          "type": "cylinder"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            0.0,
+            -0.9135452493092732,
+            0.40673711099979293
+          ],
+          "base": [
+            39.5,
+            -40.2082,
+            -33.6555
+          ],
+          "height": "2.4",
+          "id": 1224,
+          "name": "LidHead5",
+          "operation": "join",
+          "param_names": [
+            "d518",
+            "d519"
+          ],
+          "participants": [
+            "LidScrews"
+          ],
+          "radius": "3",
+          "suppressed": false,
+          "type": "cylinder"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            0.0,
+            -0.9135452493092732,
+            0.40673711099979293
+          ],
+          "base": [
+            15.0,
+            -42.608,
+            -39.0454
+          ],
+          "height": "2.4",
+          "id": 1225,
+          "name": "LidHead6",
+          "operation": "join",
+          "param_names": [
+            "d520",
+            "d521"
+          ],
+          "participants": [
+            "LidScrews"
+          ],
+          "radius": "3",
+          "suppressed": false,
+          "type": "cylinder"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            0.0,
+            -0.9135452493092732,
+            0.40673711099979293
+          ],
+          "base": [
+            -15.0,
+            -42.608,
+            -39.0454
+          ],
+          "height": "2.4",
+          "id": 1226,
+          "name": "LidHead7",
+          "operation": "join",
+          "param_names": [
+            "d522",
+            "d523"
+          ],
+          "participants": [
+            "LidScrews"
+          ],
+          "radius": "3",
+          "suppressed": false,
+          "type": "cylinder"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "id": 1227,
+          "keep_tools": true,
+          "name": "BoxAirBosses",
+          "operation": "cut",
+          "suppressed": false,
+          "target": "BoxAir",
+          "tools": [
+            "Box"
+          ],
+          "type": "combine"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            0.0,
             0.9135,
             -0.4067
           ],
@@ -10268,7 +12459,7 @@
           "translate": [
             "0",
             "0",
-            "20.6431"
+            "20.1431"
           ],
           "type": "move"
         }

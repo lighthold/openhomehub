@@ -101,8 +101,9 @@ a box that needs suspensions more than twice as stiff as the sheet's: above 83.6
 79.9 Hz in the Cube Music's 0.70 l. A box measured that high is more likely mis-measured or has less air than set
 (`SPK VB`). The tuning rests on the spec sheet alone, and the tolerance set below covers a box that is off it. Measuring
 fb (retuning, step 1) makes the box EQ fit and brings back the level the tolerance models cost. The built-in volumes are
-the cases' targets: the Cube Music's case comes to 0.70 l net in CAD, the Orb Music's to about 0.58 l (0.576 l, with the
-parts' own volumes estimated to about 0.02 l), for which this model gives 74.1 Hz instead of 73.5 Hz.
+the cases' targets: the Cube Music's case comes to 0.70 l net in CAD, the Orb Music's to about 0.58 l (0.572 l, with the
+parts' own volumes estimated to about 0.02 l), for which this model gives 74.1 Hz instead of 73.5 Hz (computed at
+0.576 l, before the box's lid got its screw bosses; the case's own model moves 0.1 Hz between the two).
 
 Computed (host tests, `dsp_host/build.sh report`), nominal box, full-scale sine from 20 to 1000 Hz at volume 10 on a
 1/9-octave grid:

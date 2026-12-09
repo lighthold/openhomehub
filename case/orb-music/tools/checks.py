@@ -12,8 +12,9 @@ import sys
 TILT = math.radians(24.0)
 OUT = [0.0, -math.cos(TILT), math.sin(TILT)]       # the face's normal: the box goes in against it
 REAL = ["Bezel", "Orb", "Box", "BoxLid", "HeaderCup", "PrR", "PrL", "Driver", "Glass", "PCB", "Adapter", "Head", "Amp",
-        "Buck", "J8Plug", "J8PlugB", "Harness", "Trigger", "PlugC"]
-BOXGROUP = ["Box", "BoxLid", "HeaderCup", "PrR", "PrL", "Driver", "Amp", "Buck", "Harness"]
+        "Buck", "J8Plug", "J8PlugB", "Harness", "Trigger", "PlugC", "LidGasket", "CupGasket", "LidScrews"]
+BOXGROUP = ["Box", "BoxLid", "HeaderCup", "PrR", "PrL", "Driver", "Amp", "Buck", "Harness", "LidGasket", "CupGasket",
+            "LidScrews"]
 PRINTED = ["Bezel", "Orb", "Box", "BoxLid", "HeaderCup"]
 STEPS = (5, 10, 15, 20, 25, 45, 75)
 
@@ -32,7 +33,9 @@ c("inspect.clearance", "strokes", clearance=20, pairs=[
     ["PrOutR", "Orb"], ["PrOutL", "Orb"], ["PrOutR", "Box"], ["PrOutL", "Box"]])
 c("inspect.clearance", "fitted", clearance=20, pairs=[
     ["PrR", "Orb"], ["PrL", "Orb"], ["PrR", "BoxLid"], ["PrL", "BoxLid"], ["Box", "Orb"], ["Driver", "Orb"],
-    ["Amp", "Orb"], ["Buck", "Orb"], ["Harness", "Orb"], ["Trigger", "Box"], ["Driver", "Box"]])
+    ["Amp", "Orb"], ["Buck", "Orb"], ["Harness", "Orb"], ["Trigger", "Box"], ["Driver", "Box"],
+    ["LidScrews", "PCB"], ["LidScrews", "Adapter"], ["LidScrews", "Bezel"], ["LidScrews", "Glass"],
+    ["LidScrews", "Orb"], ["LidScrews", "Harness"], ["Box", "PrR"], ["Box", "PrL"], ["HeaderCup", "PrR"]])
 prev = 0
 for d in STEPS:
     k = d - prev

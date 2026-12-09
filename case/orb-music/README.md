@@ -13,9 +13,10 @@ Without the kit the same printed parts build the plain version: 5 V into the boa
 amplifier ([Fallback build](#fallback-build-without-the-amplifier-kit)).
 
 It prints as five parts: the **bezel**, the **dome**, the **speaker box** with its **lid**, and a small **header
-cup** that is glued into the lid. Modelled in SolidCraft: the source is `orb-music.solidcraft.json` (the full
-timeline, forked from the Orb's), with `orb-music.step` for other CAD tools. The firmware is the Orb's (`BOARD=orb`),
-with **speaker profile: nd65** (see [Firmware](#firmware)). Nothing of this has been printed or built: the numbers
+cup** that is screwed behind the lid. Nothing is glued: the lid and the cup close on foam gaskets with screws, and
+putty seals the lead holes, so the box can be opened again. Modelled in SolidCraft: the source is
+`orb-music.solidcraft.json` (the full timeline, forked from the Orb's), with `orb-music.step` for other CAD tools. The
+firmware is the Orb's (`BOARD=orb`), with **speaker profile: nd65** (see [Firmware](#firmware)). Nothing of this has been printed or built: the numbers
 below are checked in CAD and computed from data sheets.
 
 ![Front](renders/front.png)
@@ -35,7 +36,7 @@ below are checked in CAD and computed from data sheets.
 | `stl/dome.stl` | open front down (already placed), tree supports | 1 |
 | `stl/speaker_box.stl` | flat back down, open front up (already placed), **no supports** | 1 |
 | `stl/speaker_lid.stl` | flat face down, posts up (already placed), no supports | 1 |
-| `stl/header_cup.stl` | rim down (already placed), no supports | 1 |
+| `stl/header_cup.stl` | flange down, its two screw bosses up (already placed), no supports | 1 |
 
 ## Shared with the Orb
 
@@ -68,9 +69,11 @@ python3 case/orb-music/tools/pr_box_model.py --hpf 59 --hpf-order 2 # another co
 python3 case/orb-music/tools/pr_box_model.py --svg case/orb-music/renders/response.svg
 ```
 
-**Box volume.** The air inside the box measures **0.666 l** in SolidCraft (the body `BoxAir` in the timeline: the
-inside of the box less everything printed in it). The parts take about 0.09 l of that, so the net volume is about
-**0.58 l** (0.576 l):
+**Box volume.** The air inside the box measures **0.662 l** in SolidCraft (the body `BoxAir` in the timeline: the
+inside of the box less everything printed in it; 0.664 l before the lid was screwed on: its seven screw bosses, the
+cup's two bosses and the foam take 2.8 cm³). The parts take about 0.09 l of that, so the net volume is about
+**0.58 l** (0.572 l; 0.004 l less than before the lid was screwed on, which moves the model's tuning up by 0.1 Hz and
+F3 not at all):
 
 | Part | Takes | How it was estimated |
 |---|---|---|
@@ -138,8 +141,8 @@ computer).
 
 ## Print settings
 
-- PLA or PETG, 0.4 mm nozzle, 0.2 mm layers, 3 walls, 15% gyroid infill. The parts are 283 cm³ in all (bezel 32,
-  dome 133, box 88, lid 30, cup 1), so about 350 g of filament at most. Give the box, the lid and the cup 4 walls so
+- PLA or PETG, 0.4 mm nozzle, 0.2 mm layers, 3 walls, 15% gyroid infill. The parts are 289 cm³ in all (bezel 32,
+  dome 135, box 91, lid 30, cup 1.4), so about 360 g of filament at most. Give the box, the lid and the cup 4 walls so
   they stay stiff, quiet and airtight.
 - The bezel stands on its flat face; the camera pocket and the screw holes print upright. No supports.
 - The dome closes toward its top like a bowl turned over, and its floor, sound chamber, deflector and the two small
@@ -150,10 +153,12 @@ computer).
   45° teardrop tops, and the wire groove along its top runs upright in front and leans 37° at the back. What is left
   are bridges: the flat tops of the teardrops (17 and 20 mm), the small screw holes in the walls, and the flat
   ceilings of the recesses in the back (the amplifier's, 15 mm across, its pin pocket, 12.5 mm, and the buck
-  converter's, 17 mm, the last only 0.8 mm above the bed). SolidCraft's overhang check at 45°: 1402 mm² in all, every
-  face one of these.
-- The lid is a flat plate printed face down with the four posts up. No overhang.
-- The header cup prints rim down; its 9 mm wide roof is a bridge.
+  converter's, 17 mm, the last only 0.8 mm above the bed). The seven bosses for the lid's screws hang from the rim;
+  their ends slope at 50° and the lowest two run into the floor. SolidCraft's overhang check at 45°: 1724 mm² in all,
+  the same with the lid's bosses as without them.
+- The lid is a flat plate printed face down with the four posts up; its screw holes and the cup's two countersinks
+  print upright. No overhang.
+- The header cup prints on its flange with its two screw bosses up; its 9 mm wide roof is a bridge.
 - A smooth PEI or glass bed gives the face a glossy finish.
 
 ## Parts besides the print
@@ -167,8 +172,10 @@ computer).
 | 8 × M3 × 8 socket-head screws (ISO 4762) and a 2.5 mm hex key | Hold the radiators inside the box's sides, from inside; they cut their own thread in blind pilots in the side walls. |
 | 4 × M3 × 16 screws | Hold the box to the four posts in the floor, from below. |
 | 2 × M3 × 40 and 2 × M3 × 35 screws (pan or cylinder head) | Hold the bezel to the dome, from the back, the longer two at the top; they cut their own thread in the bezel. The heads sit 44–48 mm deep in D7.2 tunnels: a screwdriver with a 60 mm shaft reaches them. |
-| Glue for PLA or PETG | Seals the lid, the header cup and the lead holes. |
-| 1 mm craft foam (EVA) | A gasket for the driver (the flange's outline with a D54 hole), one for each radiator (56 × 56 mm with a D51 hole, the corners cut off 2 mm short of the flange's), screw holes poked through, and four 5 mm pads on the lid's posts. |
+| 7 × M3 × 10 pan-head screws (ISO 7045, A2: head D6 × 2.4) | Hold the lid on the box, through the lid and its gasket; they cut their own thread in blind D2.5 pilots in seven bosses inside the box's rim. |
+| 2 × M2 × 8 countersunk screws (DIN 965 / ISO 7046, A2: head D3.8) | Hold the header cup behind the lid's window, from the lid's front, the heads flush; they cut their own thread in blind D1.6 pilots in the cup's two bosses. |
+| Non-hardening putty (plumber's putty or Bostik Blu Tack) | A pea in the lead hole in the box's back round the speaker pair (and in the lid's lead hole). |
+| 1 mm craft foam (EVA) | A gasket for the driver (the flange's outline with a D54 hole), one for each radiator (56 × 56 mm with a D51 hole, the corners cut off 2 mm short of the flange's), one for the lid (the box's rim, with a round tab over each of the seven screw bosses inside it), one for the header cup (its flange, 34.7 × 23.5 mm, with the 30.5 × 9 mm window), screw holes poked through, and four 5 mm pads on the lid's posts. |
 | 1 mm double-sided foam tape | Holds the camera adapter board to the front of the lid and the buck converter to the back of the box. |
 | 4 small rubber feet (optional) | Under the floor, so a push does not slide the ball. |
 
@@ -252,11 +259,16 @@ then does the box go into the dome, with the bezel following on its cables.
    box's floor from below, magnet first, its tabs toward the open front: the flange stays under the floor. Screw it
    on with four M3 × 12 screws from below; they cut their own thread in the four bosses inside the floor.
 4. **Speaker lead:** solder the 15 cm pair to the driver's tabs (red to +), reaching in through the open front, pass
-   it out through the small hole in the box's back and seal the hole with a drop of glue. Close the lead hole in the
-   lid with a drop of glue too.
-5. **Cup and lid:** glue the header cup behind the window in the lid, its rim on the lid's inner face, with a bead
-   all round. Glue the lid on the box with a bead all round. The box must be airtight: the radiators only work if
-   the only way out for the air is through them. Stick a foam pad on each of the lid's four posts.
+   it out through the small hole in the box's back and press a pea of putty into the hole round it. Close the lead
+   hole in the lid with a pea of putty too.
+5. **Cup and lid:** cut the cup's gasket from the foam (the flange's outline with the window and the two screw
+   holes), lay it on the cup's flange and screw the cup behind the window in the lid with two M2 × 8 countersunk
+   screws from the lid's front, the heads flush. Cut the lid's gasket: lay the box rim down on the foam and draw round
+   the rim inside and out, with a round tab (D7) over each of the seven screw bosses inside it; cut it out and poke the
+   screw holes through the tabs. Lay it on the rim, put the lid on and drive the seven M3 × 10 screws crosswise until
+   the foam is squeezed to about half (the lid then sits 0.5 mm off the rim all round). Snug, not tight: they cut
+   their own thread in plastic. The box must be airtight: the radiators only work if the only way out for the air is
+   through them. Stick a foam pad on each of the lid's four posts.
 6. **Amplifier and buck converter:** solder the wires to the amplifier module's pins (the table above) and to the
    buck converter's pads first. Set the module on the back of the box with its pins in the pocket and its screw
    terminal pointing away from the pocket, and screw it down with two M2 × 6 screws in its edge notches. Clamp the
@@ -309,9 +321,9 @@ The same printed parts, without the trigger board, the amplifier module, the buc
   the board's bottom edge, seen from the front). Lay it in and plug it into the board before the box goes in
   (step 10).
 - **Speaker:** cut the PH2.0 lead off the board's small speaker, pass it through the lead hole in the lid (20 mm
-  right of the screen's centre), solder it to the driver's tabs (red to +) and seal the hole with glue. Plug it into
-  the board's SPK header at step 10. Close the lead hole in the box's back with a drop of glue.
-- The header cup is still glued into the lid: it closes the window.
+  right of the screen's centre), solder it to the driver's tabs (red to +) and press a pea of putty into the hole
+  round it. Plug it into the board's SPK header at step 10. Close the lead hole in the box's back with a pea of putty.
+- The header cup is still screwed behind the lid on its gasket: it closes the window.
 - The firmware finds no amplifier module and plays through the board's own (`SPK AMP auto`).
 
 The kit can be fitted later: the driver comes out from below (its screws go into bosses in the box's floor), so a new pair can be soldered
@@ -326,13 +338,15 @@ shaft and must not touch with its handle; the screw itself is swept over its len
 thread; where only an L hex key fits, the key (legs 20 and 60 mm) sits in the screw and its other leg is turned
 round the screw's axis in 15° steps, and it needs 60° of free swing in one piece; a finger is a D16 probe with a
 round end, 60 mm long, and a socket's latch is reached with a D5 probe. Smallest clearance of each, from the latest
-run (41 checks, none failed):
+run (50 checks, none failed):
 
 | Screw, nut or plug | Step | Tool | Smallest clearance |
 |---|---|---|---|
 | 8 × M3 × 8 socket head, radiators to the flat sides, from inside the box | 2 | 2.5 mm L hex key, long leg in the screw, short leg swinging | 0.5 mm (screw to the box); the key swings 255° to all round |
 | 4 × M3 × 12, driver into the floor bosses | 3 | screwdriver from below the box's floor | 4.6 mm (shaft to the box) |
 | speaker pair onto the driver's tabs (soldered) | 4 | finger, from the front | 1.8 mm to the box |
+| 2 × M2 × 8 countersunk, header cup to the lid | 5 | screwdriver from the lid's front | nothing in front; 2.4 mm (shaft to the cup's gasket, behind the lid) |
+| 7 × M3 × 10 pan head, lid to the box | 5 | screwdriver from the front | nothing in front; 4.8 mm (screw to the lid's gasket, behind the lid) |
 | 2 × M2 × 6, amplifier module | 6 | screwdriver from behind | 1.7 mm (screw to the module) |
 | amplifier's terminal: speaker pair in, its two screws | 6 | finger and screwdriver from behind | 12.1 mm (finger), 11.6 mm (shaft) to the box |
 | 2 × M2.5 × 5 socket head, trigger board to its posts | 7 | 2 mm L hex key, short leg in the screw, long leg swinging level | 0.9 mm (screw to the board); the key swings 135° |
@@ -401,7 +415,8 @@ standing pose is the device tilted back by 24° about the ball's centre, with th
 | Amplifier mount | on the box's flat back, 12 mm above the device axis: a recess 2 mm deep under the module, a pocket 12.5 × 19.5 × 5.5 mm for its pins and their wires, two D1.6 pilot holes 20 mm apart for its edge notches, a D3 lead hole 7 mm from its terminal; the box's wall is thickened inside so 1.7 mm (recess) and 2.0 mm (pocket) are left |
 | Buck converter mount | a recess 34 × 17 × 0.8 mm in the box's back below the amplifier (1.6 mm of wall left) |
 | Wire groove | 10 mm wide and 2.5 mm deep along the top of the box, 21° right of the top seen from the front: level in front, falling 3 in 4 (37°) to the back face, where it is 4.6 mm deep; 2.4 mm walls |
-| Header cup | a window 30.5 × 9 mm in the lid in front of J8's pins 19–24 and 35–40, and a cup 1.2 mm thick glued behind it: 5.3 mm of room behind the PCB envelope for the two pin strips |
+| Lid joint | the box's rim 0.5 mm behind the lid, where a 1 mm foam gasket is squeezed to half; seven bosses D7 inside the rim, at device (x, z) = (0, 61.5), (±39.5, 47.1), (±39.5, −47.1) and (±15, −53) mm, joined to the wall and ending in a 50° slope (the lowest two run into the floor and stop 1 mm clear of the driver's hole), each with a blind D2.5 pilot 8.6 mm deep (1 mm of plastic round it and 0.9 mm beyond its end); D3.4 holes in the lid; M3 × 10 pan heads (7.1 mm of thread), their heads 2.5 mm from the camera adapter, 2.6 mm from the dome and 7.5 mm from the bezel |
+| Header cup | a window 30.5 × 9 mm in the lid in front of J8's pins 19–24 and 35–40, and a cup 1.2 mm thick behind it on a 1 mm foam gasket squeezed to half, its flange 34.7 × 23.5 mm with two bosses D5.5 (below the window's one end and above its other, at device (x, z) = (11, 9.5) and (32, 27.5) mm), each with a blind D1.6 pilot 5.6 mm deep; two M2 × 8 countersunk screws from the lid's front (countersinks D4.1 × 90°): 5.8 mm of room behind the PCB envelope for the two pin strips, 0.57 mm from the cup's flange to the box's wall round one of the bezel's upper screw tubes |
 
 ### Checks
 
@@ -425,23 +440,28 @@ Checked in SolidCraft. Collisions are empty intersections (`inspect.interference
 - the trigger board on its posts, a straight USB-C plug (12.35 × 6.5 mm) in the mouth, the amplifier module, the
   buck converter, the two pin strips on J8 and the wires at their tight spots (in the groove, on the lid, on the
   box's back) clear everything: 8.2 mm from the amplifier's terminal to the dome, 10.3 mm from the buck converter,
-  2.5 mm from the wires where they leave the groove at the back, 0.3 mm from the pin strips to the cup's floor,
+  2.5 mm from the wires where they leave the groove at the back, 0.8 mm from the pin strips to the cup's floor,
   0.1 mm between the flat row of wires on the lid and the PCB envelope, 0.08 mm at the plug stand-in's sharp corners
   in the mouth (a real plug's are round)
-- the box clears the dome; the box with its lid, the cup, the driver, both radiators, the amplifier, the buck
+- the lid's screw heads clear the camera adapter (2.5 mm), the dome (2.6 mm), the bezel (7.5 mm), the wires on the lid
+  (7.8 mm), the glass (8.1 mm) and the PCB envelope (10.1 mm); the radiators are 3.7 mm from the cup and 0.54 mm
+  from the lid's gasket (1.0 mm from the lid)
+- the box clears the dome; the box with its lid, its gasket and screws, the cup, the driver, both radiators, the amplifier, the buck
   converter and the wires fitted clears the dome and the trigger board 5, 10, 15, 20, 25, 45 and 75 mm further
   forward, i.e. all the way in through the opening. The closest on the way: 0.36 mm from the wires to the dome at
   10 mm, 0.5 mm round the bezel's screw tubes, 0.9 mm from the driver's rim over the chamber's front wall, 1.4 mm
   from the radiators' screw bosses
 - overhangs at 45° (`inspect.overhang.report` on the print-placed parts): box 1724 mm², bridges and the undersides of the radiators' screw bosses (see
-  [Print settings](#print-settings)); lid 0 mm² (only its face on the bed); cup 275 mm² (its roof). On the box the
+  [Print settings](#print-settings)); lid 0 mm² (only its face on the bed); cup 279 mm² (its roof, and the ends of its two pilot holes). On the box the
   check could not measure five trimmed faces, as on the old box (six)
 - wall thickness where walls changed, measured with a probe through each: flat sides 3.0, floor 3.0, back 2.4, lid
   2.4, under the wire groove 2.4, over the pin pocket 2.0, under the amplifier's recess 1.7, under the buck
-  converter's recess 1.6, the cup 1.2 mm
+  converter's recess 1.6, the cup 1.2 mm; round every pilot hole of the lid's and the cup's screws 0.95 mm and beyond
+  their ends 0.9 mm (probes cut round each in SolidCraft: every one took the full volume of plastic)
 
-**Airtight:** the box is one print with closed walls; the lid and the cup are glued on all round, both lead holes are
-glued, the driver and the radiators sit on foam gaskets that cover their screw holes, the recesses in the back are
+**Airtight:** the box is one print with closed walls; the lid and the cup close on 1 mm foam gaskets squeezed to half
+(the lid's covers the rim and the faces of its seven screw bosses, so air cannot reach the screw holes from inside),
+their screws go into blind pilot holes, both lead holes are stopped with non-hardening putty, the driver and the radiators sit on foam gaskets that cover their screw holes, the recesses in the back are
 closed by 1.6 mm of wall or more, the amplifier's pilot holes end 1.5 mm inside the thickened wall, the four floor
 bosses' pilot holes end 0.4 mm under the bosses' tops, and the driver's and the radiators' screws go into blind
 pilot holes (1.2 mm and 1.0 mm left at their ends).
@@ -451,7 +471,8 @@ holes, 926 mm²: nine holes gave way to the USB-C mouth and ten were added at th
 kit stands in front of a hole. The gap round the driver's rim is new: 784 mm², half the cone's area, 4.8 m/s at
 most in the model.
 
-**Stability:** about 785 g in all (the printed parts 357 g at 1.24 g/cm³, the driver about 150 g, the radiators
+**Stability:** about 785 g in all (the lid's screws, bosses and gaskets, about 7 g at the front, came later and are not
+in these numbers) (the printed parts 357 g at 1.24 g/cm³, the driver about 150 g, the radiators
 about 68 g each, the board with the glass about 100 g, the three small boards and their wires about 20 g, screws
 and foam about 25 g), the centre of mass 3.1 mm behind and 2.8 mm below the ball's centre, 57.4 mm above the desk,
 over a D97.6 floor. It tips only past 38° back or 42° forward, so it does not roll. Pushing the screen straight in,
@@ -498,7 +519,7 @@ so a tap is 10 to 24 times too weak. Unless it has rubber feet, it slides at abo
 
 Renders: `/Applications/Blender.app/Contents/MacOS/Blender -b -P case/orb-music/tools/render.py -- <stl_dir> case/orb-music/renders`
 with these STLs exported from SolidCraft in the standing pose into `<stl_dir>`: `asm` (Bezel, Orb, Box and BoxLid);
-for the cutaway `half` (their halves cut at x = 0, the x ≥ 0 half, and HeaderCup), `driver_half`, `radiator` (PrR),
+for the cutaway `half` (their halves cut at x = 0, the x ≥ 0 half, LidGasket's half, HeaderCup and CupGasket), `driver_half`, `radiator` (PrR),
 `boards_half` (Amp, Buck and Trigger cut the same way), `plug_half` (PlugC), `wires` (Harness) and `j8` (J8Plug,
 J8PlugB); for the electronics view `open` (Bezel, and Orb less everything behind y = 4 above z = −44), `box` (Box,
-BoxLid), `driver`, `radiators` (PrR, PrL), `boards`, `plug` and `wires`.
+BoxLid, LidGasket), `driver`, `radiators` (PrR, PrL), `boards`, `plug` and `wires`.

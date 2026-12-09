@@ -130,7 +130,8 @@ def item(name, step, kind, tool, bodies, against, own=(), note=""):
 # The parts present at each step of the README's assembly order (the stand-ins named as in the timeline)
 BOX2 = ["Box", "PrR", "PrL"]                                   # 2: radiators in the open box
 BOX3 = BOX2 + ["Driver"]                                       # 3: driver under the floor
-BOX6 = BOX3 + ["BoxLid", "HeaderCup", "Amp", "Buck", "Harness"]  # 6: lid and cup on, the kit on the back
+BOX5 = BOX3 + ["BoxLid", "HeaderCup", "LidGasket", "CupGasket"]  # 5: cup on the lid, the lid on the box
+BOX6 = BOX5 + ["LidScrews", "Amp", "Buck", "Harness"]         # 6: lid screwed on, the kit on the back
 DOME7 = ["Orb", "Trigger"]                                     # 7: trigger in the dome, the box outside
 ALL12 = BOX6 + ["Orb", "Trigger", "J8Plug", "J8PlugB", "Adapter", "Bezel", "Glass", "PCB", "Head"]  # 11, 12: closed
 
@@ -155,6 +156,26 @@ for i, (x, y) in enumerate(((23.335, 23.335), (-23.335, 23.335), (-23.335, -23.3
     b = driver(nm, top, [0, 0, -1], 3.0, 34.0)
     b.update(sweep(nm, top, [0, 0, -1], 2.8, 12.0))
     item("Driver screw %d (M3 x 12)" % (i + 1), 3, "screw", "screwdriver", b, BOX3, own=["Driver"])
+
+# 5. the header cup: two M2 x 8 countersunk screws (DIN 965, head D3.8 flush in the lid's front) through the lid and
+# its gasket into blind pilots in the cup's bosses; then the lid: seven ISO 7045 M3 x 10 pan heads (D6 x 2.4) through
+# the lid and its gasket into blind pilots in bosses inside the box's rim, all driven from in front
+for i, (x, z) in enumerate(((11.0, 9.5), (32.0, 27.5))):
+    top = W((x, -4.3, z))
+    ax = Wd((0, -1, 0))
+    nm = "TaCup%d" % (i + 1)
+    b = driver(nm, top, ax, 2.0, 26.0)
+    b.update(sweep(nm, top, ax, 1.9, 8.0))
+    item("Cup screw %d (M2 x 8 countersunk)" % (i + 1), 5, "screw", "screwdriver", b, ["BoxLid", "HeaderCup", "CupGasket"],
+         own=["BoxLid"])
+for i, (x, z) in enumerate(((0, 61.5), (39.5, 47.1), (-39.5, 47.1), (-39.5, -47.1), (39.5, -47.1), (15.0, -53.0),
+                             (-15.0, -53.0))):
+    top = W((x, -4.3 - 2.4, z))
+    ax = Wd((0, -1, 0))
+    nm = "TaLid%d" % (i + 1)
+    b = driver(nm, top, ax, 3.0, 30.0)
+    b.update(sweep(nm, top, ax, 3.0, 10.0))
+    item("Lid screw %d (M3 x 10)" % (i + 1), 5, "screw", "screwdriver", b, BOX5, own=["BoxLid"])
 
 # 6. amplifier: two M2 x 6 pan heads in its edge notches (head D4 x 1.6 on the board's top), and its terminal's two
 # screws (the driver's leads), both along the box's back normal
@@ -212,7 +233,8 @@ item("Speaker pair into the amplifier's terminal", 6, "connector", "finger",
 # bezel lying face down (the camera's 50 mm flex spans the two top edges): every connector faces up, with only its own
 # part round it. Pin strips into J8 and the ribbon into the board's camera port, on the bezel's side ...
 BEZELSIDE = ["Bezel", "Glass", "PCB", "Head"]
-LIDSIDE = ["Box", "BoxLid", "HeaderCup", "PrR", "PrL", "Driver", "Amp", "Buck", "Harness", "Adapter"]
+LIDSIDE = ["Box", "BoxLid", "HeaderCup", "PrR", "PrL", "Driver", "Amp", "Buck", "Harness", "Adapter", "LidScrews",
+           "LidGasket", "CupGasket"]
 BACK, FRONT = Wd((0, 1, 0)), Wd((0, -1, 0))
 item("Pin strip A on J8 (pins 19-24)", 10, "connector", "finger",
      finger("TaJ8A", W((11.515, -0.3, 18.5)), BACK), BEZELSIDE + ["J8Plug"], own=["J8Plug"])
