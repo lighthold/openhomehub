@@ -53,7 +53,7 @@ that was only compiled is "compiles", not "works".
 | Cancel gate | `firmware/openhomehub/cancel_gate_host/build.sh` | Host build of `cancel_gate.h`: which relay messages count after a cancel |
 | Pre-roll | `firmware/openhomehub/preroll_host/build.sh` | Host build of `preroll.h`: the microphone ring a wake-word turn starts with, where the score rose |
 | Relay screens | `firmware/openhomehub/screens_host/build.sh` | Host build of `screens.h`: the limits, UTF-8 cuts and store of the relay's extra screens |
-| Pairing | `firmware/openhomehub/pair_host/build.sh` | Host build of `pair_proto.h` against tags and signatures from `relay/src/pairing.ts`; Node 24, libsodium |
+| Pairing | `firmware/openhomehub/pair_host/build.sh` | Host build of `cpace.h` and `pair_proto.h` against the CPace draft's test vectors and the shares, tags and signatures of `relay/src/pairing.ts`; Node 24, libsodium |
 | Installer images | `GENERIC=1 BOARD=<board> firmware/build.sh` | The web installer's image (no secrets, no keys) and its merged `.bin` in `firmware/build/<board>-generic/web/` |
 | Contribution checks | `node --test .github/scripts/triage.test.cjs` | After changing `.github/scripts/` or the templates |
 | Secrets | `gitleaks git --no-banner --redact -c .gitleaks.toml .` | CI runs it on every pull request |

@@ -1,23 +1,28 @@
 #pragma once
 // The device's half of pairing and of the relay identity check (relay/src/pairing.ts has the protocol and the
-// reasons), as plain functions over C strings so the host test (pair_host/build.sh) runs this same header against tags
-// and signatures made by the relay's code.
-//   tag(role) = HMAC-SHA256(key = the six-digit code, pair_message(role, dn, rn, at, extras))
-//   identity  = ed25519 signature over "openhomehub-relay-id-v1\nn=<nonce>\nat=<host:port>\n"
+// reasons), as plain functions over C strings so the host test (pair_host/build.sh) runs this same header against
+// shares, tags and signatures made by the relay's code.
+//   pairing  = CPace (cpace.h) with the six-digit code as password, sid = dn || rn and
+//              CI = lv_cat(PAIR_PROTOCOL, the relay's identity key, the device's hw id, at)
+//   identity = ed25519 signature over "openhomehub-relay-id-v1\nn=<nonce>\nat=<host:port>\n"
 // "at" is the relay's address as the device dialled it, "192.0.2.10:8787": a host that forwards the connection to the
-// relay has another one, so its tags and signatures do not match.
-// libsodium (in every image, like ota_sig.h): HMAC-SHA256, SHA-256 and ed25519 verification need no sodium_init().
+// relay has another one, so its keys and signatures do not match.
+// libsodium (in every image, like ota_sig.h): ristretto255, SHA-2, HMAC and ed25519 verification need no
+// sodium_init(); the random scalar comes from the caller.
 #include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <sodium.h>
+#include "cpace.h"
 
-#define PAIR_PROTOCOL "openhomehub-pair-v1"
+#define PAIR_PROTOCOL "openhomehub-pair-v2"
+#define PAIR_AD_RELAY "relay"        // the CPace associated data of each role (relay/src/pairing.ts AD_RELAY, AD_DEVICE)
+#define PAIR_AD_DEVICE "device"
 #define PAIR_ID_PROTOCOL "openhomehub-relay-id-v1"
 #define PAIR_DEFAULT_PORT 8787
-#define PAIR_MAX_FAILS 3             // wrong tags before the device waits (pair_guard) and makes a new code
+#define PAIR_MAX_FAILS 3             // failed runs before the device waits (pair_guard) and makes a new code
 #define PAIR_FAIL_WAIT_MS 60000
 #define PAIR_CODE_TTL_MS 300000      // relay/src/pairing.ts PAIR_TTL_MS: a code lives five minutes
 
@@ -46,35 +51,60 @@ static inline void pair_code(char out[7], uint32_t (*rnd)(void)) {
   snprintf(out, 7, "%06lu", (unsigned long)(r % 1000000u));
 }
 
-// role: "relay", "device" or "keys"; extra: NULL or "k1", "v1", "k2", "v2", ..., NULL. 0 when it does not fit.
-static inline int pair_message(char* out, size_t cap, const char* role, const char* dn, const char* rn, const char* at,
-                               const char* const* extra) {
-  int n = snprintf(out, cap, PAIR_PROTOCOL "\n%s\ndn=%s\nrn=%s\nat=%s\n", role, dn, rn, at);
-  if (n <= 0 || (size_t)n >= cap) return 0;
-  for (; extra && extra[0] && extra[1]; extra += 2) {
-    int m = snprintf(out + n, cap - n, "%s=%s\n", extra[0], extra[1]);
-    if (m <= 0 || (size_t)(n + m) >= cap) return 0;
-    n += m;
+// One pairing run as the device sees it: the CPace inputs and, once it answered the relay's share, the key
+// confirmation key. Wiped with pair_run_clear().
+typedef struct { uint8_t sid[32]; uint8_t ci[128]; size_t ciLen; uint8_t Ya[32]; uint8_t mk[64]; } pair_run;
+static inline void pair_run_clear(pair_run* r) { sodium_memzero(r, sizeof *r); }
+
+// sid = dn || rn; CI = lv_cat(PAIR_PROTOCOL, id, hw, at). 0 when a value is malformed or CI does not fit.
+static inline int pair_context(pair_run* r, const char* dn, const char* rn, const char* hw, const char* at, const uint8_t id[32]) {
+  if (!pair_unhex(dn, r->sid, 16) || !pair_unhex(rn, r->sid + 16, 16)) return 0;
+  const void* parts[4] = { PAIR_PROTOCOL, id, hw, at };
+  size_t lens[4] = { sizeof(PAIR_PROTOCOL) - 1, 32, strlen(hw), strlen(at) }, n = 0;
+  for (int i = 0; i < 4; i++) {
+    uint8_t l[5];
+    size_t ll = cpace_leb128(lens[i], l);
+    if (n + ll + lens[i] > sizeof r->ci) return 0;
+    memcpy(r->ci + n, l, ll);
+    memcpy(r->ci + n + ll, parts[i], lens[i]);
+    n += ll + lens[i];
   }
-  return n;
+  r->ciLen = n;
+  return 1;
 }
 
-static inline void pair_tag(const char* code, const char* msg, char hexOut[65]) {
-  uint8_t mac[crypto_auth_hmacsha256_BYTES];
-  crypto_auth_hmacsha256_state st;
-  crypto_auth_hmacsha256_init(&st, (const unsigned char*)code, strlen(code));
-  crypto_auth_hmacsha256_update(&st, (const unsigned char*)msg, strlen(msg));
-  crypto_auth_hmacsha256_final(&st, mac);
-  pair_hex(mac, sizeof mac, hexOut);
+// The device's answer to the relay's share Ya (64 hex): its own share Yb and its tag over lv_cat(Yb, "device"), as
+// hex. y: 32 random bytes, used as the scalar and wiped. 0 when Ya is not a valid share (or y was all zero): the run
+// failed.
+static inline int pair_answer(pair_run* r, const char* code, const char* YaHex, uint8_t y[32], char YbHex[65], char tagHex[129]) {
+  uint8_t g[32], Yb[32], K[32], isk[64], tag[64];
+  int ok = pair_unhex(YaHex, r->Ya, 32) && cpace_scalar(y);
+  if (ok) {
+    cpace_generator(code, strlen(code), r->ci, r->ciLen, r->sid, 32, g);
+    ok = cpace_share(y, g, Yb) && cpace_k(y, r->Ya, K);
+  }
+  if (ok) {
+    cpace_isk(r->sid, 32, K, r->Ya, PAIR_AD_RELAY, Yb, PAIR_AD_DEVICE, isk);
+    cpace_mac_key(r->sid, 32, isk, r->mk);
+    cpace_part parts[2] = { { Yb, 32 }, { PAIR_AD_DEVICE, sizeof(PAIR_AD_DEVICE) - 1 } };
+    cpace_tag(r->mk, parts, 2, tag);
+    pair_hex(Yb, 32, YbHex);
+    pair_hex(tag, 64, tagHex);
+  }
+  sodium_memzero(y, 32);
+  sodium_memzero(K, sizeof K);
+  sodium_memzero(isk, sizeof isk);
+  return ok;
 }
-// The tag the other side sent matches: compared in constant time.
-static inline int pair_tag_ok(const char* code, const char* msg, const char* hex) {
-  uint8_t want[32], got[32];
-  char mine[65];
-  if (!pair_unhex(hex, got, 32)) return 0;
-  pair_tag(code, msg, mine);
-  pair_unhex(mine, want, 32);
-  return crypto_verify_32(want, got) == 0;
+
+// The relay's tag over lv_cat(Ya, "relay", token, ota) with this run's key: only a relay that used the same code,
+// session, identity and address can make it. Compared in constant time.
+static inline int pair_keys_ok(const pair_run* r, const char* token, const char* ota, const char* tagHex) {
+  uint8_t want[64], got[64];
+  if (!pair_unhex(tagHex, got, 64)) return 0;
+  cpace_part parts[4] = { { r->Ya, 32 }, { PAIR_AD_RELAY, sizeof(PAIR_AD_RELAY) - 1 }, { token, strlen(token) }, { ota, strlen(ota) } };
+  cpace_tag(r->mk, parts, 4, want);
+  return crypto_verify_64(want, got) == 0;
 }
 
 // The relay's answer to GET /id?n=<nonce>&at=<at>, checked with the key pinned at pairing.
@@ -150,9 +180,10 @@ static inline int pair_split_url(const char* url, char* host, size_t hostCap, ui
   return 1;
 }
 
-// Wrong relay tags: after PAIR_MAX_FAILS the device stops and starts again with a new code, first after
-// PAIR_FAIL_WAIT_MS, then twice as long each round up to 64 times that (about an hour), so a relay that only guesses
-// gets a few tries an hour (each one in a million). The time is the caller's millis().
+// Failed runs (the device answered a share and got no keys with a matching tag): after PAIR_MAX_FAILS the device stops
+// and starts again with a new code, first after PAIR_FAIL_WAIT_MS, then twice as long each round up to 64 times that
+// (about an hour). Each run is one guess at the code for whoever made the share, so a relay that only guesses gets a
+// few tries an hour (each one in a million). The time is the caller's millis().
 typedef struct { int fails; int rounds; uint32_t waitUntil; } pair_guard;
 static inline uint32_t pair_guard_failed(pair_guard* g, uint32_t now) {
   if (++g->fails < PAIR_MAX_FAILS) return 0;

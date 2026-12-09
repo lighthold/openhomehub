@@ -4,18 +4,21 @@
 // 1. Find the relay: the address typed into the setup page if there is one, else the relays the LAN announces over
 //    mDNS (trust_discover). With several, each round tries the next.
 // 2. Open ws://<ip>:<port>/pair (no token) and say pair_hello with a fresh nonce. "at" is <ip>:<port> as dialled.
-// 3. The relay answers with its nonce: the six-digit code goes on the screen. It stays the same across reconnects
-//    until it is PAIR_CODE_TTL_MS old, so the owner can type it while the device retries.
-// 4. The owner types it on the Mac (`npm run pair -- <code> ...`); the relay sends its tag. Only a tag made with this
-//    code over this connection's nonces and address is answered (with the device's own tag); a wrong one counts in
-//    pair_guard: after PAIR_MAX_FAILS the device waits and makes a new code.
-// 5. The relay sends the token, its identity key and the owner's OTA key with a tag over all three. They are stored
-//    (trust_store) with the relay's address, and the device restarts into normal use.
-// Nothing of this is logged beyond the steps: never the code, a tag or the token.
+// 3. The relay answers with its nonce and identity key: the six-digit code goes on the screen. It stays the same
+//    across reconnects until it is PAIR_CODE_TTL_MS old, so the owner can type it while the device retries.
+// 4. The owner types it on the Mac (`npm run pair -- <code> ...`); the relay sends its CPace share. The device answers
+//    with its own share and a tag (pair_answer). The share it got is one guess at the code for whoever made it, so a
+//    run that does not end in keys with a matching tag (the relay says the code was wrong, sends another share, sends
+//    keys that do not match, or goes away) counts in pair_guard: after PAIR_MAX_FAILS the device waits and makes a
+//    new code.
+// 5. The relay sends the token and the owner's OTA key with a tag made with the run's key (pair_keys_ok). They are
+//    stored (trust_store) with the relay's identity key and address, and the device restarts into normal use.
+// Nothing of this is logged beyond the steps: never the code, a share, a tag or the token.
 #include "pairing.h"
 #include <ArduinoJson.h>
 #include <WebSocketsClient.h>
 #include <WiFi.h>
+#include <esp_random.h>
 #include "config.h"
 #include "i18n.h"
 #include "net.h"
@@ -25,16 +28,19 @@
 
 namespace {
 
-enum class Step { SEARCH, CONNECTING, WAIT_NONCE, WAIT_RELAY_TAG, WAIT_KEYS, DONE };
+enum class Step { SEARCH, CONNECTING, WAIT_NONCE, WAIT_SHARE, WAIT_KEYS, DONE };
 Step step = Step::SEARCH;
 WebSocketsClient sock;
 bool begun = false;
 uint32_t stepAt = 0, nextSearch = 0, codeAt = 0, searchRound = 0;
 uint32_t retryMs = 3000;                   // after a lost connection; doubles up to a minute until a relay answers
 String wsUrl;                              // ws://<ip>:<port><path>: stored once paired
-char at[40], dn[33], rn[33], code[7] = "", hw[13];
+char at[40], dn[33], code[7] = "", hw[13];
+uint8_t relayId[32];                       // the identity key the relay sent with its nonce; bound into the run
+pair_run run;
 pair_guard guard = {0, 0, 0};
 bool wrongBefore = false;
+bool answered = false;                     // this run's share was answered and no matching keys came yet
 
 uint32_t rnd() { return esp_random(); }
 
@@ -61,14 +67,34 @@ void to(Step s) {
   stepAt = millis();
 }
 
+bool run_failed();
+
 // State first: sock.disconnect() reports WStype_DISCONNECTED from inside, and on_event() ignores it in SEARCH.
 void close_and_search(uint32_t afterMs) {
+  if (answered && run_failed()) return;    // it closed and set the wait itself
   bool open = begun;
   begun = false;
   nextSearch = millis() + afterMs;
   to(Step::SEARCH);
+  pair_run_clear(&run);
   if (open) sock.disconnect();
   if (!pair_guard_waiting(&guard, millis())) ui_pair_text(TXT_PAIR_SEARCH);
+}
+
+// A run the device answered that did not end in matching keys: one guess at the code spent. true when the guard now
+// makes the device wait (the connection is closed then, and the next code will be a new one).
+bool run_failed() {
+  answered = false;
+  wrongBefore = true;
+  Serial.println("[pair] that run did not pair");
+  uint32_t wait = pair_guard_failed(&guard, millis());
+  if (!wait) return false;
+  Serial.printf("[pair] too many failed runs: waiting %lu s, then a new code\n", (unsigned long)(wait / 1000));
+  code[0] = 0;
+  wrongBefore = false;
+  ui_pair_text(TXT_PAIR_WAIT);
+  close_and_search(wait);
+  return true;
 }
 
 void send(JsonDocument& d) {
@@ -77,54 +103,43 @@ void send(JsonDocument& d) {
   sock.sendTXT(text);
 }
 
-bool tag_ok(const char* role, const char* tag, const char* const* extra = nullptr) {
-  char m[640];
-  return pair_message(m, sizeof m, role, dn, rn, at, extra) && pair_tag_ok(code, m, tag);
-}
-
-void on_relay_tag(const char* tag) {
-  if (tag_ok("relay", tag)) {
-    char m[256], mine[65];
-    pair_message(m, sizeof m, "device", dn, rn, at, nullptr);
-    pair_tag(code, m, mine);
-    JsonDocument d;
-    d["t"] = "pair_proof";
-    d["mac"] = mine;
-    send(d);
-    Serial.println("[pair] the relay knows the code; proof sent");
-    to(Step::WAIT_KEYS);
+void on_share(const char* Y) {
+  if (answered && run_failed()) return;    // a second share without keys in between: the first run failed
+  uint8_t y[32];
+  esp_fill_random(y, sizeof y);
+  char Yb[65], tag[129];
+  if (!pair_answer(&run, code, Y, y, Yb, tag)) {   // not a valid share: counts like a wrong code
+    answered = true;
+    if (!run_failed()) close_and_search(3000);
     return;
   }
-  sock.sendTXT("{\"t\":\"pair_fail\"}");
-  Serial.println("[pair] wrong code at the relay");
-  wrongBefore = true;
-  if (uint32_t wait = pair_guard_failed(&guard, millis())) {
-    Serial.printf("[pair] too many wrong codes: waiting %lu s, then a new code\n", (unsigned long)(wait / 1000));
-    code[0] = 0;
-    wrongBefore = false;
-    ui_pair_text(TXT_PAIR_WAIT);
-    close_and_search(wait);
-    return;
-  }
-  show_code();                             // the same code: the owner may have mistyped it
+  JsonDocument d;
+  d["t"] = "pair_proof";
+  d["Y"] = Yb;
+  d["mac"] = tag;
+  send(d);
+  answered = true;
+  Serial.println("[pair] answered the relay's share");
+  to(Step::WAIT_KEYS);
 }
 
 void on_keys(JsonObjectConst k) {
-  const char *token = k["token"] | "", *id = k["id"] | "", *ota = k["ota"] | "", *tag = k["mac"] | "";
-  const char* extra[] = {"token", token, "id", id, "ota", ota, nullptr};
-  uint8_t idKey[32], otaKey[32];
+  const char *token = k["token"] | "", *ota = k["ota"] | "", *tag = k["mac"] | "";
+  uint8_t otaKey[32];
   size_t tl = strlen(token);
-  if (tl < 16 || tl > 200 || !pair_unhex(id, idKey, 32) || !pair_unhex(ota, otaKey, 32) || !tag_ok("keys", tag, extra)) {
+  if (tl < 16 || tl > 200 || !pair_unhex(ota, otaKey, 32) || !pair_keys_ok(&run, token, ota, tag)) {
     Serial.println("[pair] keys refused (tag or format)");
-    close_and_search(3000);
+    close_and_search(3000);                // counts the run as failed
     return;
   }
-  if (!trust_store(wsUrl, token, idKey, otaKey)) {
+  answered = false;
+  if (!trust_store(wsUrl, token, relayId, otaKey)) {
     Serial.println("[pair] could not store the pairing");
     close_and_search(3000);
     return;
   }
   to(Step::DONE);
+  pair_run_clear(&run);
   sock.disconnect();
   begun = false;
   ui_pair_text(TXT_PAIR_DONE);
@@ -139,10 +154,8 @@ void on_text(const uint8_t* payload, size_t len) {
     Serial.printf("[pair] relay says %s\n", m["pair_error"].as<const char*>());
     close_and_search(10000);
   } else if (step == Step::WAIT_NONCE && m["pair"]["rn"].is<const char*>()) {
-    const char* r = m["pair"]["rn"];
-    uint8_t check[16];
-    if (!pair_unhex(r, check, 16)) return close_and_search(3000);
-    snprintf(rn, sizeof rn, "%s", r);
+    const char* rn = m["pair"]["rn"];
+    if (!pair_unhex(m["pair"]["id"] | "", relayId, 32) || !pair_context(&run, dn, rn, hw, at, relayId)) return close_and_search(3000);
     retryMs = 3000;
     if (!code[0] || millis() - codeAt > PAIR_CODE_TTL_MS) {
       pair_code(code, rnd);
@@ -151,9 +164,14 @@ void on_text(const uint8_t* payload, size_t len) {
     }
     show_code();
     Serial.println("[pair] code on the screen, waiting for the owner");
-    to(Step::WAIT_RELAY_TAG);
-  } else if (step == Step::WAIT_RELAY_TAG && m["pair"]["mac"].is<const char*>()) {
-    on_relay_tag(m["pair"]["mac"]);
+    to(Step::WAIT_SHARE);
+  } else if ((step == Step::WAIT_SHARE || step == Step::WAIT_KEYS) && m["pair"]["Y"].is<const char*>()) {
+    on_share(m["pair"]["Y"]);
+  } else if (step == Step::WAIT_KEYS && m["pair"]["fail"].is<const char*>()) {
+    Serial.println("[pair] the relay says the code was another one");
+    if (run_failed()) return;
+    show_code();                           // the same code: the owner may have mistyped it
+    to(Step::WAIT_SHARE);
   } else if (step == Step::WAIT_KEYS && m["paired"].is<JsonObjectConst>()) {
     on_keys(m["paired"]);
   }
@@ -164,7 +182,7 @@ void on_event(WStype_t type, uint8_t* payload, size_t len) {
     nonce(dn);
     JsonDocument d;
     d["t"] = "pair_hello";
-    d["v"] = 1;
+    d["v"] = 2;
     d["board"] = BOARD_NAME;
     d["fw"] = FW_VERSION;
     d["hw"] = hw;
@@ -242,9 +260,9 @@ void pairing_loop() {
     sock.setReconnectInterval(0xFFFFFFFFUL);
     return;
   }
-  // A step that hangs (no answer, a relay that went away without closing): start over. WAIT_RELAY_TAG is the owner
+  // A step that hangs (no answer, a relay that went away without closing): start over. WAIT_SHARE is the owner
   // typing; the relay closes it after PAIR_TTL_MS itself.
-  uint32_t limit = step == Step::WAIT_RELAY_TAG ? PAIR_CODE_TTL_MS + 10000 : 15000;
+  uint32_t limit = step == Step::WAIT_SHARE ? PAIR_CODE_TTL_MS + 10000 : 15000;
   if (now - stepAt > limit) {
     Serial.println("[pair] no answer, starting over");
     close_and_search(1000);

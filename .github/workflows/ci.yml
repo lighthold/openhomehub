@@ -128,6 +128,9 @@ jobs:
         with:
           node-version: 24
       - run: sudo apt-get install -y --no-install-recommends libsodium-dev pkg-config
+      # vectors.ts runs the relay's pairing code, which takes ristretto255 from @noble/curves; no install scripts needed
+      - run: npm ci --no-audit --no-fund --ignore-scripts
+        working-directory: relay
       - run: CC=cc firmware/openhomehub/pair_host/build.sh
 
   speaker-dsp:
