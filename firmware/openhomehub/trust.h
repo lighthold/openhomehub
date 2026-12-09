@@ -3,6 +3,9 @@
 // What the device trusts (trust.cpp): the keys that sign its firmware and wake-word models, and the relay it paired
 // with. Keys built into the image (baked.h) win; a generic image uses the ones pinned at pairing (pairing.cpp).
 const uint8_t* trust_ota_key();           // nullptr: no key yet, every image is refused
+// The project's release key (ota_project_pubkey.h), trusted next to trust_ota_key() by a generic image only; nullptr in
+// a self-built image or while the project has no key. ota.cpp takes such an image only when it is newer.
+const uint8_t* trust_project_key();
 const uint8_t* trust_wake_key();          // nullptr: no key yet, every new model is refused
 bool trust_paired();                      // the relay's identity key is pinned
 // Pairing succeeded: keep the relay's address, the token and both keys (NVS "sphere": relay, token, relayid, otakey).

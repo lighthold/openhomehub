@@ -25,7 +25,8 @@ BOARD=orb ./build.sh          # -> firmware/build/orb/openhomehub.ino.bin (+ boo
 
 Without `secrets.h` the image holds no relay address and no token and pairs with the relay like the installer's
 (it still holds your OTA and wake-model public keys, `ota_pubkey.h`, which `build.sh` writes). `GENERIC=1` builds the
-installer's image itself into `firmware/build/<board>-generic/`: no keys at all (they come with pairing), and in
+installer's image itself into `firmware/build/<board>-generic/`: no keys of its owner (they come with pairing), only the
+project's public release key (`ota_project_pubkey.h`, trusted for release images newer than the running one), and in
 `web/` the parts under the installer's names, `offsets.json` and `openhomehub-<board>.bin`, the whole flash merged by
 `esptool merge-bin` (every part at its offset, the gaps filled with `0xFF`, so writing it also clears Wi-Fi and the
 pairing). `.github/workflows/release.yml` builds these on a `v*` tag; `tools/install_site.mjs` makes the installer
@@ -414,7 +415,9 @@ old or a new relay; 0.7 takes only the old form and keeps its models until it is
 script sent when they paired: `ota_push.sh` signs with that same key (`~/.config/openhomehub/ota-signing.key`). A
 release's `openhomehub-<board>-<version>-app.bin` goes up with
 `VERSION=<version> BOARD=<board> ./openhomehub/ota_push.sh <file>`; without `secrets.h` it uploads to the relay on this
-Mac. A device that has not paired takes no image at all.
+Mac. A generic image also takes the project's own release images, signed in `release.yml` with the project key, when
+they are newer than its firmware: the relay downloads and checks them and offers them once the owner agreed
+(`npm run update`, `relay/README.md`). A device that has not paired gets no image at all.
 
 With a `ws://` relay on the LAN the WebSocket and the OTA download are plain HTTP, as is Home Assistant's API: the device
 token and the image cross your home network unencrypted, and the MD5 from the relay's offer guards only against broken

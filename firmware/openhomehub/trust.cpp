@@ -3,7 +3,9 @@
 // A generic image (baked.h) has no keys of its own. Pairing (pairing.cpp) pins two: the relay's identity key, which is
 // also the key its wake-word models are signed with (relay/src/pairing.ts), and the owner's OTA key. Both sit in NVS
 // next to the relay's address and the token, in the namespace net.cpp has always used ("sphere"). Keys built into a
-// self-built image win, so such a device behaves exactly as before.
+// self-built image win, so such a device behaves exactly as before. A generic image also trusts the project's release
+// key for firmware (trust_project_key), so the installer's devices can take the project's releases once their owner
+// agreed on the relay (relay/src/updates.ts); a self-built image never does.
 //
 // Before a paired device sends its token (relay_client.cpp asks before every connection), the relay must sign a fresh
 // nonce together with the address the device dials (GET /id). The relay signs only for the address the request came in
@@ -26,6 +28,9 @@
 #include "config.h"
 #include "net.h"
 #include "pair_proto.h"
+#if OPENHOMEHUB_GENERIC
+#include "ota_project_pubkey.h"
+#endif
 
 namespace {
 
@@ -89,6 +94,14 @@ const uint8_t* trust_ota_key() {
   if (BAKED_KEYS && baked_key_set(OTA_PUBKEY)) return OTA_PUBKEY;
   load();
   return haveOta ? otaKey : nullptr;
+}
+
+const uint8_t* trust_project_key() {
+#if OPENHOMEHUB_GENERIC
+  return baked_key_set(OTA_PROJECT_PUBKEY) ? OTA_PROJECT_PUBKEY : nullptr;
+#else
+  return nullptr;
+#endif
 }
 
 const uint8_t* trust_wake_key() {

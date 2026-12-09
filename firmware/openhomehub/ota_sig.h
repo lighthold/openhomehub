@@ -11,6 +11,8 @@
 // compiles the very code the firmware runs.
 //   ota_sig_ctx c; ota_sig_begin(&c); ota_sig_update(&c, buf, n) for every chunk ...;
 //   int r = ota_sig_finish(&c, sigHex, OTA_PUBKEY, board, version);   // OTA_SIG_OK or why not (ota_sig_error)
+// A generic (installer) image trusts two keys, the owner's pinned at pairing and the project's (release images):
+//   int which; ota_sig_finish_keys(&c, sigHex, keys, 2, board, version, &which);   // which: the key that matched
 #include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -43,8 +45,11 @@ static inline void ota_sig_update(ota_sig_ctx* c, const uint8_t* p, size_t n) {
 static inline int ota_sig_hexval(char ch) {
   return ch >= '0' && ch <= '9' ? ch - '0' : ch >= 'a' && ch <= 'f' ? ch - 'a' + 10 : ch >= 'A' && ch <= 'F' ? ch - 'A' + 10 : -1;
 }
-// sigHex: the 128 hex digits from the download's x-fw-sig header (NULL or "" = unsigned). pub: OTA_PUBKEY.
-static inline int ota_sig_finish(ota_sig_ctx* c, const char* sigHex, const uint8_t pub[32], const char* board, const char* version) {
+// sigHex: the 128 hex digits from the download's x-fw-sig header (NULL or "" = unsigned). keys: n public keys (NULL
+// entries are skipped); *which gets the index of the one that signed (-1: none).
+static inline int ota_sig_finish_keys(ota_sig_ctx* c, const char* sigHex, const uint8_t* const* keys, int n, const char* board,
+                                      const char* version, int* which) {
+  *which = -1;
   if (!c->ready) return OTA_SIG_NO_CRYPTO;
   if (!sigHex || !*sigHex) return OTA_SIG_MISSING;
   uint8_t sig[64];
@@ -63,9 +68,40 @@ static inline int ota_sig_finish(ota_sig_ctx* c, const char* sigHex, const uint8
   static const char* const first[] = {"openhomehub-ota-v1", "desk-orb-ota-v1"};
   for (size_t i = 0; i < sizeof first / sizeof first[0]; i++) {
     char m[256];
-    int n = snprintf(m, sizeof m, "%s\nboard=%s\nversion=%s\nsize=%lu\nsha256=%s\n", first[i], board, version, (unsigned long)c->size, hex);
-    if (n <= 0 || n >= (int)sizeof m) return OTA_SIG_BAD;
-    if (crypto_sign_verify_detached(sig, (const unsigned char*)m, (unsigned long long)n, pub) == 0) return OTA_SIG_OK;
+    int len = snprintf(m, sizeof m, "%s\nboard=%s\nversion=%s\nsize=%lu\nsha256=%s\n", first[i], board, version, (unsigned long)c->size, hex);
+    if (len <= 0 || len >= (int)sizeof m) return OTA_SIG_BAD;
+    for (int k = 0; k < n; k++)
+      if (keys[k] && crypto_sign_verify_detached(sig, (const unsigned char*)m, (unsigned long long)len, keys[k]) == 0) {
+        *which = k;
+        return OTA_SIG_OK;
+      }
   }
   return OTA_SIG_BAD;
+}
+static inline int ota_sig_finish(ota_sig_ctx* c, const char* sigHex, const uint8_t pub[32], const char* board, const char* version) {
+  const uint8_t* keys[1] = {pub};
+  int which;
+  return ota_sig_finish_keys(c, sigHex, keys, 1, board, version, &which);
+}
+
+// "0.9", "0.10.2": digits, single dots between them.
+static inline int ota_version_ok(const char* v) {
+  if (!v || !*v) return 0;
+  for (const char* p = v; *p; p++)
+    if (!(*p >= '0' && *p <= '9') && !(*p == '.' && p != v && p[-1] != '.' && p[1])) return 0;
+  return 1;
+}
+// Dotted version numbers part by part, as the relay compares them (logic.ts newer): 1 when a is newer than b. Anything
+// that is not a version is never newer.
+static inline int ota_version_newer(const char* a, const char* b) {
+  if (!ota_version_ok(a) || !ota_version_ok(b)) return 0;
+  while (*a || *b) {
+    unsigned long x = 0, y = 0;
+    while (*a >= '0' && *a <= '9') x = x * 10 + (unsigned long)(*a++ - '0');
+    while (*b >= '0' && *b <= '9') y = y * 10 + (unsigned long)(*b++ - '0');
+    if (x != y) return x > y;
+    if (*a == '.') a++;
+    if (*b == '.') b++;
+  }
+  return 0;
 }

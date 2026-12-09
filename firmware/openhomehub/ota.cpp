@@ -9,7 +9,7 @@
 #include <time.h>
 #include "relay_client.h"
 #include "ota_sig.h"
-#include "trust.h"          // the owner's OTA key: built in (ota_pubkey.h from build.sh) or pinned at pairing
+#include "trust.h"          // the owner's OTA key (built in or pinned at pairing) and, generic images only, the project's
 
 // Every image names its board; the relay and ota_push.sh read this string from an uploaded image and refuse one built
 // for another board. ota_offer() prints it, which keeps it in the image.
@@ -96,10 +96,17 @@ bool write_image(WiFiClient& body, const String& signature, const String& versio
     Serial.printf("[ota] failed after %u bytes: %s\n", (unsigned)done, Update.errorString());
     return false;
   }
-  const uint8_t* key = trust_ota_key();   // none (a generic image not yet paired): nothing is installed
-  int verdict = key ? ota_sig_finish(&sig, signature.c_str(), key, BOARD_NAME, version.c_str()) : OTA_SIG_BAD;
+  // The owner's key (none in a generic image not yet paired), and in a generic image the project's release key. A
+  // release image (project key) must be newer than this firmware: a relay cannot hand the device an older release.
+  const uint8_t* keys[2] = {trust_ota_key(), trust_project_key()};
+  int which = -1;
+  int verdict = keys[0] || keys[1] ? ota_sig_finish_keys(&sig, signature.c_str(), keys, 2, BOARD_NAME, version.c_str(), &which) : OTA_SIG_BAD;
   if (verdict != OTA_SIG_OK) {
-    Serial.printf("[ota] refused: %s\n", key ? ota_sig_error(verdict) : "no OTA key yet (not paired)");
+    Serial.printf("[ota] refused: %s\n", keys[0] || keys[1] ? ota_sig_error(verdict) : "no OTA key yet (not paired)");
+    return false;
+  }
+  if (which == 1 && !ota_version_newer(version.c_str(), FW_VERSION)) {
+    Serial.printf("[ota] refused: release %s is not newer than %s\n", version.c_str(), FW_VERSION);
     return false;
   }
   if (!Update.end()) {

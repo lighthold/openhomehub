@@ -19,6 +19,10 @@ SIG=$(OPENHOMEHUB_OTA_KEY="$T/key/ota.key" node "$SIGN" sign "$T/image.bin" cube
 LEGACY=$(OPENHOMEHUB_OTA_KEY="$T/key/ota.key" node "$SIGN" sign --legacy "$T/image.bin" cube-mini 0.9)
 OPENHOMEHUB_OTA_KEY="$T/other/ota.key" node "$SIGN" header "$T/other.h" 2>/dev/null
 OTHER=$(OPENHOMEHUB_OTA_KEY="$T/other/ota.key" node "$SIGN" sign "$T/image.bin" cube-mini 0.9)
+# The other key also stands in for the project's release key (a generic image trusts both); a third signs nothing trusted.
+OTHER_PUB=$(OPENHOMEHUB_OTA_KEY="$T/other/ota.key" node "$SIGN" pubkey)
+OPENHOMEHUB_OTA_KEY="$T/third/ota.key" node "$SIGN" header "$T/third.h" 2>/dev/null
+THIRD=$(OPENHOMEHUB_OTA_KEY="$T/third/ota.key" node "$SIGN" sign "$T/image.bin" cube-mini 0.9)
 # shellcheck disable=SC2086
 "$CC" -std=c11 -O2 -Wall -Wextra -Werror -I"$T" $SODIUM_CFLAGS "$HERE/test_ota_sig.c" $SODIUM_LIBS -o "$OUT/test_ota_sig"
-"$OUT/test_ota_sig" "$T/image.bin" "$SIG" "$OTHER" cube-mini 0.9 "$LEGACY"
+"$OUT/test_ota_sig" "$T/image.bin" "$SIG" "$OTHER" cube-mini 0.9 "$LEGACY" "$OTHER_PUB" "$THIRD"
