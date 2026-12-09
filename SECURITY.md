@@ -20,14 +20,17 @@ from their owner's relay, so a fix reaches a device when its owner rebuilds and 
 
 In scope:
 
-- **Relay** (`relay/`, the Node service on the owner's Mac): device authentication (`devices` tokens, one per device; `deviceTokens`), firmware upload
+- **Relay** (`relay/`, the Node service on the owner's Mac): device authentication (`devices` tokens, one per device; `deviceTokens`), pairing (the `/pair` socket, `GET /id`, `POST /pair` with
+  the control token; [Pairing and finding the relay](#pairing-and-finding-the-relay)), its Home Assistant client
+  (`homeAssistant`), firmware upload
   and download (`otaToken`, board and chip checks), the device tools' MCP server on `127.0.0.1` (`mcpToken`), the
   agent permission policy (a voice question that gets the agent to run a command, edit a file or take a picture
   outside a conversation), anything that lets a device or a stranger on the LAN reach the agent, another device's
   session, its alarms or its pictures, and anything spoken, seen or answered that ends up in a log or a file. Also
   the screen API (`/api/screens`, `screens.apiKey`) and the agent monitor, which reads OpenCode's service password
   from `service.json` and must only ever send it to a loopback address.
-- **Firmware** (`firmware/`): the Wi-Fi setup portal and USB setup commands, OTA image checks (the ed25519
+- **Firmware** (`firmware/`): the Wi-Fi setup portal and USB setup commands, pairing and the relay identity check
+  (`pairing.cpp`, `trust.cpp`, `pair_proto.h`), OTA image checks (the ed25519
   signature, `firmware/openhomehub/ota_sig.h`), TLS certificate checks
   towards a `wss://` relay, the Home Assistant client, the Matter accessory and its setup code, the AirPlay receiver
   (`firmware/openhomehub/src/airplay/`, off by default), parsing of anything that arrives over the network.
@@ -52,15 +55,65 @@ What the device token is worth, and how it can leak without any control of the W
   tap on Allow covers those too). It also reads notifications and the screen status. Treat it like a password: one per
   device, at least 16 random characters, rotated if a device is lost.
 - **mDNS spoofing needs no Wi-Fi control.** A `RELAY_URL` with a `<name>.local` host is resolved by multicast DNS,
-  which any device on the same LAN (a guest's phone, a compromised smart plug) can answer first. The device then
-  connects to that host and sends its token. Use the Mac's fixed IP address (a DHCP reservation in the router) in
-  `RELAY_URL`, as `relay/scripts/install.sh` suggests, or `wss://` with certificate checks. Firmware images are
-  signed (`relay/README.md`, "Signed images"), so a spoofed relay cannot install firmware, but it can take the
-  token.
+  which any device on the same LAN (a guest's phone, a compromised smart plug) can answer first. A device built with
+  such a `RELAY_URL` and a token (`make_secrets.sh`) then connects to that host and sends its token. Use the Mac's
+  fixed IP address (a DHCP reservation in the router) in `RELAY_URL`, or `wss://` with certificate checks. Firmware
+  images are signed (`relay/README.md`, "Signed images"), so a spoofed relay cannot install firmware, but it can take
+  the token. A paired device (the web installer's) also finds the relay over mDNS, but sends its token only to a relay
+  that proves the identity it pinned when it paired (below).
 - A relay run with weak or reused tokens, or an OpenCode `orb` agent the owner gave more rights than the relay sets
   up: wider `agent.allow` patterns, `agent.mcpScope: "inherit"` (the device's agent then also starts the owner's own
   MCP servers; the `orb` agent's permissions still refuse their tools) or `agent.extraMcpServers`.
 - Denial of service by flooding a relay with traffic.
+
+## Pairing and finding the relay
+
+A device from the web installer holds nothing of its owner. It finds the relay over mDNS (`_openhomehub._tcp`, or the
+address typed into its setup page), shows a six-digit code, and the owner confirms the code on the Mac
+(`npm run pair`). The exchange is described at the top of `relay/src/pairing.ts`; this is what it is meant to stop
+and what it does not.
+
+What an attacker on the same LAN can do, and what stops it:
+
+- **A rogue relay** (answers the device's mDNS query, or takes the relay's IP address) gets nothing from an unpaired
+  device: the relay must show an HMAC tag made with the code first, over both nonces and the address the device dialled,
+  and the device answers nothing keyed by the code before that tag checks out. Guessing online gives three tries per
+  code, then a wait of a minute that doubles up to an hour (`pair_guard`, `pair_proto.h`). So it cannot hand the device
+  its own token, identity or OTA key.
+- **A paired device** pins the relay's identity key (the relay's wake-model key) and the owner's OTA key. Before every
+  connection that carries its token it asks `GET /id` with a fresh nonce and the address it dials and checks the
+  ed25519 signature; the relay signs only for the address the request reached it on, so a host that took over the
+  relay's IP address or forwards to it cannot answer. When the address stops answering, the device searches mDNS for
+  the advert with the identity's fingerprint and checks that one the same way. It installs only firmware signed with
+  the pinned OTA key, and wake-word models signed with the pinned identity key.
+- **A rogue device** that connects to `/pair` gets nothing but the relay's nonce: no session, a 1 KB message limit,
+  at most 2 waiting connections per address and 8 in all, 10 hellos per address in 10 minutes. The relay sends its
+  tag only when exactly one device is waiting, so a stranger's device waiting next to the owner's makes the pairing
+  fail instead of pick.
+- **`POST /pair` and `/unpair`** answer only on loopback with the control token (`control.token` in the relay's data
+  folder, mode 600, new at every start), so only someone on the Mac can confirm a code.
+
+What it does not stop:
+
+- **A rogue relay and a rogue device together.** If an attacker's relay holds the owner's device (it won the mDNS
+  answer) while the attacker's own device is the only one waiting at the real relay, the owner types the code into the
+  real relay, which sends its tag to the attacker's device. Six digits do not survive an offline search of that tag,
+  so the attacker's device can prove the code and gets a device token (with what a device token is worth, above). It
+  needs an active attacker on the LAN at the minute of pairing. The device shows its own IP address under the code and
+  `npm run pair` prints the address the paired device connected from: if they differ, unpair it at once
+  (`npm run pair -- --unpair <id>`). A password-authenticated key exchange (SPAKE2 or CPace) would close this; it is
+  not built yet.
+- **Someone between the device and the relay** (ARP spoofing, a hostile access point) who passes the traffic through
+  unchanged sees the token: the device socket is plain `ws://` on the LAN, as before. The identity check only proves
+  that the relay at that address answers.
+- **Physical access**: three quick power cycles open the setup hotspot, whose password is on the screen. From there
+  the pairing can be forgotten and another relay address entered. A paired device still checks that address's
+  identity; a device with a token built in (`make_secrets.sh`) does not, and sends its token to the address typed
+  there.
+
+The installer's image itself contains no key: GitHub Actions builds it from the tag's source
+(`.github/workflows/release.yml`), and nothing signs it. A device takes firmware updates only from its owner's
+relay, signed with the owner's key.
 
 ## Secrets in this repository
 
@@ -69,7 +122,8 @@ on the device or in the relay's data directory on the owner's Mac:
 
 | Secret | Where it lives | Example |
 |---|---|---|
-| `devices[].token` (`deviceTokens`), `otaToken` (and the home location) | `~/Library/Application Support/openhomehub/config.json` on the relay's Mac, mode 600 (`OPENHOMEHUB_DATA` moves it) | `relay/config.example.json` |
+| `devices[].token` (`deviceTokens`), `otaToken`, `homeAssistant.token` (and the home location) | `~/Library/Application Support/openhomehub/config.json` on the relay's Mac, mode 600 (`OPENHOMEHUB_DATA` moves it); `npm run pair` adds device tokens | `relay/config.example.json` |
+| Control token (lets `npm run pair` confirm a code over `127.0.0.1`) | `control.token` in the same directory, mode 600, new at every relay start | none |
 | `screens.apiKey` (the screen API: whoever has it can put text on the screens and buttons that ask the agent) | `config.json`, mode 600 | `relay/config.example.json` |
 | OpenCode's service password (read by the agent monitor, when it is on) | OpenCode's `~/.local/state/opencode/service.json`, written by OpenCode; the relay reads it at each connect, sends it only to the loopback URL in the same file, and never logs or stores it | none |
 | `mcpToken` (the device tools' MCP server, one per device; it binds the tools to that device) | `devices/<id>/state.json` in the same directory, generated on first start | none |
@@ -77,7 +131,8 @@ on the device or in the relay's data directory on the owner's Mac:
 | OTA signing key (ed25519; its public half goes into the firmware) | `~/.config/openhomehub/ota-signing.key`, mode 600, created by `firmware/build.sh` on first use (`OPENHOMEHUB_OTA_KEY` moves it); the generated `firmware/openhomehub/ota_pubkey.h` holds only the public key and is git-ignored | none |
 | Model provider logins and API keys | OpenCode's own configuration (`/connect` in `opencode`; the Claude Agent provider uses Claude Code's login); the relay never reads them. With `agent.mcpScope: "device-only"` it reads only the MCP server names OpenCode's `debug config` lists, to disable those servers, and logs their count | none |
 | Tokens of `agent.extraMcpServers` (for example a Home Assistant access token in `headers`) | `config.json`, mode 600; passed to OpenCode in each ACP session, never logged | none |
-| `RELAY_URL`, `DEVICE_TOKEN`, `HA_URL`, `HA_TOKEN` | `firmware/openhomehub/secrets.h`, generated by `make_secrets.sh` from the environment or the macOS Keychain | `firmware/openhomehub/secrets.example.h` |
+| `RELAY_URL`, `DEVICE_TOKEN`, `HA_URL`, `HA_TOKEN` (optional: only for an image built with them) | `firmware/openhomehub/secrets.h`, generated by `make_secrets.sh` from the environment or the macOS Keychain | `firmware/openhomehub/secrets.example.h` |
+| A paired device's token, the relay's address and the pinned public keys | the device's flash (NVS), written when it pairs | none |
 | Wi-Fi name and password | the device's flash (setup portal or `tools/wifi-setup.sh`) | none: never in a file |
 | Matter setup code | the device's flash, random per device | none |
 
@@ -102,3 +157,5 @@ The maintainers switch these on in the repository's settings when it goes public
 - A **branch ruleset** on `main`: pull requests only, the `CI` workflow's checks required, no force pushes.
 - **Actions**: workflow permissions read-only by default, and approval required before workflows run for
   first-time contributors' pull requests.
+- **Pages** for the web installer: Settings → Pages → Source "GitHub Actions", and under Settings → Environments →
+  `github-pages` → Deployment branches and tags a rule of type Tag, `v*` (`.github/workflows/release.yml`).

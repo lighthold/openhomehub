@@ -170,18 +170,28 @@ Everything in the Cube's list above except the Visaton FRS 5 X, the silicone she
 1. **Print and assemble the case:** [`case/orb/README.md`](case/orb/README.md), [`case/orb-music/README.md`](case/orb-music/README.md), [`case/cube/README.md`](case/cube/README.md), [`case/cube-music/README.md`](case/cube-music/README.md), [`case/orb-mini/README.md`](case/orb-mini/README.md) or [`case/cube-mini/README.md`](case/cube-mini/README.md).
    Print `fit_test.stl` first.
 2. **Install the relay on a Mac** with Node 24, Hex and OpenCode (with a model provider connected):
-   `relay/scripts/install.sh`, then put each
-   device's token, name and room and your home location into its `config.json`
-   ([`relay/README.md`](relay/README.md#several-devices)).
-3. **Build and flash the firmware:** `firmware/setup_toolchain.sh` once; then
-   `RELAY_URL=ws://<your-mac-ip>:8787/ws firmware/openhomehub/make_secrets.sh` (it takes the device token from the Keychain;
-   give the Mac a fixed address with a DHCP reservation, [`SECURITY.md`](SECURITY.md) says why not `<name>.local`)
-   and `BOARD=orb firmware/build.sh` (or `BOARD=cube`); then flash over USB as
-   [`README_BUILD.md`](firmware/openhomehub/README_BUILD.md) says.
-4. **Lights and plugs (optional):** a Home Assistant address and token on the device
+   `relay/scripts/install.sh`, then put your home location into its `config.json`
+   ([`relay/README.md`](relay/README.md#install)). Devices are added by pairing (step 5); there is nothing to fill in
+   for them.
+3. **Install the firmware from the browser:** open the [web installer](https://lighthold.github.io/openhomehub/) in
+   Chrome or Edge on a computer, pick your device, plug it in over USB and click install. No toolchain, no keys. The
+   Orb Music and the Cube Music take the Orb's and the Cube's image, then `SPK PROFILE nd65` once over USB
+   ([`docs/sound.md`](docs/sound.md)). The same images are on the [releases](https://github.com/lighthold/openhomehub/releases)
+   page for esptool (the command is in each board's `-FLASH.txt`).
+4. **Wi-Fi:** with no saved network the device opens an `Orb-XXXX` hotspot and shows its password on the screen. Join
+   it on a phone, pick your Wi-Fi in the page that opens, and it restarts on your network. If your network blocks
+   multicast DNS (some mesh and guest networks), type the Mac's IP address into the same page.
+5. **Pair:** on your Wi-Fi the device finds the relay and shows a six-digit code and its IP address. On the Mac, in
+   `relay/`: `npm run pair -- <code> --name Küche --room kitchen`. Check that the address it prints is the one on the
+   screen. The device restarts, connects and listens for "Okay Nabu"
+   ([`relay/README.md`](relay/README.md#pairing-a-device), [`SECURITY.md`](SECURITY.md#pairing-and-finding-the-relay)).
+6. **Lights and plugs (optional):** Home Assistant's address and a token in the relay's `config.json`
    ([`docs/home_assistant.md`](docs/home_assistant.md)).
-5. **Wi-Fi:** with no saved network the orb opens an `Orb-XXXX` hotspot and shows its password on the screen. Join it
-   on a phone, pick your Wi-Fi in the page that opens, and it restarts on your network.
+
+**Building it yourself** (to change the firmware, or for a relay behind `wss://`): `firmware/setup_toolchain.sh`
+once, then `BOARD=orb firmware/build.sh` (or `cube`, `orb-mini`, `cube-mini`) and flash over USB as
+[`README_BUILD.md`](firmware/openhomehub/README_BUILD.md) says. Without `secrets.h` the image pairs like the
+installer's; `make_secrets.sh` builds a relay address and a token in instead.
 
 ## Wake word
 

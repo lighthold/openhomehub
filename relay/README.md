@@ -908,6 +908,9 @@ signed ([Firmware over the air](#firmware-over-the-air)) and, before it sends it
 a fresh challenge for the address it dialled (`GET /id`). When the Mac's address changes the device finds its relay
 again by the identity's fingerprint in the advert.
 
+- **Check the address:** the device shows its IP address under the code, and `npm run pair` prints the address the
+  paired device connected from. If they differ, another device on the LAN took the code: unpair it at once
+  (`npm run pair -- --unpair <id>`, [`SECURITY.md`](../SECURITY.md#pairing-and-finding-the-relay) says how).
 - **No mDNS on your network** (some mesh systems and guest networks block it): type the Mac's address into the
   device's setup page (the "relay address" field, `192.0.2.10` or `192.0.2.10:8787`).
 - **Codes** live 5 minutes; then the device shows a new one. A wrong code is refused by the device, and after three
@@ -1045,7 +1048,7 @@ stays as a transfer check.
 `ota-signing.key`) and refuse every image before that. To update them, download the next release's app image for the
 board (`openhomehub-<board>-<version>-app.bin`, attached to each [release](https://github.com/lighthold/openhomehub/releases))
 and push it signed with your key: `VERSION=<version> BOARD=<board> firmware/openhomehub/ota_push.sh <file>`. Or install
-it again from the web page (that erases the Wi-Fi and the pairing).
+it from the web page over USB: that keeps the Wi-Fi and the pairing unless you tick "erase" there.
 
 Firmware 0.7 and older, from before the rename, checks the manifest under its old first line (`desk-orb-ota-v1`). Push
 the update that brings such a device to 0.8 with `LEGACY_SIG=1 firmware/openhomehub/ota_push.sh <board>`; 0.8 and newer

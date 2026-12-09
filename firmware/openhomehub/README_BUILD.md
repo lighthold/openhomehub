@@ -3,6 +3,13 @@
 Target: **Waveshare ESP32-P4-WIFI6-Touch-LCD-3.4C** (ESP32-P4NRW32 with 32 MB PSRAM and 32 MB flash, ESP32-C6 for
 Wi-Fi, 800×800 round MIPI-DSI panel, GT9271 touch, ES8311 + ES7210 audio).
 
+**No need to build:** the [web installer](https://lighthold.github.io/openhomehub/) flashes the released image of each
+board from Chrome or Edge, and the [releases](https://github.com/lighthold/openhomehub/releases) carry the same images
+for esptool (`openhomehub-<board>-<version>.bin`, the whole flash in one file, written at the bootloader's offset:
+`0x2000` on the P4 boards, `0x0` on the minis). That image is generic: no relay address, no token, no keys. The device
+finds the relay on the LAN and pairs with it ([`relay/README.md`](../../relay/README.md#pairing-a-device)). Build it
+yourself to change the firmware, or for a relay behind `wss://`.
+
 Two scripts in `firmware/` do everything. They keep the whole toolchain in `firmware/.arduino` (git-ignored), so the
 pinned versions never mix with a global Arduino install. Versions are pinned in `firmware/arduino_env.sh`:
 arduino-esp32 core **3.3.13**, lvgl **9.3.0**, ArduinoJson **7.4.3**, WebSockets (links2004) **2.7.2**,
@@ -13,8 +20,21 @@ PPA) itself.
 cd firmware
 ./setup_toolchain.sh          # once (idempotent): arduino-cli, esp32 core, pinned libraries, ESP_TF patch,
                               # esp_audio_codec 2.6.2 for AirPlay's AAC (~1.5 GB)
-RELAY_URL=ws://<your-mac-ip>:8787/ws ./openhomehub/make_secrets.sh   # git-ignored; token from DEVICE_TOKEN or the Keychain
 BOARD=orb ./build.sh          # -> firmware/build/orb/openhomehub.ino.bin (+ bootloader, partitions, wakewords.bin)
+```
+
+Without `secrets.h` the image holds no relay address and no token and pairs with the relay like the installer's
+(it still holds your OTA and wake-model public keys, `ota_pubkey.h`, which `build.sh` writes). `GENERIC=1` builds the
+installer's image itself into `firmware/build/<board>-generic/`: no keys at all (they come with pairing), and in
+`web/` the parts under the installer's names, `offsets.json` and `openhomehub-<board>.bin`, the whole flash merged by
+`esptool merge-bin` (every part at its offset, the gaps filled with `0xFF`, so writing it also clears Wi-Fi and the
+pairing). `.github/workflows/release.yml` builds these on a `v*` tag; `tools/install_site.mjs` makes the installer
+site from them.
+
+To build a relay address and a token in instead (a relay behind `wss://`, or no pairing):
+
+```sh
+RELAY_URL=ws://<your-mac-ip>:8787/ws ./openhomehub/make_secrets.sh   # git-ignored; token from DEVICE_TOKEN or the Keychain
 ```
 
 `RELAY_URL` is the relay on your Mac (`relay/README.md`) by its LAN address, `ws://192.0.2.10:8787/ws`:
@@ -25,9 +45,8 @@ change. A `ws://<name>.local:8787/ws` URL also works (the core's lwIP resolves `
 but is not recommended: any device on the LAN can answer that query, and the device would send its token to it
 ([`SECURITY.md`](../../SECURITY.md)). A relay behind TLS (a reverse proxy) takes `wss://host/ws`.
 
-Without `secrets.h`, `build.sh` writes a placeholder (relay `ws://relay.invalid:8787/ws`) so a fresh clone builds; that
-image cannot reach a relay. It prints the image size against the 6 MB app partition at the end and fails if it does
-not fit.
+A `secrets.h` from before pairing existed that still holds the placeholder (relay `ws://relay.invalid:8787/ws`) counts
+as none. `build.sh` prints the image size against the 6 MB app partition at the end and fails if it does not fit.
 
 `EXTRA_FLAGS` adds compiler flags for a one-off image, e.g. `EXTRA_FLAGS=-DAIRPLAY_ENABLED=1 BOARD=orb ./build.sh` or
 `EXTRA_FLAGS="-DDISPLAY_ROTATION=180" BOARD=cube ./build.sh`. `build.sh` prints them and writes such an image to
@@ -391,6 +410,12 @@ line (`desk-orb-ota-v1`). Bring such a device to 0.8 with `LEGACY_SIG=1 BOARD=<b
 0.8 and newer accept both forms, so later updates need no flag. 0.8 also takes wake-word models signed by either an
 old or a new relay; 0.7 takes only the old form and keeps its models until it is updated.
 
+**Devices from the installer** (and any image built without `ota_pubkey.h` keys) take the OTA key the owner's pair
+script sent when they paired: `ota_push.sh` signs with that same key (`~/.config/openhomehub/ota-signing.key`). A
+release's `openhomehub-<board>-<version>-app.bin` goes up with
+`VERSION=<version> BOARD=<board> ./openhomehub/ota_push.sh <file>`; without `secrets.h` it uploads to the relay on this
+Mac. A device that has not paired takes no image at all.
+
 With a `ws://` relay on the LAN the WebSocket and the OTA download are plain HTTP, as is Home Assistant's API: the device
 token and the image cross your home network unencrypted, and the MD5 from the relay's offer guards only against broken
 downloads. With a `wss://` relay both check the relay's TLS certificate against the CA bundle built into the core
@@ -433,7 +458,10 @@ Commands over the **USB** serial port, one per line:
   `TALKLEFT min`, `SHOT` (the canvas as `SHOT <w> <h>` and raw RGB565; `tools/screen_grab.py PORT OUTDIR` saves
   every screen as a PNG);
 - Matter: `MATTER?`, `MATTER-PAIR`, `MATTER-RESET`, `MATTER-OFF`, `MATTER-ON` (`docs/matter.md`);
-- Home Assistant: `HA?`, `HA <url> <token>`, `HA off`, `HA default` (`docs/home_assistant.md`).
+- Home Assistant: `HA?`, `HA <url> <token>`, `HA off`, `HA default` (`docs/home_assistant.md`);
+- pairing: `PAIR?` (paired or not, the relay's address, the pinned identity's fingerprint, whether a token is set; never
+  the token), `PAIR-FORGET` (drops the token, the address and the pinned keys and restarts into pairing; the setup
+  page's "forget the pairing" box does the same).
 Wake-word test through the Mac's speaker: `tools/wake_speaker_test.py "hey orb" --port /dev/cu.usbmodemXXXX`.
 
 ## Next step after the first hardware test: talking over the answer
