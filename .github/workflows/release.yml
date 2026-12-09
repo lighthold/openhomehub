@@ -4,8 +4,11 @@ name: Release
 # the device pairs with the owner's relay), attached to the GitHub release of a v* tag and published with the
 # installer page on GitHub Pages (tools/install_site.mjs, docs/install/). A manual run builds and publishes the
 # installer from the chosen branch without a release.
-# Nothing here signs anything: a device takes the owner's OTA key when it pairs, so release images reach a paired
-# device only when its owner signs them (relay/README.md, "Devices from the installer").
+# Each board's app image is signed with the project key (the OTA_PROJECT_KEY secret, PKCS#8 PEM like the owner's
+# key; tools/make_project_key.mjs makes it, relay/src/projectkey.ts and firmware/openhomehub/ota_project_pubkey.h hold
+# its public half) as openhomehub-<board>-<version>-app.sig. The relay checks that signature before it offers a
+# release, and only after its owner agreed (relay/src/updates.ts); generic images trust the key next to the owner's.
+# Without the secret the workflow fails.
 # Needs two repository settings once; until then the deploy job fails and the release still gets its files:
 # Settings > Pages > Source "GitHub Actions", and Settings > Environments > github-pages > Deployment branches and
 # tags: a rule of type Tag, "v*" (GitHub makes that environment for the default branch only, so a tag's run is refused).
@@ -93,6 +96,7 @@ jobs:
         id: version
         run: |
           fw=$(sed -n 's/^#define FW_VERSION "\([^"]*\)".*/\1/p' firmware/openhomehub/config.h)
+          echo "fw=$fw" >> "$GITHUB_OUTPUT"
           if [ "$GITHUB_REF_TYPE" = tag ]; then
             # The relay offers updates by this number and ota_push.sh signs it: the tag must say the same.
             [ "$GITHUB_REF_NAME" = "v$fw" ] || { echo "::error::tag $GITHUB_REF_NAME, but config.h FW_VERSION is $fw"; exit 1; }
@@ -128,6 +132,23 @@ jobs:
           GENERIC=1 BOARD=${{ matrix.board }} firmware/build.sh 2>&1 | tee build.log
           # No image ships without Matter (build.sh says which it built).
           grep -q '^matter: in this image' build.log || { echo "::error::${{ matrix.board }}: Matter is not in this image"; exit 1; }
+      - name: Sign the app image with the project key
+        env:
+          OTA_PROJECT_KEY: ${{ secrets.OTA_PROJECT_KEY }}
+          BOARD: ${{ matrix.board }}
+          FW: ${{ steps.version.outputs.fw }}
+        run: |
+          if [ -z "$OTA_PROJECT_KEY" ]; then
+            echo "::error::the repository secret OTA_PROJECT_KEY is missing: make the key with tools/make_project_key.mjs and set it (gh secret set OTA_PROJECT_KEY < the key file)"
+            exit 1
+          fi
+          (cd relay && npm ci --no-audit --no-fund --ignore-scripts)
+          umask 077
+          key="$RUNNER_TEMP/ota-project.key"
+          printf '%s\n' "$OTA_PROJECT_KEY" > "$key"
+          # Signed over the firmware's own version (what the device and the relay compare), checked against projectkey.ts.
+          OPENHOMEHUB_OTA_KEY="$key" node relay/scripts/ota-sign.ts release-sign "firmware/build/$BOARD-generic/web/app.bin" "$BOARD" "$FW" > app.sig
+          rm -f "$key"
       - name: Release files
         env:
           BOARD: ${{ matrix.board }}
@@ -135,6 +156,7 @@ jobs:
         run: |
           w="firmware/build/$BOARD-generic/web"
           mkdir -p out/release
+          cp app.sig "out/release/openhomehub-$BOARD-$VERSION-app.sig"
           cp -r "$w" "out/web-$BOARD"
           cp "$w/openhomehub-$BOARD.bin" "out/release/openhomehub-$BOARD-$VERSION.bin"
           cp "$w/app.bin" "out/release/openhomehub-$BOARD-$VERSION-app.bin"
