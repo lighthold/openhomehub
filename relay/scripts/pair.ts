@@ -57,6 +57,7 @@ if (values.unpair) {
   const { status, out } = await ask("/pair", { code, name: values.name, room: values.room, ota });
   if (status !== 200) fail(`not paired: ${String(out.message ?? status)}`);
   process.stdout.write(`paired: ${String(out.name)} (${String(out.board)}), id ${String(out.id)}${out.replaced ? ", paired again with a new token" : ""}. It connects in a few seconds.\n`);
-  // The device shows its own address under the code: another one here means another device took the code (SECURITY.md).
+  // The device shows its own address under the code: another one here means a device that read the code off the screen
+  // paired in its place (only the code wins a run, SECURITY.md).
   process.stdout.write(`It connected from ${String(out.address)}: the device showed the same address under its code. If not, run npm run pair -- --unpair ${String(out.id)} now.\n`);
 }

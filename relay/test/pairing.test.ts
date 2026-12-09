@@ -1,5 +1,5 @@
 // Pairing (pairing.ts, server.ts /pair and /id, configfile.ts) with a fake device speaking the firmware's side of the
-// exchange (firmware/openhomehub/pair_proto.h), and the mDNS advert (advertise.ts) with a fake dns-sd.
+// exchange (firmware/openhomehub/pairing.cpp with cpace.h), and the mDNS advert (advertise.ts) with a fake dns-sd.
 import { EventEmitter } from "node:events";
 import { generateKeyPairSync } from "node:crypto";
 import { mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
@@ -13,8 +13,9 @@ import { Advert, advertArgs, type Child } from "../src/advertise.ts";
 import { defaults, devicesOf, type Config } from "../src/config.ts";
 import { pairDevice, unpairDevice } from "../src/configfile.ts";
 import { Firmware } from "../src/firmware.ts";
-import { endpoint, fingerprint, idMessage, idSignatureOk, identityOf, MAX_HELLOS_PER_IP, PAIR_TTL_MS, pairMessage, pairTag, Pairing,
-         tagMatches, type NewDevice } from "../src/pairing.ts";
+import { generator, sampleScalar, scalarMultVfy, share } from "../src/cpace.ts";
+import { deviceTag, endpoint, fingerprint, idMessage, idSignatureOk, identityOf, MAX_HELLOS_PER_IP, MAX_WRONG, PAIR_TTL_MS, pairContext,
+         pairMacKey, pairShare, Pairing, relayTag, type NewDevice } from "../src/pairing.ts";
 import { createServer, type Devices } from "../src/server.ts";
 import { sleep } from "./fakes.ts";
 
@@ -51,11 +52,13 @@ async function relay(o: { existing?: Config["devices"]; add?(d: NewDevice): void
   return { cfg, dir, port, at: `127.0.0.1:${port}`, attached, logs, added, confirm };
 }
 
-// The firmware's side (pairing.cpp with pair_proto.h): hello, check the relay's tag, prove, take the keys.
+// The firmware's side (pairing.cpp with cpace.h): hello, answer the relay's share with its own and a tag, check the
+// keys' tag.
+const hex = (b: Uint8Array) => Buffer.from(b).toString("hex");
 class FakeDevice {
   ws: WebSocket; got: Record<string, any>[] = []; closed: number | null = null;
-  dn = "0123456789abcdef0123456789abcdef"; rn = "";
-  code: string; at: string;
+  dn = "0123456789abcdef0123456789abcdef"; rn = ""; id = ""; hw = "A1B2C3";
+  code: string; at: string; mk: Uint8Array | null = null; Ya: Uint8Array = new Uint8Array();
   constructor(port: number, code = "123456", at = `127.0.0.1:${port}`, path = "/pair") {
     this.code = code; this.at = at;
     this.ws = new WebSocket(`ws://127.0.0.1:${port}${path}`);
@@ -66,17 +69,21 @@ class FakeDevice {
   opened() { return new Promise<void>(r => this.ws.readyState === 1 ? r() : this.ws.once("open", () => r())); }
   async hello(extra: object = {}) {
     await this.opened();
-    this.ws.send(JSON.stringify({ t: "pair_hello", v: 1, board: "cube-mini", fw: "0.9", hw: "A1B2C3", dn: this.dn, ...extra }));
+    this.ws.send(JSON.stringify({ t: "pair_hello", v: 2, board: "cube-mini", fw: "0.9", hw: this.hw, dn: this.dn, ...extra }));
   }
   private onMessage(m: Record<string, any>) {
     this.got.push(m);
-    if (m.pair?.rn) this.rn = m.pair.rn;
-    if (m.pair?.mac) {
-      const ok = tagMatches(this.code, pairMessage("relay", this.dn, this.rn, this.at), m.pair.mac);
-      this.ws.send(JSON.stringify(ok ? { t: "pair_proof", mac: pairTag(this.code, pairMessage("device", this.dn, this.rn, this.at)) } : { t: "pair_fail" }));
+    if (m.pair?.rn) { this.rn = m.pair.rn; this.id = m.pair.id; }
+    if (m.pair?.Y) {
+      const ctx = pairContext(this.dn, this.rn, this.hw, this.at, Buffer.from(this.id, "hex"));
+      const yb = sampleScalar(), Yb = pairShare(this.code, ctx, yb);
+      this.Ya = Buffer.from(m.pair.Y, "hex");
+      this.mk = pairMacKey(ctx, yb, this.Ya, Yb, "device");
+      this.ws.send(JSON.stringify({ t: "pair_proof", Y: hex(Yb), mac: this.mk ? deviceTag(this.mk, Yb) : "00".repeat(64) }));
     }
   }
-  paired() { return this.got.find(m => m.paired)?.paired as { token: string; id: string; ota: string; mac: string } | undefined; }
+  paired() { return this.got.find(m => m.paired)?.paired as { token: string; ota: string; mac: string } | undefined; }
+  keysOk() { const p = this.paired(); return !!p && !!this.mk && relayTag(this.mk, this.Ya, p.token, p.ota) === p.mac; }
 }
 const until = async (pred: () => boolean, ms = 3000) => { for (const t0 = Date.now(); !pred(); await sleep(5)) if (Date.now() - t0 > ms) throw new Error("timed out"); };
 
@@ -89,9 +96,9 @@ describe("pairing", () => {
     expect(res).toEqual({ status: 200, out: { ok: true, id: "kinderzimmer", name: "Kinderzimmer", board: "cube-mini", address: "127.0.0.1", replaced: false } });
     await until(() => !!dev.paired() && dev.closed !== null);
     const p = dev.paired()!;
-    expect(p.id).toBe(Buffer.from(identity.pub).toString("hex"));
+    expect(dev.id).toBe(Buffer.from(identity.pub).toString("hex"));
     expect(p.ota).toBe(OTA);
-    expect(tagMatches("123456", pairMessage("keys", dev.dn, dev.rn, dev.at, { token: p.token, id: p.id, ota: p.ota }), p.mac)).toBe(true);
+    expect(dev.keysOk()).toBe(true);
     const file = JSON.parse(readFileSync(r.cfg.file, "utf8"));
     expect(file.devices).toEqual([{ token: "kitchen-token-0123456789", name: "Küche", room: "kitchen" },
                                   { token: p.token, name: "Kinderzimmer", room: "kids room", hw: "A1B2C3" }]);
@@ -117,18 +124,73 @@ describe("pairing", () => {
     expect(devicesOf(r.cfg).map(d => d.token)).not.toContain("old-token-0123456789abc");
   });
 
-  it("a wrong code gets the device's refusal, and the relay's tag does not let the device be fooled", async () => {
+  it("a wrong code: the device hears so, keeps waiting and gets nothing it could test codes against offline", async () => {
     const r = await relay();
     const dev = new FakeDevice(r.port, "654321"); await dev.hello(); await until(() => !!dev.rn);
     const res = await r.confirm({ code: "123456", name: "Küche", room: "", ota: OTA });
     expect(res.status).toBe(409);
     expect(res.out.code).toBe("wrong_code");
+    await until(() => dev.got.some(m => m.pair?.fail));
     expect(dev.paired()).toBeUndefined();
     expect(r.added).toEqual([]);
     expect(JSON.parse(readFileSync(r.cfg.file, "utf8")).devices).toEqual([]);
+    // Everything the relay sent: its nonce and identity key, its share, the refusal. No tag, nothing made with the
+    // CPace key, so the only value that depends on the code is the share.
+    expect(dev.got.map(m => Object.keys(m.pair ?? m).sort().join())).toEqual(["id,rn,ttl", "Y", "fail"]);
+    expect(dev.got[2]).toEqual({ pair: { fail: "wrong_code" } });
+    const Y = Buffer.from(dev.got[1].pair.Y, "hex");
+    // The share is a fresh random multiple of the code's generator: for the right code it is neither the generator nor
+    // a small multiple of it, and another run with the same code has another share.
+    const ctx = pairContext(dev.dn, dev.rn, dev.hw, dev.at, identity.pub);
+    const g = generator(Buffer.from("123456"), ctx.ci, ctx.sid);
+    for (let k = 1n; k <= 64n; k++) expect(hex(share(k, g))).not.toBe(hex(Y));
+    // An offline search over codes has nothing to compare: for every candidate the attacker's own key (its scalar
+    // times the share) gives a tag that matches nothing the relay sent, the right code included.
+    const yb = sampleScalar(), sent = JSON.stringify(dev.got);
+    for (const c of ["123456", "654321", "000000", "999999"]) {
+      const Yb = pairShare(c, ctx, yb), mk = pairMacKey(ctx, yb, Y, Yb, "device")!;
+      expect(sent).not.toContain(relayTag(mk, Y, "", "").slice(0, 32));
+      expect(sent).not.toContain(deviceTag(mk, Yb).slice(0, 32));
+    }
+    await r.confirm({ code: "123456", name: "Küche", room: "", ota: OTA });      // a second try: another share
+    await until(() => dev.got.filter(m => m.pair?.Y).length === 2);
+    expect(dev.got.filter(m => m.pair?.Y)[1].pair.Y).not.toBe(dev.got[1].pair.Y);
   });
 
-  it("a forwarded connection does not pair: the tags carry the address the device dialled", async () => {
+  it("closes a connection after MAX_WRONG wrong codes", async () => {
+    const r = await relay();
+    const dev = new FakeDevice(r.port, "654321"); await dev.hello(); await until(() => !!dev.rn);
+    for (let i = 0; i < MAX_WRONG; i++) expect((await r.confirm({ code: "123456", name: "Küche", room: "", ota: OTA })).out.code).toBe("wrong_code");
+    await until(() => dev.closed !== null);
+    expect(dev.closed).toBe(4403);
+  });
+
+  it("refuses a share that is not a point, and the identity, as a wrong code", async () => {
+    const r = await relay();
+    for (const Y of ["00".repeat(32), "ff".repeat(32)]) {
+      const dev = new FakeDevice(r.port, "123456");
+      dev.ws.removeAllListeners("message");
+      dev.ws.on("message", d => { const m = JSON.parse(String(d)); dev.got.push(m); if (m.pair?.rn) dev.rn = m.pair.rn;
+        if (m.pair?.Y) dev.ws.send(JSON.stringify({ t: "pair_proof", Y, mac: "00".repeat(64) })); });
+      await dev.hello(); await until(() => !!dev.rn);
+      expect((await r.confirm({ code: "123456", name: "Küche", room: "", ota: OTA })).out.code).toBe("wrong_code");
+      dev.ws.close(); await until(() => dev.closed !== null && pairing!.waiting().length === 0);
+    }
+    expect(r.added).toEqual([]);
+  });
+
+  it("keys the device did not ask for do not pass its check", async () => {
+    const r = await relay();
+    const dev = new FakeDevice(r.port); await dev.hello(); await until(() => !!dev.rn);
+    await r.confirm({ code: "123456", name: "Küche", room: "", ota: OTA });
+    await until(() => !!dev.paired());
+    expect(dev.keysOk()).toBe(true);
+    const p = dev.paired()!;
+    expect(relayTag(dev.mk!, dev.Ya, p.token + "x", p.ota)).not.toBe(p.mac);
+    expect(relayTag(dev.mk!, dev.Ya, p.token, "cd".repeat(32))).not.toBe(p.mac);
+  });
+
+  it("a forwarded connection does not pair: the key binds the address the device dialled", async () => {
     const r = await relay();
     const dev = new FakeDevice(r.port, "123456", "192.0.2.66:8787"); await dev.hello(); await until(() => !!dev.rn);
     const res = await r.confirm({ code: "123456", name: "Küche", room: "", ota: OTA });
@@ -136,15 +198,25 @@ describe("pairing", () => {
     expect(r.added).toEqual([]);
   });
 
-  it("refuses when no device or several devices are waiting", async () => {
+  it("a relay with another identity key does not pair: the key binds the identity the device saw", async () => {
+    const r = await relay();
+    const dev = new FakeDevice(r.port); await dev.hello(); await until(() => !!dev.rn);
+    dev.id = Buffer.from(identityOf(generateKeyPairSync("ed25519").privateKey).pub).toString("hex");   // a swapped key
+    expect((await r.confirm({ code: "123456", name: "Küche", room: "", ota: OTA })).out.code).toBe("wrong_code");
+  });
+
+  it("with several devices waiting, the one that shows the code pairs and the others count a wrong guess", async () => {
     const r = await relay();
     expect((await r.confirm({ code: "123456", name: "Küche", room: "", ota: OTA })).out.code).toBe("none_waiting");
-    const a = new FakeDevice(r.port), b = new FakeDevice(r.port, "999999");
-    b.dn = "f".repeat(32);
+    const a = new FakeDevice(r.port, "999999"), b = new FakeDevice(r.port, "123456");
+    b.dn = "f".repeat(32); b.hw = "D4E5F6";
     await a.hello(); await b.hello(); await until(() => !!a.rn && !!b.rn);
     const res = await r.confirm({ code: "123456", name: "Küche", room: "", ota: OTA });
-    expect(res.out.code).toBe("several_waiting");
-    expect(a.got.some(m => m.pair?.mac) || b.got.some(m => m.pair?.mac)).toBe(false);   // no tag went out to collect
+    expect(res.out).toMatchObject({ ok: true, board: "cube-mini" });
+    await until(() => !!b.paired() && a.got.some(m => m.pair?.fail));
+    expect(b.keysOk()).toBe(true);
+    expect(a.paired()).toBeUndefined();
+    expect(r.added.map(d => d.hw)).toEqual(["D4E5F6"]);
   });
 
   it("checks the request: control token from 127.0.0.1, six digits, a name, the OTA key", async () => {
@@ -161,7 +233,7 @@ describe("pairing", () => {
     dev.ws.send(JSON.stringify({ t: "hello", fw: "0.9", board: "orb" }));      // a device message: the connection ends
     await until(() => dev.closed !== null);
     expect(dev.closed).toBe(4403);
-    expect(dev.got).toEqual([{ pair: { rn: dev.rn, ttl: PAIR_TTL_MS / 1000 } }]);
+    expect(dev.got).toEqual([{ pair: { rn: dev.rn, id: Buffer.from(identity.pub).toString("hex"), ttl: PAIR_TTL_MS / 1000 } }]);
     expect(r.attached).toEqual([]);
     const plain = await new Promise<number>(res => {                            // and /ws without a token stays shut
       const ws = new WebSocket(`ws://127.0.0.1:${r.port}/ws`);
@@ -200,7 +272,7 @@ describe("pairing", () => {
     const ws = new EventEmitter() as EventEmitter & { send(s: string): void; close(c: number): void; sent: string[]; code?: number };
     ws.sent = []; ws.send = s => { ws.sent.push(s); }; ws.close = c => { ws.code = c; };
     p.attach(ws as unknown as WebSocket, "192.0.2.20", "192.0.2.10:8787");
-    ws.emit("message", Buffer.from(JSON.stringify({ t: "pair_hello", v: 1, board: "orb", fw: "0.9", hw: "ABCD", dn: "a".repeat(32) })), false);
+    ws.emit("message", Buffer.from(JSON.stringify({ t: "pair_hello", v: 2, board: "orb", fw: "0.9", hw: "ABCD", dn: "a".repeat(32) })), false);
     expect(p.waiting()).toHaveLength(1);
     vi.advanceTimersByTime(PAIR_TTL_MS - 1);
     expect(ws.code).toBeUndefined();
@@ -240,13 +312,16 @@ describe("pairing", () => {
     expect(endpoint("fe80::1", 8787)).toBe("[fe80::1]:8787");
   });
 
-  // The firmware's host test (pair_proto_host) checks its tags against these same vectors.
-  it("tag and identity vectors shared with the firmware", () => {
+  // The firmware's host test (pair_host/vectors.ts) checks its side against values made with these functions.
+  it("the CPace inputs and the identity message the firmware builds the same way", () => {
     const dn = "00112233445566778899aabbccddeeff", rn = "ffeeddccbbaa99887766554433221100", at = "192.0.2.10:8787";
-    expect(pairMessage("relay", dn, rn, at)).toBe(`openhomehub-pair-v1\nrelay\ndn=${dn}\nrn=${rn}\nat=${at}\n`);
-    expect(pairTag("123456", pairMessage("relay", dn, rn, at))).toBe(pairTag("123456", `openhomehub-pair-v1\nrelay\ndn=${dn}\nrn=${rn}\nat=${at}\n`));
+    const ctx = pairContext(dn, rn, "A1B2C3", at, new Uint8Array(32).fill(7));
+    expect(hex(ctx.sid)).toBe(dn + rn);
+    expect(hex(ctx.ci)).toBe("13" + hex(Buffer.from("openhomehub-pair-v2")) + "20" + "07".repeat(32) + "06" + hex(Buffer.from("A1B2C3")) +
+                             "0f" + hex(Buffer.from(at)));
     expect(idMessage("ab".repeat(16), at)).toBe(`openhomehub-relay-id-v1\nn=${"ab".repeat(16)}\nat=${at}\n`);
     expect(fingerprint(identity.pub)).toMatch(/^[0-9a-f]{16}$/);
+    expect(scalarMultVfy(1n, share(1n, generator(Buffer.from("1"), ctx.ci, ctx.sid)))).not.toBeNull();
   });
 });
 

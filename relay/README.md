@@ -909,14 +909,16 @@ a fresh challenge for the address it dialled (`GET /id`). When the Mac's address
 again by the identity's fingerprint in the advert.
 
 - **Check the address:** the device shows its IP address under the code, and `npm run pair` prints the address the
-  paired device connected from. If they differ, another device on the LAN took the code: unpair it at once
-  (`npm run pair -- --unpair <id>`, [`SECURITY.md`](../SECURITY.md#pairing-and-finding-the-relay) says how).
+  paired device connected from. If they differ, a device that read the code off the screen paired in its place:
+  unpair it at once (`npm run pair -- --unpair <id>`, [`SECURITY.md`](../SECURITY.md#pairing-and-finding-the-relay)
+  says how).
 - **No mDNS on your network** (some mesh systems and guest networks block it): type the Mac's address into the
   device's setup page (the "relay address" field, `192.0.2.10` or `192.0.2.10:8787`).
-- **Codes** live 5 minutes; then the device shows a new one. A wrong code is refused by the device, and after three
-  it waits a minute (then longer) before it makes a new one.
-- **Two devices waiting at once:** the relay refuses to pick one. Pair them one after another. If you see only one
-  code, a device you do not know is asking: unplug yours and wait 5 minutes.
+- **Codes** live 5 minutes; then the device shows a new one. A wrong code fails (the code is a password for a key
+  exchange, CPace: nothing sent lets anyone try codes offline), and after three failed tries the device waits a minute
+  (then longer) before it makes a new one.
+- **Two devices waiting at once:** the code you type pairs the device that shows it. The other one counts a failed
+  try, so pair them one after another.
 - **Paired again** (after "forget pairing" on the device's setup page or `PAIR-FORGET` over USB): the same chip gets a
   new token in its old entry; the old token stops working at once.
 - **Unpair:** `npm run pair -- --unpair kueche` removes the entry; the device's connection ends and its token is
