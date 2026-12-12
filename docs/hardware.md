@@ -52,10 +52,11 @@ not fit the 10 mm head pocket. No separate matching set with confirmed EU stock 
 recognises the OV5647. The [smaller EU camera options](research/small-camera.md) still need a different
 holder and cable route, plus a desk-distance focus and exposure test.
 
-**Both minis.** The Seeed 114993115 long flex solves the reach problem in CAD. Its [pin drawing, page 3](https://files.seeedstudio.com/wiki/OV5640_for_ESP32S3_sense/OV5640_Datasheet.pdf)
-assigns AF-GND to contact 23 and AFVDD to 24. The board routes 23 to supply and 24 to ground on V1 or
-leaves 24 open on V1.1. **Keep the camera disconnected until the [revision and contact checks](../firmware/openhomehub/MINIS.md#the-camera)
-are complete.** The short camera supplied with the board can test the electronics on the bench.
+**Both minis.** Choose the [Waveshare OV5640 kit, SKU 33699](https://docs.waveshare.com/ESP32-S3-CAM-OVxxxx)
+for bench tests. Its short flex still needs a verified extension for either case. **Do not connect
+the Seeed 114993115.** Its [pin drawing, page 3](https://files.seeedstudio.com/wiki/OV5640_for_ESP32S3_sense/OV5640_Datasheet.pdf#page=3)
+puts autofocus ground on contact 23, a supply pin on [both board revisions](../firmware/openhomehub/MINIS.md#why-the-long-flex-is-excluded).
+The long flex in CAD is a size reference only.
 
 ## Speakers
 

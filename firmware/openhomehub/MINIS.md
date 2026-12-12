@@ -1,9 +1,12 @@
 # The two minis: orb-mini and cube-mini
 
-Two small OpenHomeHub devices on one ready-made board, the **Waveshare ESP32-S3-CAM**. The display, the camera and
-the speaker plug into it; nothing is wired by hand except two solder joints on the speaker. The board carries the
-same audio chips as the big devices (ES8311, ES7210, NS4150B) with two microphones and an echo reference (the DAC's
-output on the ES7210's third input), so the wake word can be heard while the device speaks. Only the display differs:
+Both minis use the **Waveshare ESP32-S3-CAM-OV5640, SKU 33699**. Use its own camera on the bench.
+**Do not plug the Seeed 114993115 into either revision of this board.** Its autofocus ground would
+meet a live supply. The printed designs still use that long flex as a mechanical reference. Neither
+has a verified camera installation yet. See [the camera](#the-camera) and the [six builds](../../docs/hardware.md).
+
+The board carries the ES8311, ES7210 and NS4150B, two microphones and a playback reference on the
+ES7210's third input for echo cancellation.
 
 | | orb-mini | cube-mini |
 |---|---|---|
@@ -14,10 +17,6 @@ output on the ES7210's third input), so the wake word can be heard while the dev
 Nothing here has run on hardware yet: the firmware compiles, the cases are checked in CAD. [Confirm on the real
 parts](#confirm-on-the-real-parts) lists what to look at first.
 
-**Before ordering the camera**, read [the pin comparison](#the-camera). The Seeed module fits the case in CAD.
-Its autofocus supply contacts disagree with both board revisions. Treat it as a candidate until the exact
-module and board have been checked. The [hardware guide](../../docs/hardware.md) covers the six builds.
-
 ## Parts (per mini)
 
 Prices and stock were read on 2026-12-08 at the shops named (the Amazon.de price on 2026-12-07), with VAT where the
@@ -25,18 +24,16 @@ shop shows it; shipping is extra. Only known retailers and the makers' own shops
 
 | Qty | Part | Where, price | Notes |
 |---|---|---|---|
-| 1 | **Waveshare ESP32-S3-CAM** board, any camera version | [Waveshare](https://www.waveshare.com/esp32-s3-cam-ov5640.htm) $16.99 to $21.99 depending on the camera (GC0308, GC2145, OV3660, OV5640); [BerryBase](https://www.berrybase.de/waveshare-esp32-s3-aiot-kamera-ov5640-2592-x-1944-dev-board-8mb-psram-16mb-flash-wifi-bt-le-5) €22.90 with the OV5640, **not in stock**; [The Pi Hut](https://thepihut.com/products/esp32-s3-camera-audio-dev-board) £20.20 with the OV5640 or OV3660; [Kamami](https://kamami.pl/en/esp32/1204867-esp32-s3-aiot-camera-development-board-integrated-audio-input-and-output-module-supports-connectin.html) 91.73 zł with the OV5640 (stock not read: the page refused the request) | Buy the cheapest version your shop has: the camera in the box has only about 10 mm of free flex and is not used. The box also holds a small 8 Ω speaker; its lead with the plug is used, the speaker is not [W-CAM]. |
-| 1 | **Seeed OV5640 Camera for XIAO ESP32S3 Sense** (114993115) | [Seeed](https://www.seeedstudio.com/OV5640-Camera-for-XIAO-ESP32S3-Sense-With-Heat-Sink-p-5739.html) $11.99; [Reichelt](https://www.reichelt.de/de/de/shop/produkt/xiao_-_kamera_5mp_fuer_xiao_esp32se_sense-379751) €12.30, **not in stock**; [The Pi Hut](https://thepihut.com/collections/camera-modules) £11.40; [DigiKey](https://www.digikey.co.uk/en/products/detail/seeed-technology-co-ltd/114993115/21277047) £9.20 before VAT | 8.5 × 8.5 × 5.4 mm head on a 70.5 mm flex, 24 contacts at 0.5 mm, 69° view [S-OV]. The only long-flex 24-pin camera found at a known shop. [Check two of its contacts before the first power-up](#the-camera). |
+| 1 | **Waveshare ESP32-S3-CAM-OV5640**, SKU 33699, including the matching short-flex camera | [Waveshare](https://docs.waveshare.com/ESP32-S3-CAM-OVxxxx), [BerryBase](https://www.berrybase.de/waveshare-esp32-s3-aiot-kamera-ov5640-2592-x-1944-dev-board-8mb-psram-16mb-flash-wifi-bt-le-5) €22.90, out of stock on 8 December, [Kamami](https://kamami.pl/en/esp32/1204867-esp32-s3-aiot-camera-development-board-integrated-audio-input-and-output-module-supports-connectin.html) 91.73 zł, stock unconfirmed | Bench configuration. Keep the camera and the speaker lead with its plug. The BF 32 replaces the supplied speaker. |
 | 1 | orb-mini: **Waveshare 1.85inch Touch LCD Module** (35079) | [Waveshare](https://www.waveshare.com/1.85inch-touch-lcd-module.htm) $17.99; [OpenELAB](https://openelab.io/products/waveshare-1-85inch-touch-lcd-display-module-360-x-360) €18.65 | Ships with the 18-pin flat cable (0.5 mm pitch, 200 mm, contacts on the same side at both ends) that is used, and a GH1.25 cable that is not [W-185]. |
 | 1 | cube-mini: **Waveshare 1.54inch Touch LCD Module** (34370) | [Waveshare](https://www.waveshare.com/1.54inch-touch-lcd-module.htm) $14.99; [Amazon.de](https://www.amazon.de/dp/B0GY4PJFSR) €24.99 plus €6 shipping, sold and shipped by Waveshare | Ships with the same 18-pin flat cable [W-154]. |
 | 1 | **Visaton BF 32, 8 Ω** (art. 2242) | [Reichelt](https://www.reichelt.de/de/de/shop/produkt/breitbandlautsprecher_bf_32_2_w_8_ohm-145452) €11.25, in stock | 3.2 cm full-range, 2 W rated, 150–20000 Hz, 78 dB (1 W/1 m) [V-BF32]. The 8 Ω one: the board's amplifier gives 1.7 W into 8 Ω and 2.8 W into 4 Ω [NS], more than the 4 Ω BF 32 S is rated for. |
 | 1 | USB-C cable with a straight plug and a 5 V / 1 A USB power supply | any | Plugs into the board's own USB-C socket through the case's back. |
 | – | Screws, foam and silicone sheet | a hardware shop; no price was read for these | Orb Mini: 7 × M2 × 6 pan head, 2 × M2 × 6 countersunk, 2 × M2 × 8 pan head. Cube Mini: 8 × M2 × 6 pan head, 4 × M2 × 5 countersunk, 2 × M2 × 8 pan head, 1 × M2 × 8 countersunk. 1 mm craft foam, 2 mm soft foam, 3 mm (Orb Mini) or 6 mm (Cube Mini) soft foam, 1 mm self-adhesive soft silicone sheet. Sizes and places in the two case READMEs. |
 
-Without the small hardware and shipping, one Orb Mini is $46.97 plus €11.25 at the makers' own shops (board with
-the GC0308, camera, display, speaker) and one Cube Mini $43.97 plus €11.25. From shops with EU stock it is €65.10
-(Orb Mini: BerryBase, Reichelt, OpenELAB) or €71.44 plus €6 shipping (Cube Mini: BerryBase, Reichelt, Amazon.de),
-but on 2026-12-08 the board at BerryBase and the camera at Reichelt were out of stock.
+The board with its own camera, display and BF 32 total **€52.80 for Orb Mini** or **€59.14 for Cube Mini**
+at the listed EU prices. These bench estimates exclude shipping, power, small hardware and any camera
+extension. Current stock for a complete set is unconfirmed.
 
 ## Connections
 
@@ -45,7 +42,7 @@ Four plugs and two solder joints:
 | From | To | How |
 |---|---|---|
 | Display, 18-pin connector | the board's **DISPLAY** port (18-pin) | the module's own 200 mm flat cable; the case folds the spare length away |
-| Camera, 24-contact flex | the board's **CAMERA** socket | lens side away from the board, the flex leaving toward the card slot |
+| Camera supplied with SKU 33699 | the board's **CAMERA** socket (J2) | Bench only. Preserve the factory orientation. With USB and battery disconnected, check that the flex is square under the latch. |
 | Speaker lugs | the board's **SPK** socket (2-pin, 1.25 mm, upright) | cut the lead with its plug off the small speaker that comes with the board and solder its two wires to the BF 32's lugs; polarity does not matter for one speaker |
 | USB-C cable | the board's USB-C socket | power, flashing and the serial log |
 
@@ -53,35 +50,63 @@ The battery socket, the card slot, the two 4-pin sockets and the display modules
 
 ### The camera
 
-Contacts 1 to 22 of Seeed's camera and of the board's socket carry the same signals in the same order (the usual
-24-pin DVP order: [S-OV] page 3 against the board's schematics [W-CAM-sch]). Contacts 23 and 24 are the autofocus
-supply, and the two disagree on them:
+The kit's OV5640 gives a 68° diagonal view [W-CAM]. Test it in the open first with the
+[first-boot checks](README_BUILD.md#the-minis-orb-mini-and-cube-mini-waveshare-esp32-s3-cam).
+The firmware [probes 0x3C and asks for XGA JPEG](camera_s3.cpp). Its probe cannot check a pinout,
+and the firmware does not initialise an autofocus motor.
 
-| Contact | Seeed's module [S-OV] | The board, V1 schematic | The board, V1.1 schematic |
+#### Why the long flex is excluded
+
+Seeed identifies the separately sold **114993115** as an autofocus module. Its specified focusing
+distance starts at 1 m [S-AF]. On the module drawing [S-OV, page 3], the **bottom view** shows the
+exposed contacts. With the head above the tail and those contacts facing you, 24 is at the left
+and 1 at the right. Compare contact numbers with J2 in [W-CAM-sch]. Flipping the flex
+cannot correct the two autofocus connections.
+
+| Contact | Seeed 114993115 | Waveshare J2 V1 | Waveshare J2 V1.1 |
 |---|---|---|---|
-| 23 | AF-GND | "(AF_VDD)Y1": 3.3 V through R2, 0 Ω | the same |
-| 24 | AFVDD 2.8 V | "(AF_GND)Y0": ground through R1, 0 Ω | R1 not fitted: open |
+| 1 | Strobe | Unconnected | Unconnected |
+| 2, 15 | Analogue ground, digital ground | AGND, DGND | CAM_AGND, DGND |
+| 3, 5, 6, 7, 8, 9 | SDA, SCL, reset, VSYNC, power-down, HSYNC | SDA, SCL, reset, VSYNC, power-down, HREF | Same |
+| 4 | AVDD 2.8 V | 2.8 V | 2.8 V through 5.1 Ω |
+| 10 | DVDD 1.5 V, marked internally supplied | External 1.5 V | External 1.5 V |
+| 11 | DOVDD labelled 1.8 V | 2.8 V | 2.8 V |
+| 12, 14, 16, 18, 19, 20, 21, 22 | Y9, Y8, Y7, Y6, Y2, Y5, Y3, Y4 | D7, D6, D5, D4, D0, D3, D1, D2 | Same |
+| 13, 17 | MCLK, PCLK | XCLK, PCLK | Same |
+| **23** | **AF ground** | **3.3 V through R2** | **3.3 V through R2** |
+| **24** | **AF supply 2.8 V** | **Ground through R1** | **Open, R1 omitted** |
 
-Waveshare sells both under the same name. On the bare board (no camera plugged in) a continuity test from the
-socket's contact 24 to ground tells them apart. A beep indicates V1. The drawing labels the autofocus contacts
-but leaves their internal connections unclear. If the module ties contact 23 to its
-ground, R2 shorts the board's 3.3 V rail; if it ties contact 24 to one of its supplies, R1 (V1 boards) shorts the
-board's 2.8 V rail. **Before the first power-up, measure with a multimeter on the camera's flex:**
+Even a clean continuity check on a loose flex cannot resolve the supply conflict. Swapping the last
+two pins would still present 3.3 V to a 2.8 V rail on V1 and leave the return open on V1.1. A direct
+extension would preserve the conflict. A custom interface would have to isolate J2 pins 23 and 24,
+provide the camera with its own correct autofocus supply and return, and resolve the core supply
+on pin 10 and I/O voltage on pin 11. The sensor specification lists two I/O voltages, while the
+module drawing specifies one. No such interface is part of this design.
 
-- contact 23 against contacts 2 and 15 (AGND, GND), 4 (AVDD), 10 (DVDD), 11 (DOVDD) and 24: no connection (to a
-  supply contact, R2 would put 3.3 V on the sensor's 2.8 V and 1.5 V supplies);
-- contact 24 against contacts 4 (AVDD), 10 (DVDD) and 11 (DOVDD): no connection.
+#### Fitting the matched camera
 
-If either check shows a connection, keep the module disconnected. R2 links contact 23 to the supply, and R1
-links 24 to ground on V1. Isolating these links would also leave an autofocus motor without power.
-Do not connect a module that needs those rails without a matching adapter. A continuity test alone cannot
-verify operating voltages or focus behaviour.
+The next prototype should extend the **supplied** camera, keeping its pin mapping. The kit has only
+about 10 mm of free flex. The case generators give the following limits for a head in the current
+pocket, measured from the flex exit to the socket mouth, then along the full modelled path.
 
-The supplies have different names on the two sides but match: Seeed calls contact 11 "DOVDD 1.8V", and the board
-gives it 2.8 V (its 2V8 regulator, which also feeds AVDD on contact 4, on V1.1 through 5.1 Ω); the OV5640's I/O supply may be
-1.8 V or 2.8 V (Seeed's sheet: "I/O: 1.8V / 2.8V"), so 2.8 V is inside its range and the data lines then swing to
-2.8 V, which the ESP32-S3 reads as high. Contact 10 (DVDD) gets 1.5 V from the board's own regulator; Seeed marks it
-as made inside the module. Both are 1.5 V.
+| Case | Straight line, before bends and insertion | Folded route including insertion |
+|---|---|---|
+| [Orb Mini](../../case/orb-mini/tools/gen_mini.py) | 33.6 mm | 59.0 mm |
+| [Cube Mini](../../case/cube-mini/tools/gen_cube_mini.py) | 27.4 mm | 58.8 mm |
+
+A [0.5 mm pitch extension board](https://lcdstore.de/Flexfolien-und-Adapter/Verlaengerungen)
+with a matching 24-way cable is a bench candidate. The supplier lists two ZIF sockets. Their contact
+orientation, the exact 24-way outline and the assembled height need confirmation. Cube Mini has
+only 2.95 mm above the card slot (4.8 mm roof gap less 1.85 mm slot height), before insulation
+and bend space. Both cases model a 6 mm flex along most of the route. A 24-way 0.5 mm ribbon spans
+11.5 mm between the outer contacts alone.
+
+Before attaching an extension to either device, check the **disconnected extension assembly**
+end to end against the original camera orientation. Each of the 24 contacts must reach its intended
+mate, with no shorts to neighbouring contacts. Repeat the direct camera test with the extension,
+including repeated captures, then check image orientation, text at desk distance and the corners
+of the picture through the proposed opening. The actual head, cable and joiner need a new CAD
+fit check before printing a complete case.
 
 ## Pin map
 
@@ -121,14 +146,13 @@ the check.
 | Board | PCB 37.0 × 37.0 × 1.6 mm, R2.25 corners, four D2.2 holes on 32.6 × 32.6; 10.4 mm thick in all. Microphone side (up to 2.5 mm): two microphones 33.4 mm apart and 20.3 mm from the USB edge, the camera socket 8.2 to 13.5 mm from that edge with the flex leaving away from it, the card slot, two keys at the USB edge. Other side (up to 4.7 mm): USB-C in the middle of one edge, 1.24 mm proud, its axis 1.6 mm from the PCB; the display socket at the right edge, the cable leaving sideways; two upright 2-pin sockets at the left edge (speaker 21.7 to 29.3 mm from the USB edge) | Waveshare's STEP model of the board, measured in SolidCraft [W-CAM] |
 | 1.85" module | glass D55 × 0.7, picture D45.68, PCB D48.5, 9.1 mm from the glass's front to the ends of three M2 standoffs at (0, 20.94) and (±14.85, −14.91) mm from the centre; 18-pin connector on the right seen from the front, cable leaving to the right | Waveshare's drawing and STEP model [W-185] |
 | 1.54" module | glass 40.20 × 40.20 × 0.7, picture 27.72 × 27.72 with its lower edge 6.00 above the glass's, 6.00 from the glass's front to the PCB's back, four M2 standoffs 3.50 long on 26.00 × 28.50; 18-pin connector at the PCB's lower edge | Waveshare's drawing [W-154] |
-| Camera | head 8.5 × 8.5 × 5.4 mm, flex 6 mm wide and 70.5 mm long over all, contacts on the side away from the lens | Seeed's sheet [S-OV] |
+| Camera stand-in, CAD only | head 8.5 × 8.5 × 5.4 mm, neck 6 mm wide and 70.5 mm overall length including head, contacts on the side away from the lens | Seeed drawing [S-OV]. These dimensions do not describe the Waveshare camera. |
 | Speaker | 32 × 32 mm basket with four D2 holes on 24.5 × 24.5, 15 mm deep to the lugs, 28 g | Visaton [V-BF32] |
 
 ## Confirm on the real parts
 
-- The camera's contacts 23 and 24 against the supplies and ground ([above](#the-camera)), before it is plugged in;
-  then the picture's orientation (`CAMERA_ROTATE_180`).
-- The board's version (V1 or V1.1, [above](#the-camera)) and with it `ECHO_REF_GAIN_DB`.
+- The supplied camera's head dimensions, flex length, exit direction and orientation (`CAMERA_ROTATE_180`).
+- The board's version and with it `ECHO_REF_GAIN_DB`. V1 has R1 fitted and V1.1 leaves it open [W-CAM-sch].
 - Which side the contacts of the two display connectors and of the board's port face: the flat cable has its
   contacts on the same side at both ends, and the cases' cable paths assume no particular side; a fold more or less
   turns it over.
@@ -154,6 +178,8 @@ the check.
 - [W-185] https://docs.waveshare.com/1.85inch_Touch_LCD_Module, https://github.com/waveshareteam/1.85inch-Touch-LCD-Module
 - [W-154] https://docs.waveshare.com/1.54inch_Touch_LCD_Module, https://github.com/waveshareteam/1.54inch-Touch-LCD-Module
 - [S-OV] Seeed, OV5640 module MJY5OAF-F3M-V1: https://files.seeedstudio.com/wiki/OV5640_for_ESP32S3_sense/OV5640_Datasheet.pdf
+- [S-AF] Seeed [camera comparison, OV5640 Retail](https://files.seeedstudio.com/wiki/XIAO/Seeed_Studio_XIAO_ESP32-S3_Series_Datasheet-26.11.3.pdf#page=23)
+  and [the standalone module's autofocus](https://wiki.seeedstudio.com/xiao_esp32s3_camera_usage/#ov5640-autofocus)
 - [XZ] xiaozhi-esp32, `main/boards/waveshare/esp32-s3-cam/config.h`: https://github.com/78/xiaozhi-esp32
 - [V-BF32] Visaton BF 32: https://www.visaton.de/sites/default/files/dd_product/BF%2032_2242_2243_0924_0.pdf
 - [NS] Nsiway NS4150B data sheet V1.1: https://m5stack.oss-cn-shenzhen.aliyuncs.com/resource/docs/products/atom/Atomic%20Echo%20Base/NS4150B.pdf

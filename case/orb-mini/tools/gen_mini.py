@@ -1,6 +1,7 @@
 # Generates the SolidCraft command script for the Orb Mini case: an 80 mm ball cut low so it stands on its own flat
-# rear-biased foot (no puck, no plate), round the Waveshare 1.85inch Touch LCD Module, a Waveshare ESP32-S3-CAM board, Seeed's
-# long-flex OV5640 and a Visaton BF 32 firing down into the base.
+# rear-biased foot (no puck, no plate), round the Waveshare 1.85inch Touch LCD Module, a Waveshare ESP32-S3-CAM board,
+# a camera stand-in and a Visaton BF 32 firing down into the base.
+# The long flex only defines the mechanical envelope. See MINIS.md for the conflicting power pins.
 #
 # Why it is laid out this way: the face leans back 20 degrees and takes the ball's front, so the 37 mm board cannot
 # lie level under the top. It lies at 45 degrees under the upper back instead, microphone side out: both microphones

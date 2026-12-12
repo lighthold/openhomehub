@@ -213,8 +213,9 @@ before the relay returns, and the relay offers it again. `BOARD=orb-mini ./ota_p
 
 **Check on the first boot of a mini** (nothing has run on hardware yet; the firmware compiles):
 
-0. Keep the long-flex camera disconnected until the [board revision, contacts 23 and 24 and supply
-   requirements](MINIS.md#the-camera) are verified. Use the supplied camera for initial bench tests.
+0. Start with the camera supplied with **Waveshare 33699** directly in J2 on the bench. Disconnect USB
+   and battery before handling the flex. **Never connect Seeed 114993115 directly** on either board
+   revision. [The supply pins conflict](MINIS.md#the-camera).
 1. The I2C scan lists 0x15 (touch), 0x18 (ES8311), 0x24 (the I/O expander) and 0x40 (ES7210); `[touch] CST816 chip
    ...` follows.
 2. `[lcd] ST77916 ID ... init table A` or `B` (orb-mini) or `[lcd] ST7789` (cube-mini) and a picture with the right
@@ -237,8 +238,10 @@ before the relay returns, and the relay offers it again. `BOARD=orb-mini ./ota_p
 9. `[wake] slot 0 (orb): loaded`; then say the wake word while a reply plays: `[wake] interrupt`, `[relay] cancel N
    sent=1`, the relay's `{"cancelled":N}`, and the new question is heard and answered (the old reply's end does not
    cut it off). Then tune the echo guard ([Wake word](#wake-word)).
-10. `[camera] sensor PID 0x5640`, and a picture the right way up (`CAMERA_ROTATE_180`). Between pictures the sensor is
-    powered down: the camera head stays cool, and pressing RESET (or `esp_restart` after a crash) always boots.
+10. Expect `[camera] sensor PID 0x5640`. After pairing, ask the assistant to look at a printed test card
+    at 40 cm and again at 1 m. Check for `[camera] 1024x768 JPEG` on each request. Confirm the card is
+    legible and oriented correctly with the flex pointing up (`CAMERA_ROTATE_180`). Repeat after RESET.
+    Record these results as a baseline for [testing an extension](MINIS.md#fitting-the-matched-camera).
 
 ## Wake word
 

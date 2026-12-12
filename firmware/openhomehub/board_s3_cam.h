@@ -1,7 +1,7 @@
 #pragma once
 // Shared by the two minis (board_orb_mini.h, board_cube_mini.h): the Waveshare ESP32-S3-CAM board (ESP32-S3R8, 8 MB
 // PSRAM, 16 MB flash; docs: https://docs.waveshare.com/ESP32-S3-CAM-OVxxxx) with a Waveshare touch display on its
-// 18-pin port and a long-flex OV5640 on its 24-pin camera socket. Parts, connections and sources: MINIS.md.
+// 18-pin port and the matching OV5640 on its 24-pin camera socket. Parts, connections and sources: MINIS.md.
 // The board carries the same audio chips as the big devices: an ES8311 DAC into an NS4150B amplifier and an ES7210
 // ADC with two microphones on MIC1 and MIC2 and the DAC's output (OUTP/OUTN, the amplifier's input) on MIC3, the echo
 // reference: through a divider of about -24 dB on board version V1, directly on V1.1 (audio.cpp, ECHO_REF_GAIN_DB). A CH32V003

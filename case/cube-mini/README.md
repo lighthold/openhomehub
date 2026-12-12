@@ -1,8 +1,12 @@
 # Cube Mini case
 
+**Camera fit still needs verification.** Use the [Waveshare 33699 kit camera on the bench](../../firmware/openhomehub/MINIS.md#the-camera).
+The short flex cannot reach this pocket. The long Seeed flex shown in CAD has incompatible power
+contacts. **Do not plug it into the Waveshare board.**
+
 The smallest OpenHomeHub device: one wedge, 47.8 mm wide, 69.2 mm deep and 55.8 mm tall. Its front face is the
-screen, a **Waveshare 1.54inch Touch LCD Module** (240 × 240, 40.2 mm glass), leaning back 15°. The camera, Seeed's
-OV5640 on a long flex, sits centred above the glass. The roof falls 13° to a round back; a **Waveshare ESP32-S3-CAM**
+screen, a **Waveshare 1.54inch Touch LCD Module** (240 × 240, 40.2 mm glass), leaning back 15°. The camera pocket
+sits centred above the glass. The roof falls 13° to a round back; a **Waveshare ESP32-S3-CAM**
 board hangs under it, microphone side up, with two short holes through the roof to its microphones and its own
 USB-C socket behind an opening in the back. A **Visaton BF 32** fires down behind the screen from a closed box; the
 sound leaves through six holes low in each side and four in the back.
@@ -71,13 +75,13 @@ CAD tools. `tools/gen_cube_mini.py` writes the command script the timeline was b
 ## Parts
 
 Prices and shops are in [MINIS.md](../../firmware/openhomehub/MINIS.md#parts-per-mini).
-Check [camera compatibility](../../firmware/openhomehub/MINIS.md#the-camera) before buying the long flex.
+The camera dimensions below describe the CAD stand-in only. Leave the Seeed module off the shopping list.
 
 | Part | In the case |
 |---|---|
-| Waveshare **ESP32-S3-CAM** board | Under the roof, microphone side up, USB-C toward the back. 37 × 37 mm, 10.4 mm thick with its parts. |
+| Waveshare **ESP32-S3-CAM-OV5640**, SKU 33699 | Under the roof, microphone side up, USB-C toward the back. 37 × 37 mm, 10.4 mm thick with its parts. |
 | Waveshare **1.54inch Touch LCD Module** (SKU 34370) | In the bezel, **upside down**: its 18-pin connector at the top, so the flat cable leaves upward. The firmware turns the picture (`DISPLAY_ROTATION 180` in `board_cube_mini.h`). Glass 40.2 × 40.2 × 0.7 mm, four M2 standoffs on 26 × 28.5 mm. |
-| Seeed **OV5640 camera** with the long flex (114993115) | Head 8.5 × 8.5 × 5.4 mm in a pocket above the glass, held by four crush ribs; lens axis 5.9 mm above the glass's top edge. |
+| Camera stand-in (Seeed 114993115, CAD only) | Head 8.5 × 8.5 × 5.4 mm in a pocket above the glass, held by four crush ribs; lens axis 5.9 mm above the glass's top edge. |
 | Visaton **BF 32**, 8 Ω | Face down on the baffle, four M2 × 6 screws. Its lead is the one cut off the small speaker that comes with the board: 66 mm from the plug to the lugs in the model. |
 | 4 × M2 × 5 countersunk | Plate to the display's standoffs. |
 | 8 × M2 × 6 pan head | Speaker (4), board to the cap (2), cap to the bezel (2). They cut their own thread in D1.6 pilots. |
@@ -92,18 +96,17 @@ Check [camera compatibility](../../firmware/openhomehub/MINIS.md#the-camera) bef
 
 1. **Check the fit** with `fit_test.stl`: the glass should drop into the pocket from behind and lie flat on the
    1.6 mm skin.
-2. **Camera compatibility.** With power disconnected, identify the board revision and follow the
-   [contact checks](../../firmware/openhomehub/MINIS.md#the-camera). The drawings disagree on contacts 23 and 24.
-   **Stop if either check fails or the module's supply requirements are unclear.** The following assembly
-   steps assume a verified camera and board pair.
+2. **Camera fit.** Test the supplied camera on the bench first. The remaining steps describe the CAD
+   assembly sequence. A working unit needs a [verified camera extension and a fit check](../../firmware/openhomehub/MINIS.md#fitting-the-matched-camera)
+   before closing the case. The simulated long flex is for checking clearances only.
 3. **Bezel:** lay the display into the pocket from behind, connector at the camera's end, and plug the flat cable
    into its connector (the cable's other end stays free). Put the plate on the four standoffs and fasten it with the
    four countersunk M2 × 5; two crush ribs on each side hold it in the bezel.
-4. **Board, in the hand:** stick the two foam rings round the microphones. Plug the camera's flex into the camera
-   socket (the camera's head still loose on it) and fold the spare length once back and once forth over the card
-   slot; plug the flat cable from the bezel into the display socket. Hold the board under the roof, microphone side
+4. **Board, in the hand:** stick the two foam rings round the microphones. In CAD the camera head is still
+   loose at this step, with the flex folded over the card slot. Plug the flat cable from the bezel into the
+   display socket. Hold the board under the roof, microphone side
    to the roof, USB-C at the open back, and fasten it to the two square bosses with two M2 × 6 from below.
-5. **Hood:** press the camera's head into its pocket in the bezel, lens forward, flex up. Slide the cap forward along
+5. **Hood:** check the camera fit in the bezel, lens forward, flex up. Slide the cap forward along
    the roof's slope into the bezel until its two tabs lie against the bezel's back, their feet under the shelves on
    the bezel's two blocks; the board's front corners then rest on those blocks. Two M2 × 6 from below, up through
    the feet into the shelves: the screwdriver reaches them through the hood's open underside, behind the plate.
@@ -268,9 +271,9 @@ than the bass).
 
 Nothing has been printed or assembled yet.
 
-- Camera: contacts 23 and 24 (step 2), the head's size (8.5 × 8.5 × 5.4 mm in the model), where its pupil sits
-  (0.8 mm behind its front), its view (69° diagonal from the data sheet), where the flex leaves the head, and the
-  picture's orientation in the firmware (`CAMERA_ROTATE_180`).
+- Compare the kit camera and extension with the stand-in (8.5 × 8.5 × 5.4 mm, pupil 0.8 mm behind the front,
+  69° diagonal view). Check the actual head, lens centre, flex exit, extension clearance, image orientation
+  and focus at desk distance. The kit camera has a nominal 68° diagonal view.
 - Display: which way up the picture is with the module upside down (`DISPLAY_ROTATION`), the height of the unused
   GH1.25 header (0.25 mm from the plate in the model), and whether the flat cable's contacts face the right way at
   both ends with the folds as modelled; one fold more or less turns it over.

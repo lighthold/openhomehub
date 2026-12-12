@@ -1,11 +1,14 @@
 # Orb Mini case
 
+**Camera fit still needs verification.** Use the [Waveshare 33699 kit camera on the bench](../../firmware/openhomehub/MINIS.md#the-camera).
+The short flex cannot reach this pocket. The long Seeed flex shown in CAD has incompatible power
+contacts. **Do not plug it into the Waveshare board.**
+
 An 80 mm ball round the **Waveshare 1.85inch Touch LCD Module** (360 × 360, round) and a **Waveshare
 ESP32-S3-CAM** board: the Orb scaled down. It stands 66.1 mm tall. The shell extends further back at the bottom
 to support the rear of the silicone ring without a separate base. The face leans back 20°. The round glass sits behind a 1.2 mm lip;
-above it, in the narrowest band that holds it, is the camera, Seeed's OV5640 on a long flex, looking straight out
-along the screen's axis. The board lies at 45° under the upper back with two straight holes through the shell to its
-microphones. A 32 mm **Visaton BF 32** sits face down in its own sealed box and fires **down** into a 3.65 mm chamber
+above it is the camera pocket, looking straight out along the screen's axis. The board lies at 45° under the upper back
+with two straight holes through the shell to its microphones. A 32 mm **Visaton BF 32** sits face down in its own sealed box and fires **down** into a 3.65 mm chamber
 with a deflector cone; the sound leaves through 18 holes round the back and the sides of the base. A straight USB-C
 cable plugs into the board's own socket through a tunnel in the back.
 
@@ -67,13 +70,13 @@ on is 26.1 mm below it: the face would run 1.6 mm into the foot, and the glass's
 ## Parts
 
 Prices and shops are in [MINIS.md](../../firmware/openhomehub/MINIS.md#parts-per-mini).
-Check [camera compatibility](../../firmware/openhomehub/MINIS.md#the-camera) before buying the long flex.
+The camera dimensions below describe the CAD stand-in only. Leave the Seeed module off the shopping list.
 
 | Part | In the case |
 |---|---|
-| Waveshare **ESP32-S3-CAM** board | On the lid, at 45° under the upper back, microphone side to the shell, USB-C down and back. 37 × 37 mm, 10.4 mm thick with its parts. |
+| Waveshare **ESP32-S3-CAM-OV5640**, SKU 33699 | On the lid, at 45° under the upper back, microphone side to the shell, USB-C down and back. 37 × 37 mm, 10.4 mm thick with its parts. |
 | Waveshare **1.85inch Touch LCD Module** (SKU 35079) | Glass D55 × 0.7 mm, picture D45.68, PCB D48.5, three M2 standoffs; the 18-pin connector on the right seen from the front. |
-| Seeed **OV5640 camera** with the long flex (114993115) | Head 8.5 × 8.5 × 5.4 mm in a pocket above the glass, held by four crush ribs; lens axis 32.9 mm above the glass's centre. |
+| Camera stand-in (Seeed 114993115, CAD only) | Head 8.5 × 8.5 × 5.4 mm in a pocket above the glass, held by four crush ribs; lens axis 32.9 mm above the glass's centre. |
 | Visaton **BF 32**, 8 Ω | Face down on the baffle, two M2 × 6 screws through its two front holes. Its lead is the one cut off the small speaker that comes with the board: 69 mm from the plug to the lugs in the model. |
 | 7 × M2 × 6 pan head | Ring to the bezel (3), board to the lid (2), speaker (2). They cut their own thread in D1.6 pilots. |
 | 2 × M2 × 6 countersunk | From under the foot into the bezel's two tabs. |
@@ -87,10 +90,9 @@ Check [camera compatibility](../../firmware/openhomehub/MINIS.md#the-camera) bef
 ## Assembly
 
 1. **Check the fit** with `fit_test.stl`: the glass should drop into the seat from behind and sit flat on the lip.
-2. **Camera compatibility.** With power disconnected, identify the board revision and follow the
-   [contact checks](../../firmware/openhomehub/MINIS.md#the-camera). The drawings disagree on contacts 23 and 24.
-   **Stop if either check fails or the module's supply requirements are unclear.** The following assembly
-   steps assume a verified camera and board pair.
+2. **Camera fit.** Test the supplied camera on the bench first. The remaining steps describe the CAD
+   assembly sequence. A working unit needs a [verified camera extension and a fit check](../../firmware/openhomehub/MINIS.md#fitting-the-matched-camera)
+   before closing the case. The simulated long flex is for checking clearances only.
 3. **Speaker:** push the speaker's lead, plug first, up through the D1.8 hole in the lid (left of the middle, seen from
    the front) and draw it through until about 50 mm hangs under the lid; press a pea of putty into the hole round
    it from above. Solder the two wires to the BF 32's lugs
@@ -103,15 +105,14 @@ Check [camera compatibility](../../firmware/openhomehub/MINIS.md#the-camera) bef
    the display, its rim round the PCB; three M2 × 6 through its ears. The cable runs across the ring's back to the
    middle and up.
 5. **Board, in the hand:** stick the two foam rings round the microphones. Plug the flat cable from the bezel into
-   the display socket, the camera's flex into the camera socket (the camera's head still loose on it; fold the
-   spare length once back and once forth over the card slot) and the speaker's lead from the lid into the speaker
-   socket. Then lay the board on the lid's two wedges, microphone side up, USB-C at the lid's back, the lead's plug
+   the display socket and the speaker's lead from the lid into the speaker socket. In CAD the camera head is
+   still loose at this step, with the flex folded over the card slot. Then lay the board on the lid's two wedges, microphone side up, USB-C at the lid's back, the lead's plug
    over the pocket in the lid, and fasten it with two M2 × 6 through the two holes beside the USB-C socket.
 6. **Lid:** stick the foam frame round the hatch and on the front wall. Slide the lid in level from the front, the
    lead's slack folding into the box, until its panel lies on the front wall and the USB-C socket sits at the
    tunnel; the foam rings now press on the two bosses under the microphone holes. Two M2 × 8 into the columns. Fold
    the flat cable's spare length into a flat stack (four layers of 17 mm) on the lid's block, under the board.
-7. **Close:** press the camera's head into its pocket in the bezel, lens forward, flex up. Hook the tongue at the
+7. **Close:** check the camera fit in the bezel, lens forward, flex up. Hook the tongue at the
    bezel's top behind the ridge inside the dome and swing the bezel shut. Its two struts come up under the board's
    upper corners, its two tabs slide into their channels on the floor. Two countersunk M2 × 6 from under the foot.
 8. Stick the silicone ring into its groove, the gap at the front. Plug the USB-C cable in through the back.
@@ -269,9 +270,9 @@ more than the bass).
 
 Nothing has been printed or assembled yet.
 
-- Camera: contacts 23 and 24 (step 2), the head's size (8.5 × 8.5 × 5.4 mm in the model), where its pupil sits
-  (0.8 mm behind its front), its view (69° diagonal from the data sheet), where the flex leaves the head, and the
-  picture's orientation in the firmware (`CAMERA_ROTATE_180`).
+- Compare the kit camera and extension with the stand-in (8.5 × 8.5 × 5.4 mm, pupil 0.8 mm behind the front,
+  69° diagonal view). Check the actual head, lens centre, flex exit, extension clearance, image orientation
+  and focus at desk distance. The kit camera has a nominal 68° diagonal view.
 - Display: the height of the unused GH1.25 header (0.25 mm above the standoffs in the model), what else stands on
   the PCB's back under the ring's disc (the model has parts up to 1.1 mm high within 12.5 mm of the centre, the
   standoffs are 4 mm), the flex tail at the PCB's lower edge (the floor under it is pocketed for a tail that reaches
