@@ -1,4 +1,5 @@
-// Host tests of the speaker processing (speaker_dsp.cpp). ./build.sh runs them; ./build.sh report prints the tables.
+// Host tests of the P4 and mini speaker filters. ./build.sh runs them; ./build.sh report prints the tables.
+#include "mini_voicing.h"
 #include "speaker_dsp.h"
 #include "tas2780_regs.h"
 #include <math.h>
@@ -50,10 +51,34 @@ static std::string label(const Variant& v) {
 }
 static double volts_at_full_scale(const Profile& p) { return p.vfsPeak * pow(10.0, p.dacGainDb / 20.0); }
 
+enum Src { SPEECH, MUSIC };
+
+TEST(mini_bf32_voicing) {
+  // Measure whole cycles once the filters settle. Remove speech headroom to compare the two curves.
+  for (Src src : { SPEECH, MUSIC }) {
+    auto gain = [src](int hz) {
+      mini::Voicing eq;
+      eq.design(FS);
+      double energy = 0;
+      for (int i = 0; i < 14400; i++) {
+        float x = sin(2 * M_PI * hz * i / FS);
+        float y = src == SPEECH ? eq.speech(x) / 0.6f : eq.music(x);
+        if (i >= 4800) energy += y * y;
+      }
+      return 10 * log10(2 * energy / 9600);
+    };
+    const char* path = src == SPEECH ? "speech" : "music";
+    double bass = gain(100), peak = gain(440), treble = gain(8000);
+    CHECK(bass < -12 && bass > -13, "mini %s at 100 Hz: %.2f dB", path, bass);
+    CHECK(peak < -5 && peak > -5.3, "mini %s at 440 Hz: %.2f dB", path, peak);
+    CHECK(fabs(treble - (src == SPEECH ? 6 : 0)) < 0.2, "mini %s at 8 kHz: %.2f dB", path, treble);
+    if (g_report) printf("    mini %s: 100 Hz %.2f dB, 440 Hz %.2f dB, 8 kHz %.2f dB\n", path, bass, peak, treble);
+  }
+}
+
 // Steady-state gain of the chain at hz (fundamental only, I/Q over whole periods), input amplitude amp. outAmp gets the
 // fundamental's amplitude, outPeak the largest sample in the measured stretch (a limited sine is no longer a pure sine,
 // so its fundamental can be a little above its peak).
-enum Src { SPEECH, MUSIC };
 static double chain_gain_db(const Design& d, Src src, float volDb, double hz, float amp, Mode mode = MODE_FULL,
                             double* outAmp = nullptr, double* outPeak = nullptr) {
   static Chain c;
