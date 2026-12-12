@@ -1,5 +1,5 @@
 # Generates the SolidCraft command script for the Orb Mini case: an 80 mm ball cut low so it stands on its own flat
-# D60 foot (no puck, no plate), round the Waveshare 1.85inch Touch LCD Module, a Waveshare ESP32-S3-CAM board, Seeed's
+# rear-biased foot (no puck, no plate), round the Waveshare 1.85inch Touch LCD Module, a Waveshare ESP32-S3-CAM board, Seeed's
 # long-flex OV5640 and a Visaton BF 32 firing down into the base.
 #
 # Why it is laid out this way: the face leans back 20 degrees and takes the ball's front, so the 37 mm board cannot
@@ -85,11 +85,9 @@ def copy(name, body, new):
 R, WALL = 40.0, 1.8            # ball radius, shell. 80 mm is the smallest ball the board fits (see D_B)
 RI = R - WALL
 TILT = 20.0                    # the face leans back. At 15 degrees the face circle, which is as small as the glass
-                               # and the camera allow, would reach 27.7 mm below the ball's centre and run 1.3 mm
-                               # into the D60 foot (26.5 below); at 20 its lowest point is 1.35 mm above the desk
+                               # and the camera allow, would run 1.6 mm into the foot. At 20 it clears the foot plane by 1 mm.
 S_, C_ = math.sin(math.radians(TILT)), math.cos(math.radians(TILT))
-R_FOOT = 30.3                  # the ball is cut flat where it is 60.6 mm across: its own foot, as large as the face
-                               # allows (its lowest point is 1.0 mm above the desk plane)
+R_FOOT = 30.3                  # radius of the unreinforced sphere at the desk
 ZF = math.sqrt(R * R - R_FOOT * R_FOOT)   # the desk is z = -ZF
 # Waveshare 1.85inch Touch LCD Module (drawing 1_85inch_touch_lcd_module.pdf and its STEP): glass D55 x 0.7, the
 # display under it to 3.2 behind the glass's front, PCB (D48.5) 3.5 to 5.1, three M2 standoffs (D4) to 9.1 at
@@ -178,8 +176,9 @@ LID_Y = 26.0                   # lid back edge
 Y_WR = 10.0                    # the lid's two wedges under the board start here and rise at 20 degrees
 TAB_X, TAB_Y = 17.5, -13.0     # the bezel's two tabs: a countersunk M2 x 6 from under the foot into each
 TAB_TOP = -19.6                # their top, under the clamp ring
-R_PAD, R_PAD_IN, PAD_T = 29.4, 25.4, 0.6   # groove in the foot for a silicone ring D58.8 / D50.8 x 1 mm (it stands 0.4
-                               # proud): a ring, not a disc, because a 4.6 mm groove bridges on the bed and a D58 recess does not
+HEEL_Y, HEEL_R = 4.5, 32.5     # extend the footprint only where a push on the top of the glass lifts the front
+R_PAD, R_PAD_IN, PAD_T = 31.5, 27.5, 0.6   # groove in the foot for a silicone ring D63 / D55 x 1 mm (it stands 0.4
+                               # proud). A 4 mm groove can bridge across the bed. A full recess would need support.
 GAP_X = 15.0                   # the ring is open at the front, |x| < GAP_X: the bezel's rim and the thin floor under the
                                # display's flex tail are there
 
@@ -591,6 +590,12 @@ for s, n in ((1, "R"), (-1, "L")):
     cyl(f"LidPilot{n}", [s * COL_X, COL_Y, ROOF_T + 0.1], 0.8, 8.1, [0, 0, -1], "cut", "Dome")
     cyl(f"SpkPilot{n}", [*SPK_HOLES[s < 0], Z_BAF + 0.1], 0.8, 6.0, [0, 0, -1], "cut", "Dome")
 
+# Thicken the curved back out to the silicone ring while leaving the air chamber and the bezel swing clear.
+cone("HeelTaper", [0, HEEL_Y, -ZF], HEEL_R, HEEL_R + 2.0, 20, "Z", "new_body", new="Heel")
+sphere("HeelInside", R - 0.5, "HeelTrim")
+comb("HeelHollow", "Heel", ["HeelTrim"], "cut", keep=False)
+comb("HeelJoin", "Dome", ["Heel"], "join", keep=False)
+
 # sound slots round the base: 18 holes, 3.0 x 3.05, radial from the ball's axis, 9 degrees apart, skipping the fins;
 # none in the front, where the base is solid
 Z_SLOT_LO, Z_SLOT_HI = Z_FLOOR + 0.3 + 1.5, Z_BAF_B - 0.3 - 1.5
@@ -629,8 +634,8 @@ for s, n in ((1, "R"), (-1, "L")):
     cyl(f"TabScrewShank{n}", [s * TAB_X, TAB_Y, -ZF + 0.89], 0.8, 5.11, "Z", "join", f"TabScrew{n}")
 # the foot: a shallow groove for the silicone ring, open at the front, and a shallow pocket in the tongue under the
 # display's flex tail
-cyl("FootGrooveOuter", [0, 0, -ZF - 0.01], R_PAD + 0.3, PAD_T + 0.01, "Z", "new_body", new="FootGroove")
-cyl("FootGrooveInner", [0, 0, -ZF - 0.02], R_PAD_IN - 0.3, PAD_T + 0.03, "Z", "cut", "FootGroove")
+cyl("FootGrooveOuter", [0, HEEL_Y, -ZF - 0.01], R_PAD + 0.3, PAD_T + 0.01, "Z", "new_body", new="FootGroove")
+cyl("FootGrooveInner", [0, HEEL_Y, -ZF - 0.02], R_PAD_IN - 0.3, PAD_T + 0.03, "Z", "cut", "FootGroove")
 box("FootGrooveGap", [-GAP_X, -45, -ZF - 1], [GAP_X, -10, -ZF + 2], "cut", "FootGroove")
 comb("FootRecess", "Dome", ["FootGroove"], "cut", keep=False)
 box("TailPocket", [-9.0, -25.9, Z_TONGUE - 0.8], [9.0, -22.6, Z_TONGUE + 1.0], "cut", "Dome")

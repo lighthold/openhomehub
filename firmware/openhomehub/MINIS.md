@@ -7,12 +7,16 @@ output on the ES7210's third input), so the wake word can be heard while the dev
 
 | | orb-mini | cube-mini |
 |---|---|---|
-| Display | Waveshare **1.85inch Touch LCD Module** (SKU 35079): round, 360×360 IPS, ST77916 on four data lines, CST816S touch | Waveshare **1.54inch Touch LCD Module** (SKU 34370): square, 240×240 IPS, ST7789 on SPI, CST816D touch |
-| Case | [`case/orb-mini`](../../case/orb-mini/README.md): an 80 mm ball on its own flat foot | [`case/cube-mini`](../../case/cube-mini/README.md): a 44 × 69 × 56 mm wedge |
+| Display | Waveshare **1.85inch Touch LCD Module** (SKU 35079): round, 360×360 IPS, ST77916 on four data lines, CST816S touch | Waveshare **1.54inch Touch LCD Module** (SKU 34370): square, 240×240 IPS, ST7789S on SPI, CST816D touch |
+| Case | [`case/orb-mini`](../../case/orb-mini/README.md): an 80 mm ball on its own flat foot | [`case/cube-mini`](../../case/cube-mini/README.md): a 48 × 69 × 56 mm wedge |
 | Firmware | `BOARD=orb-mini` (`board_orb_mini.h`) | `BOARD=cube-mini` (`board_cube_mini.h`) |
 
 Nothing here has run on hardware yet: the firmware compiles, the cases are checked in CAD. [Confirm on the real
 parts](#confirm-on-the-real-parts) lists what to look at first.
+
+**Before ordering the camera**, read [the pin comparison](#the-camera). The Seeed module fits the case in CAD.
+Its autofocus supply contacts disagree with both board revisions. Treat it as a candidate until the exact
+module and board have been checked. The [hardware guide](../../docs/hardware.md) covers the six builds.
 
 ## Parts (per mini)
 
@@ -59,8 +63,8 @@ supply, and the two disagree on them:
 | 24 | AFVDD 2.8 V | "(AF_GND)Y0": ground through R1, 0 Ω | R1 not fitted: open |
 
 Waveshare sells both under the same name. On the bare board (no camera plugged in) a continuity test from the
-socket's contact 24 to ground tells them apart: a beep is V1. Seeed's sheet lists no focus motor and no driver for this
-module, so both contacts should end nowhere on it, but it does not say so. If the module ties contact 23 to its
+socket's contact 24 to ground tells them apart. A beep indicates V1. The drawing labels the autofocus contacts
+but leaves their internal connections unclear. If the module ties contact 23 to its
 ground, R2 shorts the board's 3.3 V rail; if it ties contact 24 to one of its supplies, R1 (V1 boards) shorts the
 board's 2.8 V rail. **Before the first power-up, measure with a multimeter on the camera's flex:**
 
@@ -68,10 +72,10 @@ board's 2.8 V rail. **Before the first power-up, measure with a multimeter on th
   supply contact, R2 would put 3.3 V on the sensor's 2.8 V and 1.5 V supplies);
 - contact 24 against contacts 4 (AVDD), 10 (DVDD) and 11 (DOVDD): no connection.
 
-If the first shows a connection, remove R2; if the second does and the board is a V1, remove R1 (on V1.1 it is not
-fitted, so nothing needs doing). Both are 0 Ω parts next to the camera socket: find the right one by continuity
-from one of its ends to the socket's contact 23 (R2) or 24 (R1). With neither resistor contacts 23 and 24 end
-nowhere, which is all an OV5640 without focus motor needs. Do not plug the camera in until the measurements are clean.
+If either check shows a connection, keep the module disconnected. R2 links contact 23 to the supply, and R1
+links 24 to ground on V1. Isolating these links would also leave an autofocus motor without power.
+Do not connect a module that needs those rails without a matching adapter. A continuity test alone cannot
+verify operating voltages or focus behaviour.
 
 The supplies have different names on the two sides but match: Seeed calls contact 11 "DOVDD 1.8V", and the board
 gives it 2.8 V (its 2V8 regulator, which also feeds AVDD on contact 4, on V1.1 through 5.1 Ω); the OV5640's I/O supply may be

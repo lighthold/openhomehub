@@ -1,4 +1,4 @@
-# Generates the SolidCraft command script for the Cube Mini case: one small black wedge, 44 x 69 x 56 mm. The square
+# Generates the SolidCraft command script for the Cube Mini case: one small black wedge, 48 x 69 x 56 mm. The square
 # screen (Waveshare 1.54inch Touch LCD Module) is its front face, leaning back 15 degrees; the camera sits above the
 # glass; the roof falls 13 degrees to a rounded back. A Waveshare ESP32-S3-CAM board hangs under the roof, microphone
 # side up, with its own USB-C socket at the back wall; a Visaton BF 32 fires down behind the screen. It stands on its
@@ -91,15 +91,15 @@ def bar(name, p0, p1, w, t, new):
 
 
 # ---------------------------------------------------------------- numbers
-W2, WS = 22.1, 1.8             # half the width (44.2: the 40.2 mm glass, 0.2 play and a 1.8 wall each side), side walls
-XI = W2 - WS                   # inside half width
+XI, WS = 20.3, 3.6             # the glass and 0.2 play per side. Solid side walls add grip without a foot plate
+W2 = XI + WS
 DEPTH, WB = 69.2, 6.0          # depth at the desk; the back wall is 6 mm of solid plastic, and the floor 3.4:
                                # printed weight, so that a tap does not push the wedge away (no ballast)
 YI = DEPTH - WB
 TILT, PHI = 15.0, 13.0         # the face leans back, the roof falls toward the back
 S_, C_ = math.sin(math.radians(TILT)), math.cos(math.radians(TILT))
 SP, CP = math.sin(math.radians(PHI)), math.cos(math.radians(PHI))
-R_BACK, R_TOP, RT = 12.0, 4.0, 2.0   # round back corners, round roof edges, roof wall
+R_BACK, R_TOP, RT = 10.2 + WS, 2.2 + WS, 2.0   # round back corners, round roof edges, roof wall
 FLOOR_T = 3.4
 
 
@@ -139,7 +139,7 @@ STAND = ((13.0, GZ - 12.9), (-13.0, GZ - 12.9), (13.0, GZ + 15.6), (-13.0, GZ + 
 TOP = dev2world(0.0, HEAD_H)   # the face's top edge, world (y, z)
 W_ROOF = world2brd(*TOP)[1]    # the roof's outside, board w
 W_IN = W_ROOF - RT             # its inside
-W_SEAM = W_ROOF - 5.0          # the cap is everything above this plane, behind the bezel: 1 mm below the round edge
+W_SEAM = W_ROOF - 5.0          # the cap is everything above this plane, behind the bezel: through the round edge
 # the board: Waveshare ESP32-S3-CAM (its STEP model), as in case/orb-mini/tools/gen_mini.py
 GAP_M = 4.8                    # microphone side to the roof's inside: room for the camera flex's spare length,
 D_B = W_IN - GAP_M             # folded over the card slot
@@ -408,7 +408,7 @@ comb("FaceCut", "Outer", ["FaceTool"], "cut", keep=False)
 comb("RoofCut", "Outer", ["AboveRoof"], "cut", keep=False)
 c("solid.fillet", name="BackCorners", body="Outer", radius=R_BACK, edges=[[W2, DEPTH, 10], [-W2, DEPTH, 10]])
 c("solid.fillet", name="RoofEdges", body="Outer", radius=R_TOP, edges=[[W2, 40, z_roof(40)], [-W2, 40, z_roof(40)]])
-c("solid.fillet", name="FaceEdges", body="Outer", radius=1.2,
+c("solid.fillet", name="FaceEdges", body="Outer", radius=2.4,
   edges=[[0, TOP[0], TOP[1]], [W2, *dev2world(0, 25)], [-W2, *dev2world(0, 25)]])
 # the inside: the same shape, a wall in from it
 box("CavBlock", [-XI, -40, Z_FLOOR], [XI, YI, 90], "new_body", new="Cav")

@@ -11,6 +11,8 @@ at the back of the base, as on HomeView: a USB-C socket sits in the grille band 
 dome and through the hinge to the screen. The whole thing is 90.9 mm wide; at 15° it
 is 122.7 mm deep and 132.3 mm tall (112.4 × 126.9 mm upright, 130.4 × 133.6 mm at 30°). (The name stayed "Cube" so that `BOARD=cube` and the folders keep working.)
 
+The upper corners have a 9 mm radius. The lower corners stay at 5 mm to leave room for the nearly square
+module. The 5 mm corners of the window cover only the black border, leaving the full square picture visible.
 The border round the glass is 3.7 mm on three sides. The top band is 13.9 mm and has the camera's lens centred in it,
 looking straight out along the screen's axis. The module's own USB-C port (for flashing), its buttons, microphones and
 power LED are reachable through the head's right side.
@@ -66,14 +68,12 @@ Only the dome, the baffle, the bottom and the driver differ.
 
 ## Print settings
 
-- Black PETG (all seven parts; the boss and the yoke can be a second colour if you want the hinge to stand out),
+- PETG, matte black for the shell and graphite for the other six parts as shown, or one colour throughout,
   0.4 mm nozzle, 0.2 mm layers, 3 walls, **100% infill for every part**: the printed weight is what keeps the Cube
   standing (see Stability). Bambu Studio refuses 100% sparse infill; set 99%. Give the baffle 4 walls so it stays
   stiff and quiet, and the boss and the yoke 4 walls: the hinge's clamp presses on them.
-- Solid, the seven parts are 234.4 cm³ (shell 19.9, cover 21.3, boss 3.9, yoke 4.1, dome 126.8, baffle 6.7, bottom
-  51.6), 298 g of PETG at 1.27 g/cm³. Bambu Studio (P2S, 0.20 mm Standard, Bambu PETG HF, 3 walls, 99% infill)
-  slices all seven on one plate to 281 g and 7 h 38 min (sliced before the bottom's counterbores and the yoke's
-  recesses took 0.2 cm³ out, and before the baffle grew to the dome's full width, 0.1 cm³ less in all).
+- Solid, the seven parts are 232.2 cm³ (shell 19.7, cover 21.3, boss 3.9, yoke 4.1, dome 126.8, baffle 6.7, bottom
+  49.6), 295 g of PETG at 1.27 g/cm³.
 - No supports anywhere:
   - The shell stands on its face. The camera pocket and the screw bosses grow straight up, and the USB-C hole is a
     14 mm bridge.
@@ -96,8 +96,8 @@ Only the dome, the baffle, the bottom and the driver differ.
 
 | Part | Note |
 |---|---|
-| Waveshare ESP32-P4-WIFI6-Touch-LCD-**4B** | A closed 86.5 × 86.5 × 14.5 mm module with a black glass front and a 72.5 mm square picture ([Waveshare](https://www.waveshare.com/esp32-p4-wifi6-touch-lcd-4b.htm), drawing in [their repository](https://github.com/waveshareteam/ESP32-P4-WIFI6-Touch-LCD-4B/tree/main/hardware/mechanical)). It has a small speaker built in, on an MX1.25 socket ("AUDIO") inside the module; the case replaces it with the driver below. Not the ETH-2RO version. |
-| **SC2336 camera module** (Espressif's ESP32-P4 kit camera, Hongjia AS-AG638A32M2-50: 10 × 10 mm head, 8.67 mm deep, 50 mm flex with a 24-pin plug) | 1080p30, 66° diagonal view, fixed focus ([datasheet with drawing](https://dl.espressif.com/dl/schematics/camera_datasheet.pdf)). The same camera as the Orb. |
+| Waveshare ESP32-P4-WIFI6-Touch-LCD-**4B** (SKU 31416 with camera connector) | A closed 86.5 × 86.5 × 14.5 mm module with a black glass front and a 72.5 mm square picture ([Waveshare](https://www.waveshare.com/esp32-p4-wifi6-touch-lcd-4b.htm), drawing in [their repository](https://github.com/waveshareteam/ESP32-P4-WIFI6-Touch-LCD-4B/tree/main/hardware/mechanical)). It has a small speaker built in, on an MX1.25 socket ("AUDIO") inside the module; the case replaces it with the driver below. Not the ETH-2RO version. |
+| **SC2336 camera module** ([optional ESP32-P4 kit camera](../../docs/hardware.md#cameras), Hongjia AS-AG638A32M2-50: 10 × 10 mm head, 8.67 mm deep, 50 mm flex with a 24-pin plug) | 1080p30, 66° diagonal view, fixed focus ([datasheet with drawing](https://dl.espressif.com/dl/schematics/camera_datasheet.pdf)). The same camera as the Orb. |
 | SC2336 adapter board (24-pin camera plug to the 15-pin 1.0 mm camera port, 32 × 24 mm, Espressif's "MIPI_Sub for SC2336") and a 15-pin 1.0 mm ribbon, same-side contacts, **5 cm** | Sold with the module or as "SC2336 camera adapter board ESP32-P4". A 10 cm ribbon is too long for the 5 mm gap behind the module. |
 | Visaton FRS 5 X, 8 Ω (art. 2235) | 5 cm full-range driver, basket D52.5, lugs with D4.2 holes 60 mm apart, 35 mm deep ([datasheet](https://www.visaton.de/en/products/drivers/fullrange-systems/frs-5-x-8-ohm)). About €12. |
 | Adafruit USB Type C Breakout Board, horizontal ([product 4090](https://www.adafruit.com/product/4090)) | The power socket: 20.3 × 14 mm, two D2.5 mounting holes 15.24 mm apart, 5.1 kΩ on both CC pins, so USB-C chargers and C-to-C cables give it 5 V. Dimensions from [Adafruit's CAD model](https://github.com/adafruit/Adafruit_CAD_Parts/tree/main/4090%20USB%20C%20Breakout). |
@@ -116,7 +116,7 @@ Only the dome, the baffle, the bottom and the driver differ.
 | Non-hardening putty (plumber's putty or Bostik Blu Tack), e.g. [Kaufland](https://www.kaufland.de/product/458922020/) | Seals the two wire holes (the baffle's and the dome's) and the driver's two screw holes. It stays soft, so the box can be opened again. |
 | 1 mm craft foam (EVA) | A D76 disc on the baffle, the box's gasket and the driver's: cut a D46 hole at its centre, D3.4 holes over the baffle's six small holes (four at the edge for the bottom screws, two beside the big hole for the driver's lugs) and a D3.5 hole over the power wires' hole at the front left. Four 6 mm pads on the cover's four pads. |
 | 1 mm double-sided foam tape | Holds the camera adapter board to the back of the module. |
-| 1 mm self-adhesive **soft silicone** sheet, 80 × 84 mm | Cut to the plinth's outline 1 mm inside its edge (R40 round the back, straight at the front with R11 corners), with four D8 holes over the bottom screws' counterbores, and stuck under the plinth. Soft silicone (μ about 0.95 on dry wood), not felt: felt lets it slide when you touch the screen. |
+| 1 mm self-adhesive **soft silicone** sheet, 80 × 84 mm | Cut to the plinth's outline 1 mm inside its edge (R40 round the back, straight at the front with R29 corners), with four D8 holes over the bottom screws' counterbores, and stuck under the plinth. Soft silicone (μ about 0.95 on dry wood), not felt: felt lets it slide when you touch the screen. |
 
 ## Assembly
 
@@ -245,17 +245,17 @@ screen with a margin of 1.5, so every case must hold 3 N:
 | Before (654 g, the previous version on its D74 foot ring): tips forward | 4.43 N | 3.59 N | 3.25 N |
 | tips backward | 3.24 N | 4.13 N | 5.98 N |
 | slides on rubber feet (μ 0.6) | 3.9 N | 4.8 N | 6.8 N |
-| **Now (614 g, solid PETG on the plinth): tips forward** | **5.36 N** | **4.13 N** | **3.66 N** |
-| **tips backward** | **3.41 N** | **4.30 N** | **5.98 N** |
+| **Now (611 g, solid PETG on the plinth): tips forward** | **5.10 N** | **4.05 N** | **3.62 N** |
+| **tips backward** | **3.40 N** | **4.28 N** | **5.95 N** |
 | slides on soft silicone (μ 0.95) | 5.7 N | 7.9 N | 14.6 N |
-| slides on harder rubber (μ 0.6) | 3.6 N | 4.5 N | 6.4 N |
+| slides on harder rubber (μ 0.6) | 3.6 N | 4.4 N | 6.4 N |
 
-Every case holds 3 N; the thinnest are backward at 0° (3.41 N) and forward at 30° (3.66 N). The plinth reaches 7 mm
+The lowest tipping forces exceed 3 N in both directions, 3.40 N backward at 0° and 3.62 N forward at 30°. The plinth reaches 7 mm
 ahead of the dome's front, toward the head, which moves the forward tipping edge out and holds the forward cases; the
 dome's solid back and the plinth's weight hold the backward ones. A push square to the glass never tips it forward at
 any angle (it presses the head down and back). Printed in PLA at 95% of solid
-(`RHO=1.24 INFILL=0.95 python3 tools/stability.py`) it is 593 g and still holds 3 N everywhere: 3.47 N forward at 30°
-and 3.32 N backward at 0°. A silicone sheet, not felt, stops the sliding.
+(`RHO=1.24 INFILL=0.95 python3 tools/stability.py`) it is 590 g and still holds 3 N everywhere, 3.43 N forward at 30°
+and 3.30 N backward at 0°. A silicone sheet, not felt, stops the sliding.
 
 SolidCraft measures the air inside the dome above the baffle, less the dome's own plastic and the foam gasket, as
 150.9 cm³ (188.3 cm³ with the whole back hollow). The glued version had 152.9 cm³; the 2.0 cm³ less is the gasket's
@@ -274,9 +274,9 @@ axis).
 
 | What | Value |
 |---|---|
-| Head | 90.9 × 101.1 mm, 23.4 mm deep, 2 mm walls; R5 corners seen from the front, R2 on the front edges, R1 round the back |
+| Head | 90.9 × 101.1 mm, 23.4 mm deep, 2 mm walls; R9 upper corners and R5 lower corners seen from the front, R2 on the front edges, R1 round the back |
 | Module | 86.5 × 86.5 × 14.5 mm (Waveshare's drawing), 0.2 mm play to the walls; its glass sits on the front lip |
-| Screen opening | 83.5 × 83.5 mm with R1.5 corners, so the lip covers 1.5 mm of the glass all round; the 72.5 mm picture sits inside it with 5.5 mm of black glass round it |
+| Screen opening | 83.5 × 83.5 mm with R5 corners, so the lip covers 1.5 mm of glass along the straight edges and more in the corners; the 72.5 mm picture sits inside it with 5.5 mm of black glass round it |
 | Camera | SC2336 lens front in the glass plane, 48.65 mm above the module's centre: centred in the 13.9 mm band between the opening and the top. A 1.5 mm skin with a conical hole (D5.5 at the lens, D8.1 at the face); pockets D8.9 for the lens ring, D9.8 for the thread and 10.4 × 10.5 for the holder, which rests on the module's top edge, with two 0.35 mm crush ribs at its sides, in a 16.2 mm wide block open to the back; a 9.2 mm wide, 1.1 mm deep groove from above the holder back under the top for the flex |
 | Right side (Waveshare's drawing) | the USB-C hole 9.5 × 14 mm, 15 mm below the centre and 8.3 mm behind the glass front, for the module's USB-C port that flashes and powers it; D1.5 holes for the two microphones (29.75 mm above and 30.75 mm below the centre) and the power LED (8 mm above), 7.2 mm behind the glass; D2.2 holes for BOOT and RESET (23 and 13.5 mm above the centre), with 6 mm grooves, 1.2 mm deep, from the buttons to the back so the module slides in. The second USB-C port (OTG, at the centre) stays covered. |
 | Cover | 2.4 mm plate, 0.2 mm play in the back opening, 5 mm behind the module (room for the camera adapter and the wires); an 80 mm lip along its lower edge sits in a 1.1 mm groove in the head's floor that is closed behind it, so the head's lower edge cannot move away from the cover; the cover's lower back edge is raised 1.2 mm (0.9 mm above the groove's back wall) so the head swings shut; two M3 screws into D6.5 bosses in the band, 38 mm either side of the middle; four D6 pads at (±29, ±31) press the module's back through 1 mm foam (0.4 mm squeeze), clear of the module's own screws, its camera slot and its pin header |
@@ -292,7 +292,7 @@ axis).
 | Sound chamber | 13.6 mm tall between the 2.4 mm floor and the baffle; a deflector cone D22 × 12 under the driver; 250 holes D2 in four staggered rows round the base, 785 mm² open (about 63% of the driver's cone); the lower three rows leave out 14 holes round the power socket |
 | Power | the socket board's underside 4.4 mm above z = 0 on two D4.6 standoffs, its socket face 32.4 mm behind the base's centre; a 14 × 8 mm mouth with R2.5 corners in the back of the grille band takes plugs up to the USB-C maximum of 12.35 × 6.5 mm; the wires go up through a D3.5 hole at the front left of the baffle, clear of the solid back, sealed with putty |
 | Foot | the bottom 2 mm is 0.8 mm smaller in radius, as a slim foot ring on the plinth |
-| Plinth | part of the bottom: 5 mm thick under the foot ring, round at the back (R41 about the dome's axis), straight at the front 45 mm ahead of the axis (7 mm ahead of the dome), 82 mm wide with R12 corners; R1.5 round its top edge, R0.6 at the bed. The four screw holes and their D7.2 counterbores, 8.4 mm deep, go through it |
+| Plinth | part of the bottom: 5 mm thick under the foot ring, round at the back (R41 about the dome's axis), straight at the front 45 mm ahead of the axis (7 mm ahead of the dome), 82 mm wide with R30 corners, R3 round its top edge, R0.6 at the bed. The four screw holes and their D7.2 counterbores, 8.4 mm deep, go through it |
 | Fasteners into the base | the bottom's four M3 × 25 go through its spacers, the baffle and the gasket into 10 mm deep D2.5 pilots in pads that stand on the dome's walls, two at the front (45° either side) and two at the sides, 31 mm out and 8 mm ahead of the axis, in front of the driver's lugs and clear of the solid back; heads at z = 3.3, tips at 28.3, 0.6 mm short of the pilots' blind ends, 9.4 mm of thread in the pads |
 
 The module's features are where Waveshare's 2D drawing puts them (`ESP32-P4-WIFI6-Touch-LCD-4B-2D.zip`, DXF and PDF,
@@ -325,11 +325,10 @@ Checked in SolidCraft, each as an empty intersection:
 - the baffle, the gasket (modelled as 1 mm of foam, pressed to 0.5 mm where the dome stands on it) and the dome stack
   without overlap: the baffle touches the bottom part and the gasket, the gasket the dome, and the dome stays 2.9 mm
   above the bottom part
-- no part of the base is thinner than in the previous version (SolidCraft's thickness analysis at 1.55 mm: 376 points
-  on the dome, as before; the verify batch's own sampling finds 131 on the dome before and after the change, on the
-  pads' tapers, and none on the screwed baffle (6 on the old one's notches); on the bottom part, sampled densely, the same share of readings under 1.55 mm as before,
-  17%, all on the sound holes' rims; the plinth on its own has none, thinnest 1.92 mm, the floor over the sound
-  chamber)
+- the plinth keeps its 82 × 86 mm footprint and 5 mm thickness. The R3 top edge leaves a flat area of radius
+  38 mm around the dome axis, so the 37.2 mm foot ring still meets it all round. The thickness and overhang
+  reports for the perforated base sample only part of its surface. The overhang check skipped seven faces
+  on the dome and five on the bottom
 - the yoke, with its two screw recesses, has no new thin places (SolidCraft's thickness analysis at 1.55 mm: 136 of
   2017 readings under, before the recesses 183 of 1885, the thinnest at the same edge of the trough)
 - the bottom's four screw paths through the plinth are open: a probe the screw's size and one the head's size in each
@@ -422,13 +421,13 @@ Checks: `solidcraft-cli run case/cube/cube.solidcraft.json --save cube.sc`, then
 the overhangs); tool access: `python3 case/cube/tools/tool_access.py write tools.json`,
 `solidcraft-cli run tools.json --in cube.sc --results --json-out tools_out.json` and
 `python3 case/cube/tools/tool_access.py report tools_out.json`. Exports: `python3 case/cube/tools/gen_cube.py export <dir>/`,
-then `solidcraft-cli run <dir>/export.json --in cube.sc` from `case/cube` (the STEP, `base_dome.stl` and
-`base_baffle.stl`).
+then `solidcraft-cli run <dir>/export.json --in cube.sc` from `case/cube` (the STEP, the three base parts, the shell, its fit sample and
+the cover).
 
 Renders: `/Applications/Blender.app/Contents/MacOS/Blender -b -P case/cube/tools/render.py -- <mesh_dir> case/cube/renders 45 -5`,
 where `<mesh_dir>` holds STLs exported from SolidCraft with `hinge` at −15, 0 and 15 deg (tagged 0, 15 and 30;
 `gen_cube.py meshes_0 <dir>/`, `meshes_15` and `meshes_30` write the batches, run on `cube.sc` from `<mesh_dir>`): the
-printed parts and the gasket (`case_<t>.stl`), the hinge hardware (`hw_<t>.stl`), the wires (`wires_<t>.stl`), and the same cut at
-x = 0, the x ≥ 0 half (`half_case_<t>.stl`, `half_hw_<t>.stl`, `half_driver_<t>.stl`); `-5` puts the desk under
+shell (`shell_<t>.stl`), other printed parts and gasket (`case_<t>.stl`), the hinge hardware (`hw_<t>.stl`), the wires (`wires_<t>.stl`), and the same cut at
+x = 0, the x ≥ 0 half (`half_shell_<t>.stl`, `half_case_<t>.stl`, `half_hw_<t>.stl`, `half_driver_<t>.stl`); `-5` puts the desk under
 the plinth.
 Stability and friction numbers: `python3 case/cube/tools/stability.py`.

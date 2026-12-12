@@ -1,9 +1,9 @@
 {
   "about": {
     "design": "mini",
-    "format": "solidcraft/79",
+    "format": "solidcraft/84",
     "replay": "solidcraft-cli eval script.json (timeline.add steps need a build that reads this design format)",
-    "version": "0.56.0"
+    "version": "0.59.0"
   },
   "commands": [
     {
@@ -8925,128 +8925,35 @@
       "command": "timeline.add",
       "params": {
         "feature": {
+          "axis": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "base": [
+            0.0,
+            4.5,
+            -26.1134
+          ],
           "body_names": [
-            "Slot1"
+            "Heel"
           ],
-          "corner": [
-            -1.5,
-            27.0,
-            -20.9134
-          ],
-          "height": "0.05",
+          "height": "20",
           "id": 309,
-          "length": "3",
-          "name": "Slot1",
+          "name": "HeelTaper",
           "operation": "new_body",
           "param_names": [
             "d625",
             "d626",
             "d627"
           ],
+          "radius": "32.5",
           "requested_body_names": [
-            "Slot1"
+            "Heel"
           ],
           "suppressed": false,
-          "type": "box",
-          "width": "18"
-        }
-      }
-    },
-    {
-      "command": "timeline.add",
-      "params": {
-        "feature": {
-          "axis": [
-            0.0,
-            1.0,
-            0.0
-          ],
-          "base": [
-            0.0,
-            27.0,
-            -20.9134
-          ],
-          "height": "18",
-          "id": 310,
-          "name": "Slot1Lo",
-          "operation": "join",
-          "param_names": [
-            "d628",
-            "d629"
-          ],
-          "participants": [
-            "Slot1"
-          ],
-          "radius": "1.5",
-          "suppressed": false,
-          "type": "cylinder"
-        }
-      }
-    },
-    {
-      "command": "timeline.add",
-      "params": {
-        "feature": {
-          "axis": [
-            0.0,
-            1.0,
-            0.0
-          ],
-          "base": [
-            0.0,
-            27.0,
-            -20.8634
-          ],
-          "height": "18",
-          "id": 311,
-          "name": "Slot1Hi",
-          "operation": "join",
-          "param_names": [
-            "d630",
-            "d631"
-          ],
-          "participants": [
-            "Slot1"
-          ],
-          "radius": "1.5",
-          "suppressed": false,
-          "type": "cylinder"
-        }
-      }
-    },
-    {
-      "command": "timeline.add",
-      "params": {
-        "feature": {
-          "angle": "-9.0 deg",
-          "bodies": [
-            "Slot1"
-          ],
-          "id": 312,
-          "name": "Slot1Turn",
-          "origin": [
-            0.0,
-            0.0,
-            0.0
-          ],
-          "param_names": [
-            "d632",
-            "d633",
-            "d634",
-            "d635"
-          ],
-          "rotate_axis": [
-            0.0,
-            0.0,
-            1.0
-          ],
-          "suppressed": false,
-          "translate": [
-            "0",
-            "0",
-            "0"
-          ],
-          "type": "move"
+          "top_radius": "34.5",
+          "type": "cone"
         }
       }
     },
@@ -9055,7 +8962,68 @@
       "params": {
         "feature": {
           "body_names": [
-            "Slot2"
+            "HeelTrim"
+          ],
+          "center": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "id": 310,
+          "name": "HeelInside",
+          "operation": "new_body",
+          "param_names": [
+            "d628"
+          ],
+          "radius": "39.5",
+          "requested_body_names": [
+            "HeelTrim"
+          ],
+          "suppressed": false,
+          "type": "sphere"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "id": 311,
+          "keep_tools": false,
+          "name": "HeelHollow",
+          "operation": "cut",
+          "suppressed": false,
+          "target": "Heel",
+          "tools": [
+            "HeelTrim"
+          ],
+          "type": "combine"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "id": 312,
+          "keep_tools": false,
+          "name": "HeelJoin",
+          "operation": "join",
+          "suppressed": false,
+          "target": "Dome",
+          "tools": [
+            "Heel"
+          ],
+          "type": "combine"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "body_names": [
+            "Slot1"
           ],
           "corner": [
             -1.5,
@@ -9065,15 +9033,15 @@
           "height": "0.05",
           "id": 313,
           "length": "3",
-          "name": "Slot2",
+          "name": "Slot1",
           "operation": "new_body",
           "param_names": [
-            "d636",
-            "d637",
-            "d638"
+            "d629",
+            "d630",
+            "d631"
           ],
           "requested_body_names": [
-            "Slot2"
+            "Slot1"
           ],
           "suppressed": false,
           "type": "box",
@@ -9097,14 +9065,14 @@
           ],
           "height": "18",
           "id": 314,
-          "name": "Slot2Lo",
+          "name": "Slot1Lo",
           "operation": "join",
           "param_names": [
-            "d639",
-            "d640"
+            "d632",
+            "d633"
           ],
           "participants": [
-            "Slot2"
+            "Slot1"
           ],
           "radius": "1.5",
           "suppressed": false,
@@ -9128,14 +9096,14 @@
           ],
           "height": "18",
           "id": 315,
-          "name": "Slot2Hi",
+          "name": "Slot1Hi",
           "operation": "join",
           "param_names": [
-            "d641",
-            "d642"
+            "d634",
+            "d635"
           ],
           "participants": [
-            "Slot2"
+            "Slot1"
           ],
           "radius": "1.5",
           "suppressed": false,
@@ -9147,22 +9115,22 @@
       "command": "timeline.add",
       "params": {
         "feature": {
-          "angle": "9.0 deg",
+          "angle": "-9.0 deg",
           "bodies": [
-            "Slot2"
+            "Slot1"
           ],
           "id": 316,
-          "name": "Slot2Turn",
+          "name": "Slot1Turn",
           "origin": [
             0.0,
             0.0,
             0.0
           ],
           "param_names": [
-            "d643",
-            "d644",
-            "d645",
-            "d646"
+            "d636",
+            "d637",
+            "d638",
+            "d639"
           ],
           "rotate_axis": [
             0.0,
@@ -9184,7 +9152,7 @@
       "params": {
         "feature": {
           "body_names": [
-            "Slot3"
+            "Slot2"
           ],
           "corner": [
             -1.5,
@@ -9194,15 +9162,15 @@
           "height": "0.05",
           "id": 317,
           "length": "3",
-          "name": "Slot3",
+          "name": "Slot2",
           "operation": "new_body",
           "param_names": [
-            "d647",
-            "d648",
-            "d649"
+            "d640",
+            "d641",
+            "d642"
           ],
           "requested_body_names": [
-            "Slot3"
+            "Slot2"
           ],
           "suppressed": false,
           "type": "box",
@@ -9226,14 +9194,14 @@
           ],
           "height": "18",
           "id": 318,
-          "name": "Slot3Lo",
+          "name": "Slot2Lo",
           "operation": "join",
           "param_names": [
-            "d650",
-            "d651"
+            "d643",
+            "d644"
           ],
           "participants": [
-            "Slot3"
+            "Slot2"
           ],
           "radius": "1.5",
           "suppressed": false,
@@ -9257,14 +9225,14 @@
           ],
           "height": "18",
           "id": 319,
-          "name": "Slot3Hi",
+          "name": "Slot2Hi",
           "operation": "join",
           "param_names": [
-            "d652",
-            "d653"
+            "d645",
+            "d646"
           ],
           "participants": [
-            "Slot3"
+            "Slot2"
           ],
           "radius": "1.5",
           "suppressed": false,
@@ -9276,22 +9244,22 @@
       "command": "timeline.add",
       "params": {
         "feature": {
-          "angle": "-18.0 deg",
+          "angle": "9.0 deg",
           "bodies": [
-            "Slot3"
+            "Slot2"
           ],
           "id": 320,
-          "name": "Slot3Turn",
+          "name": "Slot2Turn",
           "origin": [
             0.0,
             0.0,
             0.0
           ],
           "param_names": [
-            "d654",
-            "d655",
-            "d656",
-            "d657"
+            "d647",
+            "d648",
+            "d649",
+            "d650"
           ],
           "rotate_axis": [
             0.0,
@@ -9313,7 +9281,7 @@
       "params": {
         "feature": {
           "body_names": [
-            "Slot4"
+            "Slot3"
           ],
           "corner": [
             -1.5,
@@ -9323,15 +9291,15 @@
           "height": "0.05",
           "id": 321,
           "length": "3",
-          "name": "Slot4",
+          "name": "Slot3",
           "operation": "new_body",
           "param_names": [
-            "d658",
-            "d659",
-            "d660"
+            "d651",
+            "d652",
+            "d653"
           ],
           "requested_body_names": [
-            "Slot4"
+            "Slot3"
           ],
           "suppressed": false,
           "type": "box",
@@ -9355,14 +9323,14 @@
           ],
           "height": "18",
           "id": 322,
-          "name": "Slot4Lo",
+          "name": "Slot3Lo",
           "operation": "join",
           "param_names": [
-            "d661",
-            "d662"
+            "d654",
+            "d655"
           ],
           "participants": [
-            "Slot4"
+            "Slot3"
           ],
           "radius": "1.5",
           "suppressed": false,
@@ -9386,14 +9354,14 @@
           ],
           "height": "18",
           "id": 323,
-          "name": "Slot4Hi",
+          "name": "Slot3Hi",
           "operation": "join",
           "param_names": [
-            "d663",
-            "d664"
+            "d656",
+            "d657"
           ],
           "participants": [
-            "Slot4"
+            "Slot3"
           ],
           "radius": "1.5",
           "suppressed": false,
@@ -9405,22 +9373,22 @@
       "command": "timeline.add",
       "params": {
         "feature": {
-          "angle": "18.0 deg",
+          "angle": "-18.0 deg",
           "bodies": [
-            "Slot4"
+            "Slot3"
           ],
           "id": 324,
-          "name": "Slot4Turn",
+          "name": "Slot3Turn",
           "origin": [
             0.0,
             0.0,
             0.0
           ],
           "param_names": [
-            "d665",
-            "d666",
-            "d667",
-            "d668"
+            "d658",
+            "d659",
+            "d660",
+            "d661"
           ],
           "rotate_axis": [
             0.0,
@@ -9442,7 +9410,7 @@
       "params": {
         "feature": {
           "body_names": [
-            "Slot5"
+            "Slot4"
           ],
           "corner": [
             -1.5,
@@ -9452,15 +9420,15 @@
           "height": "0.05",
           "id": 325,
           "length": "3",
-          "name": "Slot5",
+          "name": "Slot4",
           "operation": "new_body",
           "param_names": [
-            "d669",
-            "d670",
-            "d671"
+            "d662",
+            "d663",
+            "d664"
           ],
           "requested_body_names": [
-            "Slot5"
+            "Slot4"
           ],
           "suppressed": false,
           "type": "box",
@@ -9484,14 +9452,14 @@
           ],
           "height": "18",
           "id": 326,
-          "name": "Slot5Lo",
+          "name": "Slot4Lo",
           "operation": "join",
           "param_names": [
-            "d672",
-            "d673"
+            "d665",
+            "d666"
           ],
           "participants": [
-            "Slot5"
+            "Slot4"
           ],
           "radius": "1.5",
           "suppressed": false,
@@ -9515,14 +9483,14 @@
           ],
           "height": "18",
           "id": 327,
-          "name": "Slot5Hi",
+          "name": "Slot4Hi",
           "operation": "join",
           "param_names": [
-            "d674",
-            "d675"
+            "d667",
+            "d668"
           ],
           "participants": [
-            "Slot5"
+            "Slot4"
           ],
           "radius": "1.5",
           "suppressed": false,
@@ -9534,22 +9502,22 @@
       "command": "timeline.add",
       "params": {
         "feature": {
-          "angle": "-27.0 deg",
+          "angle": "18.0 deg",
           "bodies": [
-            "Slot5"
+            "Slot4"
           ],
           "id": 328,
-          "name": "Slot5Turn",
+          "name": "Slot4Turn",
           "origin": [
             0.0,
             0.0,
             0.0
           ],
           "param_names": [
-            "d676",
-            "d677",
-            "d678",
-            "d679"
+            "d669",
+            "d670",
+            "d671",
+            "d672"
           ],
           "rotate_axis": [
             0.0,
@@ -9571,7 +9539,7 @@
       "params": {
         "feature": {
           "body_names": [
-            "Slot6"
+            "Slot5"
           ],
           "corner": [
             -1.5,
@@ -9581,15 +9549,15 @@
           "height": "0.05",
           "id": 329,
           "length": "3",
-          "name": "Slot6",
+          "name": "Slot5",
           "operation": "new_body",
           "param_names": [
-            "d680",
-            "d681",
-            "d682"
+            "d673",
+            "d674",
+            "d675"
           ],
           "requested_body_names": [
-            "Slot6"
+            "Slot5"
           ],
           "suppressed": false,
           "type": "box",
@@ -9613,14 +9581,14 @@
           ],
           "height": "18",
           "id": 330,
-          "name": "Slot6Lo",
+          "name": "Slot5Lo",
           "operation": "join",
           "param_names": [
-            "d683",
-            "d684"
+            "d676",
+            "d677"
           ],
           "participants": [
-            "Slot6"
+            "Slot5"
           ],
           "radius": "1.5",
           "suppressed": false,
@@ -9644,14 +9612,14 @@
           ],
           "height": "18",
           "id": 331,
-          "name": "Slot6Hi",
+          "name": "Slot5Hi",
           "operation": "join",
           "param_names": [
-            "d685",
-            "d686"
+            "d678",
+            "d679"
           ],
           "participants": [
-            "Slot6"
+            "Slot5"
           ],
           "radius": "1.5",
           "suppressed": false,
@@ -9663,22 +9631,22 @@
       "command": "timeline.add",
       "params": {
         "feature": {
-          "angle": "27.0 deg",
+          "angle": "-27.0 deg",
           "bodies": [
-            "Slot6"
+            "Slot5"
           ],
           "id": 332,
-          "name": "Slot6Turn",
+          "name": "Slot5Turn",
           "origin": [
             0.0,
             0.0,
             0.0
           ],
           "param_names": [
-            "d687",
-            "d688",
-            "d689",
-            "d690"
+            "d680",
+            "d681",
+            "d682",
+            "d683"
           ],
           "rotate_axis": [
             0.0,
@@ -9700,7 +9668,7 @@
       "params": {
         "feature": {
           "body_names": [
-            "Slot7"
+            "Slot6"
           ],
           "corner": [
             -1.5,
@@ -9710,15 +9678,15 @@
           "height": "0.05",
           "id": 333,
           "length": "3",
-          "name": "Slot7",
+          "name": "Slot6",
           "operation": "new_body",
           "param_names": [
-            "d691",
-            "d692",
-            "d693"
+            "d684",
+            "d685",
+            "d686"
           ],
           "requested_body_names": [
-            "Slot7"
+            "Slot6"
           ],
           "suppressed": false,
           "type": "box",
@@ -9742,14 +9710,14 @@
           ],
           "height": "18",
           "id": 334,
-          "name": "Slot7Lo",
+          "name": "Slot6Lo",
           "operation": "join",
           "param_names": [
-            "d694",
-            "d695"
+            "d687",
+            "d688"
           ],
           "participants": [
-            "Slot7"
+            "Slot6"
           ],
           "radius": "1.5",
           "suppressed": false,
@@ -9773,14 +9741,14 @@
           ],
           "height": "18",
           "id": 335,
-          "name": "Slot7Hi",
+          "name": "Slot6Hi",
           "operation": "join",
           "param_names": [
-            "d696",
-            "d697"
+            "d689",
+            "d690"
           ],
           "participants": [
-            "Slot7"
+            "Slot6"
           ],
           "radius": "1.5",
           "suppressed": false,
@@ -9792,22 +9760,22 @@
       "command": "timeline.add",
       "params": {
         "feature": {
-          "angle": "-36.0 deg",
+          "angle": "27.0 deg",
           "bodies": [
-            "Slot7"
+            "Slot6"
           ],
           "id": 336,
-          "name": "Slot7Turn",
+          "name": "Slot6Turn",
           "origin": [
             0.0,
             0.0,
             0.0
           ],
           "param_names": [
-            "d698",
-            "d699",
-            "d700",
-            "d701"
+            "d691",
+            "d692",
+            "d693",
+            "d694"
           ],
           "rotate_axis": [
             0.0,
@@ -9829,7 +9797,7 @@
       "params": {
         "feature": {
           "body_names": [
-            "Slot8"
+            "Slot7"
           ],
           "corner": [
             -1.5,
@@ -9839,15 +9807,15 @@
           "height": "0.05",
           "id": 337,
           "length": "3",
-          "name": "Slot8",
+          "name": "Slot7",
           "operation": "new_body",
           "param_names": [
-            "d702",
-            "d703",
-            "d704"
+            "d695",
+            "d696",
+            "d697"
           ],
           "requested_body_names": [
-            "Slot8"
+            "Slot7"
           ],
           "suppressed": false,
           "type": "box",
@@ -9871,14 +9839,14 @@
           ],
           "height": "18",
           "id": 338,
-          "name": "Slot8Lo",
+          "name": "Slot7Lo",
           "operation": "join",
           "param_names": [
-            "d705",
-            "d706"
+            "d698",
+            "d699"
           ],
           "participants": [
-            "Slot8"
+            "Slot7"
           ],
           "radius": "1.5",
           "suppressed": false,
@@ -9902,14 +9870,14 @@
           ],
           "height": "18",
           "id": 339,
-          "name": "Slot8Hi",
+          "name": "Slot7Hi",
           "operation": "join",
           "param_names": [
-            "d707",
-            "d708"
+            "d700",
+            "d701"
           ],
           "participants": [
-            "Slot8"
+            "Slot7"
           ],
           "radius": "1.5",
           "suppressed": false,
@@ -9921,22 +9889,22 @@
       "command": "timeline.add",
       "params": {
         "feature": {
-          "angle": "36.0 deg",
+          "angle": "-36.0 deg",
           "bodies": [
-            "Slot8"
+            "Slot7"
           ],
           "id": 340,
-          "name": "Slot8Turn",
+          "name": "Slot7Turn",
           "origin": [
             0.0,
             0.0,
             0.0
           ],
           "param_names": [
-            "d709",
-            "d710",
-            "d711",
-            "d712"
+            "d702",
+            "d703",
+            "d704",
+            "d705"
           ],
           "rotate_axis": [
             0.0,
@@ -9958,7 +9926,7 @@
       "params": {
         "feature": {
           "body_names": [
-            "Slot9"
+            "Slot8"
           ],
           "corner": [
             -1.5,
@@ -9968,15 +9936,15 @@
           "height": "0.05",
           "id": 341,
           "length": "3",
-          "name": "Slot9",
+          "name": "Slot8",
           "operation": "new_body",
           "param_names": [
-            "d713",
-            "d714",
-            "d715"
+            "d706",
+            "d707",
+            "d708"
           ],
           "requested_body_names": [
-            "Slot9"
+            "Slot8"
           ],
           "suppressed": false,
           "type": "box",
@@ -10000,14 +9968,14 @@
           ],
           "height": "18",
           "id": 342,
-          "name": "Slot9Lo",
+          "name": "Slot8Lo",
           "operation": "join",
           "param_names": [
-            "d716",
-            "d717"
+            "d709",
+            "d710"
           ],
           "participants": [
-            "Slot9"
+            "Slot8"
           ],
           "radius": "1.5",
           "suppressed": false,
@@ -10031,14 +9999,14 @@
           ],
           "height": "18",
           "id": 343,
-          "name": "Slot9Hi",
+          "name": "Slot8Hi",
           "operation": "join",
           "param_names": [
-            "d718",
-            "d719"
+            "d711",
+            "d712"
           ],
           "participants": [
-            "Slot9"
+            "Slot8"
           ],
           "radius": "1.5",
           "suppressed": false,
@@ -10050,22 +10018,22 @@
       "command": "timeline.add",
       "params": {
         "feature": {
-          "angle": "-54.0 deg",
+          "angle": "36.0 deg",
           "bodies": [
-            "Slot9"
+            "Slot8"
           ],
           "id": 344,
-          "name": "Slot9Turn",
+          "name": "Slot8Turn",
           "origin": [
             0.0,
             0.0,
             0.0
           ],
           "param_names": [
-            "d720",
-            "d721",
-            "d722",
-            "d723"
+            "d713",
+            "d714",
+            "d715",
+            "d716"
           ],
           "rotate_axis": [
             0.0,
@@ -10087,7 +10055,7 @@
       "params": {
         "feature": {
           "body_names": [
-            "Slot10"
+            "Slot9"
           ],
           "corner": [
             -1.5,
@@ -10097,15 +10065,15 @@
           "height": "0.05",
           "id": 345,
           "length": "3",
-          "name": "Slot10",
+          "name": "Slot9",
           "operation": "new_body",
           "param_names": [
-            "d724",
-            "d725",
-            "d726"
+            "d717",
+            "d718",
+            "d719"
           ],
           "requested_body_names": [
-            "Slot10"
+            "Slot9"
           ],
           "suppressed": false,
           "type": "box",
@@ -10129,14 +10097,14 @@
           ],
           "height": "18",
           "id": 346,
-          "name": "Slot10Lo",
+          "name": "Slot9Lo",
           "operation": "join",
           "param_names": [
-            "d727",
-            "d728"
+            "d720",
+            "d721"
           ],
           "participants": [
-            "Slot10"
+            "Slot9"
           ],
           "radius": "1.5",
           "suppressed": false,
@@ -10160,14 +10128,14 @@
           ],
           "height": "18",
           "id": 347,
-          "name": "Slot10Hi",
+          "name": "Slot9Hi",
           "operation": "join",
           "param_names": [
-            "d729",
-            "d730"
+            "d722",
+            "d723"
           ],
           "participants": [
-            "Slot10"
+            "Slot9"
           ],
           "radius": "1.5",
           "suppressed": false,
@@ -10179,22 +10147,22 @@
       "command": "timeline.add",
       "params": {
         "feature": {
-          "angle": "54.0 deg",
+          "angle": "-54.0 deg",
           "bodies": [
-            "Slot10"
+            "Slot9"
           ],
           "id": 348,
-          "name": "Slot10Turn",
+          "name": "Slot9Turn",
           "origin": [
             0.0,
             0.0,
             0.0
           ],
           "param_names": [
-            "d731",
-            "d732",
-            "d733",
-            "d734"
+            "d724",
+            "d725",
+            "d726",
+            "d727"
           ],
           "rotate_axis": [
             0.0,
@@ -10216,7 +10184,7 @@
       "params": {
         "feature": {
           "body_names": [
-            "Slot11"
+            "Slot10"
           ],
           "corner": [
             -1.5,
@@ -10226,15 +10194,15 @@
           "height": "0.05",
           "id": 349,
           "length": "3",
-          "name": "Slot11",
+          "name": "Slot10",
           "operation": "new_body",
           "param_names": [
-            "d735",
-            "d736",
-            "d737"
+            "d728",
+            "d729",
+            "d730"
           ],
           "requested_body_names": [
-            "Slot11"
+            "Slot10"
           ],
           "suppressed": false,
           "type": "box",
@@ -10258,14 +10226,14 @@
           ],
           "height": "18",
           "id": 350,
-          "name": "Slot11Lo",
+          "name": "Slot10Lo",
           "operation": "join",
           "param_names": [
-            "d738",
-            "d739"
+            "d731",
+            "d732"
           ],
           "participants": [
-            "Slot11"
+            "Slot10"
           ],
           "radius": "1.5",
           "suppressed": false,
@@ -10289,14 +10257,14 @@
           ],
           "height": "18",
           "id": 351,
-          "name": "Slot11Hi",
+          "name": "Slot10Hi",
           "operation": "join",
           "param_names": [
-            "d740",
-            "d741"
+            "d733",
+            "d734"
           ],
           "participants": [
-            "Slot11"
+            "Slot10"
           ],
           "radius": "1.5",
           "suppressed": false,
@@ -10308,22 +10276,22 @@
       "command": "timeline.add",
       "params": {
         "feature": {
-          "angle": "-63.0 deg",
+          "angle": "54.0 deg",
           "bodies": [
-            "Slot11"
+            "Slot10"
           ],
           "id": 352,
-          "name": "Slot11Turn",
+          "name": "Slot10Turn",
           "origin": [
             0.0,
             0.0,
             0.0
           ],
           "param_names": [
-            "d742",
-            "d743",
-            "d744",
-            "d745"
+            "d735",
+            "d736",
+            "d737",
+            "d738"
           ],
           "rotate_axis": [
             0.0,
@@ -10345,7 +10313,7 @@
       "params": {
         "feature": {
           "body_names": [
-            "Slot12"
+            "Slot11"
           ],
           "corner": [
             -1.5,
@@ -10355,15 +10323,15 @@
           "height": "0.05",
           "id": 353,
           "length": "3",
-          "name": "Slot12",
+          "name": "Slot11",
           "operation": "new_body",
           "param_names": [
-            "d746",
-            "d747",
-            "d748"
+            "d739",
+            "d740",
+            "d741"
           ],
           "requested_body_names": [
-            "Slot12"
+            "Slot11"
           ],
           "suppressed": false,
           "type": "box",
@@ -10387,14 +10355,14 @@
           ],
           "height": "18",
           "id": 354,
-          "name": "Slot12Lo",
+          "name": "Slot11Lo",
           "operation": "join",
           "param_names": [
-            "d749",
-            "d750"
+            "d742",
+            "d743"
           ],
           "participants": [
-            "Slot12"
+            "Slot11"
           ],
           "radius": "1.5",
           "suppressed": false,
@@ -10418,14 +10386,14 @@
           ],
           "height": "18",
           "id": 355,
-          "name": "Slot12Hi",
+          "name": "Slot11Hi",
           "operation": "join",
           "param_names": [
-            "d751",
-            "d752"
+            "d744",
+            "d745"
           ],
           "participants": [
-            "Slot12"
+            "Slot11"
           ],
           "radius": "1.5",
           "suppressed": false,
@@ -10437,22 +10405,22 @@
       "command": "timeline.add",
       "params": {
         "feature": {
-          "angle": "63.0 deg",
+          "angle": "-63.0 deg",
           "bodies": [
-            "Slot12"
+            "Slot11"
           ],
           "id": 356,
-          "name": "Slot12Turn",
+          "name": "Slot11Turn",
           "origin": [
             0.0,
             0.0,
             0.0
           ],
           "param_names": [
-            "d753",
-            "d754",
-            "d755",
-            "d756"
+            "d746",
+            "d747",
+            "d748",
+            "d749"
           ],
           "rotate_axis": [
             0.0,
@@ -10474,7 +10442,7 @@
       "params": {
         "feature": {
           "body_names": [
-            "Slot13"
+            "Slot12"
           ],
           "corner": [
             -1.5,
@@ -10484,15 +10452,15 @@
           "height": "0.05",
           "id": 357,
           "length": "3",
-          "name": "Slot13",
+          "name": "Slot12",
           "operation": "new_body",
           "param_names": [
-            "d757",
-            "d758",
-            "d759"
+            "d750",
+            "d751",
+            "d752"
           ],
           "requested_body_names": [
-            "Slot13"
+            "Slot12"
           ],
           "suppressed": false,
           "type": "box",
@@ -10516,14 +10484,14 @@
           ],
           "height": "18",
           "id": 358,
-          "name": "Slot13Lo",
+          "name": "Slot12Lo",
           "operation": "join",
           "param_names": [
-            "d760",
-            "d761"
+            "d753",
+            "d754"
           ],
           "participants": [
-            "Slot13"
+            "Slot12"
           ],
           "radius": "1.5",
           "suppressed": false,
@@ -10547,14 +10515,14 @@
           ],
           "height": "18",
           "id": 359,
-          "name": "Slot13Hi",
+          "name": "Slot12Hi",
           "operation": "join",
           "param_names": [
-            "d762",
-            "d763"
+            "d755",
+            "d756"
           ],
           "participants": [
-            "Slot13"
+            "Slot12"
           ],
           "radius": "1.5",
           "suppressed": false,
@@ -10566,22 +10534,22 @@
       "command": "timeline.add",
       "params": {
         "feature": {
-          "angle": "-72.0 deg",
+          "angle": "63.0 deg",
           "bodies": [
-            "Slot13"
+            "Slot12"
           ],
           "id": 360,
-          "name": "Slot13Turn",
+          "name": "Slot12Turn",
           "origin": [
             0.0,
             0.0,
             0.0
           ],
           "param_names": [
-            "d764",
-            "d765",
-            "d766",
-            "d767"
+            "d757",
+            "d758",
+            "d759",
+            "d760"
           ],
           "rotate_axis": [
             0.0,
@@ -10603,7 +10571,7 @@
       "params": {
         "feature": {
           "body_names": [
-            "Slot14"
+            "Slot13"
           ],
           "corner": [
             -1.5,
@@ -10613,15 +10581,15 @@
           "height": "0.05",
           "id": 361,
           "length": "3",
-          "name": "Slot14",
+          "name": "Slot13",
           "operation": "new_body",
           "param_names": [
-            "d768",
-            "d769",
-            "d770"
+            "d761",
+            "d762",
+            "d763"
           ],
           "requested_body_names": [
-            "Slot14"
+            "Slot13"
           ],
           "suppressed": false,
           "type": "box",
@@ -10645,14 +10613,14 @@
           ],
           "height": "18",
           "id": 362,
-          "name": "Slot14Lo",
+          "name": "Slot13Lo",
           "operation": "join",
           "param_names": [
-            "d771",
-            "d772"
+            "d764",
+            "d765"
           ],
           "participants": [
-            "Slot14"
+            "Slot13"
           ],
           "radius": "1.5",
           "suppressed": false,
@@ -10676,14 +10644,14 @@
           ],
           "height": "18",
           "id": 363,
-          "name": "Slot14Hi",
+          "name": "Slot13Hi",
           "operation": "join",
           "param_names": [
-            "d773",
-            "d774"
+            "d766",
+            "d767"
           ],
           "participants": [
-            "Slot14"
+            "Slot13"
           ],
           "radius": "1.5",
           "suppressed": false,
@@ -10695,22 +10663,22 @@
       "command": "timeline.add",
       "params": {
         "feature": {
-          "angle": "72.0 deg",
+          "angle": "-72.0 deg",
           "bodies": [
-            "Slot14"
+            "Slot13"
           ],
           "id": 364,
-          "name": "Slot14Turn",
+          "name": "Slot13Turn",
           "origin": [
             0.0,
             0.0,
             0.0
           ],
           "param_names": [
-            "d775",
-            "d776",
-            "d777",
-            "d778"
+            "d768",
+            "d769",
+            "d770",
+            "d771"
           ],
           "rotate_axis": [
             0.0,
@@ -10732,7 +10700,7 @@
       "params": {
         "feature": {
           "body_names": [
-            "Slot15"
+            "Slot14"
           ],
           "corner": [
             -1.5,
@@ -10742,15 +10710,15 @@
           "height": "0.05",
           "id": 365,
           "length": "3",
-          "name": "Slot15",
+          "name": "Slot14",
           "operation": "new_body",
           "param_names": [
-            "d779",
-            "d780",
-            "d781"
+            "d772",
+            "d773",
+            "d774"
           ],
           "requested_body_names": [
-            "Slot15"
+            "Slot14"
           ],
           "suppressed": false,
           "type": "box",
@@ -10774,14 +10742,14 @@
           ],
           "height": "18",
           "id": 366,
-          "name": "Slot15Lo",
+          "name": "Slot14Lo",
           "operation": "join",
           "param_names": [
-            "d782",
-            "d783"
+            "d775",
+            "d776"
           ],
           "participants": [
-            "Slot15"
+            "Slot14"
           ],
           "radius": "1.5",
           "suppressed": false,
@@ -10805,14 +10773,14 @@
           ],
           "height": "18",
           "id": 367,
-          "name": "Slot15Hi",
+          "name": "Slot14Hi",
           "operation": "join",
           "param_names": [
-            "d784",
-            "d785"
+            "d777",
+            "d778"
           ],
           "participants": [
-            "Slot15"
+            "Slot14"
           ],
           "radius": "1.5",
           "suppressed": false,
@@ -10824,22 +10792,22 @@
       "command": "timeline.add",
       "params": {
         "feature": {
-          "angle": "-81.0 deg",
+          "angle": "72.0 deg",
           "bodies": [
-            "Slot15"
+            "Slot14"
           ],
           "id": 368,
-          "name": "Slot15Turn",
+          "name": "Slot14Turn",
           "origin": [
             0.0,
             0.0,
             0.0
           ],
           "param_names": [
-            "d786",
-            "d787",
-            "d788",
-            "d789"
+            "d779",
+            "d780",
+            "d781",
+            "d782"
           ],
           "rotate_axis": [
             0.0,
@@ -10861,7 +10829,7 @@
       "params": {
         "feature": {
           "body_names": [
-            "Slot16"
+            "Slot15"
           ],
           "corner": [
             -1.5,
@@ -10871,15 +10839,15 @@
           "height": "0.05",
           "id": 369,
           "length": "3",
-          "name": "Slot16",
+          "name": "Slot15",
           "operation": "new_body",
           "param_names": [
-            "d790",
-            "d791",
-            "d792"
+            "d783",
+            "d784",
+            "d785"
           ],
           "requested_body_names": [
-            "Slot16"
+            "Slot15"
           ],
           "suppressed": false,
           "type": "box",
@@ -10903,14 +10871,14 @@
           ],
           "height": "18",
           "id": 370,
-          "name": "Slot16Lo",
+          "name": "Slot15Lo",
           "operation": "join",
           "param_names": [
-            "d793",
-            "d794"
+            "d786",
+            "d787"
           ],
           "participants": [
-            "Slot16"
+            "Slot15"
           ],
           "radius": "1.5",
           "suppressed": false,
@@ -10934,14 +10902,14 @@
           ],
           "height": "18",
           "id": 371,
-          "name": "Slot16Hi",
+          "name": "Slot15Hi",
           "operation": "join",
           "param_names": [
-            "d795",
-            "d796"
+            "d788",
+            "d789"
           ],
           "participants": [
-            "Slot16"
+            "Slot15"
           ],
           "radius": "1.5",
           "suppressed": false,
@@ -10953,22 +10921,22 @@
       "command": "timeline.add",
       "params": {
         "feature": {
-          "angle": "81.0 deg",
+          "angle": "-81.0 deg",
           "bodies": [
-            "Slot16"
+            "Slot15"
           ],
           "id": 372,
-          "name": "Slot16Turn",
+          "name": "Slot15Turn",
           "origin": [
             0.0,
             0.0,
             0.0
           ],
           "param_names": [
-            "d797",
-            "d798",
-            "d799",
-            "d800"
+            "d790",
+            "d791",
+            "d792",
+            "d793"
           ],
           "rotate_axis": [
             0.0,
@@ -10990,7 +10958,7 @@
       "params": {
         "feature": {
           "body_names": [
-            "Slot17"
+            "Slot16"
           ],
           "corner": [
             -1.5,
@@ -11000,15 +10968,15 @@
           "height": "0.05",
           "id": 373,
           "length": "3",
-          "name": "Slot17",
+          "name": "Slot16",
           "operation": "new_body",
           "param_names": [
-            "d801",
-            "d802",
-            "d803"
+            "d794",
+            "d795",
+            "d796"
           ],
           "requested_body_names": [
-            "Slot17"
+            "Slot16"
           ],
           "suppressed": false,
           "type": "box",
@@ -11032,11 +11000,140 @@
           ],
           "height": "18",
           "id": 374,
+          "name": "Slot16Lo",
+          "operation": "join",
+          "param_names": [
+            "d797",
+            "d798"
+          ],
+          "participants": [
+            "Slot16"
+          ],
+          "radius": "1.5",
+          "suppressed": false,
+          "type": "cylinder"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "base": [
+            0.0,
+            27.0,
+            -20.8634
+          ],
+          "height": "18",
+          "id": 375,
+          "name": "Slot16Hi",
+          "operation": "join",
+          "param_names": [
+            "d799",
+            "d800"
+          ],
+          "participants": [
+            "Slot16"
+          ],
+          "radius": "1.5",
+          "suppressed": false,
+          "type": "cylinder"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "angle": "81.0 deg",
+          "bodies": [
+            "Slot16"
+          ],
+          "id": 376,
+          "name": "Slot16Turn",
+          "origin": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "param_names": [
+            "d801",
+            "d802",
+            "d803",
+            "d804"
+          ],
+          "rotate_axis": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "suppressed": false,
+          "translate": [
+            "0",
+            "0",
+            "0"
+          ],
+          "type": "move"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "body_names": [
+            "Slot17"
+          ],
+          "corner": [
+            -1.5,
+            27.0,
+            -20.9134
+          ],
+          "height": "0.05",
+          "id": 377,
+          "length": "3",
+          "name": "Slot17",
+          "operation": "new_body",
+          "param_names": [
+            "d805",
+            "d806",
+            "d807"
+          ],
+          "requested_body_names": [
+            "Slot17"
+          ],
+          "suppressed": false,
+          "type": "box",
+          "width": "18"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "base": [
+            0.0,
+            27.0,
+            -20.9134
+          ],
+          "height": "18",
+          "id": 378,
           "name": "Slot17Lo",
           "operation": "join",
           "param_names": [
-            "d804",
-            "d805"
+            "d808",
+            "d809"
           ],
           "participants": [
             "Slot17"
@@ -11062,12 +11159,12 @@
             -20.8634
           ],
           "height": "18",
-          "id": 375,
+          "id": 379,
           "name": "Slot17Hi",
           "operation": "join",
           "param_names": [
-            "d806",
-            "d807"
+            "d810",
+            "d811"
           ],
           "participants": [
             "Slot17"
@@ -11086,7 +11183,7 @@
           "bodies": [
             "Slot17"
           ],
-          "id": 376,
+          "id": 380,
           "name": "Slot17Turn",
           "origin": [
             0.0,
@@ -11094,10 +11191,10 @@
             0.0
           ],
           "param_names": [
-            "d808",
-            "d809",
-            "d810",
-            "d811"
+            "d812",
+            "d813",
+            "d814",
+            "d815"
           ],
           "rotate_axis": [
             0.0,
@@ -11127,14 +11224,14 @@
             -20.9134
           ],
           "height": "0.05",
-          "id": 377,
+          "id": 381,
           "length": "3",
           "name": "Slot18",
           "operation": "new_body",
           "param_names": [
-            "d812",
-            "d813",
-            "d814"
+            "d816",
+            "d817",
+            "d818"
           ],
           "requested_body_names": [
             "Slot18"
@@ -11160,12 +11257,12 @@
             -20.9134
           ],
           "height": "18",
-          "id": 378,
+          "id": 382,
           "name": "Slot18Lo",
           "operation": "join",
           "param_names": [
-            "d815",
-            "d816"
+            "d819",
+            "d820"
           ],
           "participants": [
             "Slot18"
@@ -11191,12 +11288,12 @@
             -20.8634
           ],
           "height": "18",
-          "id": 379,
+          "id": 383,
           "name": "Slot18Hi",
           "operation": "join",
           "param_names": [
-            "d817",
-            "d818"
+            "d821",
+            "d822"
           ],
           "participants": [
             "Slot18"
@@ -11215,7 +11312,7 @@
           "bodies": [
             "Slot18"
           ],
-          "id": 380,
+          "id": 384,
           "name": "Slot18Turn",
           "origin": [
             0.0,
@@ -11223,10 +11320,10 @@
             0.0
           ],
           "param_names": [
-            "d819",
-            "d820",
-            "d821",
-            "d822"
+            "d823",
+            "d824",
+            "d825",
+            "d826"
           ],
           "rotate_axis": [
             0.0,
@@ -11247,7 +11344,7 @@
       "command": "timeline.add",
       "params": {
         "feature": {
-          "id": 381,
+          "id": 385,
           "keep_tools": false,
           "name": "SoundSlots",
           "operation": "cut",
@@ -11281,7 +11378,7 @@
       "command": "timeline.add",
       "params": {
         "feature": {
-          "id": 382,
+          "id": 386,
           "keep_tools": true,
           "name": "CollarInBall",
           "operation": "intersect",
@@ -11298,7 +11395,7 @@
       "command": "timeline.add",
       "params": {
         "feature": {
-          "id": 383,
+          "id": 387,
           "keep_tools": false,
           "name": "CollarJoin",
           "operation": "join",
@@ -11315,7 +11412,7 @@
       "command": "timeline.add",
       "params": {
         "feature": {
-          "id": 384,
+          "id": 388,
           "keep_tools": false,
           "name": "UsbSlot",
           "operation": "cut",
@@ -11332,7 +11429,7 @@
       "command": "timeline.add",
       "params": {
         "feature": {
-          "id": 385,
+          "id": 389,
           "keep_tools": true,
           "name": "MicBossTrimR",
           "operation": "intersect",
@@ -11349,7 +11446,7 @@
       "command": "timeline.add",
       "params": {
         "feature": {
-          "id": 386,
+          "id": 390,
           "keep_tools": false,
           "name": "MicBossJoinR",
           "operation": "join",
@@ -11366,7 +11463,7 @@
       "command": "timeline.add",
       "params": {
         "feature": {
-          "id": 387,
+          "id": 391,
           "keep_tools": true,
           "name": "MicBossTrimL",
           "operation": "intersect",
@@ -11383,7 +11480,7 @@
       "command": "timeline.add",
       "params": {
         "feature": {
-          "id": 388,
+          "id": 392,
           "keep_tools": false,
           "name": "MicBossJoinL",
           "operation": "join",
@@ -11400,7 +11497,7 @@
       "command": "timeline.add",
       "params": {
         "feature": {
-          "id": 389,
+          "id": 393,
           "keep_tools": false,
           "name": "MicHoles",
           "operation": "cut",
@@ -11427,14 +11524,14 @@
             -23.7134
           ],
           "height": "6.7134",
-          "id": 390,
+          "id": 394,
           "length": "9.2",
           "name": "TabChannelR",
           "operation": "new_body",
           "param_names": [
-            "d823",
-            "d824",
-            "d825"
+            "d827",
+            "d828",
+            "d829"
           ],
           "requested_body_names": [
             "TabChanR"
@@ -11449,7 +11546,7 @@
       "command": "timeline.add",
       "params": {
         "feature": {
-          "id": 391,
+          "id": 395,
           "keep_tools": true,
           "name": "TabChanBehindR",
           "operation": "intersect",
@@ -11466,7 +11563,7 @@
       "command": "timeline.add",
       "params": {
         "feature": {
-          "id": 392,
+          "id": 396,
           "keep_tools": false,
           "name": "TabChanCutR",
           "operation": "cut",
@@ -11494,12 +11591,12 @@
             -26.2134
           ],
           "height": "2.6",
-          "id": 393,
+          "id": 397,
           "name": "TabScrewHoleR",
           "operation": "cut",
           "param_names": [
-            "d826",
-            "d827"
+            "d830",
+            "d831"
           ],
           "participants": [
             "Dome"
@@ -11525,13 +11622,13 @@
             -26.1234
           ],
           "height": "1.01",
-          "id": 394,
+          "id": 398,
           "name": "TabScrewSinkR",
           "operation": "cut",
           "param_names": [
-            "d828",
-            "d829",
-            "d830"
+            "d832",
+            "d833",
+            "d834"
           ],
           "participants": [
             "Dome"
@@ -11561,13 +11658,13 @@
             "TabScrewR"
           ],
           "height": "0.9",
-          "id": 395,
+          "id": 399,
           "name": "TabScrewHeadR",
           "operation": "new_body",
           "param_names": [
-            "d831",
-            "d832",
-            "d833"
+            "d835",
+            "d836",
+            "d837"
           ],
           "radius": "1.9",
           "requested_body_names": [
@@ -11594,12 +11691,12 @@
             -25.2234
           ],
           "height": "5.11",
-          "id": 396,
+          "id": 400,
           "name": "TabScrewShankR",
           "operation": "join",
           "param_names": [
-            "d834",
-            "d835"
+            "d838",
+            "d839"
           ],
           "participants": [
             "TabScrewR"
@@ -11623,14 +11720,14 @@
             -23.7134
           ],
           "height": "6.7134",
-          "id": 397,
+          "id": 401,
           "length": "9.2",
           "name": "TabChannelL",
           "operation": "new_body",
           "param_names": [
-            "d836",
-            "d837",
-            "d838"
+            "d840",
+            "d841",
+            "d842"
           ],
           "requested_body_names": [
             "TabChanL"
@@ -11645,7 +11742,7 @@
       "command": "timeline.add",
       "params": {
         "feature": {
-          "id": 398,
+          "id": 402,
           "keep_tools": true,
           "name": "TabChanBehindL",
           "operation": "intersect",
@@ -11662,7 +11759,7 @@
       "command": "timeline.add",
       "params": {
         "feature": {
-          "id": 399,
+          "id": 403,
           "keep_tools": false,
           "name": "TabChanCutL",
           "operation": "cut",
@@ -11690,12 +11787,12 @@
             -26.2134
           ],
           "height": "2.6",
-          "id": 400,
+          "id": 404,
           "name": "TabScrewHoleL",
           "operation": "cut",
           "param_names": [
-            "d839",
-            "d840"
+            "d843",
+            "d844"
           ],
           "participants": [
             "Dome"
@@ -11721,13 +11818,13 @@
             -26.1234
           ],
           "height": "1.01",
-          "id": 401,
+          "id": 405,
           "name": "TabScrewSinkL",
           "operation": "cut",
           "param_names": [
-            "d841",
-            "d842",
-            "d843"
+            "d845",
+            "d846",
+            "d847"
           ],
           "participants": [
             "Dome"
@@ -11757,13 +11854,13 @@
             "TabScrewL"
           ],
           "height": "0.9",
-          "id": 402,
+          "id": 406,
           "name": "TabScrewHeadL",
           "operation": "new_body",
           "param_names": [
-            "d844",
-            "d845",
-            "d846"
+            "d848",
+            "d849",
+            "d850"
           ],
           "radius": "1.9",
           "requested_body_names": [
@@ -11790,12 +11887,12 @@
             -25.2234
           ],
           "height": "5.11",
-          "id": 403,
+          "id": 407,
           "name": "TabScrewShankL",
           "operation": "join",
           "param_names": [
-            "d847",
-            "d848"
+            "d851",
+            "d852"
           ],
           "participants": [
             "TabScrewL"
@@ -11817,21 +11914,21 @@
           ],
           "base": [
             0.0,
-            0.0,
+            4.5,
             -26.1234
           ],
           "body_names": [
             "FootGroove"
           ],
           "height": "0.61",
-          "id": 404,
+          "id": 408,
           "name": "FootGrooveOuter",
           "operation": "new_body",
           "param_names": [
-            "d849",
-            "d850"
+            "d853",
+            "d854"
           ],
-          "radius": "29.7",
+          "radius": "31.8",
           "requested_body_names": [
             "FootGroove"
           ],
@@ -11851,21 +11948,21 @@
           ],
           "base": [
             0.0,
-            0.0,
+            4.5,
             -26.1334
           ],
           "height": "0.63",
-          "id": 405,
+          "id": 409,
           "name": "FootGrooveInner",
           "operation": "cut",
           "param_names": [
-            "d851",
-            "d852"
+            "d855",
+            "d856"
           ],
           "participants": [
             "FootGroove"
           ],
-          "radius": "25.1",
+          "radius": "27.2",
           "suppressed": false,
           "type": "cylinder"
         }
@@ -11881,14 +11978,14 @@
             -27.1134
           ],
           "height": "3",
-          "id": 406,
+          "id": 410,
           "length": "30",
           "name": "FootGrooveGap",
           "operation": "cut",
           "param_names": [
-            "d853",
-            "d854",
-            "d855"
+            "d857",
+            "d858",
+            "d859"
           ],
           "participants": [
             "FootGroove"
@@ -11903,7 +12000,7 @@
       "command": "timeline.add",
       "params": {
         "feature": {
-          "id": 407,
+          "id": 411,
           "keep_tools": false,
           "name": "FootRecess",
           "operation": "cut",
@@ -11926,14 +12023,14 @@
             -24.5134
           ],
           "height": "1.8",
-          "id": 408,
+          "id": 412,
           "length": "18",
           "name": "TailPocket",
           "operation": "cut",
           "param_names": [
-            "d856",
-            "d857",
-            "d858"
+            "d860",
+            "d861",
+            "d862"
           ],
           "participants": [
             "Dome"
@@ -11957,14 +12054,14 @@
             -0.3634
           ],
           "height": "2.8",
-          "id": 409,
+          "id": 413,
           "length": "46",
           "name": "LidPlate",
           "operation": "new_body",
           "param_names": [
-            "d859",
-            "d860",
-            "d861"
+            "d863",
+            "d864",
+            "d865"
           ],
           "requested_body_names": [
             "Lid"
@@ -11988,14 +12085,14 @@
             -16.8634
           ],
           "height": "19.3",
-          "id": 410,
+          "id": 414,
           "length": "38.4",
           "name": "LidPanelBox",
           "operation": "new_body",
           "param_names": [
-            "d862",
-            "d863",
-            "d864"
+            "d866",
+            "d867",
+            "d868"
           ],
           "requested_body_names": [
             "Panel"
@@ -12010,7 +12107,7 @@
       "command": "timeline.add",
       "params": {
         "feature": {
-          "id": 411,
+          "id": 415,
           "keep_tools": false,
           "name": "LidPanelBack",
           "operation": "intersect",
@@ -12027,7 +12124,7 @@
       "command": "timeline.add",
       "params": {
         "feature": {
-          "id": 412,
+          "id": 416,
           "keep_tools": false,
           "name": "LidPanelJoin",
           "operation": "join",
@@ -12053,14 +12150,14 @@
             2.4266
           ],
           "height": "27.5734",
-          "id": 413,
+          "id": 417,
           "length": "24",
           "name": "LidBlockMid",
           "operation": "new_body",
           "param_names": [
-            "d865",
-            "d866",
-            "d867"
+            "d869",
+            "d870",
+            "d871"
           ],
           "requested_body_names": [
             "LidBlock"
@@ -12075,7 +12172,7 @@
       "command": "timeline.add",
       "params": {
         "feature": {
-          "id": 414,
+          "id": 418,
           "keep_tools": true,
           "name": "LidBlockMidTop",
           "operation": "cut",
@@ -12101,14 +12198,14 @@
             2.4266
           ],
           "height": "27.5734",
-          "id": 415,
+          "id": 419,
           "length": "34",
           "name": "LidBlockSides",
           "operation": "new_body",
           "param_names": [
-            "d868",
-            "d869",
-            "d870"
+            "d872",
+            "d873",
+            "d874"
           ],
           "requested_body_names": [
             "LidBlockS"
@@ -12123,7 +12220,7 @@
       "command": "timeline.add",
       "params": {
         "feature": {
-          "id": 416,
+          "id": 420,
           "keep_tools": true,
           "name": "LidBlockSidesTop",
           "operation": "cut",
@@ -12149,14 +12246,14 @@
             2.4266
           ],
           "height": "37.5734",
-          "id": 417,
+          "id": 421,
           "length": "6.5",
           "name": "LidBlockRibR",
           "operation": "new_body",
           "param_names": [
-            "d871",
-            "d872",
-            "d873"
+            "d875",
+            "d876",
+            "d877"
           ],
           "requested_body_names": [
             "LidBlockRibR"
@@ -12171,7 +12268,7 @@
       "command": "timeline.add",
       "params": {
         "feature": {
-          "id": 418,
+          "id": 422,
           "keep_tools": true,
           "name": "LidBlockRibTopR",
           "operation": "cut",
@@ -12188,7 +12285,7 @@
       "command": "timeline.add",
       "params": {
         "feature": {
-          "id": 419,
+          "id": 423,
           "keep_tools": false,
           "name": "LidBlockRibJoinR",
           "operation": "join",
@@ -12214,14 +12311,14 @@
             2.4266
           ],
           "height": "37.5734",
-          "id": 420,
+          "id": 424,
           "length": "6.5",
           "name": "LidBlockRibL",
           "operation": "new_body",
           "param_names": [
-            "d874",
-            "d875",
-            "d876"
+            "d878",
+            "d879",
+            "d880"
           ],
           "requested_body_names": [
             "LidBlockRibL"
@@ -12236,7 +12333,7 @@
       "command": "timeline.add",
       "params": {
         "feature": {
-          "id": 421,
+          "id": 425,
           "keep_tools": true,
           "name": "LidBlockRibTopL",
           "operation": "cut",
@@ -12253,7 +12350,7 @@
       "command": "timeline.add",
       "params": {
         "feature": {
-          "id": 422,
+          "id": 426,
           "keep_tools": false,
           "name": "LidBlockRibJoinL",
           "operation": "join",
@@ -12270,7 +12367,7 @@
       "command": "timeline.add",
       "params": {
         "feature": {
-          "id": 423,
+          "id": 427,
           "keep_tools": false,
           "name": "LidBlockBoth",
           "operation": "join",
@@ -12287,7 +12384,7 @@
       "command": "timeline.add",
       "params": {
         "feature": {
-          "id": 424,
+          "id": 428,
           "keep_tools": false,
           "name": "LidBlockJoin",
           "operation": "join",
@@ -12304,7 +12401,7 @@
       "command": "timeline.add",
       "params": {
         "feature": {
-          "id": 425,
+          "id": 429,
           "keep_tools": false,
           "name": "LidFront",
           "operation": "cut",
@@ -12374,10 +12471,10 @@
               1.0365934815083917
             ]
           ],
-          "id": 426,
+          "id": 430,
           "name": "LidCorners",
           "param_names": [
-            "d877"
+            "d881"
           ],
           "radius": "5",
           "suppressed": false,
@@ -12399,14 +12496,14 @@
             2.4366
           ],
           "height": "60",
-          "id": 427,
+          "id": 431,
           "length": "60",
           "name": "RampBox",
           "operation": "new_body",
           "param_names": [
-            "d878",
-            "d879",
-            "d880"
+            "d882",
+            "d883",
+            "d884"
           ],
           "requested_body_names": [
             "Ramp"
@@ -12425,7 +12522,7 @@
           "bodies": [
             "Ramp"
           ],
-          "id": 428,
+          "id": 432,
           "name": "RampLean",
           "origin": [
             0.0,
@@ -12433,10 +12530,10 @@
             2.4366
           ],
           "param_names": [
-            "d881",
-            "d882",
-            "d883",
-            "d884"
+            "d885",
+            "d886",
+            "d887",
+            "d888"
           ],
           "rotate_axis": [
             1.0,
@@ -12468,12 +12565,12 @@
             -0.4634
           ],
           "height": "3",
-          "id": 429,
+          "id": 433,
           "name": "LidHoleR",
           "operation": "cut",
           "param_names": [
-            "d885",
-            "d886"
+            "d889",
+            "d890"
           ],
           "participants": [
             "Lid"
@@ -12502,12 +12599,12 @@
             "LidScrewR"
           ],
           "height": "1.3",
-          "id": 430,
+          "id": 434,
           "name": "LidScrewHeadR",
           "operation": "new_body",
           "param_names": [
-            "d887",
-            "d888"
+            "d891",
+            "d892"
           ],
           "radius": "1.9",
           "requested_body_names": [
@@ -12533,12 +12630,12 @@
             2.4466
           ],
           "height": "8",
-          "id": 431,
+          "id": 435,
           "name": "LidScrewShankR",
           "operation": "join",
           "param_names": [
-            "d889",
-            "d890"
+            "d893",
+            "d894"
           ],
           "participants": [
             "LidScrewR"
@@ -12559,14 +12656,14 @@
             -0.3634
           ],
           "height": "2.8",
-          "id": 432,
+          "id": 436,
           "length": "5.5",
           "name": "FingerR",
           "operation": "join",
           "param_names": [
-            "d891",
-            "d892",
-            "d893"
+            "d895",
+            "d896",
+            "d897"
           ],
           "participants": [
             "Lid"
@@ -12590,14 +12687,14 @@
             2.4266
           ],
           "height": "8.51",
-          "id": 433,
+          "id": 437,
           "length": "5.5",
           "name": "WedgeR",
           "operation": "new_body",
           "param_names": [
-            "d894",
-            "d895",
-            "d896"
+            "d898",
+            "d899",
+            "d900"
           ],
           "requested_body_names": [
             "WedgeR"
@@ -12612,7 +12709,7 @@
       "command": "timeline.add",
       "params": {
         "feature": {
-          "id": 434,
+          "id": 438,
           "keep_tools": true,
           "name": "WedgeRampR",
           "operation": "cut",
@@ -12629,7 +12726,7 @@
       "command": "timeline.add",
       "params": {
         "feature": {
-          "id": 435,
+          "id": 439,
           "keep_tools": false,
           "name": "WedgeJoinR",
           "operation": "join",
@@ -12657,12 +12754,12 @@
             -0.4634
           ],
           "height": "3",
-          "id": 436,
+          "id": 440,
           "name": "LidHoleL",
           "operation": "cut",
           "param_names": [
-            "d897",
-            "d898"
+            "d901",
+            "d902"
           ],
           "participants": [
             "Lid"
@@ -12691,12 +12788,12 @@
             "LidScrewL"
           ],
           "height": "1.3",
-          "id": 437,
+          "id": 441,
           "name": "LidScrewHeadL",
           "operation": "new_body",
           "param_names": [
-            "d899",
-            "d900"
+            "d903",
+            "d904"
           ],
           "radius": "1.9",
           "requested_body_names": [
@@ -12722,12 +12819,12 @@
             2.4466
           ],
           "height": "8",
-          "id": 438,
+          "id": 442,
           "name": "LidScrewShankL",
           "operation": "join",
           "param_names": [
-            "d901",
-            "d902"
+            "d905",
+            "d906"
           ],
           "participants": [
             "LidScrewL"
@@ -12748,14 +12845,14 @@
             -0.3634
           ],
           "height": "2.8",
-          "id": 439,
+          "id": 443,
           "length": "5.5",
           "name": "FingerL",
           "operation": "join",
           "param_names": [
-            "d903",
-            "d904",
-            "d905"
+            "d907",
+            "d908",
+            "d909"
           ],
           "participants": [
             "Lid"
@@ -12779,14 +12876,14 @@
             2.4266
           ],
           "height": "8.51",
-          "id": 440,
+          "id": 444,
           "length": "5.5",
           "name": "WedgeL",
           "operation": "new_body",
           "param_names": [
-            "d906",
-            "d907",
-            "d908"
+            "d910",
+            "d911",
+            "d912"
           ],
           "requested_body_names": [
             "WedgeL"
@@ -12801,7 +12898,7 @@
       "command": "timeline.add",
       "params": {
         "feature": {
-          "id": 441,
+          "id": 445,
           "keep_tools": true,
           "name": "WedgeRampL",
           "operation": "cut",
@@ -12818,7 +12915,7 @@
       "command": "timeline.add",
       "params": {
         "feature": {
-          "id": 442,
+          "id": 446,
           "keep_tools": false,
           "name": "WedgeJoinL",
           "operation": "join",
@@ -12835,7 +12932,7 @@
       "command": "timeline.add",
       "params": {
         "feature": {
-          "id": 443,
+          "id": 447,
           "keep_tools": false,
           "name": "LidInBall",
           "operation": "intersect",
@@ -12852,7 +12949,7 @@
       "command": "timeline.add",
       "params": {
         "feature": {
-          "id": 444,
+          "id": 448,
           "keep_tools": false,
           "name": "SupportTrim",
           "operation": "cut",
@@ -12869,7 +12966,7 @@
       "command": "timeline.add",
       "params": {
         "feature": {
-          "id": 445,
+          "id": 449,
           "keep_tools": false,
           "name": "SupportPilots",
           "operation": "cut",
@@ -12887,7 +12984,7 @@
       "command": "timeline.add",
       "params": {
         "feature": {
-          "id": 446,
+          "id": 450,
           "keep_tools": false,
           "name": "LeadPocketCut",
           "operation": "cut",
@@ -12915,12 +13012,12 @@
             -0.4634
           ],
           "height": "13.8419",
-          "id": 447,
+          "id": 451,
           "name": "LeadHole",
           "operation": "cut",
           "param_names": [
-            "d909",
-            "d910"
+            "d913",
+            "d914"
           ],
           "participants": [
             "Lid"
@@ -12944,14 +13041,14 @@
             -16.8634
           ],
           "height": "1.7",
-          "id": 448,
+          "id": 452,
           "length": "32",
           "name": "SpkFlange",
           "operation": "new_body",
           "param_names": [
-            "d911",
-            "d912",
-            "d913"
+            "d915",
+            "d916",
+            "d917"
           ],
           "requested_body_names": [
             "Speaker"
@@ -12977,12 +13074,12 @@
             -15.1734
           ],
           "height": "6",
-          "id": 449,
+          "id": 453,
           "name": "SpkFrame",
           "operation": "join",
           "param_names": [
-            "d914",
-            "d915"
+            "d918",
+            "d919"
           ],
           "participants": [
             "Speaker"
@@ -13008,12 +13105,12 @@
             -9.1734
           ],
           "height": "5.01",
-          "id": 450,
+          "id": 454,
           "name": "SpkMagnet",
           "operation": "join",
           "param_names": [
-            "d916",
-            "d917"
+            "d920",
+            "d921"
           ],
           "participants": [
             "Speaker"
@@ -13034,14 +13131,14 @@
             -4.2634
           ],
           "height": "2.4",
-          "id": 451,
+          "id": 455,
           "length": "12",
           "name": "SpkLugs",
           "operation": "join",
           "param_names": [
-            "d918",
-            "d919",
-            "d920"
+            "d922",
+            "d923",
+            "d924"
           ],
           "participants": [
             "Speaker"
@@ -13067,12 +13164,12 @@
             -18.0634
           ],
           "height": "1.21",
-          "id": 452,
+          "id": 456,
           "name": "SpkCone",
           "operation": "join",
           "param_names": [
-            "d921",
-            "d922"
+            "d925",
+            "d926"
           ],
           "participants": [
             "Speaker"
@@ -13098,12 +13195,12 @@
             -16.9634
           ],
           "height": "1.9",
-          "id": 453,
+          "id": 457,
           "name": "SpkFlangeHoleR",
           "operation": "cut",
           "param_names": [
-            "d923",
-            "d924"
+            "d927",
+            "d928"
           ],
           "participants": [
             "Speaker"
@@ -13132,12 +13229,12 @@
             "SpkScrewR"
           ],
           "height": "1.3",
-          "id": 454,
+          "id": 458,
           "name": "SpkScrewHeadR",
           "operation": "new_body",
           "param_names": [
-            "d925",
-            "d926"
+            "d929",
+            "d930"
           ],
           "radius": "1.9",
           "requested_body_names": [
@@ -13163,12 +13260,12 @@
             -15.1534
           ],
           "height": "6",
-          "id": 455,
+          "id": 459,
           "name": "SpkScrewShankR",
           "operation": "join",
           "param_names": [
-            "d927",
-            "d928"
+            "d931",
+            "d932"
           ],
           "participants": [
             "SpkScrewR"
@@ -13194,12 +13291,12 @@
             -16.9634
           ],
           "height": "1.9",
-          "id": 456,
+          "id": 460,
           "name": "SpkFlangeHoleL",
           "operation": "cut",
           "param_names": [
-            "d929",
-            "d930"
+            "d933",
+            "d934"
           ],
           "participants": [
             "Speaker"
@@ -13228,12 +13325,12 @@
             "SpkScrewL"
           ],
           "height": "1.3",
-          "id": 457,
+          "id": 461,
           "name": "SpkScrewHeadL",
           "operation": "new_body",
           "param_names": [
-            "d931",
-            "d932"
+            "d935",
+            "d936"
           ],
           "radius": "1.9",
           "requested_body_names": [
@@ -13259,12 +13356,12 @@
             -15.1534
           ],
           "height": "6",
-          "id": 458,
+          "id": 462,
           "name": "SpkScrewShankL",
           "operation": "join",
           "param_names": [
-            "d933",
-            "d934"
+            "d937",
+            "d938"
           ],
           "participants": [
             "SpkScrewL"
@@ -13293,12 +13390,12 @@
             "SpkLead"
           ],
           "height": "1.2",
-          "id": 459,
+          "id": 463,
           "name": "SpkLeadRun1",
           "operation": "new_body",
           "param_names": [
-            "d935",
-            "d936"
+            "d939",
+            "d940"
           ],
           "radius": "0.8",
           "requested_body_names": [
@@ -13327,12 +13424,12 @@
             "SpkLead2"
           ],
           "height": "2.3049",
-          "id": 460,
+          "id": 464,
           "name": "SpkLeadRun2",
           "operation": "new_body",
           "param_names": [
-            "d937",
-            "d938"
+            "d941",
+            "d942"
           ],
           "radius": "0.8",
           "requested_body_names": [
@@ -13355,11 +13452,11 @@
             5.6003,
             13.3785
           ],
-          "id": 461,
+          "id": 465,
           "name": "SpkLeadBend1",
           "operation": "new_body",
           "param_names": [
-            "d939"
+            "d943"
           ],
           "radius": "0.8300000000000001",
           "requested_body_names": [
@@ -13374,7 +13471,7 @@
       "command": "timeline.add",
       "params": {
         "feature": {
-          "id": 462,
+          "id": 466,
           "keep_tools": false,
           "name": "SpkLeadJoin1",
           "operation": "join",
@@ -13406,12 +13503,12 @@
             "SpkLead3"
           ],
           "height": "13.7419",
-          "id": 463,
+          "id": 467,
           "name": "SpkLeadRun3",
           "operation": "new_body",
           "param_names": [
-            "d940",
-            "d941"
+            "d944",
+            "d945"
           ],
           "radius": "0.8",
           "requested_body_names": [
@@ -13434,11 +13531,11 @@
             5.6003,
             11.8785
           ],
-          "id": 464,
+          "id": 468,
           "name": "SpkLeadBend2",
           "operation": "new_body",
           "param_names": [
-            "d942"
+            "d946"
           ],
           "radius": "0.8300000000000001",
           "requested_body_names": [
@@ -13453,7 +13550,7 @@
       "command": "timeline.add",
       "params": {
         "feature": {
-          "id": 465,
+          "id": 469,
           "keep_tools": false,
           "name": "SpkLeadJoin2",
           "operation": "join",
@@ -13485,12 +13582,12 @@
             "SpkLead4"
           ],
           "height": "10.2865",
-          "id": 466,
+          "id": 470,
           "name": "SpkLeadRun4",
           "operation": "new_body",
           "param_names": [
-            "d943",
-            "d944"
+            "d947",
+            "d948"
           ],
           "radius": "0.8",
           "requested_body_names": [
@@ -13513,11 +13610,11 @@
             5.6003,
             -1.8634
           ],
-          "id": 467,
+          "id": 471,
           "name": "SpkLeadBend3",
           "operation": "new_body",
           "param_names": [
-            "d945"
+            "d949"
           ],
           "radius": "0.8300000000000001",
           "requested_body_names": [
@@ -13532,7 +13629,7 @@
       "command": "timeline.add",
       "params": {
         "feature": {
-          "id": 468,
+          "id": 472,
           "keep_tools": false,
           "name": "SpkLeadJoin3",
           "operation": "join",
@@ -13564,12 +13661,12 @@
             "SpkLead5"
           ],
           "height": "14.3997",
-          "id": 469,
+          "id": 473,
           "name": "SpkLeadRun5",
           "operation": "new_body",
           "param_names": [
-            "d946",
-            "d947"
+            "d950",
+            "d951"
           ],
           "radius": "0.8",
           "requested_body_names": [
@@ -13592,11 +13689,11 @@
             5.6003,
             -12.0
           ],
-          "id": 470,
+          "id": 474,
           "name": "SpkLeadBend4",
           "operation": "new_body",
           "param_names": [
-            "d948"
+            "d952"
           ],
           "radius": "0.8300000000000001",
           "requested_body_names": [
@@ -13611,7 +13708,7 @@
       "command": "timeline.add",
       "params": {
         "feature": {
-          "id": 471,
+          "id": 475,
           "keep_tools": false,
           "name": "SpkLeadJoin4",
           "operation": "join",
@@ -13643,12 +13740,12 @@
             "SpkLead6"
           ],
           "height": "8.5",
-          "id": 472,
+          "id": 476,
           "name": "SpkLeadRun6",
           "operation": "new_body",
           "param_names": [
-            "d949",
-            "d950"
+            "d953",
+            "d954"
           ],
           "radius": "0.8",
           "requested_body_names": [
@@ -13671,11 +13768,11 @@
             20.0,
             -12.0
           ],
-          "id": 473,
+          "id": 477,
           "name": "SpkLeadBend5",
           "operation": "new_body",
           "param_names": [
-            "d951"
+            "d955"
           ],
           "radius": "0.8300000000000001",
           "requested_body_names": [
@@ -13690,7 +13787,7 @@
       "command": "timeline.add",
       "params": {
         "feature": {
-          "id": 474,
+          "id": 478,
           "keep_tools": false,
           "name": "SpkLeadJoin5",
           "operation": "join",
@@ -13722,12 +13819,12 @@
             "SpkLead7"
           ],
           "height": "15.4063",
-          "id": 475,
+          "id": 479,
           "name": "SpkLeadRun7",
           "operation": "new_body",
           "param_names": [
-            "d952",
-            "d953"
+            "d956",
+            "d957"
           ],
           "radius": "0.8",
           "requested_body_names": [
@@ -13750,11 +13847,11 @@
             20.0,
             -3.5
           ],
-          "id": 476,
+          "id": 480,
           "name": "SpkLeadBend6",
           "operation": "new_body",
           "param_names": [
-            "d954"
+            "d958"
           ],
           "radius": "0.8300000000000001",
           "requested_body_names": [
@@ -13769,7 +13866,7 @@
       "command": "timeline.add",
       "params": {
         "feature": {
-          "id": 477,
+          "id": 481,
           "keep_tools": false,
           "name": "SpkLeadJoin6",
           "operation": "join",

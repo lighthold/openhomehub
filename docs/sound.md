@@ -1,4 +1,4 @@
-# Sound: the speaker chain on the P4 boards
+# Sound on the P4 boards and minis
 
 The orb and the cube (Waveshare ESP32-P4 3.4C and 4B) play everything through one processing chain in
 `firmware/openhomehub/speaker_dsp.cpp`, set up for the speaker that is fitted. The same firmware image runs the compact
@@ -6,14 +6,25 @@ Orb and Cube (Visaton FRS 5 X) and the Orb Music and Cube Music (Dayton ND65-4 w
 **speaker profile** is chosen at runtime, stored in NVS and set over USB. The Music devices can carry a second amplifier
 on a 9 V rail (TI TAS2780); the firmware finds it by itself and stages the chain for it, and without it the board's own
 amplifier plays as before ([External amplifier](#external-amplifier-tas2780-on-a-9-v-rail)). The minis (Waveshare
-ESP32-S3-CAM: the same ES8311 codec and NS4150B amplifier, a Visaton BF 32) play through a simpler path in `audio.cpp`,
-a digital gain and a soft limiter, and are not affected.
+ESP32-S3-CAM, the same ES8311 codec and NS4150B amplifier, a Visaton BF 32) have their own fixed filters.
 
 No speaker and no device was measured for this page. The figures are computed from the lumped model and the data
 sheets (host tests, `dsp_host/build.sh report`); the firmware compiles for `orb` and `cube`. The DMA58-PR boxes and the
 external amplifier have not run on hardware yet.
 
-## The chain
+## Mini speaker filters
+
+The [Orb Mini](../case/orb-mini/README.md#sound) and [Cube Mini](../case/cube-mini/README.md#sound) models predict
+a peak of about 5 dB near 450 Hz in their 23–24 ml sealed boxes. Both paths in
+[`mini_voicing.h`](../firmware/openhomehub/mini_voicing.h) already compensate for it. Speech and music each get
+a 200 Hz high-pass and a 5 dB cut at 440 Hz (Q 1.7). Speech also gets a +6 dB high shelf at 2.8 kHz and a
+gain of 0.6 for headroom. The mix passes through a soft clipper before the volume gain.
+
+At 48 kHz, `dsp_host/build.sh report` measures −5.18 dB at 440 Hz on both paths after factoring out that speech
+gain. This is the digital response. The actual bass roll-off and the residual peak depend on the driver, seals
+and outlets. Measure a finished enclosure before adjusting the cut.
+
+## The P4 chain
 
 ```
 speech 24 kHz (relay replies, chimes, alarms, TONE)
@@ -281,11 +292,10 @@ The firmware reads PVDD from the chip's own converter once at start, with the am
 to its own music. Readings are rounded to 0.5 V; the chain is restaged when a new step shows in two readings in a row
 and lies more than 0.35 V from the staged value. If PVDD cannot be read, 9 V is assumed and `SPK?` says so.
 
-**On a plain 5 V supply** the trigger board passes 5 V, the amplifier runs from it, and the device plays at the 5 V
-row: at the same volume setting about 1.3 dB louder than through the board's amplifier, with a ceiling 1.3 dB higher.
-Full level needs a charger that offers 9 V. Two things are close at 5 V and not tested: the TAS2780 makes its own
-VBAT1S supply from PVDD and shuts down when that falls below 4 V (datasheet 6.5), and the buck converter gives the board
-less than 5 V. If the amplifier stops, the firmware restarts it (below).
+**If the PD trigger falls back to 5 V**, the 5 V row predicts the amplifier's digital settings only.
+The buck converter can leave the display board below 5 V. The TAS2780 also makes its own VBAT1S supply from
+PVDD and shuts down when that falls below 4 V (datasheet 6.5). Verify the [9 V supply and jumper settings](hardware.md#music-power)
+before connecting either load. For plain 5 V operation use the board's own amplifier without the kit.
 
 **The chip's own protections.** Over-current and over-temperature shutdown and the power-stage temperature detection
 stay on, as after reset. Thermal foldback is switched on: from 115 C die temperature the chip turns the level down by

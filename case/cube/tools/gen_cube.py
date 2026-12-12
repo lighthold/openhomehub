@@ -37,7 +37,7 @@ ZC = 48.65                                # camera lens axis (SC2336 head 10 x 1
 ZT = 2 * ZC - OPEN + 0.1                  # top outside: the lens is centred in the band above the opening
 IZT = ZT - WALL
 CIN, BACK = 19.5, 21.9                    # cover's inner face, back face of shell and cover
-RC = 5.0                                  # outer corner radius seen from the front
+RC, RC_TOP = 5.0, 9.0                    # only the camera band has room to soften the corners beyond R5
 BOSS_R, BOSS_OUT, SEAT = 15.0, 11.5, 3.5  # boss radius, gap from the head to the dome's seat, depth of the seat
 # hinge: a horizontal M4 bolt along x through the boss's tongue and the yoke's two cheeks (device coordinates)
 YA = 28.4                                 # hinge axis: y in the head's frame, z = 0
@@ -63,7 +63,7 @@ PY, RK, ZL0 = 4.4, 28.0, ZD
 SIDE_POST = (31.0, -8.0)                  # (x, y - YC) of the two side posts, mirrored
 # the plinth under the bottom part: T_PL thick, round at the back (R_PL about the dome's axis), straight at the front
 # (PL_YF, world y) under the head, with R PL_RC corners
-T_PL, R_PL, PL_YF, PL_RC = 5.0, 41.0, 24.0, 12.0
+T_PL, R_PL, PL_YF, PL_RC = 5.0, 41.0, 24.0, 30.0
 
 
 def back_fill(name, body, y0, z0):
@@ -82,18 +82,20 @@ part = sys.argv[1]
 if part == "head":
     box("Outer", [-O, -LIP, -O], 2 * O, BACK + LIP, ZT + O, "new_body", new="Shell")
     k = RC * (1 - 1 / math.sqrt(2))
-    c("solid.fillet", name="CornerRound", body="Shell", radius=RC, edges=[[O, 10, ZT], [-O, 10, ZT], [O, 10, -O], [-O, 10, -O]])
+    kt = RC_TOP * (1 - 1 / math.sqrt(2))
+    c("solid.fillet", name="CornerRound", body="Shell", radius=RC_TOP, edges=[[O, 10, ZT], [-O, 10, ZT]])
+    c("solid.fillet", name="BottomRound", body="Shell", radius=RC, edges=[[O, 10, -O], [-O, 10, -O]])
     def loop(y):
-        return [[0, y, ZT], [0, y, -O], [O, y, 6], [-O, y, 6], [O - k, y, ZT - k], [-O + k, y, ZT - k],
+        return [[0, y, ZT], [0, y, -O], [O, y, 6], [-O, y, 6], [O - kt, y, ZT - kt], [-O + kt, y, ZT - kt],
                 [O - k, y, -O + k], [-O + k, y, -O + k]]
     c("solid.fillet", name="FrontRound", body="Shell", radius=2, edges=loop(-LIP))
     c("solid.fillet", name="BackRound", body="Shell", radius=1, edges=loop(BACK))
     box("CavityBox", [-I, 0, -I], 2 * I, BACK + 1, IZT + I, "new_body", new="Cav")
     c("solid.fillet", name="CavBottom", body="Cav", radius=1.2, edges=[[I, 10, -I], [-I, 10, -I]])
-    c("solid.fillet", name="CavTop", body="Cav", radius=3.0, edges=[[I, 10, IZT], [-I, 10, IZT]])
+    c("solid.fillet", name="CavTop", body="Cav", radius=RC_TOP - WALL, edges=[[I, 10, IZT], [-I, 10, IZT]])
     comb("Hollow", "Shell", ["Cav"], "cut", keep=False)
     box("Window", [-OPEN, -LIP - 1, -OPEN], 2 * OPEN, LIP + 1.5, 2 * OPEN, "cut", "Shell")
-    c("solid.fillet", name="WindowCorners", body="Shell", radius=1.5, edges=[[OPEN, -0.75, OPEN], [-OPEN, -0.75, OPEN],
+    c("solid.fillet", name="WindowCorners", body="Shell", radius=RC, edges=[[OPEN, -0.75, OPEN], [-OPEN, -0.75, OPEN],
       [OPEN, -0.75, -OPEN], [-OPEN, -0.75, -OPEN]])
     # camera: SC2336 (Espressif kit camera) with its flex up, lens front in the glass plane
     box("CamBlock", [-8.1, 0, I], 16.2, 10.5, IZT - I + 0.4, "join", "Shell")
@@ -119,7 +121,7 @@ if part == "head":
     # Cover: inset back plate, hook at the bottom, two screws at the top, pads on the module's back
     box("CoverPlate", [-G, CIN, -G], 2 * G, BACK - CIN, IZT - PLAY + G, "new_body", new="Cover")
     c("solid.fillet", name="CoverBottom", body="Cover", radius=1.0, edges=[[G, 20.7, -G], [-G, 20.7, -G]])
-    c("solid.fillet", name="CoverTop", body="Cover", radius=2.8, edges=[[G, 20.7, IZT - PLAY], [-G, 20.7, IZT - PLAY]])
+    c("solid.fillet", name="CoverTop", body="Cover", radius=RC_TOP - WALL - PLAY, edges=[[G, 20.7, IZT - PLAY], [-G, 20.7, IZT - PLAY]])
     box("HookBar", [-40, 15.0, -G], 80, CIN - 15.0 + 0.01, 3, "join", "Cover")
     box("HookLip", [-40, 15.0, -I - 0.6], 80, 3.3, 0.81, "join", "Cover")
     # the cover's lower back edge is raised 1.2 mm across its width, so the head's floor behind the hook clears it while
@@ -233,12 +235,12 @@ elif part == "base":
     # Lower: floor with a foot ring, sound chamber, deflector, four rows of holes all round
     cyl("LowerOuter", [0, YC, 2.0], R, 14.0, "Z", "new_body", new="Lower")
     cyl("Foot", [0, YC, 0], R - 0.8, 2.01, "Z", "join", "Lower")
-    # the plinth: a solid slab under the foot ring, part of the bottom part; R1.5 round its top edge, R0.6 at the bed
+    # the plinth: a solid slab under the foot ring, part of the bottom part; R3 round its top edge, R0.6 at the bed
     cyl("PlinthRound", [0, YC, -T_PL], R_PL, T_PL, "Z", "new_body", new="Plinth")
     box("PlinthFront", [-R_PL, PL_YF, -T_PL], 2 * R_PL, YC - PL_YF, T_PL, "join", "Plinth")
     c("solid.fillet", name="PlinthCorners", body="Plinth", radius=PL_RC,
       edges=[[R_PL, PL_YF, -T_PL / 2], [-R_PL, PL_YF, -T_PL / 2]])
-    c("solid.fillet", name="PlinthTopRound", body="Plinth", radius=1.5, edges=[[0, PL_YF, 0]])
+    c("solid.fillet", name="PlinthTopRound", body="Plinth", radius=3.0, edges=[[0, PL_YF, 0]])
     c("solid.fillet", name="PlinthBedRound", body="Plinth", radius=0.6, edges=[[0, PL_YF, -T_PL]])
     comb("PlinthJoin", "Lower", ["Plinth"], "join", keep=False)
     cyl("LowerCavity", [0, YC, 2.4], 34.4, 13.7, "Z", "cut", "Lower")
@@ -370,12 +372,17 @@ elif part == "hinge":
     c("solid.move", name="Hinge", bodies=["Shell", "Cover", "Boss", "WireBoss", "Module", "Adapter", "CamHead", "Flex",
       "Plug", "Fov", "FovWide"], angle="-hinge", axis=[1, 0, 0], origin=[0, round(A[0], 4), round(A[1], 4)])
 elif part == "export":
-    # run on the saved Cube from this case's folder: the printed parts as STEP, and the dome and the baffle as STL in
-    # their print position (upright, moved onto the bed, the dome's axis at x = y = 0); the other STLs were placed by
-    # hand and do not change with the base
+    # The shell prints face down, the cover back down. Cut the fit sample from the same shell in bed coordinates.
     printed = ["Shell", "Cover", "Boss", "Yoke", "Lower", "Baffle", "Dome"]
     c("file.export", path="cube.step", bodies=printed)
-    for body, z, name in (("Dome", ZD, "base_dome"), ("Baffle", ZB, "base_baffle")):
+    c("solid.move", name="LowerHead", bodies=["Shell", "Cover"], translate=[0, 0, round(-Z0, 4)])
+    for body, angle, z in (("Shell", 90 + TILT, LIP), ("Cover", -90 + TILT, BACK)):
+        c("solid.move", name=body + "Turn", bodies=[body], angle=f"{angle} deg", axis=[1, 0, 0], origin=[0, 0, 0])
+        c("solid.move", name=body + "ToBed", bodies=[body], translate=[0, 0, z])
+        c("file.export", path=f"stl/{body.lower()}.stl", bodies=[body])
+    box("FitSample", [-50, -60, 16], 100, 120, 10, "cut", "Shell")
+    c("file.export", path="stl/fit_test.stl", bodies=["Shell"])
+    for body, z, name in (("Dome", ZD, "base_dome"), ("Baffle", ZB, "base_baffle"), ("Lower", -T_PL, "base_bottom")):
         c("solid.move", name=f"{body}ToBed", bodies=[body], translate=[0, round(-YC, 4), -z])
         c("file.export", path=f"stl/{name}.stl", bodies=[body])
 elif part.startswith("meshes_"):
@@ -383,12 +390,14 @@ elif part.startswith("meshes_"):
     tag = part.split("_")[1]
     printed = ["Shell", "Cover", "Boss", "Yoke", "Lower", "Baffle", "Gasket", "Dome"]
     c("parameters.change", name="hinge", expression=f"{int(tag) - 15} deg")
-    c("file.export", path=f"case_{tag}.stl", bodies=printed)
+    c("file.export", path=f"case_{tag}.stl", bodies=printed[1:])
+    c("file.export", path=f"shell_{tag}.stl", bodies=["Shell"])
     c("file.export", path=f"hw_{tag}.stl", bodies=["Bolt", "WasherHead", "DiscSprings", "WasherR", "WasherL", "Nut"])
     c("file.export", path=f"wires_{tag}.stl", bodies=["WireBoss", "WireDome"])
     c("solid.box", name="HalfCut", corner=[-300, -300, -100], length=300, width=800, height=500, operation="cut",
       targets=printed + ["Bolt", "Driver"])
-    c("file.export", path=f"half_case_{tag}.stl", bodies=printed)
+    c("file.export", path=f"half_case_{tag}.stl", bodies=printed[1:])
+    c("file.export", path=f"half_shell_{tag}.stl", bodies=["Shell"])
     c("file.export", path=f"half_hw_{tag}.stl", bodies=["Bolt", "WasherHead", "DiscSprings", "WasherR"])
     c("file.export", path=f"half_driver_{tag}.stl", bodies=["Driver"])
 json.dump({"commands": cmds}, open(OUT + f"{part}.json", "w"), indent=0)

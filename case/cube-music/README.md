@@ -114,8 +114,9 @@ Cube's README describes, plus `extra_<t>.stl` with the two radiators and the soc
 
 ## Print settings
 
-As the Cube: black PLA or PETG, 0.4 mm nozzle, 0.2 mm layers, 3 walls, 15% gyroid. Give the dome and the baffle 4
-walls so they stay stiff and quiet, and the boss and the yoke 4 walls and 40% infill.
+Use PLA or PETG, matte black for the shell and graphite for the other six parts as shown, or one colour
+throughout. Use a 0.4 mm nozzle, 0.2 mm layers, 3 walls and 15% gyroid. Give the dome and the baffle 4 walls
+so they stay stiff and quiet, and the boss and the yoke 4 walls and 40% infill.
 
 The dome is a hollow box inside a closed solid. Three regions are closed off and print as plain infill:
 
@@ -125,7 +126,7 @@ The dome is a hollow box inside a closed solid. Three regions are closed off and
 
 So the dome is 541.5 cm³ in CAD but about 200 cm³ of plastic: its 117,200 mm² of surface at about 1.2 mm of walls and
 skins, plus 15% of the rest. The baffle is 32.1 cm³ and the bottom 57.4 cm³. With the Cube's head and hinge parts
-(49.2 cm³ solid), the device takes about 320 cm³, or about 400 g of filament.
+(49.0 cm³ solid), the device takes about 320 cm³, or about 400 g of filament.
 
 No supports anywhere:
 
@@ -178,7 +179,7 @@ The amplifier kit:
 | Wire | Flexible stranded wire with silicone insulation. 0.25 mm² red and black: 2 × 40 cm for 5 V and GND to the head, 6 × 10 cm for the 9 V wiring in the base, 2 × 15 cm for the driver. AWG 30 in six colours, 40 cm each, for 3V3, SDA, SCL, BCLK, FSYNC and DIN. Heat-shrink tube. |
 | 8 single pins, 2.0 mm pitch (cut from a pin strip) | For the module's header P3; see Wiring. |
 | 1 mm double-sided foam tape | Holds the buck in the bay (and the amplifier on its ledges, if they print badly). |
-| USB-C PD charger with a 9 V offer, 20 W or more, and a USB-C cable | 9 V at 2.2 A. Every PD charger from 18 W up offers 9 V. |
+| USB-C cable and a PD charger rated for 9 V at 3 A | Check the 9 V profile on the specific port. |
 
 ## Wiring
 
@@ -223,14 +224,14 @@ module with the header along one edge. The row at the board's edge and the row t
   over I2C alone.
 - THERM, INT and DOUT stay open. The I2C address is 0x38, and the module has no pull-ups: the 4B has them.
 
-**The trigger's jumpers** (on its back). 5 V is closed as shipped: cut that jumper and close the 9 V one. Leave the
-current jumper as shipped ("1A"). The chip only takes a 9 V offer whose current is at least the current set, and with
-the "2A" jumper it would turn down a 20 W charger's 9 V at 2.22 A and stay at 5 V. Its I2C pins are not used.
+**PD trigger.** With power disconnected, open the factory 5 V and 1A jumpers. Close only 9 V and 2A.
+Use a USB-C PD supply listing **9 V at 3 A** on the port in use. Leave the I2C pads unconnected.
+Fit the two-pole terminal on top, away from the USB socket.
 
-**Supply.** With a charger that has no PD, or no 9 V offer, the trigger passes 5 V. The buck then gives the head a
-little less than 5 V (its drop-out, not measured) and the amplifier runs from 5 V. Nothing is damaged. If the module
-starts, the firmware reads the amplifier's supply voltage and lowers its ceiling and gain to fit; full level needs
-9 V.
+The [power budget](../../docs/hardware.md#music-power) includes the display as well as the amplifier.
+Before connecting either load, verify 9 V at the trigger and 5 V at the buck output. If the trigger
+stays at 5 V, check the charger profile and jumpers. A buck fed from 5 V may leave the display below its
+supply range. Use the separate 5 V build for a plain USB supply.
 
 ## Assembly
 
@@ -239,7 +240,7 @@ The box is sealed with gaskets, screws and putty, not glue, so it can be opened 
 
 1. **Fit test** (Cube step 1): unchanged.
 2. **Trigger** (in place of Cube step 2):
-   1. Set the trigger to 9 V with its jumpers (see Wiring).
+   1. Set the trigger to 9 V and 2A and check its output (see Wiring).
    2. Solder the terminal block onto its top, at the end away from the socket, with the wire openings toward that
       end.
    3. Set the board on the bottom part's two standoffs at the back, socket out through the mouth in the foot band,
@@ -688,7 +689,7 @@ positions, the base's clearances, the walls round the bay and the volumes); tool
   and peels off again; the board then hangs 1 mm lower, its terminal 1 mm above the baffle.
 - **The trigger.** That its terminal block fits on top with the wire openings toward the board's end, and that its
   top is no more than 10 mm above the board (8.6 mm assumed).
-- **The buck's output on a 5 V input**, for a charger without a 9 V offer.
+- **The buck's output on a 5 V input**, during startup.
 - **Eight wires through the hinge**, with putty round them in the dome's hole, and that they move freely from stop to
   stop with 2 cm of slack in the head.
 - **The I2S signals over about 40 cm of plain wire**: a 1.5 MHz bit clock with one ground wire for all three. If

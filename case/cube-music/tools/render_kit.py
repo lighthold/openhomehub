@@ -11,6 +11,9 @@ import sys
 import bpy
 from mathutils import Vector
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
+import crescent_face
+
 argv = sys.argv[sys.argv.index("--") + 1:]
 mesh_dir, out_dir = argv[0], argv[1]
 BAY_Y = 159.52                        # the cut through the middle of the bay (y)
@@ -57,7 +60,8 @@ def import_stl(name, mat):
     return o
 
 
-import_stl("kit_case.stl", material("PLA", (0.008, 0.008, 0.009), 0.38))
+body_mat, _ = crescent_face.case_materials(material)
+import_stl("kit_case.stl", body_mat)
 import_stl("kit_boards.stl", material("Board", (0.12, 0.35, 0.75), 0.5))
 import_stl("wires_15.stl", material("Wire", (0.75, 0.08, 0.05), 0.5))
 

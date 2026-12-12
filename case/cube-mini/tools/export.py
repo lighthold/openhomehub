@@ -36,7 +36,10 @@ STAND_INS = ["LCM", "PCB", "PcbBack", "Standoff1", "Standoff2", "Standoff3", "St
              "Camera", "Board", "SpkPlug", "MicFoamR", "MicFoamL", "Speaker"] + g.SCREWS
 
 # the assembly and the bought parts for the renders (in place)
-c("file.export_stl", path=os.path.join(RENDER, "assembly.stl"), bodies=g.PRINTED)
+# Keep the front separate so its black finish can follow the same part boundary in the cutaway.
+BODY = [b for b in g.PRINTED if b != "Shell"]
+c("file.export_stl", path=os.path.join(RENDER, "assembly.stl"), bodies=BODY)
+c("file.export_stl", path=os.path.join(RENDER, "bezel.stl"), bodies=["Shell"])
 c("file.export_step", path=os.path.join(CASE, "cube-mini.step"), bodies=g.PRINTED)
 
 # fit test: the bezel's front 5 mm (the skin, the window and the start of the glass pocket), cut from a copy
@@ -61,8 +64,8 @@ for name in g.PRINTED + ["FitTest"]:
     c("file.export_stl", path=os.path.join(CASE, "stl", fn + ".stl"), bodies=[name], lay_on_print_faces=True)
 
 # halves for the cutaway (x >= 0), cut from copies
-HALF_STL = {"CaseHalf": "half", "PartsHalf": "parts_half", "CablesHalf": "cables_half"}
-for src, dst in ((g.PRINTED, "CaseHalf"), (STAND_INS, "PartsHalf"), (g.CABLES, "CablesHalf")):
+HALF_STL = {"CaseHalf": "half", "BezelHalf": "bezel_half", "PartsHalf": "parts_half", "CablesHalf": "cables_half"}
+for src, dst in ((BODY, "CaseHalf"), (["Shell"], "BezelHalf"), (STAND_INS, "PartsHalf"), (g.CABLES, "CablesHalf")):
     names = []
     for b in src:
         lo, hi = BBOX[b]

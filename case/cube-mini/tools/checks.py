@@ -89,12 +89,31 @@ report["interference"] = {"printed_vs_bought": pairs_of(r[0]), "printed_vs_print
                           "view_cone": pairs_of(r[2]), "usb_plug": pairs_of(r[3]), "cables": pairs_of(r[4]),
                           "control_wide_cone": pairs_of(r[5])}
 
-# 2. wall thickness
-r = run([{"command": "inspect.thickness", "params": {"min": "1.6 mm"}}], "chk_thickness")
-report["thickness"] = {b["body"]: {"below_1_6": b["below_min"], "measured": b["measured"],
-                                   "thinnest": round(b["thinnest"]["thickness"], 3),
-                                   "at": [round(v, 1) for v in b["thinnest"]["point"]]}
-                       for b in r[0]["bodies"] if b["body"] in PRINTED}
+# SolidCraft budgets thickness by visible parts. Isolate each print so the stand-ins cannot exhaust its sample.
+thickness = []
+for body in PRINTED:
+    thickness.append({"command": "browser.visibility", "params": {"visible": True, "isolate": True, "items": [body]}})
+    thickness.append({"command": "inspect.thickness", "params": {"min": "1.6 mm"}})
+
+
+def samples(results):
+    measured = {}
+    for result in results:
+        if "analysis" not in result:
+            continue
+        b, = result["bodies"]
+        thinnest = b["thinnest"]
+        if not thinnest:
+            raise SystemExit(f"No thickness sample for {b['body']}")
+        measured[b["body"]] = {"below_1_6": b["below_min"], "measured": b["measured"],
+                               "unmeasured": b["unmeasured"], "thinnest": round(thinnest["thickness"], 3),
+                               "at": [round(v, 1) for v in thinnest["point"]]}
+    if measured.keys() != set(PRINTED):
+        raise SystemExit("Missing thickness results for printed parts")
+    return measured
+
+
+report["thickness"] = samples(run(thickness, "chk_thickness"))
 
 # 3. clearances: the nearest distance of each pair
 PAIRS = [["Glass", "Shell"], ["Board", "Plate"], ["LidScrew", "UsbPlug"], ["HoodScrewR", "Board"], ["LCM", "Shell"], ["PCB", "Shell"], ["PcbBack", "Plate"], ["Header", "Plate"],

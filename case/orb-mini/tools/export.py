@@ -36,7 +36,10 @@ STAND_INS = ["PCB", "PcbBack", "LCM", "Standoff1", "Standoff2", "Standoff3", "He
              "SpkPlug", "MicFoamR", "MicFoamL", "Speaker"] + g.SCREWS
 
 # the assembly and the bought parts for the renders (standing pose)
-c("file.export_stl", path=os.path.join(RENDER, "assembly.stl"), bodies=g.PRINTED)
+# Keep the front separate so its black finish can follow the same part boundary in the cutaway.
+BODY = [b for b in g.PRINTED if b != "Bezel"]
+c("file.export_stl", path=os.path.join(RENDER, "assembly.stl"), bodies=BODY)
+c("file.export_stl", path=os.path.join(RENDER, "bezel.stl"), bodies=["Bezel"])
 c("file.export_stl", path=os.path.join(RENDER, "parts.stl"), bodies=STAND_INS)
 c("file.export_step", path=os.path.join(CASE, "orb-mini.step"), bodies=g.PRINTED)
 
@@ -69,8 +72,8 @@ c("file.export_stl", path=os.path.join(CASE, "stl", "dome.stl"), bodies=["DomeOn
 c("file.export_stl", path=os.path.join(CASE, "stl", "lid.stl"), bodies=["LidOnBed"])
 
 # halves for the cutaway (x >= 0), cut from copies
-HALF_STL = {"CaseHalf": "half", "PartsHalf": "parts_half", "CablesHalf": "cables_half"}
-for src, dst in ((g.PRINTED, "CaseHalf"), (STAND_INS, "PartsHalf"), (g.CABLES, "CablesHalf")):
+HALF_STL = {"CaseHalf": "half", "BezelHalf": "bezel_half", "PartsHalf": "parts_half", "CablesHalf": "cables_half"}
+for src, dst in ((BODY, "CaseHalf"), (["Bezel"], "BezelHalf"), (STAND_INS, "PartsHalf"), (g.CABLES, "CablesHalf")):
     names = []
     for b in src:
         lo, hi = BBOX[b]

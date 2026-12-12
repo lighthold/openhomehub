@@ -5,7 +5,7 @@ instead of D139, 137.7 mm tall) that holds a real bass system: a **Dayton ND65-4
 base as on the Orb, in a sealed box with **two Dayton DMA58-PR passive radiators** on its sides, facing left and
 right so their forces cancel and the ball does not rock. They breathe through round grilles in the sides of the ball.
 The radiators are used as they come, with nothing on their rods: the box tunes to 74 Hz and reaches **82 Hz at −3 dB**
-(the Orb's FRS 5 X box: about 235 Hz), in the range of a HomePod mini at desk volume.
+(the Orb's FRS 5 X box: about 235 Hz). These figures are model predictions.
 
 An **amplifier kit** behind the box makes it loud: a USB-C PD trigger board in the base asks the charger for 9 V, a
 small I2S amplifier module (TI TAS2780) drives the ND65-4 from that rail, and a buck converter feeds the board 5 V.
@@ -141,7 +141,7 @@ computer).
 
 ## Print settings
 
-- PLA or PETG, 0.4 mm nozzle, 0.2 mm layers, 3 walls, 15% gyroid infill. The parts are 289 cm³ in all (bezel 32,
+- PLA or PETG, matte black for the bezel and graphite for the rest, 0.4 mm nozzle, 0.2 mm layers, 3 walls, 15% gyroid infill. The parts are 289 cm³ in all (bezel 32,
   dome 135, box 91, lid 30, cup 1.4), so about 360 g of filament at most. Give the box, the lid and the cup 4 walls so
   they stay stiff, quiet and airtight.
 - The bezel stands on its flat face; the camera pocket and the screw holes print upright. No supports.
@@ -165,7 +165,7 @@ computer).
 
 | Part | Note |
 |---|---|
-| Waveshare ESP32-P4-WIFI6-Touch-LCD-**3.4C**, SC2336 camera module with adapter board and ribbon | As for the Orb (see [its README](../orb/README.md#parts-besides-the-print)). |
+| Waveshare ESP32-P4-WIFI6-Touch-LCD-**3.4C** (SKU 31523), SC2336 camera module with adapter board and ribbon | As for the Orb (see [its README](../orb/README.md#parts-besides-the-print)). |
 | **Dayton Audio ND65-4** (part 290-204) | 2.5" aluminium-cone full-range driver, 4 Ω, 64 × 64 mm flange, 4 holes D4.2 on a D66 circle, 43 mm deep behind the flange. |
 | 2 × **Dayton Audio DMA58-PR** (part 295-593) | 2" passive radiator, 56 × 56 mm flange, 4 holes on a 45.5 mm square, 35 mm deep behind the flange with its rod ([spec sheet](https://www.daytonaudio.com/images/resources/295-593--dayton-audio-dma58-pr-specification-sheet.pdf)). Used bare: the wing nut comes off the rod and nothing goes on. |
 | 4 × M3 × 12 screws (pan head) | Hold the driver under the box's floor, from below; they cut their own thread in four bosses inside the floor. |
@@ -189,7 +189,7 @@ computer).
 | 2 × M2 × 6 pan-head screws, 2 × M2.5 × 5 socket-head screws (ISO 4762) and a 2 mm hex key | Hold the amplifier module by its two edge notches and the trigger board by its two holes; they cut their own thread. The trigger's two are turned with the hex key: a screwdriver is too long for the dome. |
 | Two 2 × 3 pin strips, 2.54 mm, straight | Plug into the board's header J8. |
 | Wire | 7 thin wires (AWG 28–30) of 28 cm for the signals, two of 0.25 mm² and 28 cm for 5 V, two of 0.25 mm² and 25 cm for 9 V, a 15 cm pair for the speaker. |
-| A straight USB-C cable and a USB-C PD charger that offers 9 V, 20 W or more | Every PD charger from 18 W offers 9 V. |
+| USB-C cable and a PD charger rated for 9 V at 3 A | Check the 9 V profile on the specific port. |
 
 Without the kit: a 90° USB-C cable, left/right angled, as for the Orb, and the lead with the PH2.0 plug from the
 board's small speaker.
@@ -233,15 +233,14 @@ Both ends are GND then V+, so find position 1 with a multimeter before soldering
 measures 5.1 kΩ to GND.** Then bridge ENABLE to its neighbour 3V3 (edge row, positions 4 and 5) with a blob of solder:
 the amplifier is switched over I2C only. The module has no pull-ups on SDA and SCL; the board's 2.2 kΩ serve.
 
-**Trigger board.** Before fitting it, set its voltage jumper to 9 V: cut the 5 V jumper and close the 9 V one. Leave
-the current jumper as shipped ("1A"): the chip takes a 9 V offer only if the charger offers at least the current
-set, and with "2A" a 20 W charger (9 V at 2.2 A) would fall back to 5 V. Its I2C pads are not used. Do not fit its
-screw terminal: solder the two wires straight into the + and − holes.
+**PD trigger.** With power disconnected, open the factory 5 V and 1A jumpers. Close only 9 V and 2A.
+Use a USB-C PD supply listing **9 V at 3 A** on the port in use. Leave the I2C pads unconnected.
+Solder the wires directly to + and −. The screw terminal does not fit under the driver.
 
-**Supply.** A USB-C PD charger with a 9 V offer and 20 W or more. On a plain 5 V supply, or a charger without 9 V,
-the trigger passes 5 V: the amplifier runs from 5 V and the buck converter gives the board a little less than 5 V
-(how much is not measured). Nothing is damaged. If the board starts, the firmware reads the amplifier's supply
-voltage and lowers its ceiling and gain to fit; full level needs 9 V.
+The [power budget](../../docs/hardware.md#music-power) includes the display as well as the amplifier.
+Before connecting either load, verify 9 V at the trigger and 5 V at the buck output. If the trigger
+stays at 5 V, check the charger profile and jumpers. A buck fed from 5 V may leave the display below its
+supply range. Use the separate 5 V build for a plain USB supply.
 
 ## Assembly
 
@@ -250,8 +249,9 @@ then does the box go into the dome, with the bezel following on its cables.
 
 1. **Check the fit** with `fit_test.stl`: the glass should drop into the ring from behind and sit flat on the lip,
    with the picture fully inside the opening.
-2. **Radiators:** take the wing nut and anything else off each radiator's rod, and peel the foam ring off the back
-   of its flange. Lay a foam gasket on the flange's **front** face, bring the radiator into the box through the open
+2. **Radiators.** Remove the wing nut and loose washers from each rod. **If a block stays fixed to either
+   rod, stop here.** It can hit the driver. Leave the block intact and check the
+   [travel limits](#to-confirm-on-the-real-parts). With bare rods, peel the foam ring off the back of each flange. Lay a foam gasket on the flange's **front** face, bring the radiator into the box through the open
    front and set it against a flat side from inside, cone outward in the hole. Screw it on from inside with four
    M3 × 8 socket-head screws: the 2.5 mm hex key's long leg in the screw, its short leg turned by hand inside the
    box. They cut their own thread in the side wall. It fits any of the four ways round. Then the other side.
@@ -405,10 +405,10 @@ standing pose is the device tilted back by 24° about the ball's centre, with th
 | Glass, camera, mics, seam | as on the Orb, in device coordinates: opening D112, seat D115.6 × 6.6 behind a 1.2 mm lip, camera 64 mm above the glass's centre, seam at device y = −14.2 |
 | Screws | 4 bosses D10 round the glass's centre: 45° and 135° at 61 mm, 215° and 325° at 60.5 mm; D2.5 × 6 pilot holes in the bezel, D3.4 clearance and a D7.2 tunnel from the back in the dome, the heads seated 21 mm (top two) and 16 mm (bottom two) behind the device origin |
 | Glass hold | four D5 posts on the lid press the glass's border at 30°, 150°, 235° and 305°, 55 mm out (inside the seat); 0.6 mm gap, so 1 mm foam is squeezed by 0.4 mm |
-| Speaker box | the ball's inside less 1.5 mm, clipped by a D133 cylinder round the device's y axis (so it passes the opening), flat sides 114.4 mm apart for the radiators, a flat back for printing, notched round the bezel's screw tubes; 2.4 mm walls, 3 mm flat sides and floor; 0.664 l of air inside, about 0.58 l net. The lid is its 2.4 mm front wall, split on the plane of the box's inside face |
+| Speaker box | the ball's inside less 1.5 mm, clipped by a D133 cylinder round the device's y axis (so it passes the opening), flat sides 114.4 mm apart for the radiators, a flat back for printing, notched round the bezel's screw tubes; 2.4 mm walls, 3 mm flat sides and floor; 0.662 l of air inside, about 0.58 l net. The lid is its 2.4 mm front wall, split on the plane of the box's inside face |
 | Driver | ND65-4 face down under the box's floor, its axis through the ball's centre (standing pose): flange and a 1 mm gasket under the 3 mm floor, the flange's back 46.8 mm below the centre, the magnet's top 4.8 mm below it; hole D54 with a 45° teardrop top; four bosses D7 × 9.1 inside the floor on a D66 circle, each with a blind D2.5 pilot hole that leaves 1.2 mm on top |
 | Radiators | DMA58-PR inside the box's sides, facing ±x, their axis 8.7 mm behind and 1.0 mm below the centre (standing pose): a 1 mm gasket between the flange's front face (53.2 mm out) and the wall's inside (54.2 mm), the flange's rear 49.7 mm out; holes D51 with a 45° teardrop top; four bosses D7 × 2.5 outside each flat side on a 45.5 mm square, each with a blind D2.5 pilot hole 4.5 mm deep that leaves a 1 mm cap. The rods point at each other and end 14.7 mm from the middle at rest, 7.7 mm at full stroke, 1.8 mm above the driver's magnet |
-| Radiator grilles | 91 holes D3.6 on each side in rings of 1, 6, 12, 18, 24 and 30 round the radiator's axis (out to 27 mm): 926 mm², 64% of the radiator's cone |
+| Radiator grilles | 127 holes D3.05 on each side in rings of 1, 6, 12, 18, 24, 30 and 36 at 4.55 mm pitch (27.3 mm outer radius to the hole centres, 1.50 mm minimum web). Open area 928 mm², 64% of the radiator's cone |
 | Sound chamber | 12 mm tall between the dome's 2.4 mm floor and the box's floor, closed toward the front by a wall with an 8 mm cable slot; the driver's flange and rim hang in it, 4.8 mm between the rim and the floor (784 mm² open round the rim; with the driver inside the box it was 10 mm and 1634 mm²); a deflector cone D28 × 2.5 under the driver; 92 holes D3.6 in two rows of 46 round the back 244° of the base, 936 mm² (60% of the driver's cone), with the USB-C mouth between them at the back |
 | Floor | flat at 60.2 mm below the centre, D97.6; four posts D10 with M3 holes counterbored D7.2 from below, into four bosses on the box's floor |
 | USB-C | a mouth 14 × 8 mm with R2.5 corners at the back of the base, its lower edge 1.3 mm above the chamber's floor; two posts D5.5 × 2.1 with D2 pilot holes 15.24 mm apart, 47 mm behind the centre, carry the trigger board 2.1 mm above the floor, its socket's face 1.7 mm inside the dome's wall |
@@ -446,6 +446,7 @@ Checked in SolidCraft. Collisions are empty intersections (`inspect.interference
 - the lid's screw heads clear the camera adapter (2.5 mm), the dome (2.6 mm), the bezel (7.5 mm), the wires on the lid
   (7.8 mm), the glass (8.1 mm) and the PCB envelope (10.1 mm); the radiators are 3.7 mm from the cup and 0.54 mm
   from the lid's gasket (1.0 mm from the lid)
+- SolidCraft could not resolve the exact contact between the box rim and the compressed foam gasket
 - the box clears the dome; the box with its lid, its gasket and screws, the cup, the driver, both radiators, the amplifier, the buck
   converter and the wires fitted clears the dome and the trigger board 5, 10, 15, 20, 25, 45 and 75 mm further
   forward, i.e. all the way in through the opening. The closest on the way: 0.36 mm from the wires to the dome at
@@ -453,7 +454,7 @@ Checked in SolidCraft. Collisions are empty intersections (`inspect.interference
   from the radiators' screw bosses
 - overhangs at 45° (`inspect.overhang.report` on the print-placed parts): box 1724 mm², bridges and the undersides of the radiators' screw bosses (see
   [Print settings](#print-settings)); lid 0 mm² (only its face on the bed); cup 279 mm² (its roof, and the ends of its two pilot holes). On the box the
-  check could not measure five trimmed faces, as on the old box (six)
+  check could not measure two trimmed faces
 - wall thickness where walls changed, measured with a probe through each: flat sides 3.0, floor 3.0, back 2.4, lid
   2.4, under the wire groove 2.4, over the pin pocket 2.0, under the amplifier's recess 1.7, under the buck
   converter's recess 1.6, the cup 1.2 mm; round every pilot hole of the lid's and the cup's screws 0.95 mm and beyond
@@ -466,7 +467,7 @@ closed by 1.6 mm of wall or more, the amplifier's pilot holes end 1.5 mm inside 
 bosses' pilot holes end 0.4 mm under the bosses' tops, and the driver's and the radiators' screws go into blind
 pilot holes (1.2 mm and 1.0 mm left at their ends).
 
-**Open areas:** the radiator grilles 926 mm² each (as before); the exit holes round the base 936 mm² (before: 91
+**Open areas:** the radiator grilles 928 mm² each (previously 926 mm² with 91 larger holes); the exit holes round the base 936 mm² (before: 91
 holes, 926 mm²: nine holes gave way to the USB-C mouth and ten were added at the ends of the rows); nothing of the
 kit stands in front of a hole. The gap round the driver's rim is new: 784 mm², half the cone's area, 4.8 m/s at
 most in the model.
@@ -505,15 +506,14 @@ so a tap is 10 to 24 times too weak. Unless it has rubber feet, it slides at abo
   socket strip alone; the cup leaves 5.7 mm above a strip that reaches the full 9.1 mm, enough for a straight pin
   strip with the wires soldered flat onto its tails.
 - **The board's position behind the glass.** Waveshare's drawing puts the PCB 4.5 mm off-centre (its USB-C edge
-  28 mm from the screen's centre, its header edge 37 mm), and the stand-ins here follow it; the Orb's model takes it
-  centred. With the USB-C ports at the bottom the PCB reaches 37 mm above the centre: check that the camera adapter
+  28 mm from the screen's centre, its header edge 37 mm), and the stand-ins here follow it; the Orb uses the same offset. With the USB-C ports at the bottom the PCB reaches 37 mm above the centre: check that the camera adapter
   board has its place above it, that the two mic ports sit under the mic holes (25.7 mm left and 24.1 mm right of
   the middle, scaled off Waveshare's board photo, ±0.3 mm), and that the camera ribbon has room behind the board on its
   way down to the camera port at the bottom edge.
 - **The camera flex** (50 mm) spans the bezel's and the box's top edges laid together at step 10.
 - **The trigger board:** that its socket stands about 0.9 mm proud of the board's edge, as the stand-in takes it,
   which side its jumpers are on, and that it comes with its screw terminal loose.
-- **The buck converter's output on a 5 V input** (the plain-supply case).
+- **The buck converter's output on a 5 V input** (dropout during startup).
 - **The heights under the driver:** the trigger board's inner end lies under the driver's flange with 6.1 mm above
   the board: enough for wires soldered on top, not for its screw terminal.
 

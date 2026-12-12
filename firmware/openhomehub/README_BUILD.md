@@ -213,8 +213,8 @@ before the relay returns, and the relay offers it again. `BOARD=orb-mini ./ota_p
 
 **Check on the first boot of a mini** (nothing has run on hardware yet; the firmware compiles):
 
-0. Before the camera is plugged in, measure its contacts 23 and 24 ([MINIS.md](MINIS.md#the-camera)) and note the
-   board's version (V1 or V1.1, same section).
+0. Keep the long-flex camera disconnected until the [board revision, contacts 23 and 24 and supply
+   requirements](MINIS.md#the-camera) are verified. Use the supplied camera for initial bench tests.
 1. The I2C scan lists 0x15 (touch), 0x18 (ES8311), 0x24 (the I/O expander) and 0x40 (ES7210); `[touch] CST816 chip
    ...` follows.
 2. `[lcd] ST77916 ID ... init table A` or `B` (orb-mini) or `[lcd] ST7789` (cube-mini) and a picture with the right

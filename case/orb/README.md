@@ -33,7 +33,7 @@ full timeline), with `orb.step` for other CAD tools.
 
 ## Print settings
 
-- PLA or PETG, 0.4 mm nozzle, 0.2 mm layers, 3 walls, 15% gyroid infill. The parts are 210 cm³ in all (bezel 28,
+- PLA or PETG, matte black for the bezel and graphite for the rest, 0.4 mm nozzle, 0.2 mm layers, 3 walls, 15% gyroid infill. The parts are 210 cm³ in all (bezel 28,
   dome 89, box 61, lid 29, clamp ring 2), so about 250 g of filament at most. Give the box and lid 4 walls so they stay stiff and
   quiet.
 - The bezel stands on its flat face; the camera pocket and the screw holes print upright. No supports.
@@ -47,8 +47,8 @@ full timeline), with `orb.step` for other CAD tools.
 
 | Part | Note |
 |---|---|
-| Waveshare ESP32-P4-WIFI6-Touch-LCD-**3.4C** | Glass D115 × 6 mm with the PCB (85.5 × 65 mm) behind it, 15 mm deep in total. Not the 4C (D126). Its small speaker isn't used, but keep its lead with the PH2.0 plug. |
-| **SC2336 camera module**, the one Espressif ships with its ESP32-P4 kit (Hongjia AS-AG638A32M2-50: 10 × 10 mm head, 8.67 mm deep, 50 mm flex with a 24-pin plug) | 1080p30, 66° diagonal view (60° across, 36° up and down), fixed focus ([datasheet with drawing](https://dl.espressif.com/dl/schematics/camera_datasheet.pdf)). Buy it together with its adapter board. |
+| Waveshare ESP32-P4-WIFI6-Touch-LCD-**3.4C** (SKU 31523) | Glass D115 × 6 mm with the PCB (85.5 × 65 mm) behind it, 15 mm deep in total. Not the 4C (D126). Its small speaker isn't used, but keep its lead with the PH2.0 plug. |
+| **SC2336 camera module**, the [optional ESP32-P4 kit camera](../../docs/hardware.md#cameras) (Hongjia AS-AG638A32M2-50: 10 × 10 mm head, 8.67 mm deep, 50 mm flex with a 24-pin plug) | 1080p30, 66° diagonal view (60° across, 36° up and down), fixed focus ([datasheet with drawing](https://dl.espressif.com/dl/schematics/camera_datasheet.pdf)). Buy it together with its adapter board. |
 | SC2336 adapter board (24-pin camera plug to the 15-pin 1.0 mm camera port, 32 × 24 mm, Espressif's "MIPI_Sub for SC2336") and a 15-pin 1.0 mm ribbon, same-side contacts, about 10 cm | Sold with the module or as "SC2336 camera adapter board ESP32-P4". The board's camera port is on its bottom edge, so the ribbon runs about 8 cm: down behind the board, under it and up into the port. |
 | Visaton FRS 5 X, 8 Ω (art. 2235) | 5 cm full-range driver, fs 190 Hz, Vas 0.23 l, 86 dB at 1 W/1 m ([datasheet](https://www.visaton.de/en/products/drivers/fullrange-systems/frs-5-x-8-ohm)). About €12. |
 | 90° USB-C cable, **left/right angled** | The plug goes into the board's "USB" port on its bottom edge, 12.4 mm right of the middle as you look at the face (the "UART" port beside it, 26.9 mm right, is for flashing); the cable must leave sideways along that edge, toward the left. |
@@ -145,7 +145,9 @@ Checked in SolidCraft, each as an empty intersection:
   the PCB, the USB plug, the adapter, the ribbon and the speaker plug by 2.9 mm or more; the six bosses clear the
   driver, the clamp ring and the nuts, and stay inside the box's outside (2.0 mm from the dome); a sleeve 1 mm round
   and beyond each pilot lies wholly in plastic, so the pilots are blind
-- the gasket stand-in (the rim's outline 0.5 mm thick, with the six tabs) touches only the box and the lid
+- the gasket stand-in (the rim's outline 0.5 mm thick, with the six tabs) touches only the box and the lid,
+  with 0.013 mm³ of overlap between the compressed foam and the box. SolidCraft could not resolve the
+  exact contact between the foam and the lid
 
 Three controls do collide with the bezel, as they should: a glass 0.7 mm larger in radius, a camera holder 0.6 mm
 wider, and a view cone 7° wider on each side.

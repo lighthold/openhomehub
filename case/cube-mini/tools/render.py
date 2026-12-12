@@ -103,13 +103,14 @@ def place(objs):
     return objs
 
 
-pla = material("PLA", (0.008, 0.008, 0.009), 0.38)  # black, as the Orb and the Cube
+body_mat, bezel_mat = crescent_face.case_materials(material)
 parts_mat = material("Parts", (0.12, 0.35, 0.75), 0.5)
 flex_mat = material("Flex", (0.85, 0.45, 0.05), 0.5)
 glass_mat = material("Glass", (0.0, 0.0, 0.0), 0.05)
 picture_mat = material("Picture", crescent_face.GROUND, 0.15)
 lens_mat = material("Lens", (0.01, 0.012, 0.02), 0.05)
 
+crescent_face.display_finish(glass_mat, picture_mat, lens_mat)
 groups = {}
 
 
@@ -125,11 +126,11 @@ def front_standins(with_picture=True):
     if with_picture:
         objs += [box((0, g.GF - 0.05, PIC_Z), (PIC, 0.1, PIC), picture_mat),
                  cylinder((LENS[0], LENS[1] + 0.3, LENS[2]), 1.5, 0.6, lens_mat)]
-        objs += crescent_face.add_idle_face(PIC, (0, g.GF - 0.15, PIC_Z))  # the idle face, amber on warm black
+        objs += crescent_face.add_idle_face(PIC, (0, g.GF - 0.15, PIC_Z), mini=True)
     return place(objs)
 
 
-groups["case"] = [import_stl(stl, pla)]
+groups["case"] = [import_stl(stl, body_mat), import_stl(os.path.join(os.path.dirname(stl), "bezel.stl"), bezel_mat)]
 groups["front"] = front_standins()
 
 bpy.ops.mesh.primitive_plane_add(size=2000, location=(0, 0, DESK))
@@ -170,7 +171,8 @@ shot("base", whole, (290, 270, 40), target=(0, CY + 6, 18))  # low from behind: 
 # Cutaway (optional: the printed parts cut at x = 0, the x >= 0 half, and the bought parts' stand-ins cut the same
 # way): the case cut in half with the display, the camera, the board, the speaker and the two cables in place.
 if len(argv) > 3:
-    half = [import_stl(argv[2], pla), import_stl(argv[3], parts_mat)]
+    half = [import_stl(argv[2], body_mat), import_stl(argv[3], parts_mat),
+            import_stl(os.path.join(os.path.dirname(argv[2]), "bezel_half.stl"), bezel_mat)]
     if len(argv) > 4:
         half.append(import_stl(argv[4], flex_mat))
     glass = front_standins(with_picture=False)

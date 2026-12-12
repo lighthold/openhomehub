@@ -83,17 +83,19 @@ def disc(radius, depth, y, z, mat):
     return o
 
 
-pla = material("PLA", (0.008, 0.008, 0.009), 0.38)
+body_mat, bezel_mat = crescent_face.case_materials(material)
 glass_mat = material("Glass", (0.0, 0.0, 0.0), 0.05)
-case = import_stl(stl, pla)
+case = import_stl(stl, body_mat)
+bezel = import_stl(os.path.join(os.path.dirname(stl), "bezel.stl"), bezel_mat)
 
 # Stand-ins in device coordinates, parented to a pivot that tilts them into the standing pose.
 pivot = bpy.data.objects.new("Pivot", None)
 scene.collection.objects.link(pivot)
 glass = disc(GLASS_R, GLASS_T, GLASS_Y + GLASS_T / 2, GLASS_Z, glass_mat)
 picture = disc(ACTIVE_R, 0.2, GLASS_Y - 0.05, GLASS_Z, material("Picture", crescent_face.GROUND, 0.15))
-eyes = crescent_face.add_idle_face(2 * ACTIVE_R, (0, GLASS_Y - 0.25, GLASS_Z))  # the idle face, amber on warm black
+eyes = crescent_face.add_idle_face(2 * ACTIVE_R, (0, GLASS_Y - 0.25, GLASS_Z), mini=True)
 lens = disc(1.5, 0.6, LENS[1] + 0.3, LENS[2], material("Lens", (0.01, 0.012, 0.02), 0.05))
+crescent_face.display_finish(glass_mat, picture.data.materials[0], lens.data.materials[0])
 for o in [glass, picture, lens] + eyes:
     o.parent = pivot
 pivot.rotation_euler = (-TILT, 0, 0)
@@ -136,10 +138,11 @@ shot("base", (-330, 300, -20), target=(0, 0, 2))      # low from behind: the sou
 # Cutaway (optional: the printed parts cut at x = 0, the x >= 0 half, and the bought parts' stand-ins cut the same way):
 # the case cut in half with the display, the camera, the board, the speaker and the two cables in place.
 if len(argv) > 3:
-    case.hide_render = True
+    case.hide_render = bezel.hide_render = True
     for o in [picture, lens] + eyes:
         o.hide_render = True
-    import_stl(argv[2], pla)
+    import_stl(argv[2], body_mat)
+    import_stl(os.path.join(os.path.dirname(argv[2]), "bezel_half.stl"), bezel_mat)
     import_stl(argv[3], material("Parts", (0.12, 0.35, 0.75), 0.5))
     if len(argv) > 4:
         import_stl(argv[4], material("Cables", (0.85, 0.45, 0.08), 0.5))

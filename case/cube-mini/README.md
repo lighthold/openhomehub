@@ -1,6 +1,6 @@
 # Cube Mini case
 
-The smallest OpenHomeHub device: one black wedge, 44.2 mm wide, 69.2 mm deep and 55.8 mm tall. Its front face is the
+The smallest OpenHomeHub device: one wedge, 47.8 mm wide, 69.2 mm deep and 55.8 mm tall. Its front face is the
 screen, a **Waveshare 1.54inch Touch LCD Module** (240 × 240, 40.2 mm glass), leaning back 15°. The camera, Seeed's
 OV5640 on a long flex, sits centred above the glass. The roof falls 13° to a round back; a **Waveshare ESP32-S3-CAM**
 board hangs under it, microphone side up, with two short holes through the roof to its microphones and its own
@@ -51,19 +51,18 @@ CAD tools. `tools/gen_cube_mini.py` writes the command script the timeline was b
 
 ## Print settings
 
-- Black PETG, 0.4 mm nozzle, 0.2 mm layers, 3 walls, **100% infill** (the printed weight is what keeps it standing;
-  see Stability). Bambu Studio refuses 100% sparse infill; set 99%. Solid, the five parts are 50.9 cm³: bezel 8.2,
-  plate 3.5, body 30.9, cap 5.2 and lid 3.1. That is 65 g of PETG at 1.27 g/cm³.
+- PETG, matte black for the bezel and graphite for the rest, 0.4 mm nozzle, 0.2 mm layers, 3 walls, **100% infill** (the printed weight is what keeps it standing;
+  see Stability). Bambu Studio refuses 100% sparse infill; set 99%. Solid, the five parts are 60.5 cm³: bezel 10.7,
+  plate 3.5, body 37.7, cap 5.5 and lid 3.1. That is 77 g of PETG at 1.27 g/cm³.
 - On a Bambu P2S (256 × 256 mm bed) all parts fit one plate; the tallest is the body at 48 mm.
 - **Bezel:** stands on its face; the walls, the camera block and the two blocks with their shelves for the hood
-  screws grow up from it. SolidCraft's overhang report: 164 mm² past 45°: 145 the 1.2 mm rounding of the face's edge
+  screws grow up from it. SolidCraft's overhang report: 308 mm² past 45°: about 289 for the 2.4 mm rounding of the face's edge
   on the bed, 10 the 1.3 mm ledges where the shelves reach inward past their blocks, 9 the two lying D1.6 pilots.
 - **Body:** stands on its floor. The four 0.6 mm grooves for the silicone strips are 4.6 mm bridges on the bed, the
   baffle bridges between eight fins and the deflector (three fields of about 200 mm²), and the
-  box's roof falls at 45° from the hatch on three sides. Overhang report: 1559 mm², of which 653 are the grooves and
-  610 the baffle.
-- **Cap:** stands on the end that meets the bezel, so the roof prints as a wall and keeps a clean surface; it touches
-  the bed on 95 mm² only, hence the brim. Its round back end is the top of the print and closes over a 3 mm deep,
+  box's roof falls at 45° from the hatch on three sides. Overhang report: 1605 mm², largely the grooves and the baffle.
+- **Cap:** stands on the end that meets the bezel, so the roof prints as a wall and keeps a clean surface; it has
+  a narrow contact area on the bed, hence the brim. Its round back end is the top of the print and closes over a 3 mm deep,
   40 mm wide strip: that strip needs supports from the bed (tree supports, build plate only). Overhang report:
   189 mm² on 24 faces (the back end and the undersides of the tabs and the four lips). The stems and feet of the two
   tabs stand on the bed with the cap's front end.
@@ -72,6 +71,7 @@ CAD tools. `tools/gen_cube_mini.py` writes the command script the timeline was b
 ## Parts
 
 Prices and shops are in [MINIS.md](../../firmware/openhomehub/MINIS.md#parts-per-mini).
+Check [camera compatibility](../../firmware/openhomehub/MINIS.md#the-camera) before buying the long flex.
 
 | Part | In the case |
 |---|---|
@@ -86,16 +86,16 @@ Prices and shops are in [MINIS.md](../../firmware/openhomehub/MINIS.md#parts-per
 | 1 mm craft foam (EVA) | A 32 × 32 mm square with a D30 hole under the speaker's flange; a frame round the hatch under the lid, 2 mm wide. |
 | 2 mm soft foam | Two rings D6.6 with a D4.8 hole, round the microphones. |
 | 6 mm soft foam | A 15 × 15 mm piece on the speaker's magnet; the lid presses it to 4.5 mm. |
-| 1 mm self-adhesive **soft silicone** sheet | Four strips 4 mm wide in the grooves under the floor: two of 46 mm along the sides, one of 30 mm at the front and one of 18 mm at the back. They stand 0.4 mm proud. Soft silicone (μ about 0.95 on dry wood) holds the wedge to 1.56 N of tap; harder rubber (μ 0.6) to 0.88 N, bare PETG to 0.47 N. |
+| 1 mm self-adhesive **soft silicone** sheet | Four strips 4 mm wide in the grooves under the floor: two of 46 mm along the sides, one of 30 mm at the front and one of 18 mm at the back. They stand 0.4 mm proud. Soft silicone (μ about 0.95 on dry wood) holds the wedge to 1.72 N of tap; harder rubber (μ 0.6) to 0.96 N, bare PETG to 0.52 N. |
 
 ## Assembly
 
 1. **Check the fit** with `fit_test.stl`: the glass should drop into the pocket from behind and lie flat on the
    1.6 mm skin.
-2. **Camera first:** before anything is powered, do the two multimeter measurements on the camera's flex that
-   [MINIS.md, The camera](../../firmware/openhomehub/MINIS.md#the-camera) describes: contact 23 against contacts 2,
-   4, 10, 11, 15 and 24, and contact 24 against contacts 4, 10 and 11. There must be no connection in either; if
-   there is, MINIS.md says which 0 Ω resistor on the board to remove.
+2. **Camera compatibility.** With power disconnected, identify the board revision and follow the
+   [contact checks](../../firmware/openhomehub/MINIS.md#the-camera). The drawings disagree on contacts 23 and 24.
+   **Stop if either check fails or the module's supply requirements are unclear.** The following assembly
+   steps assume a verified camera and board pair.
 3. **Bezel:** lay the display into the pocket from behind, connector at the camera's end, and plug the flat cable
    into its connector (the cable's other end stays free). Put the plate on the four standoffs and fasten it with the
    four countersunk M2 × 5; two crush ribs on each side hold it in the bezel.
@@ -125,12 +125,12 @@ To open it again, pull the hood straight up.
 
 | | |
 |---|---|
-| Outside | 44.2 × 69.2 × 55.8 mm. Face leaning back 15°, 58.0 mm long on its slope; roof falling 13°; R12 at the back corners, R4 along the roof's edges and round the back, R1.2 round the face. Side walls 1.8 mm, roof 2.0 mm, back wall 6.0 mm, floor 3.4 mm. |
+| Outside | 47.8 × 69.2 × 55.8 mm. Face leaning back 15°, 58.0 mm long on its slope; roof falling 13°; R13.8 at the back corners, R5.8 along the roof's edges and round the back, R2.4 round the face. Side walls 3.6 mm, roof 2.0 mm, back wall 6.0 mm, floor 3.4 mm. |
 | Window | 37.2 × 37.2 mm with R2 corners in a 1.6 mm skin; it covers 1.5 mm of the glass all round. The picture is 27.72 mm square. |
 | Glass pocket | 40.6 mm wide (the bezel's inside), 0.2 mm free at the bottom and 0.25 mm at the top. The glass's lower edge is 3.5 mm up the face. |
 | Camera | Pocket 8.8 mm square, 1.25 mm above the glass pocket; a cone-shaped hole through the skin, D3.4 at the lens. The flex leaves the head's top edge and turns back in a 2 mm slot above it. |
 | Plate | 2.4 mm, on the standoffs 9.5 mm behind the glass's front; its back is the bezel's back, the seam to the body. Over the two front lid screws' heads its back has a relief 0.5 mm deep, D4.8. |
-| Seams | Bezel to body: a plane parallel to the face, 13.5 mm behind it. Cap to body: a plane parallel to the roof, 5 mm below its outside, 1 mm below the round edge. Cap to bezel: the first plane. |
+| Seams | Bezel to body: a plane parallel to the face, 13.5 mm behind it. Cap to body: a plane parallel to the roof, 5 mm below its outside, through the round edge. Cap to bezel: the first plane. |
 | Hood | The cap's two tabs lie flat against the seam inside the side walls. Each runs down past the board's edge as a 1.55 mm stem to a 2.4 mm foot under the board's level; an M2 × 6 goes up through the foot (D2.2, 16 mm either side of the middle) into a shelf that carries the bezel's block on back over the foot (a D1.6 pilot). The cap's four lips reach 2.5 mm down inside the body's walls, one crush rib on each. The body's floor reaches about 10 mm forward under the bezel as a tongue, a crush rib on each side. |
 | Board | Hangs 4.8 mm under the roof's inside on two bosses at its USB side (3.9 mm square, turned 45° so they print) and rests with its front corners on the bezel's blocks. Its USB-C socket's mouth is 3 mm inside the back wall. |
 | USB-C opening | 13.2 × 7.6 mm with R2 corners through the back wall, along the board's slope: room for a plug with the largest overmould the standard allows (12.35 × 6.5 mm). The plug's lowest point is 25.7 mm above the desk. |
@@ -156,8 +156,8 @@ To open it again, pull the hood straight up.
 | Tool access | Every screw and connector at its step of the assembly, with the parts then in place: all pass (see Tool access). |
 | Assembly, taken apart backwards in steps with a collision check at each | Hood up 0.5, 1 and 2 mm: only the crush ribs still touch (0.73, 0.58, 0.28 mm³); up 5 to 60 mm: clear. Lid up 5 to 30 mm: clear. Speaker up 5 to 40 mm: clear. Cap with the board 1 to 6 mm back along the roof out of the bezel, then 10 to 30 mm up: clear. Plate with the display back out of the bezel: its ribs at 1 mm, clear from 3 to 15 mm. Camera back out of its pocket: its ribs at 3 mm, clear at 6 and 10 mm. 34 steps. |
 | Speaker box | 31.4 cm³ of air behind the wall, under the roof and in the hatch; 23.9 cm³ less the speaker, its lead, the columns and the screws. |
-| Wall thickness (SolidCraft's sampler, min 1.6 mm) | The walls are drawn at 1.6 mm or more (see Design numbers). The sampler measures from points on every face, so edges, ribs and hole rims read thin; it names only each part's thinnest point. Two places are drawn thinner, in the hood joint, where the board leaves no more room: the cap's two stems are 1.55 mm (the board's edge 0.1 mm on one side, the body's wall 0.15 mm on the other), and each foot has 1.0 mm of plastic behind its screw hole (the board's parts start right behind it; 1.6 mm in front and beside it). Bezel: thinnest 1.60 mm, the skin in front of the glass (36 of 457 points read a hair under 1.6, none under 1.5). Cap: 22 of 530, thinnest at the rim of a microphone hole (1 of 561 before the hood joint changed, so the other 21 are taken to be on the stems and feet; the sampler does not list them). Plate: 212 of 1095, thinnest 0.31 mm at the edge of the relief over a front lid screw's head. Lid: 140 of 902, thinnest 0.44 mm in the back screw's countersink. Body: 906 of 7361, thinnest at the hatch's edge where the roof's 45° underside meets it. A 1 mm cube round each of those thinnest points is filled 28 to 52% by its part, as an edge or a corner of solid plastic is; none is a free-standing sliver. Not every one of the body's 906 points was located. |
-| Overhangs past 45° in the print orientation | Bezel 164 mm², plate 1 mm², body 1554 mm², cap 189 mm², lid 0 (see Print settings). |
+| Wall thickness (SolidCraft's sampler, min 1.6 mm) | The walls are drawn at 1.6 mm or more (see Design numbers). The sampler measures from points on every face, so edges, ribs and hole rims read thin; it names only each part's thinnest point. Two places are drawn thinner, in the hood joint, where the board leaves no more room: the cap's two stems are 1.55 mm (the board's edge 0.1 mm on one side, the body's wall 0.15 mm on the other), and each foot has 1.0 mm of plastic behind its screw hole (the board's parts start right behind it; 1.6 mm in front and beside it). The sampler skipped 12,444 points across the five parts. It covered only 44 points on the bezel, 91 on the body and 46 on the cap. The smallest readings on these parts are 0.20, 0.05 and 0.20 mm. These include contact features and edges. Inspect the sliced walls and support paths before printing. |
+| Overhangs past 45° in the print orientation | Bezel 308 mm², plate 1 mm², body 1605 mm², cap 189 mm², lid 0. The calculation skipped seven curved faces across the five parts. |
 | Lengths | Flat cable 199.9 of 200 mm; camera flex 58.8 of 62 mm; speaker lead 66.4 mm, plug to lugs. |
 
 ## Tool access
@@ -217,33 +217,31 @@ The first run failed on seven counts; the model or the order was changed for eac
 
 `tools/stability.py`, with SolidCraft's volumes and centres of mass, every printed part solid (100% infill, PETG at
 1.27 g/cm³), nothing loose, and the bought parts' masses (BF 32 28 g from its data sheet; the display 10 g, the board
-9 g and the camera 2 g estimated; screws, cables, foam and silicone 7 g): **121 g**, centre of mass 36.5 mm behind
-the face's lower edge and 22.5 mm above the desk. It stands on the four silicone strips and tips about the edges of
+9 g and the camera 2 g estimated; screws, cables, foam and silicone 7 g): **133 g**, centre of mass 36.3 mm behind
+the face's lower edge and 22.6 mm above the desk. It stands on the four silicone strips and tips about the edges of
 their outline (38 × 63 mm). The targets: 1.5 N for a push square to the glass anywhere on the picture, 3 N for a
 finger pressing straight down on the lowest front edge, and 1.5 N before it slides on soft silicone.
 
-| Load | Before (160 g: the head on a neck over a D52 base and a 58 × 86 mm plinth) | Now (121 g, one wedge) |
+| Load | Before (160 g: the head on a neck over a D52 base and a 58 × 86 mm plinth) | Now (133 g, one wedge) |
 |---|---|---|
-| Push square to the glass at the top of the picture: tips backward at | 1.65 N | **1.79 N** |
-| At the picture's centre | 2.45 N | **5.47 N** |
+| Push square to the glass at the top of the picture: tips backward at | 1.65 N | **1.98 N** |
+| At the picture's centre | 2.45 N | **6.06 N** |
 | At the picture's lower edge | 4.76 N | never tips |
-| Anywhere on the picture (a grid over it) | 1.65 N (the top) | **1.79 N** (the top) |
-| Anywhere in the window, which shows 4.5 mm more glass above the picture | not computed | 1.47 N (the top edge) |
-| Press straight down on the face's lower front edge | tips at 5.18 N | rocks onto that edge at **7.26 N** and cannot tip further: the edge is on the desk after 5° |
-| Slides on soft silicone (μ 0.95) at | 2.07 N | **1.56 N** |
-| Slides on harder rubber (μ 0.6) at | not computed | 0.88 N |
-| Slides on bare plastic (μ 0.35) at | not computed | 0.47 N |
+| Anywhere on the picture (a grid over it) | 1.65 N (the top) | **1.98 N** (the top) |
+| Anywhere in the window, which shows 4.5 mm more glass above the picture | not computed | 1.63 N (the top edge) |
+| Press straight down on the face's lower front edge | tips at 5.18 N | rocks onto that edge at **5.05 N** and cannot tip further: the edge is on the desk after 5° |
+| Slides on soft silicone (μ 0.95) at | 2.07 N | **1.72 N** |
+| Slides on harder rubber (μ 0.6) at | not computed | 0.96 N |
+| Slides on bare plastic (μ 0.35) at | not computed | 0.52 N |
 
 μ 0.95 is the table value for soft rubber on dry wood
 ([engineerlaboratory.com](https://www.engineerlaboratory.com/tables/friction-coefficients-of-common-materials));
 check yours: the strip on a board tilted until it slides, μ = tan of that angle.
 
-**What it reaches and what limits it:** all three targets hold, the sliding one by 0.06 N. Sliding is the limit of a
-39 g lighter device with an upright face: a push at 15° presses it down far less than it pushes it back, so it holds
-1.3 times its weight. That is why the back wall and the floor are solid. The black border above the picture, inside
-the window, tips at 1.47 N; nothing is shown or tapped there. A finger tap on a touch screen averages 0.50 N, and a
-two-finger stretch 2.05 N (Asakawa et al. 2017, [PubMed 28314216](https://pubmed.ncbi.nlm.nih.gov/28314216/)): taps
-are held three times over, a hard two-finger gesture high on the picture can push it back.
+The 3.6 mm side walls add mass without changing the glass seat, speaker box or cable paths. Compared with
+the 44.2 mm wedge, the predicted sliding threshold rises from 1.56 to 1.72 N. A downward press at a front corner now has more
+leverage beyond the strips. The corner rocks at 5.05 N, down from 7.26 N and still above the 3 N target. The silicone matters more than the extra
+plastic. The estimate assumes soft silicone on dry wood and no pull from the USB cable.
 
 ## Sound
 
@@ -261,7 +259,7 @@ and the box's 23.9 cm³ of air (25 cm³ in the case before):
 
 Relative to the passband: −16 dB at 150 Hz, −10 at 200, −5 at 250, −1 at 300, +4.7 at 400 and 500, +2.6 at 700,
 +1.2 at 1 kHz. The driver's own Qts of 1.2 makes any box this size peaky: a hump of about 5 dB round 400 to 500 Hz
-that a firmware EQ cut there would flatten in this model. Loudness is set by the board's amplifier: 1.7 W into 8 Ω
+that the firmware already targets with a 5 dB cut at 440 Hz and a 200 Hz high-pass. See the [speaker notes](../../docs/sound.md). Loudness is set by the board's amplifier: 1.7 W into 8 Ω
 at 5 V and 10% distortion ([NS4150B data sheet](https://m5stack.oss-cn-shenzhen.aliyuncs.com/resource/docs/products/atom/Atomic%20Echo%20Base/NS4150B.pdf))
 gives at most about 80 dB at 1 m. Not modelled: leaks, the 4 mm chamber and the 16 holes (they shape the top end more
 than the bass).
@@ -286,8 +284,8 @@ Nothing has been printed or assembled yet.
   slack in the model; how that slack lies on the lid as the hood goes down is not modelled.
 - The crush ribs on your printer: the hood should press on by hand and not fall off when lifted by
   the cap.
-- Stability: weigh the finished wedge (121 g assumed) and tilt-test the silicone on your desk (μ 0.95 assumed). The
-  sliding target holds by 4%: a harder silicone, or a print lighter than solid, falls under it.
+- Stability: weigh the finished wedge (133 g assumed) and tilt-test the silicone on your desk (μ 0.95 assumed). The
+  model assumes a clean surface. On harder rubber the sliding force drops below 1 N.
 - The cap's print on its front end, and the bridge at its back.
 
 ## Files and tools

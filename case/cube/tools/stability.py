@@ -25,8 +25,8 @@ def solid(v): return v / 1000 * RHO * SOLID
 
 # head parts (move with the hinge): name -> (grams, {hinge: (y, z) centre of mass})
 HEAD = {
-    "shell":  (printed(19900.95), {-15: (7.774, 79.219), 0: (11.809, 83.864), 15: (16.908, 87.306)}),
-    "cover":  (printed(21329.11), {-15: (19.446, 68.985), 0: (20.434, 70.958), 15: (21.899, 72.608)}),
+    "shell":  (printed(19747.49), {-15: (7.760, 78.802), 0: (11.687, 83.465), 15: (16.687, 86.953)}),
+    "cover":  (printed(21289.55), {-15: (19.446, 68.894), 0: (20.410, 70.870), 15: (21.853, 72.529)}),
     "boss":   (printed(3864.16),  {-15: (25.187, 66.219), 0: (25.263, 66.800), 15: (25.488, 67.342)}),
     "module": (150.0,             {-15: (6.282, 66.225), 0: (7.005, 71.699), 15: (9.119, 76.799)}),
     "camera adapter": (4.0,       {-15: (16.032, 81.719), 0: (20.432, 84.141), 15: (25.310, 85.342)}),
@@ -100,7 +100,7 @@ def report():
 # ------------------------------------------------------------------------------------------------ the Cube itself
 PETG = float(os.environ.get("RHO", 1.27))      # PETG g/cm3 (the owner's value; PLA 1.24)
 INFILL = float(os.environ.get("INFILL", 1.0))  # every part at 100% infill, counted as solid
-T_PL, R_PL, PL_YF, PL_RC = 5.0, 41.0, 24.0, 12.0   # the plinth (gen_cube.py); the desk is z = -T_PL
+T_PL, R_PL, PL_YF, PL_RC = 5.0, 41.0, 24.0, 30.0   # the plinth (gen_cube.py); the desk is z = -T_PL
 SHEET_IN = 1.0                  # the silicone sheet's contact edge, in from the plinth's edge
 MU = (("harder rubber", 0.6), ("soft silicone", 0.95))
 PIC = 36.25                     # half the 72.5 mm picture
@@ -112,15 +112,15 @@ def solid_g(v): return v / 1000 * PETG * INFILL
 
 
 CUBE_HEAD = {
-    "shell":  (solid_g(19900.95), HEAD["shell"][1]),
-    "cover":  (solid_g(21329.11), HEAD["cover"][1]),
+    "shell":  (solid_g(19747.49), HEAD["shell"][1]),
+    "cover":  (solid_g(21289.55), HEAD["cover"][1]),
     "boss":   (solid_g(3864.16), HEAD["boss"][1]),
     "module": HEAD["module"], "camera adapter": HEAD["camera adapter"], "camera": HEAD["camera"],
 }
 CUBE_BASE = {
     "yoke":   (solid_g(4092.16), (32.230, 65.448)),
     "dome, solid at the back": (solid_g(126849.65), (73.931, 58.308)),
-    "bottom with the plinth": (solid_g(51640.84), (65.404, 0.663)),
+    "bottom with the plinth": (solid_g(49635.88), (66.508, 0.778)),
     "baffle": (solid_g(6745.11), (69.218, 17.2)),
     "gasket and putty": (3.0, (66.2, 18.8)),       # 1 mm EVA disc D76 (about 0.5 g) and a few grams of putty
     "driver FRS 5 X": (140.0, (68.967, 36.704)),   # Visaton: 0.14 kg

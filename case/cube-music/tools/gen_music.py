@@ -391,7 +391,8 @@ hardware = ["Bolt", "WasherHead", "DiscSprings", "WasherR", "WasherL", "Nut"]
 for tag, h in (("0", -15), ("15", 0), ("30", 15)):
     exp = []
     e("parameters.change", name="hinge", expression=f"{h} deg")
-    e("file.export", path=f"case_{tag}.stl", bodies=printed)
+    e("file.export", path=f"case_{tag}.stl", bodies=printed[1:])
+    e("file.export", path=f"shell_{tag}.stl", bodies=["Shell"])
     e("file.export", path=f"hw_{tag}.stl", bodies=hardware)
     e("file.export", path=f"wires_{tag}.stl", bodies=["BundleHead", "BundleDome", "Harness"])
     e("file.export", path=f"extra_{tag}.stl", bodies=["PrR", "PrL", "Trigger"])
@@ -404,7 +405,8 @@ for tag, h in (("0", -15), ("15", 0), ("30", 15)):
     # the x >= 0 half
     e("solid.box", name="HalfCut", corner=[-300, -300, -100], length=300, width=800, height=500, operation="cut",
       targets=printed + ["Bolt", "Driver", "Trigger", "Amp"])
-    e("file.export", path=f"half_case_{tag}.stl", bodies=printed)
+    e("file.export", path=f"half_case_{tag}.stl", bodies=printed[1:])
+    e("file.export", path=f"half_shell_{tag}.stl", bodies=["Shell"])
     e("file.export", path=f"half_hw_{tag}.stl", bodies=["Bolt", "WasherHead", "DiscSprings", "WasherR"])
     e("file.export", path=f"half_driver_{tag}.stl", bodies=["Driver", "PrR", "Trigger", "Amp", "Buck"])
     json.dump({"commands": exp}, open(OUT + f"meshes_{tag}.json", "w"))

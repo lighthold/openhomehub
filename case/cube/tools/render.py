@@ -2,12 +2,13 @@
 #   /Applications/Blender.app/Contents/MacOS/Blender -b -P case/cube/tools/render.py -- <mesh_dir> <out_dir> [<y> [<desk>]]
 # <mesh_dir> holds STLs exported from SolidCraft with the parameter `hinge` at -15, 0 and +15 deg (screen at 0, 15 and
 # 30 degrees), tagged 0, 15 and 30:
-#   case_<t>.stl        the printed parts (shell, cover, boss, yoke and the base parts)
+#   case_<t>.stl        the cover, boss, yoke and base parts
+#   shell_<t>.stl       the black shell framing the display
 #   hw_<t>.stl          the hinge hardware (bolt, washers, disc springs, nut)
 #   wires_<t>.stl       the four-wire bundle through the hinge
-#   half_case_<t>.stl, half_hw_<t>.stl, half_driver_<t>.stl   the same cut at x = 0, the x >= 0 half
+#   half_case_<t>.stl, half_shell_<t>.stl, half_hw_<t>.stl, half_driver_<t>.stl   the same cut at x = 0, the x >= 0 half
 #   extra_<t>.stl       optional: bought parts seen from outside (the Cube Music's passive radiators)
-# <y> moves the whole-device shots' aim point back (default 45; the Cube Music's bigger base: 70).
+# <y> moves the whole-device shots' aim point back (default 45; the Cube Music's bigger base: 80).
 # <desk> is the desk's height (default 0; the Cube stands on its 5 mm plinth: -5).
 # The STLs are in the standing pose as SolidCraft exports them (mm, up +Z, the desk at z = <desk>, the screen looking
 # toward -Y). Stand-ins for the glass, the picture and the camera lens are placed in head coordinates (glass front y = 0,
@@ -20,7 +21,7 @@ import bpy
 from mathutils import Matrix, Vector
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
-import crescent_face  # noqa: E402  (case/crescent_face.py)
+import crescent_face
 
 argv = sys.argv[sys.argv.index("--") + 1:]
 mesh_dir, out_dir = argv[0], argv[1]
@@ -121,13 +122,14 @@ def place(objs, tag, half=False):
     return objs
 
 
-pla = material("PLA", (0.008, 0.008, 0.009), 0.38)  # black, as the Orb
+body_mat, bezel_mat = crescent_face.case_materials(material)
 steel = material("Steel", (0.03, 0.03, 0.035), 0.3, metal=1.0)  # black-oxide hardware
 steel_cut = material("SteelCut", (0.55, 0.56, 0.58), 0.3, metal=1.0)  # light, so the cutaways show it
 wire_mat = material("Wire", (0.75, 0.08, 0.05), 0.5)
 glass_mat = material("Glass", (0.0, 0.0, 0.0), 0.05)
 picture_mat = material("Picture", crescent_face.GROUND, 0.15)
 lens_mat = material("Lens", (0.01, 0.012, 0.02), 0.05)
+crescent_face.display_finish(glass_mat, picture_mat, lens_mat)
 driver_mat = material("Driver", (0.2, 0.2, 0.22), 0.4)
 board_mat = material("Board", (0.12, 0.35, 0.75), 0.5)
 camhead_mat = material("Head", (0.05, 0.05, 0.06), 0.4)
@@ -138,7 +140,7 @@ def front_standins(tag):
     objs = [box((0, GLASS_T / 2, 0), (GLASS_W, GLASS_T, GLASS_H), glass_mat),
             box((0, -0.05, 0), (PIC_W, 0.1, PIC_H), picture_mat),
             cylinder((LENS[0], LENS[1] + 0.5, LENS[2]), 3.4, 1.0, lens_mat)]
-    objs += crescent_face.add_idle_face(PIC_W, (0, -0.15, 0))  # the idle face, amber on warm black
+    objs += crescent_face.add_idle_face(PIC_W, (0, -0.15, 0))
     return place(objs, tag)
 
 
@@ -166,14 +168,16 @@ def show(*keys):
 
 def whole(tag):
     extra = [f"extra_{tag}.stl"] if os.path.exists(os.path.join(mesh_dir, f"extra_{tag}.stl")) else []
-    group(f"case{tag}", lambda: [import_stl(f"case_{tag}.stl", pla), import_stl(f"hw_{tag}.stl", steel)] +
+    group(f"case{tag}", lambda: [import_stl(f"case_{tag}.stl", body_mat), import_stl(f"shell_{tag}.stl", bezel_mat),
+                               import_stl(f"hw_{tag}.stl", steel)] +
           [import_stl(e, frame_mat) for e in extra])
     group(f"front{tag}", lambda: front_standins(tag))
     return f"case{tag}", f"front{tag}"
 
 
 def cut(tag):
-    group(f"half{tag}", lambda: [import_stl(f"half_case_{tag}.stl", pla), import_stl(f"half_hw_{tag}.stl", steel_cut),
+    group(f"half{tag}", lambda: [import_stl(f"half_case_{tag}.stl", body_mat), import_stl(f"half_shell_{tag}.stl", bezel_mat),
+                                 import_stl(f"half_hw_{tag}.stl", steel_cut),
                                  import_stl(f"half_driver_{tag}.stl", driver_mat), import_stl(f"wires_{tag}.stl", wire_mat)])
     group(f"cutin{tag}", lambda: cut_standins(tag))
     return f"half{tag}", f"cutin{tag}"
@@ -199,9 +203,9 @@ scene.collection.objects.link(cam)
 scene.camera = cam
 
 
-def shot(name, keys, loc, target=(0, 45, 62), lens=85):
+def shot(name, keys, loc, target=(0, 45, 62), lens=None):
     show(*keys)
-    cam_data.lens = lens
+    cam_data.lens = lens or (125 if CY == 45 else 102)
     cam.location = loc
     cam.rotation_euler = (Vector(target) - Vector(loc)).to_track_quat("-Z", "Y").to_euler()
     scene.render.filepath = f"{out_dir}/{name}.png"
@@ -211,9 +215,9 @@ def shot(name, keys, loc, target=(0, 45, 62), lens=85):
 shot("front", whole("15"), (0, -760, 240), target=(0, CY, 62))
 shot("three_quarter", whole("15"), (-520, -560, 330), target=(0, CY, 62))
 shot("back", whole("15"), (560, 680, 300), target=(0, CY, 62))
-shot("base", whole("15"), (-520, 460, 70), target=(0, CY + 17, 30))
+shot("base", whole("15"), (-520, 460, 70), target=(0, CY + 17, 50), lens=100 if CY == 45 else 80)
 for tag in ("0", "15", "30"):
     shot(f"side_{tag}", whole(tag), (-820, CY, 75), target=(0, CY, 66))
-shot("cutaway", cut("15"), (-760, 45, 75), target=(0, 45, 62))
+shot("cutaway", cut("15"), (-760, CY, 75), target=(0, CY, 62))
 for tag in ("0", "15", "30"):
-    shot(f"hinge_{tag}", cut(tag), (-330, 30, 64), target=(0, 30, 64))
+    shot(f"hinge_{tag}", cut(tag), (-330, 30, 64), target=(0, 30, 64), lens=85)

@@ -89,14 +89,14 @@ def tip_force(poly, P, d):
 
 
 r_disc = g.R_PAD
-ring = [(r_disc * math.cos(2 * math.pi * k / 360), r_disc * math.sin(2 * math.pi * k / 360)) for k in range(360)]
+ring = [(r_disc * math.cos(2 * math.pi * k / 360), g.HEEL_Y + r_disc * math.sin(2 * math.pi * k / 360)) for k in range(360)]
 poly = hull([(x, y) for x, y in ring if not (abs(x) < g.GAP_X and y < 0)])      # the ring is open at the front
 
 print("mass:")
 for name, grams, (y, z) in parts:
     print(f"  {name:36s} {grams:5.1f} g  at y {y:6.1f}, z {z:6.1f}")
 print(f"  total {m:.0f} g at {RHO} g/cm3 x {FILL}, centre of mass y {yc:.1f}, z {zc:.1f} (ball's centre 0, 0); "
-      f"{com[2]:.1f} mm above the desk; foot D{2 * g.R_FOOT:.1f}, silicone ring D{2 * g.R_PAD:.1f}, open "
+      f"{com[2]:.1f} mm above the desk; heel D{2 * g.HEEL_R:.1f} offset {g.HEEL_Y:.1f} mm back, silicone ring D{2 * g.R_PAD:.1f}, open "
       f"{2 * g.GAP_X:.0f} mm wide at the front; the face leans {g.TILT:.0f} degrees")
 
 push = (0.0, g.C_, -g.S_)                       # (x, y, z) of a unit push into the screen
@@ -141,6 +141,3 @@ def slide(mu):
 
 print("  slides at " + ", ".join(f"{slide(mu):.2f} N on {n} (mu {mu})" for n, mu in MU) +
       f" (before {BEFORE['slide']} N on soft silicone)")
-# Past the foot's edge the ball rests on its sphere: it comes back by itself when its centre of mass lies below the
-# ball's centre
-print(f"rocking: the centre of mass is {-zc:.1f} mm below the ball's centre, so a ball tipped past its foot rolls back")

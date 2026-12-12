@@ -34,7 +34,7 @@ V_KIT, V_BOARD = 7.51 / math.sqrt(2), 3.63 / math.sqrt(2)
 # The firmware's limiter holds the driver at 90 % of Xmax and the radiators at 90 % of theirs.
 LIM_DRV, LIM_PR = 0.9 * DRV["Xmax"], 0.9 * PR["Xmax"]
 # Open areas of the case (README, design numbers), for the air speed.
-A_GRILLE, A_EXIT, A_RING = 926e-6, 936e-6, 784e-6
+A_GRILLE, A_EXIT, A_RING = 127 * math.pi * (1.525e-3 ** 2), 936e-6, 784e-6
 
 HPF, HPF_ORDER = None, 4   # corner (None: 0.8 x the tuning, as the firmware's nd65 profile; 0: none), Butterworth order
 VB_DEFAULT = 0.58          # litres: the box's net volume from CAD (README); the firmware's profile says 0.59

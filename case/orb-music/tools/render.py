@@ -13,7 +13,7 @@ import bpy
 from mathutils import Vector
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
-import crescent_face  # noqa: E402  (case/crescent_face.py)
+import crescent_face
 
 argv = sys.argv[sys.argv.index("--") + 1:]
 stl_dir, out_dir = argv[0], argv[1]
@@ -73,6 +73,13 @@ def import_stl(name, mat):
     bpy.ops.mesh.remove_doubles(threshold=0.001)
     bpy.ops.object.mode_set(mode="OBJECT")
     o.data.materials.append(mat)
+    if mat == pla:
+        # The bezel splits from the dome at the back of the glass seat.
+        o.data.materials.append(bezel)
+        front = Vector((0, -math.cos(TILT), math.sin(TILT)))
+        for face in o.data.polygons:
+            if face.center.dot(front) > 14.2 + CTR + 0.001:
+                face.material_index = 1
     bpy.ops.object.shade_auto_smooth(angle=math.radians(30))
     return o
 
@@ -90,7 +97,7 @@ def show(objs, on):
         o.hide_render = not on
 
 
-pla = material("PLA", (0.008, 0.008, 0.009), 0.38)
+pla, bezel = crescent_face.case_materials(material)
 glass_mat = material("Glass", (0.0, 0.0, 0.0), 0.05)
 driver_mat = material("Driver", (0.35, 0.35, 0.37), 0.4)
 radiator_mat = material("Radiator", (0.55, 0.42, 0.18), 0.35)
@@ -104,8 +111,9 @@ pivot = bpy.data.objects.new("Pivot", None)
 scene.collection.objects.link(pivot)
 glass = disc(GLASS_R, GLASS_T, GLASS_Y - CTR + GLASS_T / 2, GLASS_Z, glass_mat)
 picture = disc(ACTIVE_R, 0.2, GLASS_Y - CTR - 0.05, GLASS_Z, material("Picture", crescent_face.GROUND, 0.15))
-eyes = crescent_face.add_idle_face(2 * ACTIVE_R, (0, GLASS_Y - CTR - 0.25, GLASS_Z))  # the idle face, amber on warm black
+eyes = crescent_face.add_idle_face(2 * ACTIVE_R, (0, GLASS_Y - CTR - 0.25, GLASS_Z))
 lens = disc(4.2, 1.0, LENS[1] - CTR + 0.5, LENS[2], material("Lens", (0.01, 0.012, 0.02), 0.05))
+crescent_face.display_finish(glass_mat, picture.data.materials[0], lens.data.materials[0])
 for o in [glass, picture, lens] + eyes:
     o.parent = pivot
 pivot.rotation_euler = (-TILT, 0, 0)
