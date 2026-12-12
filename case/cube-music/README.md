@@ -253,7 +253,7 @@ The box is sealed with gaskets, screws and putty, not glue, so it can be opened 
    4. Join three red wires for 9 V with solder and heat-shrink: the amplifier's V+ wire, the buck's input wire and a
       free 10 cm one that will go down to the trigger. Join the three black ones the same way.
 4. **Radiators:**
-   1. Unscrew the wing nut from each radiator's rod.
+   1. Remove the wing nut and loose tuning weights from each radiator. Leave any fixed block intact.
    2. Turn the dome upside down. Lay a foam square on the inside of one side seat, round its D51 hole.
    3. Lower a radiator in through the open bottom, cone first towards that seat. Lift it to the seat's height and
       slide it out against the gasket, so its surround sits in the hole.
@@ -676,8 +676,9 @@ positions, the base's clearances, the walls round the bay and the volumes); tool
 - **The rod.** 35 mm behind the flange's rear at rest, by the drawing, and that the wing nut comes off. The drawing
   also shows a D16 × 6 mm block under the wing nut that Dayton's 3D model does not have; on Dayton's product photos
   it looks like a stack of washers, which come off with the nut. If a block of that size stays fixed to the cone,
-  it still clears here (about 4.6 mm to the driver's magnet at full inward stroke, by the rod's 10.6 mm less the
-  block's radius; not modelled).
+  allow for the extra radius over the D3.9 rod. The estimated magnet clearance at full inward travel is
+  10.6 − (8 − 1.95) ≈ 4.6 mm. Check the moving assembly and wires for contact before applying power.
+  The Cube Music CAD model includes the rod only.
 - **Fit when sliding the radiators onto their seats.** The path through the open bottom has room in CAD for the
   stand-ins.
 - **The amplifier module.** Its pin order (see Wiring), its 15.3 mm height and where its terminal and header sit:

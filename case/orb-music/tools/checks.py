@@ -51,15 +51,32 @@ c("inspect.measure", "volumes", bodies=PRINTED + ["BoxAir", "PrR", "PrL", "Drive
 
 def report(path):
     res = json.load(open(path))
+    if len(res) != len(names):
+        raise ValueError("incomplete SolidCraft run")
     bad = 0
     for label, r in zip(names, res):
         if not label:
             continue
+        if label not in ("volumes", "box overhangs"):
+            if r["truncated"]:
+                raise ValueError("truncated clearance result for " + label)
+            for pair in r["unchecked"]:
+                print("  unresolved contact:", pair["a"], pair["b"])
+                if label != "collisions" or {pair["a"], pair["b"]} != {"Box", "LidGasket"}:
+                    bad += 1
         if label == "collisions":
-            ov = [(o["a"], o["b"], round(o["volume_mm3"], 2)) for o in r.get("overlaps", [])]
+            ov = [(o["a"], o["b"], round(o["volume_mm3"], 2)) for o in r["overlaps"]]
             print("collisions:", ov or "none")
+            for o in r["overlaps"]:
+                if {o["a"], o["b"]} != {"Bezel", "Head"} or o["volume_mm3"] > 0.55:
+                    bad += 1
         elif label in ("strokes", "fitted"):
-            for p in r.get("near", []):
+            if label == "strokes":
+                for side in ("PrInL", "PrInR"):
+                    if not any({p["a"], p["b"]} == {side, "Driver"} and p["distance_mm"] >= 1.0 for p in r["near"]):
+                        print("  missing or below 1 mm at full stroke:", side)
+                        bad += 1
+            for p in r["near"]:
                 print("  %s - %s: %.2f mm" % (p["a"], p["b"], p["distance_mm"]))
             for o in r.get("overlaps", []):
                 bad += 1
@@ -71,6 +88,7 @@ def report(path):
             print("%s: closest %.2f mm (%s to %s)%s" % (label, m[0], m[2], m[1], " OVERLAP %s" % ov if ov else ""))
         elif label == "box overhangs":
             print("box overhangs:", {k: v for k, v in r.items() if "area" in k or "count" in k})
+            print("  unmeasured faces:", len(r["unchecked"]))
         elif label == "volumes":
             for b in r["bodies"]:
                 print("  %s: %.1f mm3, centre %s" % (b["name"], b["volume_mm3"],

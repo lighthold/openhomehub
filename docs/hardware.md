@@ -1,6 +1,6 @@
 # Choosing OpenHomeHub hardware
 
-For music at a desk, start with **Orb Music** if the bare radiator rods clear the driver. **Cube Music** gives
+For music at a desk, start with **Orb Music**. **Cube Music** gives
 more room behind the radiators and an adjustable screen. For speech and a useful touch display at lower cost,
 choose **Cube**. Resolve the camera fit before ordering parts for any version.
 
@@ -17,9 +17,9 @@ The views show the shapes at different scales. Select one to open its assembly g
 
 | Build | Display and processor | Driver and enclosure | Main trade-off |
 |---|---|---|---|
-| [Orb](../case/orb/README.md) | P4 3.4C, 800 × 800 round | FRS 5 X, 0.42 L | The larger of the two standard speaker boxes. The driver has only 0.18 mm clearance at the back wall. |
+| [Orb](../case/orb/README.md) | P4 3.4C, 800 × 800 round | FRS 5 X, 0.42 L | The larger of the two standard speaker boxes. A recess gives the speaker basket 0.75 mm of radial clearance at the back. |
 | [Cube](../case/cube/README.md) | P4 4B, 720 × 720 square | FRS 5 X, 0.14 L | The screen tilts 0–30°. Less bass than Orb. |
-| [Orb Music](../case/orb-music/README.md) | P4 3.4C | ND65-4 and two DMA58-PR, about 0.58 L | Modelled −3 dB point of 84 Hz with the protective high-pass, before music EQ. Check the radiator hardware below. |
+| [Orb Music](../case/orb-music/README.md) | P4 3.4C | ND65-4 and two DMA58-PR, about 0.59 L | Modelled −3 dB point of 83.5 Hz with the protective high-pass, before music EQ. Check the radiator hardware below. |
 | [Cube Music](../case/cube-music/README.md) | P4 4B | ND65-4 and two DMA58-PR, 0.70 L | About 79 Hz on the same basis. The opposed radiators and their travel set the 142 mm diameter. |
 | [Orb Mini](../case/orb-mini/README.md) | S3-CAM, 1.85″ round, 360 × 360 | BF 32, 22.6 mL | 45.68 mm active diameter. The rear USB cable has very little room to bend. |
 | [Cube Mini](../case/cube-mini/README.md) | S3-CAM, 1.54″ square, 240 × 240 | BF 32, 23.9 mL | 27.72 mm active width. Short labels and the face fit best. |
@@ -73,10 +73,10 @@ The long flex in CAD is a size reference only.
   has less linear travel (1.9 versus 3.5 mm). SoundImports listed the [driver](https://www.soundimports.eu/en/dayton-audio-nd65-4.html)
   and [radiators](https://www.soundimports.eu/en/dayton-audio-dma58-pr.html) for €61.85 together before shipping.
 
-**Orb Music fit check.** The model assumes bare rods. If the 16 × 6 mm block shown under the nut is fixed,
-inward clearance can fall to 2.7 mm while predicted travel with the amplifier can exceed 4 mm. In that case
-leave the amplifier out and resolve the interference before playing bass. Cube Music places the rods further
-behind the driver. Check both assemblies for free travel and measure tuning before setting `SPK FB`.
+**Orb Music fit check.** The driver now sits 6 mm lower. The [assembly check](../case/orb-music/README.md#checks)
+includes a 16 × 6 mm block on each rod and finds 1.76 mm to the magnet at 7 mm inward travel.
+Cube Music places the rods further behind the driver. On both builds remove only loose tuning weights,
+check free travel before powering up and measure tuning before setting `SPK FB`.
 
 ## Music power
 

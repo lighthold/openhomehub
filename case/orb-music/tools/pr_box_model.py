@@ -37,7 +37,7 @@ LIM_DRV, LIM_PR = 0.9 * DRV["Xmax"], 0.9 * PR["Xmax"]
 A_GRILLE, A_EXIT, A_RING = 127 * math.pi * (1.525e-3 ** 2), 936e-6, 784e-6
 
 HPF, HPF_ORDER = None, 4   # corner (None: 0.8 x the tuning, as the firmware's nd65 profile; 0: none), Butterworth order
-VB_DEFAULT = 0.58          # litres: the box's net volume from CAD (README); the firmware's profile says 0.59
+VB_DEFAULT = 0.59          # litres, including the deeper driver opening (README)
 
 
 def hpf_corner(vb):

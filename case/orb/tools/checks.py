@@ -31,6 +31,8 @@ for d in (10, 25, 45):
       body_names=[f"BoxAt{d}", f"LidAt{d}", f"GasketAt{d}"], translate=[0, round(-d * math.cos(t), 4), round(d * math.sin(t), 4)])
     c("inspect.interference", bodies=[f"BoxAt{d}", f"LidAt{d}", f"GasketAt{d}"], against=["Orb"])
 
+c("inspect.clearance", pairs=[["Driver", "Box"], ["Driver", "BoxLid"]], clearance=2)
+
 if len(sys.argv) > 2:
     # Waveshare's model, turned and placed as the Orb holds the board: device = (-x, -17.05 - z, -6 - y), then tilted
     co, si = math.cos(t), math.sin(t)

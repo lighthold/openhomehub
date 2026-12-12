@@ -24,7 +24,7 @@ TILT = math.radians(24)
 GLASS_Y, GLASS_Z, GLASS_R, GLASS_T, ACTIVE_R, PCB_UP = -20.8, -6.0, 57.5, 6.0, 43.8, 4.5
 LENS = (0.0, -20.5, 58.0)   # front of the camera lens, device coordinates
 CTR = 18.7431               # the ball's centre lies this far behind the device origin (R 77.5, face circle of the Orb)
-FLOOR = -60.2
+FLOOR = -66.2
 SCALE = 77.5 / 52           # camera distances were set for the 104 mm ball
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -164,7 +164,7 @@ if want("base"):
     shot("base", (-330, 300, -20), target=(0, 0, -25))
 # The USB-C mouth from straight behind, at desk height.
 if want("usb"):
-    shot("usb", (0, 330, -22), target=(0, 0, -34))
+    shot("usb", (0, 330, -28), target=(0, 0, -40))
 
 # Cutaway: the case cut in half at x = 0 (the x >= 0 half) with stand-ins for the glass, the PCB, the driver, the
 # right-hand radiator, the boards, a USB-C plug and the wires in place.

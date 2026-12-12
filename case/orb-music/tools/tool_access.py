@@ -9,7 +9,7 @@
 # The script only adds tool bodies; the design it runs on is never saved.
 #
 # The tools (the owner's rules for the Music cases):
-# - driver: a straight shaft along the screw's axis out from its head, D4 for M2/M2.5 and D6 for M3/M4, 60 mm, then a
+# - driver: a straight shaft along the screw's axis out from its head, D4 for M2/M2.5 and D6 for M3/M4, 60 mm (75 for the bezel), then a
 #   D25 x 80 mm handle, swept out over the screw's travel (twice its length + 10 mm). It must touch nothing; where the shaft runs in a hole it needs 0.5 mm all round.
 # - where only an L hex key fits: the key (20 mm and 60 mm legs, as thick as its hex's corners) with one leg in the
 #   screw and the other at every 15 degrees round the screw's axis; it passes with 60 degrees or more of free swing.
@@ -75,12 +75,12 @@ def sphere(body, centre, r):
       participants=[body])
 
 
-def driver(nm, top, axis, shaft_r, travel=0.0):
+def driver(nm, top, axis, shaft_r, travel=0.0, reach=60.0):
     """Straight driver: shaft from 0.05 mm off the head's top, then the handle, swept out over the screw's travel."""
     axis = unit(axis)
     s0 = add(top, axis, 0.05)
-    cyl(nm + "_shaft", s0, axis, shaft_r, 60.0)
-    cyl(nm + "_handle", add(s0, axis, 60.0), axis, 12.5, 80.0 + travel)
+    cyl(nm + "_shaft", s0, axis, shaft_r, reach)
+    cyl(nm + "_handle", add(s0, axis, reach), axis, 12.5, 80.0 + travel)
     return {nm + "_shaft": "shaft", nm + "_handle": "handle"}
 
 
@@ -149,9 +149,13 @@ for s, side in ((1, "R"), (-1, "L")):
         item("Radiator %s screw %d (M3 x 8)" % ("right" if s > 0 else "left", i + 1), 2, "screw", "2.5 mm L key",
              b, BOX2, own=["Pr" + side])
 
+# The deeper seat blocks a finger at the tabs once the driver is installed. Solder it on the bench.
+item("Speaker pair at the loose driver's tabs (solder)", 3, "connector", "finger",
+     finger("TaTabs", [0.0, -26.0, -39.0], [0, -1, 0]), ["Driver"])
+
 # 3. driver: four M3 x 12 from below, cutting their thread in blind pilots in four bosses on the box's floor
 for i, (x, y) in enumerate(((23.335, 23.335), (-23.335, 23.335), (-23.335, -23.335), (23.335, -23.335))):
-    top = [x, y, -50.4]
+    top = [x, y, -56.4]
     nm = "TaDrv%d" % (i + 1)
     b = driver(nm, top, [0, 0, -1], 3.0, 34.0)
     b.update(sweep(nm, top, [0, 0, -1], 2.8, 12.0))
@@ -195,14 +199,14 @@ for i, z in enumerate((9.5, 14.5)):
 # 7. trigger board: two ISO 4762 M2.5 x 5 (head D4.5 x 2.5) into the dome's posts, the box still outside. A straight
 # driver is too long for the dome; the 2 mm key's short leg goes in the screw and the long one swings level.
 for i, x in enumerate((-7.62, 7.62)):
-    top = [x, 46.96, -54.1 + 2.5]
+    top = [x, 46.96, -60.1 + 2.5]
     nm = "TaTrig%d" % (i + 1)
     b = lkey(nm, top, [0, 0, 1], 20.0, 60.0, 1.15)
     b.update(sweep(nm, top, [0, 0, 1], 2.25, 5.0))
     item("Trigger screw %d (M2.5 x 5)" % (i + 1), 7, "screw", "2 mm L key", b, DOME7)
 
-# 11. box to the floor posts: four M3 x 16 from below, the heads in D7 counterbores 4.8 mm deep
-for i, (x, y) in enumerate(((38.0, 20.0), (-38.0, 20.0), (-33.0, -33.0), (33.0, -33.0))):
+# 11. box to the floor posts: four M3 x 16 from below, the heads in D7.2 counterbores 9.8 mm deep
+for i, (x, y) in enumerate(((38.0, 20.0), (-38.0, 20.0), (-38.0, -20.0), (38.0, -20.0))):
     top = [x, y, -56.4 - 2.4]
     nm = "TaPost%d" % (i + 1)
     b = driver(nm, top, [0, 0, -1], 3.0, 42.0)
@@ -217,16 +221,11 @@ for i, ((x, z), seat, L) in enumerate(BEZEL):
     top = W((x, seat + 2.4, z))
     ax = Wd((0, 1, 0))
     nm = "TaBezel%d" % (i + 1)
-    b = driver(nm, top, ax, 3.0, 2.0 * L + 10)
+    b = driver(nm, top, ax, 3.0, 2.0 * L + 10, reach=75.0)
     b.update(sweep(nm, top, ax, 2.8, float(L)))
     item("Bezel screw %d (M3 x %d)" % (i + 1, L), 12, "screw", "screwdriver", b, ALL12)
 
 # Connectors
-# 4. the speaker pair soldered to the driver's tabs, inside the open box near the top of the basket (the driver turned
-# so they face the front), reached from the open front
-TOFRONT = Wd((0, -1, 0))
-item("Speaker pair at the driver's tabs (solder)", 4, "connector", "finger",
-     finger("TaTabs", [0.0, -26.0, -33.0], TOFRONT, normal=[0, -1, 0]), BOX3, own=["Driver"])
 item("Speaker pair into the amplifier's terminal", 6, "connector", "finger",
      finger("TaTermWire", W((-8.25, 82.3431, 12.0)), Wd((0, 1, 0))), BOX6, own=["Amp"])
 # 10. the connections between the bezel and the box are made with the box still outside the dome, its lid up beside the
@@ -262,7 +261,7 @@ for zc in (52.0, 44.0, 36.0):
          finger("TaLatch%d" % zc, W((0.0, -8.4, zc)), FRONT, r=2.5), LIDSIDE, own=["Adapter"])
 # the USB-C plug goes into the trigger from outside, along its axis: the largest plug's body (12.35 x 6.5 mm) to 55 mm
 # behind the socket
-c("solid.box", name="TaUsbBody", corner=[-6.175, 50.4, -55.75], length=12.35, width=55.0, height=6.5,
+c("solid.box", name="TaUsbBody", corner=[-6.175, 50.4, -61.75], length=12.35, width=55.0, height=6.5,
   operation="new_body", body_name="TaUsb")
 item("USB-C plug into the trigger, from outside", 12, "connector", "plug", {"TaUsb": "plug"}, ["Orb", "Box"],
      own=[], note="the hand stays outside")

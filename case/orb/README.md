@@ -119,7 +119,7 @@ z = −54.
 | Glass hold | four D5 posts on the box's lid press the glass's border at 0°, 60°, 120° and 180° (56.5 mm out), and a ledge at the bottom of the dome's opening presses it at 240°–300°; 0.6 mm gap, so 1 mm foam is squeezed by 0.4 mm |
 | Speaker box | the ball's inside less 1 mm, behind the plane 1 mm behind the PCB and above the sound chamber, notched round the four screw bosses; 2.4 mm walls; inside about 0.45 l (0.42 l with the driver in it): a closed box tuned near 235 Hz (the old 0.16 l box: 300 Hz). Its front wall is the lid |
 | Lid joint | the box's rim stops 0.5 mm behind the lid, for a 1 mm foam gasket squeezed to 0.5 mm; six M3 × 10 from the front through D3.4 holes in the lid into D7 bosses inside the rim, with blind D2.5 pilots 8.5 mm deep (7 mm of thread; 1 mm of plastic round and beyond each pilot): four 61 mm out from the ball's centre at 0°, 60°, 120° and 180° (0° to the right seen from the front), two at the floor 30 mm either side of the middle and 41 mm below the centre. The lid and its posts stay where they were, so the glass is held as before |
-| Speaker | FRS 5 X face down on its foam ring (squeezed to 0.6 mm) on the box's floor, its axis 22 mm behind the centre (standing pose), 0.18 mm from the box's back wall; a clamp ring 4 mm thick round the front of its basket lies on its two lugs and holds their nuts in hexagonal pockets |
+| Speaker | FRS 5 X face down on its foam ring (squeezed to 0.6 mm) on the box's floor, its axis 22 mm behind the centre (standing pose), with a D54 recess at the back for the D52.5 basket (0.75 mm radial clearance, at least 1.6 mm of wall); a clamp ring 4 mm thick round the front of its basket lies on its two lugs and holds their nuts in hexagonal pockets |
 | Sound chamber | 9 mm tall between the dome's 2.4 mm floor and the box's floor, closed toward the front by a wall with a cable notch; a deflector cone D18 × 8.5 under the driver; 89 holes D3.4 in two rows (45 and 44) round the back 220° of the base, 808 mm² open (65% of the driver's cone) |
 | Floor | flat at 54 mm below the centre, D87.5; three posts D10 with M3 holes, D7.2 counterbores from below; a cable slot 8 × 6.5 mm at the back |
 | Board | Waveshare's 3D model, turned USB-C down: PCB 85.5 × 65 × 1.6 mm, its front 7.5 mm behind the glass's front, from 28 mm below the glass's centre to 37 mm above (not centred), R8 notches at its two top corners; a 2 mm clear back plate 15.1 mm behind the glass's front. Bottom edge: "USB" port 12.4 mm and "UART" port 26.9 mm right of the middle (seen from the front), the camera port from 14.7 mm left to 6.7 mm right. Left edge: the SPK header, 16.7 to 24.6 mm above the glass's centre, its plug going in from the left; the USB-A port 10 to 22 mm below. Right edge: BOOT and RESET |
@@ -138,8 +138,9 @@ Checked in SolidCraft, each as an empty intersection:
 - the camera's 66° view cone clears the bezel
 - the camera adapter board on the lid clears the bezel, the dome and the PCB; the ribbon's path (behind the board,
   under its bottom edge, into the camera port) and the speaker lead's plug clear everything
-- the driver (basket, magnet and lugs) on its foam ring clears the box, the lid and the dome; the clamp ring and the
-  two nuts clear the box; the box clears the dome
+- the driver on its foam ring clears the box by 0.60 mm at the seat and the lid by 0.83 mm. The basket
+  has 0.75 mm radial clearance at the rear recess. The clamp ring and both nuts clear the box, and the
+  driver and box clear the dome
 - the box clears the dome 10, 25 and 45 mm further forward on its way in, with its lid and gasket
 - the lid's six screw heads (D5.6 × 2.4 stand-ins; an ISO 7045 head is at most D6) clear the bezel, the dome, the glass,
   the PCB, the USB plug, the adapter, the ribbon and the speaker plug by 2.9 mm or more; the six bosses clear the
@@ -147,7 +148,8 @@ Checked in SolidCraft, each as an empty intersection:
   and beyond each pilot lies wholly in plastic, so the pilots are blind
 - the gasket stand-in (the rim's outline 0.5 mm thick, with the six tabs) touches only the box and the lid,
   with 0.013 mm³ of overlap between the compressed foam and the box. SolidCraft could not resolve the
-  exact contact between the foam and the lid
+  exact contact between the foam and the lid. Moving the lid forward by 0.05 and 0.10 mm gave
+  clearances of 0.0499 and 0.0999 mm
 
 Three controls do collide with the bezel, as they should: a glass 0.7 mm larger in radius, a camera holder 0.6 mm
 wider, and a view cone 7° wider on each side.

@@ -3673,6 +3673,37 @@
           "base": [
             0.0,
             22.0,
+            -40.2
+          ],
+          "height": "5",
+          "id": 501,
+          "name": "BasketClearance",
+          "operation": "cut",
+          "param_names": [
+            "d950",
+            "d951"
+          ],
+          "participants": [
+            "Box"
+          ],
+          "radius": "27",
+          "suppressed": false,
+          "type": "cylinder"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "axis": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "base": [
+            0.0,
+            22.0,
             -43.6
           ],
           "height": "4",
