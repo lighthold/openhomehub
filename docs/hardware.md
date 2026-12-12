@@ -37,8 +37,9 @@ The views show the shapes at different scales. Select one to open its assembly g
   [34370](https://docs.waveshare.com/1.54inch_Touch_LCD_Module) to Cube Mini. The small screens and speakers
   make these a compromise for a primary home speaker. See [parts and wiring](../firmware/openhomehub/MINIS.md).
 - All boards provide two microphones. The [default wake engine and relay input](../firmware/openhomehub/audio.cpp)
-  use the first microphone. The minis also use a playback reference for echo cancellation. The P4 path has
-  no equivalent reference in this build. Test wake-up during music before judging room coverage. A
+  use the first microphone. All four board targets now use the DAC signal on MIC3
+  for [echo cancellation](sound.md#playback-reference) with the default wake engine. The P4 listens for
+  the wake word during music and pauses during spoken replies. Test wake-up during music before judging room coverage. A
   [ReSpeaker XVF3800 array](https://www.reichelt.com/de/en/shop/product/respeaker_xmos_xvf3800_ai-powered_4_mic_with_esp32-416307)
   adds four microphones and dedicated processing, but needs its own mounting, acoustic openings and audio integration.
 

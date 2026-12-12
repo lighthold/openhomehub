@@ -12,6 +12,40 @@ No speaker and no device was measured for this page. The figures are computed fr
 sheets (host tests, `dsp_host/build.sh report`); the firmware compiles for `orb` and `cube`. The DMA58-PR boxes and the
 external amplifier have not run on hardware yet.
 
+## Playback reference
+
+Both P4 boards feed the ES8311's differential output back to MIC3 on the ES7210. See the AEC circuit on
+page 1 of the [3.4C schematic](https://files.waveshare.com/wiki/ESP32-P4-WIFI6-Touch-LCD-XC/ESP32-P4-WIFI6-Touch-LCD-XC-Schematic.pdf)
+and [4B schematic](https://files.waveshare.com/wiki/ESP32-P4-WIFI6-Touch-LCD-4B/ESP32-P4-WIFI6-Touch-LCD-4B.pdf).
+Each leg has 2.2, 10 and 20 kΩ in series with 4.3 kΩ across the pair. Ignoring loading and the filter
+capacitors gives 4.3 / (64.4 + 4.3), about −24 dB. The P4 uses 15 dB of analogue gain on MIC3 and 30 dB
+on the microphones. The [minis](../firmware/openhomehub/MINIS.md) keep their own gain for the two board revisions.
+
+The default P4 firmware reads four 16-bit slots per 48 kHz frame. MIC1 and MIC3 occupy the first two slots.
+The same decimator brings them to 16 kHz for [Espressif's speech-recognition echo canceller](https://docs.espressif.com/projects/esp-sr/en/latest/esp32p4/acoustic_echo_cancellation/README.html).
+Its output feeds microWakeWord, the pre-roll and the live microphone stream. The wake engine applies its
+echo guard during cancellation and when the reference clips. The P4 still pauses wake detection during a
+spoken answer. The stop word and voice interruption during replies stay on the minis.
+
+On the Music builds with the TAS2780, the onboard power amplifier stays off. The ES8311 still converts the
+same PCM at 0 dB for MIC3. This reference omits the external amplifier's processing and any distortion from
+the speaker. Test the kit separately. The P4 uses MIC1 directly if the codecs failed to initialise, the DAC
+is muted, the external amplifier needs recovery, the reference clips or the canceller is unavailable.
+Cancellation starts during playback at a mean absolute MIC3 level of 8 counts or more, about −72 dBFS.
+It continues for up to 500 ms after the last such chunk to cover gaps and room reflections. These thresholds
+need checking on hardware.
+
+**Bench check.** Run `AUDIO?`, then `TONE` at a moderate level and `AUDIO?` again. Expect MIC3 ready and
+DAC unmuted, a reference peak well above silence and below 32767, more chunks cancelled and no new clipped
+chunks. The peak resets on each query. The counters accumulate from boot. Quiet chunks can include the
+initial DMA delay or silence in a track. A quiet counter that keeps rising through a steady tone while the
+cancelled count stays fixed suggests a missing reference. Compare wake successes at the same distance and
+playback level in quiet and with music. Repeat with `EXTRA_FLAGS=-DP4_ECHO_REF=0` for the two-slot stereo
+baseline. The alternative `WAKE_ESPSR=1` P4 build also keeps stereo for its two-microphone WakeNet input.
+
+`firmware/openhomehub/echo_host/build.sh` tests frame order, reference selection, dropout, clipping and
+amplifier recovery. Only a physical test can establish echo rejection and wake accuracy.
+
 ## Mini speaker filters
 
 The [Orb Mini](../case/orb-mini/README.md#sound) and [Cube Mini](../case/cube-mini/README.md#sound) models predict
@@ -259,8 +293,9 @@ I2S starts, the firmware reads from the GPIO matrix which output signals drive t
 connects the same three signals to GPIO2, 3 and 4 as well (the matrix lets one signal feed several pads). So the
 amplifier plays sample-exact with what the ES8311 would have played and with the microphone clock, there is no second
 DMA stream and no extra CPU time, and the latency figure above stands. The pins are touched only when the amplifier is
-in use. The TAS2780 takes the left slot of the 16-bit stereo frames (32 bit clocks per frame; left and right carry the
-same sample) and finds the sample rate itself.
+in use. The [TAS2780](https://www.ti.com/lit/ds/symlink/tas2780.pdf) takes the first 16-bit slot and finds the
+sample rate itself. The default frame has 64 bit clocks with the same sample in slots 0 and 2, and zeros in
+slots 1 and 3. The stereo fallback sends the sample twice in 32 bit clocks.
 
 **Gain staging in volts.** The TAS2780's amplifier level is set to 15.5 dBV (`AMP_LEVEL_DBV` in `tas2780_regs.h`: the
 same constant gives the register value, CHNL_0 = 92h with the output stage on PVDD, and the volts the chain is staged
@@ -381,7 +416,7 @@ module's speaker terminals with a true-RMS meter through the same RC low-pass as
 series, 10 nF across the meter; the TAS2780's output is filterless PWM too). Expect 8.42 x 0.501 / 1.414 =
 **2.98 Vrms** on a 9 V rail. With the chain staged for 5.0 V the tone sits just under the ceiling and reads the same
 (`flat` has no music gain); staged lower, it reads 0.845 x the staged rail / 1.414 (2.69 Vrms at 4.5 V). Then
-`SPK?`: the amplifier line should name the TAS2780 and "found", a rail near 9 V, 32 bit clocks per frame at
+`SPK?`: the amplifier line should name the TAS2780 and "found", a rail near 9 V, 64 bit clocks per frame (32 in stereo) at
 44.1/48 kHz, a temperature near the room's, and no faults. If the reading is 1.44 Vrms at the board's speaker header
 instead, the board's amplifier is playing: `SPK?` says why. If `SPK?` reports no valid I2S clocks, check the BCLK and
 FSYNC wires; if the rail reads near 0 V, the amplifier has no supply.
@@ -417,7 +452,10 @@ bypassed, DRC off.
 - It runs in `play_task` on core 0 (priority 5), which already did the upsampling and EQ. The mic task, the wake word
   (esp-sr on core 1) and Home Assistant are on core 1 and do not share it. LVGL (core 0, priority 4) loses those 6 to
   8 % while sound plays.
-- The chain, its two designs and the block buffers are about 35 KB in PSRAM. Designing a radiator profile (at start,
+- Four-slot output adds 3,840 bytes to the chain's stereo buffer in PSRAM. The microphone task has an 8 KB
+  stack and uses three aligned buffers of one canceller chunk each. `AUDIO?` shows the stack margin after
+  100 cancelled chunks. The speaker processing estimates above exclude the canceller.
+- The chain, its designs and the block buffers use about 39 KB in PSRAM with four slots. Designing a radiator profile (at start,
   and on every `SPK` change or rail step) borrows another 17 KB from the heap while it picks the
   limiter's models; without it the design is refused and the chain stays silent rather than unprotected. Internal RAM (.dram0 data + bss) is
   about 4 KB smaller than the main build before this change: the old 16-bit output buffers are gone.

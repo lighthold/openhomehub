@@ -45,10 +45,6 @@
 #define PIN_I2S_LRCK 12
 #define PIN_I2S_DIN  13     // ES7210 TDM out -> ESP
 #define PIN_I2S_DOUT 14     // ESP -> ES8311 DSDIN
-// The ES7210's four TDM slots in I2S format come out as MIC1, MIC3, MIC2, MIC4 (as Espressif's and xiaozhi-esp32's
-// drivers read them: slot 0 a microphone, slot 1 the reference). MIC? prints the levels to check this on a board.
-#define TDM_SLOT_MIC  0     // MIC1
-#define TDM_SLOT_REF  1     // MIC3: the DAC's output
 #ifndef ECHO_REF_GAIN_DB
 #define ECHO_REF_GAIN_DB 0  // MIC3's analogue gain, 0..30 dB in 3 dB steps: 0 for V1.1 boards (and safe on V1), 18 for V1 (audio.cpp)
 #endif

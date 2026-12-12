@@ -24,7 +24,7 @@ tools/wakeword/train.sh --home /tmp/ww --name Stopp --lang de --out /tmp/ww/stop
 python3 tools/wakeword/embed_stop.py /tmp/ww/stop/model.tflite /tmp/ww/stop/model.json > firmware/openhomehub/stop_model.h
 ```
 
-`embed_stop.py` writes the model and its operating point as a C header; the boards with echo cancelling build it in.
+`embed_stop.py` writes the model and its operating point as a C header; the minis build it in.
 Measured on the held-out sets (December 2026): 57 % recall, 32 % in noise, 18 of 27 Mac voices, 1.9 false accepts per
 hour, 18.5 % of near misses (window 20, cutoff 0.44). At the default limits the same model kept 40 % recall and 1 of 27
 Mac voices.

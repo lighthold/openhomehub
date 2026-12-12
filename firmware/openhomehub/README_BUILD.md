@@ -171,7 +171,7 @@ takes the core's whole `esp32s3-libs/3.3.13/esp_sr/srmodels.bin` (3.3 MB).
 What differs from the P4 boards: `io_expander.cpp` (the board's CH32V003: display and touch reset, backlight PWM,
 amplifier enable), `display_s3.cpp` (esp_lcd SPI at 40 MHz, on four data lines for the ST77916, own init tables, byte
 swap and the 180 degree turn in software), `touch_cst816.cpp` (polled), the audio port in `audio.cpp` (the same ES8311
-and ES7210 as the P4 boards, but in TDM mode with four slots so the ES7210 also delivers the DAC's output, which is
+and ES7210 as the P4 boards, in TDM mode with four slots so the ES7210 also delivers the DAC's output, which is
 what the amplifier is given; esp-sr's echo canceller takes that out of the first microphone while something plays,
 and the wake word then interrupts a reply, behind the echo guard in [Wake word](#wake-word); volume as a digital gain from -27 to 0 dB in 3 dB steps), `camera_s3.cpp` (esp32-camera, XGA JPEG,
 the driver only running for a capture and the sensor powered down through the expander otherwise, the sensor on the
@@ -224,7 +224,7 @@ before the relay returns, and the relay offers it again. `BOARD=orb-mini ./ota_p
 4. No pop from the speaker at boot: the amplifier is switched on last, 50 ms after the DAC (`audio_init`).
 5. `MIC` level, then `TONE` and `AUDIO?` right after it: the reference's level must be the high one while the tone
    plays, and "chunks cancelled" must count up. If the microphone is the high one, the ES7210's slots come in another
-   order: swap `TDM_SLOT_MIC` and `TDM_SLOT_REF` in `board_s3_cam.h`.
+   order: check `echo::extract` in `echo_reference.h` against the captured slot order.
 6. The echo reference must not clip (`ECHO_REF_GAIN_DB`, arithmetic in `audio.cpp`). `VOL 10`, `AUDIO?` (clears the
    peak), `TONE`, `AUDIO?`: the "reference peak" must be below 4600 and should be below 2300. `TONE` reaches the DAC
    at -17 dBFS after the speech EQ (8000 x 0.57 = 4590 of 32767), and the loudest reply puts 17 dB more on the
@@ -256,7 +256,7 @@ limit (`relay/src/bots.ts` `BOARD_WAKE_LIMIT`: 6 on the P4 boards, 3 on the mini
 inference time per 30 ms step well inside one core; `WAKE?` prints each model's score and time per inference, so check
 it on the board before raising the limit.
 
-**Echo guard (minis).** The minis listen while they speak, so what the echo canceller leaves of the device's own voice
+**Echo guard.** The default P4 build listens during music and the minis also listen during replies, so what the echo canceller leaves of the device's own voice
 can sound like a wake word and cut a reply off. While the device hears itself, no model fires for the first 700 ms
 of a sound (the canceller is still adapting then), and after that a model needs its cutoff plus half of the way from
 the cutoff to 1.0 (0.97 becomes 0.985). Tune on the board: `WAKETEST ON`, ask for a long answer and stay quiet; the
@@ -292,7 +292,7 @@ not a bot's: `stop_model.h`, trained with this project's wake-word trainer (`too
 --lang de`; the English voices among its training voices say "stop") and written by `tools/wakeword/embed_stop.py`.
 It sits in one more engine slot after the bots' (`kStopSlot` in `wake_tflm.cpp`) and runs only while
 `wake_engine_set_stop(true)`, so it costs nothing while the device is idle and cannot start a turn. The echo guard
-above applies to it too. `config.h` builds it in (`STOP_WORD`) when the board has an echo reference
+above applies to it too. `config.h` builds it in (`STOP_WORD`) when the board allows wake-up during replies
 (`AUDIO_ECHO_REF`), the TFLM engine runs and `stop_model.h` exists; `EXTRA_FLAGS=-DSTOP_WORD=0` leaves it out.
 
 **How well it hears.** Measured by the trainer on clips no training heard (model.json in the header's comment): 57 %
@@ -311,10 +311,9 @@ tools/wakeword/train.sh --home <dir> --name Stopp --lang de --out <dir>/stop --m
 python3 tools/wakeword/embed_stop.py <dir>/stop/model.tflite <dir>/stop/model.json > firmware/openhomehub/stop_model.h
 ```
 
-**Not on the Orb and the Cube yet.** The P4 boards have no echo canceller running: their microphones hear the
-speaker at full level, so the wake-word engine pauses for the whole answer, and a stop word would hear mostly the
-device itself, over an answer and over the alarm tone alike (untested: no P4 board has run it). It comes with the echo reference described in "Next step after the first
-hardware test" below; until then a tap stops them.
+**Orb and Cube.** The P4 wake engine still pauses during replies. Use a tap to stop them.
+Verify [echo cancellation during music](../../docs/sound.md#playback-reference) on hardware before
+enabling voice interruption or the stop word on these boards.
 
 Fallback: `EXTRA_FLAGS=-DWAKE_ESPSR=1 BOARD=orb ./build.sh` builds esp-sr WakeNet "Hi ESP" instead (no bots; flash its
 `srmodels.bin` to the model partition). It stays only in case TFLite Micro will not run on a board.
@@ -454,7 +453,7 @@ Commands over the **USB** serial port, one per line:
 - turns and sound: `TALK` (as if the wake word was heard), `TAP`, `RING` (test alarm), `TONE`, `CHIME`, `VOL n`,
   `MIC` (two seconds of levels), `MICDUMP` (three seconds as hex), `AUDIO?`, `SPK ...` (`docs/sound.md`);
 - wake word: `WAKE?` (per slot: bot, score, cutoff, inference time), `CUTOFF slot x` (until the next boot),
-  `ECHOGUARD ms percent` (the minis' echo guard, until the next boot), `WAKETEST ON` / `WAKETEST OFF` (report peaks
+  `ECHOGUARD ms percent` (the echo guard, until the next boot), `WAKETEST ON` / `WAKETEST OFF` (report peaks
   instead of firing);
 - Wi-Fi and clock: `WIFI?`, `WIFI-FORGET`, `PORTAL-TEST`, `C6?`, `C6-UPDATE`, `TZ <POSIX TZ>`, `TZ default`, `TZ?`;
 - screens: `TIMER secs`, `FACE n` (0 face, 1 analog clock, 2 timer, 3 talk minutes, 4 digital clock, 5 alarm),
@@ -467,15 +466,11 @@ Commands over the **USB** serial port, one per line:
   page's "forget the pairing" box does the same).
 Wake-word test through the Mac's speaker: `tools/wake_speaker_test.py "hey orb" --port /dev/cu.usbmodemXXXX`.
 
-## Next step after the first hardware test: talking over the answer
+## Playback reference on Orb and Cube
 
-The firmware is half-duplex today: the mic is off while the orb thinks and speaks, and a tap stops it. Interrupting by
-voice needs echo cancellation, and the board has what it needs: the ES7210's MIC3 input is wired to the ES8311
-output as the echo reference (Waveshare's factory firmware, `firmware/brookesia/components/board/include/board_audio.h`
-in waveshareteam/ESP32-P4-WIFI6-Touch-LCD-XC). In TDM mode the ES7210 sends [MIC1, MIC3 (reference), MIC2, MIC4];
-Waveshare feeds the esp-sr AFE as "MMR" with `aec_init = true` and keeps the reference input at line level, not mic
-gain. Doing the same here means switching the shared I2S bus to TDM, which changes the speaker path too, so it is
-done and tuned on the real board.
+The default P4 build uses four slots to record the ES8311 output on MIC3 alongside the microphone.
+Check the reference with `AUDIO?` and `TONE`, then compare wake accuracy during music with the
+two-slot baseline (`EXTRA_FLAGS=-DP4_ECHO_REF=0`). See the [signal path and bench procedure](../../docs/sound.md#playback-reference).
 
 ## Verified so far by compiling only
 

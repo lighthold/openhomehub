@@ -50,6 +50,7 @@ that was only compiled is "compiles", not "works".
 | AirPlay core | `firmware/openhomehub/airplay_host/build.sh test` | macOS, `brew install libsodium ffmpeg` |
 | OTA signature | `firmware/openhomehub/ota_sig_host/build.sh` | Needs libsodium |
 | Speaker DSP | `firmware/openhomehub/dsp_host/build.sh` | Host build of `speaker_dsp.cpp` |
+| Playback reference | `firmware/openhomehub/echo_host/build.sh` | Host test of codec slots, echo cancellation decisions and amplifier recovery |
 | Cancel gate | `firmware/openhomehub/cancel_gate_host/build.sh` | Host build of `cancel_gate.h`: which relay messages count after a cancel |
 | Pre-roll | `firmware/openhomehub/preroll_host/build.sh` | Host build of `preroll.h`: the microphone ring a wake-word turn starts with, where the score rose |
 | Relay screens | `firmware/openhomehub/screens_host/build.sh` | Host build of `screens.h`: the limits, UTF-8 cuts and store of the relay's extra screens |

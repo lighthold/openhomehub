@@ -132,7 +132,7 @@ the check.
 - Which side the contacts of the two display connectors and of the board's port face: the flat cable has its
   contacts on the same side at both ends, and the cases' cable paths assume no particular side; a fold more or less
   turns it over.
-- The order of the ES7210's TDM slots (`TDM_SLOT_MIC`, `TDM_SLOT_REF` in `board_s3_cam.h`): `AUDIO?` on the serial
+- The order of the ES7210's TDM slots (`echo::extract` in `echo_reference.h`): `AUDIO?` on the serial
   port prints the level of the microphone and of the reference; while something plays, the reference must be the loud
   one. On a V1 board at `ECHO_REF_GAIN_DB` 0 it is quiet in absolute terms; compare the two while a reply plays and
   the room is silent.

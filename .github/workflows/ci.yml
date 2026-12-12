@@ -142,3 +142,4 @@ jobs:
         with:
           persist-credentials: false
       - run: firmware/openhomehub/dsp_host/build.sh
+      - run: CXX=g++ firmware/openhomehub/echo_host/build.sh

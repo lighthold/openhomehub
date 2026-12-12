@@ -84,7 +84,7 @@ static const RegWrite AFTER_RESET[] = {
   // 8.9.151) it turns the level down by up to 9 dB instead of letting the chip run into its 142 C shutdown. It only
   // ever lowers the level, so the excursion and peak limits of the speaker chain still hold.
   { 0x00, REG_DC_BLK1, 0x49 },
-  // The audio bus as the ESP32 sends it: I2S (Philips), 48 kHz, 16-bit stereo frames, 32 bit clocks per frame, the
+  // The audio bus as the ESP32 sends it: I2S (Philips), 48 kHz, 16-bit slots, 64 clocks with MIC3 or 32 in stereo, the
   // same sample left and right. TDM_CFG0 (8.9.14): sample rate detected by the chip, frame starts when FSYNC falls.
   // TDM_CFG1 (8.9.15): left-justified in the slot, slot 0 begins one bit clock after the edge (8.4.1: 1 for I2S),
   // data taken on the rising edge. TDM_CFG2 (8.9.16): mono from the left slot, 16-bit word in a 16-bit slot. The

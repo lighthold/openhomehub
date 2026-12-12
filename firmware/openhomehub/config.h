@@ -39,7 +39,7 @@
 #define BACKLIGHT_PERCENT 80      // 0-100
 #endif
 
-// Sample rates (Hz). I2S and the codecs run at CODEC_RATE in stereo. The wake word and the relay get the microphone at
+// Sample rates (Hz). I2S and the codecs run at CODEC_RATE with four slots for MIC3 or two for stereo. The wake word and the relay get the microphone at
 // MIC_RATE; the relay's speech arrives at SPK_RATE and audio.cpp doubles it to CODEC_RATE.
 #define CODEC_RATE 48000
 #define MIC_RATE   16000
@@ -93,8 +93,8 @@
 // A wake-word turn starts with this much of the microphone from before the detection (audio.cpp, relay/src/preroll.ts).
 #define PREROLL_MS 1500
 // The stop word ("Stopp"/"stop": stop_model.h, trained with tools/wakeword, see its README): heard only while the
-// device speaks or an alarm rings, which needs the echo canceller of the minis (AUDIO_ECHO_REF); the P4 boards hear
-// their own voice too loudly to listen while they speak (docs: firmware/openhomehub/README_BUILD.md, "Stop word").
+// device speaks or an alarm rings. Only the minis enable interruption during replies. P4 pauses the wake
+// engine during replies even with the playback reference enabled (README_BUILD.md, "Stop word").
 #ifndef STOP_WORD
 #if AUDIO_ECHO_REF && !WAKE_ESPSR && WAKE_WORD_ENABLED && __has_include("stop_model.h")
 #define STOP_WORD 1

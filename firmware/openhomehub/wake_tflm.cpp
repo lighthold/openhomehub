@@ -17,7 +17,7 @@
 // Each model keeps its last raw scores (preroll.h ScoreTrail); a detection records when its audio was heard and how
 // long before it the score began to rise, for the pre-roll the turn starts with (relay/src/preroll.ts).
 // The stop word: one more slot past the bots' (kStopSlot) holds the firmware's own "Stopp"/"stop" model (stop_model.h,
-// built for the boards with echo cancelling). It runs only while wake_engine_set_stop(true) (the device speaks or an
+// enabled on the minis). It runs only while wake_engine_set_stop(true) (the device speaks or an
 // alarm rings) and fires its own callback instead of a wake word's.
 // Not built with WAKE_ESPSR=1 (esp-sr's WakeNet in audio.cpp instead).
 #include "config.h"

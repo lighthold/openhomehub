@@ -47,7 +47,7 @@ bool restore();
 bool read_pvdd(float* volts);
 bool read_temp(float* degC);
 
-// The clocks as the chip detected them: bit clocks per frame (32 for this firmware) and the sample rate family in kHz
+// The clocks as the chip detected them: bit clocks per frame (64 with MIC3, 32 in stereo) and the sample rate family in kHz
 // (48 stands for 44.1 or 48). 0 in either: no valid clock, which on a new build means the BCLK or FSYNC wire.
 bool read_clocks(int* bclkPerFrame, int* rateKHz);
 
