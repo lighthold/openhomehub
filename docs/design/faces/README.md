@@ -41,7 +41,10 @@ Nothing lights up round the screen edge while listening; listening shows in the 
 
 ## How each state animates
 
-- **idle:** the arcs have r 44, a 100° sweep and a 16 px stroke (36 px on the Orb, 11 px on a mini). A blink keeps
+- **idle:** the arcs sweep 100°. Radius and stroke in design units are 44 and 16 on the large displays. On the
+  minis the idle arcs are 15% larger (radius 50.6, stroke 18.4), with the same eye centres. The stroke rounds to
+  18 px on Orb Mini and 12 px on Cube Mini. The extra size eases away as listening, thinking or speaking starts.
+  A blink keeps
   the chord and grows the radius until the arc is a flat line, then eases back: 90 ms closing, 40 ms shut, 130 ms
   opening, every 2.5–6 s, one in five a double blink. The gaze wanders up to ±20 px across and ±12 px up and down.
 - **listening:** the sweep opens to 360° and the radius closes to 31, so the eyes become rings with a pupil: wide
@@ -58,15 +61,16 @@ Nothing lights up round the screen edge while listening; listening shows in the 
 
 ## How it is drawn (LVGL 9.3, 5 objects)
 
-- **Eyes:** 2 fixed-size `lv_obj` boxes (110×90 design px), each drawing its arc in an `LV_EVENT_DRAW_MAIN` handler
+- **Eyes:** 2 fixed-size square `lv_obj` boxes (110 design units across, 123 on the minis), each drawing its arc in an `LV_EVENT_DRAW_MAIN` handler
   with `lv_draw_arc` (any centre, radius, start/end angle, `rounded = 1`), clipped to the box. A resized `lv_arc`
   object would not do: the blink's flat-line phase needs radii up to about 235 design px, and the object, together
   with what it invalidates, would grow with them.
 - **Pupils:** 2 circle `lv_obj`, shown only while the rings are open.
 - **Mouth:** 1 box (72×72 design px) that draws its arc the same way.
-- A frame redraws only when a parameter changed, and only the boxes. On the 800 px Orb that is two 244×200 px boxes
-  (98 k px) per animated frame; the thinking spinner redraws them on every 30 ms tick while it runs. On the 240 px
-  minis it is 2 × 73×60 px. `LV_DRAW_SW_COMPLEX` (already 1) is what `lv_draw_arc` with round ends needs.
+- A frame redraws only when a parameter changed, and only the boxes. The two squares are each 244 px across on
+  Orb, 220 on Cube, 123 on Orb Mini and 82 on Cube Mini. The spinner redraws them every 30 ms. Its arc moves
+  onto the eye centre by the first quarter turn so the tips stay inside the box while the smile turns.
+  `LV_DRAW_SW_COMPLEX` (already 1) is what `lv_draw_arc` with round ends needs.
 
 ## How it differs from other assistants' looks
 

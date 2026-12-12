@@ -8,7 +8,7 @@
 // sets targets for radius, sweep, stroke and rotation; a 30 ms LVGL timer eases towards them, so changes are morphs.
 // tools/render_face_designs.py draws the same model for the docs.
 //
-// Layout is in 360-unit design space (centre 180,180) and scaled to the panel. Each eye is a fixed 110 x 90 box whose
+// Layout is in 360-unit design space (centre 180,180) and scaled to the panel. Each eye is a fixed square whose
 // arc is drawn in LV_EVENT_DRAW_MAIN and clipped to the box. A blink flattens the arc by growing its radius (to about
 // 230 units) while keeping the chord; an lv_arc widget would grow, and invalidate, with it. Each frame invalidates
 // only the eye boxes and, while speaking, the mouth box.
@@ -162,6 +162,8 @@ class Gaze {
 };
 
 struct Face {
+  // The widest frame is partway from a smile to a ring, when the sweep grows faster than the radius shrinks.
+  static constexpr int eyeBox = SCREEN_W <= 360 ? 123 : 110;
   lv_obj_t* eye[2] = {};
   lv_obj_t* pupil[2] = {};
   lv_obj_t* mouth = nullptr;
@@ -189,10 +191,10 @@ struct Face {
     if (!memcmp(inputs, drawn, sizeof inputs)) return;
     memcpy(drawn, inputs, sizeof inputs);
 
-    // Smile: radius 44, 100 degrees, stroke 16. Rings: radius 31, full circle. Spinners: radius 31, 150 degrees.
-    float radius = 44 - 13 * fmaxf(listening, thinking);
+    float idle = SCREEN_W <= 360 ? fmaxf(0, 1 - listening - thinking - speaking) : 0;
+    float radius = 44 + 6.6f * idle - 13 * fmaxf(listening, thinking);
     float sweep = fminf(360, 100 + 260 * listening + 50 * thinking);
-    float width = 16 + 4 * listening * mic;
+    float width = 16 + 2.4f * idle + 4 * listening * mic;
     if (open < 0.999f && !spinning) {                    // blink: same chord, flatter arc
       float chord = 2 * radius * sinf(deg2rad(fminf(sweep, 180) / 2));
       radius += (1 - open) * 190;
@@ -203,12 +205,14 @@ struct Face {
     float pupilAlpha = listening > 0.5f && open > 0.6f ? (listening - 0.5f) * 2 : 0;
     for (int side = 0; side < 2; side++) {
       float ex = 180 + (side ? 62 : -62) + gx, ey = 162 + gy;
-      place_box(eye[side], ex, ey, 110, 90);
+      place_box(eye[side], ex, ey, eyeBox, eyeBox);
       if (sweep >= 359.5f) {
         eyeStroke[side] = design_stroke(ex, ey, radius, 0, 360, width, 1);
-      } else if (spinning) {                             // both turn clockwise; the centre slides in from the smile's
-        float mid = 270 + thinking * spinDeg;
-        eyeStroke[side] = design_stroke(ex, ey + sag * (1 - thinking), radius, mid - sweep / 2, mid + sweep / 2, width, 1);
+      } else if (spinning) {
+        // The smile's vertical offset would clip a downward-facing spinner. Centre it by the first quarter turn.
+        float turn = thinking * spinDeg, mid = 270 + turn;
+        float offset = sag * (1 - thinking) * fmaxf(0, 1 - turn / 90);
+        eyeStroke[side] = design_stroke(ex, ey + offset, radius, mid - sweep / 2, mid + sweep / 2, width, 1);
       } else {
         eyeStroke[side] = design_stroke(ex, ey + sag, radius, 270 - sweep / 2, 270 + sweep / 2, width, 1);
       }
@@ -251,7 +255,7 @@ struct Face {
     for (int side = 0; side < 2; side++) {
       eye[side] = lv_obj_create(parent);
       lv_obj_remove_style_all(eye[side]);
-      lv_obj_set_size(eye[side], ui_px(110), ui_px(90));
+      lv_obj_set_size(eye[side], ui_px(eyeBox), ui_px(eyeBox));
       lv_obj_add_event_cb(eye[side], paint_stroke, LV_EVENT_DRAW_MAIN, &eyeStroke[side]);
       pupil[side] = lv_obj_create(parent);
       lv_obj_remove_style_all(pupil[side]);

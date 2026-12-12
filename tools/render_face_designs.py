@@ -194,10 +194,11 @@ class Crescent:
     def draw(self, cv, p):
         L, T, S, O = p["listen"], p["think"], p["speak"], p["open"]
         gx, gy = p["gx"], p["gy"]
-        # idle: smiling arcs (r 44, 100 deg); listening: rings (r 31, 360); thinking: 150 deg spinners (r 31)
-        r = 44 + (31 - 44) * max(L, T)
+        # The 300 px animation previews the full-size face. Only the two mini panels enlarge the idle smile.
+        idle = max(0, 1 - L - T - S) if cv.W in (240, 360) else 0
+        r = 44 + 6.6 * idle + (31 - 44) * max(L, T)
         sweep = min(360, 100 + (360 - 100) * L + (150 - 100) * T)
-        w = 16 + 4 * L * p["mic"]
+        w = 16 + 2.4 * idle + 4 * L * p["mic"]
         spin = T > 0.02
         if O < 0.999 and not spin:                                    # blink: flatten into a line, chord kept
             chord = 2 * r * math.sin(math.radians(min(sweep, 180) / 2))
@@ -208,8 +209,9 @@ class Crescent:
             if spin and sweep < 359.5:
                 # both eyes turn together, clockwise; while morphing from a smile or a ring the arc's centre moves
                 # from the middle of that shape's height to the eye's centre, so nothing jumps
-                mid = 270 + T * ((p["t"] * 330) % 360)
-                off = r * (1 + math.cos(math.radians(sweep / 2))) / 2 * (1 - T)
+                turn = T * ((p["t"] * 330) % 360)
+                mid = 270 + turn
+                off = r * (1 + math.cos(math.radians(sweep / 2))) / 2 * (1 - T) * max(0, 1 - turn / 90)
                 cv.arc(x, y + off, r, mid - sweep / 2, mid + sweep / 2, w, self.face)
             else:
                 self.eye(cv, x, y, r, sweep, 270, w, self.face)
