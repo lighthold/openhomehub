@@ -6,6 +6,13 @@ wake word (or tap the screen) and talk, and it answers out loud in German or Eng
 [OpenCode](https://opencode.ai) on your Mac, with the model of your choice (a ChatGPT plan, an OpenAI or Anthropic API
 key, and others); speech recognition and the voice run on the Mac too.
 
+[Choose hardware](#choosing-hardware) · [Set up the relay and device](#setup) ·
+[Install firmware](https://lighthold.github.io/openhomehub/) · [Contribute](CONTRIBUTING.md)
+
+The Mac needs to be awake for voice requests. You can [install the relay](relay/README.md#install) before printing a
+case. Pair on a trusted network. The default [device connection](SECURITY.md#pairing-and-finding-the-relay) carries
+audio over a WebSocket without transport encryption.
+
 ![OpenHomeHub, front](case/orb/renders/front.png)
 
 It is built on a **Waveshare ESP32-P4-WIFI6-Touch-LCD-3.4C** (800 × 800 round touch screen, two microphones,
@@ -86,7 +93,10 @@ not on the minis.
   talks to Home Assistant on your own network, so it needs no internet access ([`docs/home_assistant.md`](docs/home_assistant.md)).
 - **Matter (untested on hardware):** add the device to Apple Home, Google Home, Alexa or Home Assistant with the QR
   code on its screen (hold the screen 5 s, or say "show the Matter code"). Controllers can mute it and set the volume,
-  and holding the screen 1 to 5 s works as a button in automations. What each ecosystem shows: `docs/matter.md`.
+  and holding the screen 1 to 5 s works as a button in automations. OpenHomeHub joins as a
+  [Matter accessory over Wi-Fi](docs/matter.md). To control other Matter devices you need a controller such as
+  Home Assistant. Matter devices that use Thread also need a [Thread border router](https://www.home-assistant.io/integrations/thread/).
+  None of the six OpenHomeHub models provides that router.
 - **Updates over the air** through the relay. Every board keeps two firmware slots and rolls back to the previous
   image if a new one doesn't come up. Each board gets only its own image.
 
@@ -188,8 +198,9 @@ Everything in the Cube's list above except the Visaton FRS 5 X, the silicone she
 3. **Install the firmware from the browser:** open the [web installer](https://lighthold.github.io/openhomehub/) in
    Chrome or Edge on a computer, pick your device, plug it in over USB and click install. No toolchain, no keys. The
    Orb Music and the Cube Music take the Orb's and the Cube's image, then `SPK PROFILE nd65` once over USB
-   ([`docs/sound.md`](docs/sound.md)). The same images are on the [releases](https://github.com/lighthold/openhomehub/releases)
-   page for esptool (the command is in each board's `-FLASH.txt`).
+   ([`docs/sound.md`](docs/sound.md)). A version ending in `-dev.<commit>` is a preview.
+   Tagged [releases](https://github.com/lighthold/openhomehub/releases) include esptool images and a
+   `-FLASH.txt` for each board.
 4. **Wi-Fi:** with no saved network the device opens an `Orb-XXXX` hotspot and shows its password on the screen. Join
    it on a phone, pick your Wi-Fi in the page that opens, and it restarts on your network. If your network blocks
    multicast DNS (some mesh and guest networks), type the Mac's IP address into the same page.
