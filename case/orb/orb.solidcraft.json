@@ -2230,7 +2230,7 @@
             -5.0,
             -36.5
           ],
-          "height": "70.4",
+          "height": "40.5",
           "id": 152,
           "length": "16",
           "name": "RibbonDown",
@@ -2528,6 +2528,484 @@
       "command": "timeline.add",
       "params": {
         "feature": {
+          "id": 4001,
+          "name": "ThreadLidPad",
+          "suppressed": false,
+          "type": "box",
+          "corner": [
+            45.5,
+            -6.5,
+            2.5
+          ],
+          "length": "11",
+          "width": "2.4",
+          "height": "13",
+          "operation": "new_body",
+          "body_names": [
+            "RadioSeat"
+          ],
+          "requested_body_names": [
+            "RadioSeat"
+          ],
+          "param_names": [
+            "d40010",
+            "d40011",
+            "d40012"
+          ]
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "id": 4002,
+          "name": "ThreadFoam",
+          "suppressed": false,
+          "type": "box",
+          "corner": [
+            46,
+            -7.5,
+            3
+          ],
+          "length": "10",
+          "width": "1",
+          "height": "12",
+          "operation": "new_body",
+          "body_names": [
+            "RadioTape"
+          ],
+          "requested_body_names": [
+            "RadioTape"
+          ],
+          "param_names": [
+            "d40020",
+            "d40021",
+            "d40022"
+          ]
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "id": 4003,
+          "name": "ThreadPCB",
+          "suppressed": false,
+          "type": "box",
+          "corner": [
+            43.95,
+            -9.1,
+            -1.25
+          ],
+          "length": "18",
+          "width": "1.6",
+          "height": "23.5",
+          "operation": "new_body",
+          "body_names": [
+            "Radio"
+          ],
+          "requested_body_names": [
+            "Radio"
+          ],
+          "param_names": [
+            "d40030",
+            "d40031",
+            "d40032"
+          ]
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "id": 4004,
+          "name": "ThreadComponents",
+          "suppressed": false,
+          "type": "box",
+          "corner": [
+            44.85,
+            -13.1,
+            -1.25
+          ],
+          "length": "16.2",
+          "width": "4",
+          "height": "20.5",
+          "operation": "new_body",
+          "body_names": [
+            "RadioParts"
+          ],
+          "requested_body_names": [
+            "RadioParts"
+          ],
+          "param_names": [
+            "d40040",
+            "d40041",
+            "d40042"
+          ]
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "id": 4005,
+          "name": "ThreadAntenna",
+          "suppressed": false,
+          "type": "box",
+          "corner": [
+            49.2,
+            -11.1,
+            19.25
+          ],
+          "length": "7.5",
+          "width": "2",
+          "height": "3",
+          "operation": "new_body",
+          "body_names": [
+            "RadioAntenna"
+          ],
+          "requested_body_names": [
+            "RadioAntenna"
+          ],
+          "param_names": [
+            "d40050",
+            "d40051",
+            "d40052"
+          ]
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "id": 4006,
+          "name": "ThreadSocket",
+          "suppressed": false,
+          "type": "box",
+          "corner": [
+            47.95,
+            -13.1,
+            -2.75
+          ],
+          "length": "10",
+          "width": "4",
+          "height": "1.5",
+          "operation": "new_body",
+          "body_names": [
+            "RadioUSB"
+          ],
+          "requested_body_names": [
+            "RadioUSB"
+          ],
+          "param_names": [
+            "d40060",
+            "d40061",
+            "d40062"
+          ]
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "id": 4007,
+          "name": "ThreadRecess",
+          "suppressed": false,
+          "type": "box",
+          "corner": [
+            -14.5,
+            -5.0,
+            1.5
+          ],
+          "length": "20",
+          "width": "1.55",
+          "height": "26.5",
+          "operation": "new_body",
+          "body_names": [
+            "RadioRecess"
+          ],
+          "requested_body_names": [
+            "RadioRecess"
+          ],
+          "param_names": [
+            "d40070",
+            "d40071",
+            "d40072"
+          ]
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "id": 4008,
+          "name": "ThreadUART",
+          "suppressed": false,
+          "type": "box",
+          "corner": [
+            -12.1,
+            -5.3,
+            7.7
+          ],
+          "length": "6.6",
+          "width": "0.9",
+          "height": "10.6",
+          "operation": "new_body",
+          "body_names": [
+            "RadioPins"
+          ],
+          "requested_body_names": [
+            "RadioPins"
+          ],
+          "param_names": [
+            "d40080",
+            "d40081",
+            "d40082"
+          ]
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "id": 4009,
+          "name": "ThreadSignalPair",
+          "suppressed": false,
+          "type": "box",
+          "corner": [
+            -5.5,
+            -5.15,
+            7.7
+          ],
+          "length": "48",
+          "width": "0.6",
+          "height": "1.6",
+          "operation": "join",
+          "participants": [
+            "RadioPins"
+          ],
+          "param_names": [
+            "d40090",
+            "d40091",
+            "d40092"
+          ]
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "id": 4010,
+          "name": "ThreadSupplyRecess",
+          "suppressed": false,
+          "type": "box",
+          "corner": [
+            28,
+            -5,
+            13.5
+          ],
+          "length": "9",
+          "width": "1.55",
+          "height": "9.5",
+          "operation": "new_body",
+          "body_names": [
+            "SupplyRecess"
+          ],
+          "requested_body_names": [
+            "SupplyRecess"
+          ],
+          "param_names": [
+            "d40100",
+            "d40101",
+            "d40102"
+          ]
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "id": 4011,
+          "name": "ThreadSupply",
+          "suppressed": false,
+          "type": "box",
+          "corner": [
+            29,
+            -5.3,
+            15
+          ],
+          "length": "6.5",
+          "width": "1.25",
+          "height": "6.1",
+          "operation": "new_body",
+          "body_names": [
+            "RadioPower"
+          ],
+          "requested_body_names": [
+            "RadioPower"
+          ],
+          "param_names": [
+            "d40110",
+            "d40111",
+            "d40112"
+          ]
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "id": 4012,
+          "name": "ThreadSupplyPair",
+          "suppressed": false,
+          "type": "box",
+          "corner": [
+            35.5,
+            -5.15,
+            15
+          ],
+          "length": "7",
+          "width": "0.6",
+          "height": "1.6",
+          "operation": "join",
+          "participants": [
+            "RadioPower"
+          ],
+          "param_names": [
+            "d40120",
+            "d40121",
+            "d40122"
+          ]
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "id": 4013,
+          "name": "RibbonRise",
+          "suppressed": false,
+          "type": "box",
+          "corner": [
+            -11.98,
+            -5,
+            4
+          ],
+          "length": "16",
+          "width": "1.15",
+          "height": "0.4",
+          "operation": "join",
+          "participants": [
+            "Ribbon"
+          ],
+          "param_names": [
+            "d40130",
+            "d40131",
+            "d40132"
+          ]
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "id": 4014,
+          "name": "RibbonOverContacts",
+          "suppressed": false,
+          "type": "box",
+          "corner": [
+            -11.98,
+            -4.25,
+            4.4
+          ],
+          "length": "16",
+          "width": "0.4",
+          "height": "20.6",
+          "operation": "join",
+          "participants": [
+            "Ribbon"
+          ],
+          "param_names": [
+            "d40140",
+            "d40141",
+            "d40142"
+          ]
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "id": 4015,
+          "name": "RibbonReturn",
+          "suppressed": false,
+          "type": "box",
+          "corner": [
+            -11.98,
+            -5,
+            25
+          ],
+          "length": "16",
+          "width": "1.15",
+          "height": "0.4",
+          "operation": "join",
+          "participants": [
+            "Ribbon"
+          ],
+          "param_names": [
+            "d40150",
+            "d40151",
+            "d40152"
+          ]
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "id": 4016,
+          "name": "RibbonTop",
+          "suppressed": false,
+          "type": "box",
+          "corner": [
+            -11.98,
+            -5,
+            25.4
+          ],
+          "length": "16",
+          "width": "0.4",
+          "height": "8.5",
+          "operation": "join",
+          "participants": [
+            "Ribbon"
+          ],
+          "param_names": [
+            "d40160",
+            "d40161",
+            "d40162"
+          ]
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
           "angle": "-tilt",
           "bodies": [
             "Orb",
@@ -2542,7 +3020,17 @@
             "Head",
             "FOV",
             "Ribbon",
-            "SpkPlug"
+            "SpkPlug",
+            "RadioSeat",
+            "RadioTape",
+            "Radio",
+            "RadioParts",
+            "RadioAntenna",
+            "RadioUSB",
+            "RadioRecess",
+            "RadioPins",
+            "SupplyRecess",
+            "RadioPower"
           ],
           "id": 70,
           "name": "TiltToDesk",
@@ -7362,6 +7850,41 @@
             "1.35"
           ],
           "type": "move"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "id": 4017,
+          "name": "ThreadMount",
+          "suppressed": false,
+          "type": "combine",
+          "operation": "join",
+          "target": "BoxLid",
+          "tools": [
+            "RadioSeat"
+          ],
+          "keep_tools": false
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "id": 4018,
+          "name": "ThreadWiringClearance",
+          "suppressed": false,
+          "type": "combine",
+          "operation": "cut",
+          "target": "BoxLid",
+          "tools": [
+            "RadioRecess",
+            "SupplyRecess"
+          ],
+          "keep_tools": false
         }
       }
     },

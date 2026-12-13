@@ -118,6 +118,20 @@ Only the dome, the baffle, the bottom and the driver differ.
 | 1 mm double-sided foam tape | Holds the camera adapter board to the back of the module. |
 | 1 mm self-adhesive **soft silicone** sheet, 80 × 84 mm | Cut to the plinth's outline 1 mm inside its edge (R40 round the back, straight at the front with R29 corners), with four D8 holes over the bottom screws' counterbores, and stuck under the plinth. Soft silicone (μ about 0.95 on dry wood), not felt: felt lets it slide when you touch the screen. |
 
+## Optional Thread radio
+
+Use the shared [Cube shell](../cube/stl/shell.stl). Fix a headerless ESP32-H2-Zero to the flat inside
+the top of the camera band with a 12 × 12 × 1 mm removable foam pad. Face the components down, USB toward the
+side with the buttons and antenna toward the camera. Route the four short leads under the USB end to P2.
+The wires stay in the moving head. No wire goes through the hinge.
+
+The radio envelope clears the shell by 0.5 mm and the cover by 0.75 mm. The lead envelope ends 0.1 mm from
+the module at P2. Dry-fit the actual plug and check the cover through the full tilt range.
+
+![Radio and internal lead path in the camera band, viewed from the back](renders/thread.png)
+
+See [wiring and setup](../../docs/hub.md) before assembly. These are CAD clearances. The fit and antenna range still need a physical test.
+
 ## Assembly
 
 1. **Check the fit** with `fit_test.stl`: the module's glass should drop into the frame from behind and sit flat on
@@ -379,10 +393,11 @@ end, 60 mm long, and a socket's flip lock is reached with a D5 probe. A counters
 no hole round the driver, so there the shaft need only not cut into the part; where a countersunk head sits at the
 bottom of a recess, the shaft's first 0.5 mm stands in the countersink and is held to that rule, and the rest to the
 0.5 mm. Every screw is turned with a straight screwdriver; none needs an L-shaped hex key. Smallest clearance of each,
-from the latest run (84 checks, none failed):
+from the latest run (88 checks, none failed):
 
 | Screw, nut or plug | Step | Tool | Smallest clearance |
 |---|---|---|---|
+| H2 leads on P2 | 10 | D2 probe | 2.95 mm to adapter |
 | 2 × M2 × 5, socket board to its standoffs | 2 | D4 screwdriver from above | 1.15 mm (shaft to the board); handle and screw clear |
 | 2 × M3 × 10, driver's lugs to the baffle | 3 | screwdriver from below the baffle | 2.40 mm (shaft); handle clear; screw 0.20 mm in its hole |
 | 2 × M3 nuts on the driver's lugs | 3 | flat pliers from the side | 0.10 mm to the driver |

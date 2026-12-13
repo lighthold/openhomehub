@@ -198,7 +198,7 @@ def plug(what, step, body, present):
 
 KIT = ["Trigger", "Amp", "Buck", "Harness"]
 BASE = ["Lower", "Baffle", "Dome", "Driver", "PrR", "PrL"] + KIT
-HEAD = ["Shell", "Cover", "Boss", "BundleHead", "Module", "Adapter", "CamHead", "Flex"]
+HEAD = ["Shell", "Cover", "Boss", "BundleHead", "Module", "Adapter", "CamHead", "Flex", "Radio", "RadioTape", "RadioLead"]
 HW = ["Bolt", "WasherHead", "DiscSprings", "WasherR", "WasherL", "Nut", "BundleDome"]
 side = {1: "right", -1: "left"}
 
@@ -277,14 +277,17 @@ probe("Port", "ribbon into the module's camera port", 9, w([0.5, 14.5, 30.0]), w
 probe("PortL", "the camera port's latch", 9, w([0.5, 14.5, 30.0]), wd([0, 1, 0]), 5, ["Module"], ["Module"])
 c("solid.move", name="HoldAdapter", bodies=["Adapter"], copy=True, body_names=["AdapterOut"],
   translate=[round(30 * v, 4) for v in wd([0, 1, 0])])
-s9o = ["Shell", "Module", "CamHead", "AdapterOut"]
+s9o = ["Shell", "Module", "CamHead", "AdapterOut", "Radio", "RadioTape"]
 for rid, what, z in (("Flex24", "camera flex into the adapter's 24-pin socket", 25.5),
                      ("Rib15", "ribbon into the adapter's 15-pin socket", 5.5)):
     probe(rid, what, 9, w([-12.0, 49.0, z]), wd([0, 1, 0]), 16, s9o, ["AdapterOut"])
     probe(rid + "L", f"the {what.split()[-2]} socket's latch", 9, w([-12.0, 49.0, z]), wd([0, 1, 0]), 5, s9o,
           ["AdapterOut"])
-s9 = ["Shell", "Module", "CamHead", "Adapter", "Flex"]
+s9 = ["Shell", "Module", "CamHead", "Adapter", "Flex", "Radio", "RadioTape"]
 probe("Pins", "the eight pins into P3", 9, w([27.9, 18.6, 20.35]), wd([0, 1, 0]), 16, s9, ["Module"])
+for pin in (2, 10, 12, 14):
+    probe("ThreadPin" + str(pin), f"H2 lead into P2 pin {pin}", 9, w([21.9 - pin, 18.6, 19.4]),
+          wd([0, 1, 0]), 2, s9 + ["BundleHead"], ["Module"])
 for s in (1, -1):
     screw(f"Top{side[s]}", f"top screw, {side[s]}", 9, w([s * 38.0, BACK, ZC]), wd([0, 1, 0]), 3, 10, 2.4, 5.6, 2.4,
           HEAD, ["Shell"])
@@ -310,7 +313,7 @@ for h in ("-15 deg", "0 deg", "15 deg"):
 c("parameters.change", name="hinge", expression="0 deg")
 # ... and the head on its way onto the yoke: the closed head (without its wires, which bend) moved 2 to 40 mm to the
 # front of its place at hinge 0 must not touch the base, the yoke or the nut
-SLIDE = ["Shell", "Cover", "Boss", "Module", "Adapter", "CamHead", "Flex"]
+SLIDE = ["Shell", "Cover", "Boss", "Module", "Adapter", "CamHead", "Flex", "Radio", "RadioTape", "RadioLead"]
 FWD = wd([0, -1, 0])
 prev = 0
 for dist in (2, 5, 10, 20, 40):

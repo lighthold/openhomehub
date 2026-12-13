@@ -1166,6 +1166,34 @@
       "command": "timeline.add",
       "params": {
         "feature": {
+          "corner": [
+            15,
+            0,
+            53.05
+          ],
+          "height": "0.7",
+          "length": "12",
+          "width": "18.75",
+          "id": 324,
+          "name": "RadioLand",
+          "operation": "join",
+          "param_names": [
+            "d700",
+            "d701",
+            "d702"
+          ],
+          "suppressed": false,
+          "type": "box",
+          "participants": [
+            "Shell"
+          ]
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
           "axis": [
             0.0,
             1.0,
@@ -4612,6 +4640,295 @@
       "command": "timeline.add",
       "params": {
         "feature": {
+          "corner": [
+            15,
+            3.75,
+            52.05
+          ],
+          "height": "1",
+          "length": "12",
+          "width": "12",
+          "id": 325,
+          "name": "RadioTapeBody",
+          "operation": "new_body",
+          "param_names": [
+            "d703",
+            "d704",
+            "d705"
+          ],
+          "suppressed": false,
+          "type": "box",
+          "body_names": [
+            "RadioTape"
+          ],
+          "requested_body_names": [
+            "RadioTape"
+          ]
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "corner": [
+            9.25,
+            0.75,
+            50.45
+          ],
+          "height": "1.6",
+          "length": "23.5",
+          "width": "18",
+          "id": 326,
+          "name": "RadioBoard",
+          "operation": "new_body",
+          "param_names": [
+            "d706",
+            "d707",
+            "d708"
+          ],
+          "suppressed": false,
+          "type": "box",
+          "body_names": [
+            "Radio"
+          ],
+          "requested_body_names": [
+            "Radio"
+          ]
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "corner": [
+            9.25,
+            0.75,
+            46.55
+          ],
+          "height": "4",
+          "length": "16",
+          "width": "18",
+          "id": 327,
+          "name": "RadioDevices",
+          "operation": "join",
+          "param_names": [
+            "d709",
+            "d710",
+            "d711"
+          ],
+          "suppressed": false,
+          "type": "box",
+          "participants": [
+            "Radio"
+          ]
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "corner": [
+            25,
+            4.75,
+            46.55
+          ],
+          "height": "4",
+          "length": "9.25",
+          "width": "10",
+          "id": 328,
+          "name": "RadioUSB",
+          "operation": "join",
+          "param_names": [
+            "d712",
+            "d713",
+            "d714"
+          ],
+          "suppressed": false,
+          "type": "box",
+          "participants": [
+            "Radio"
+          ]
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "corner": [
+            7.1,
+            14.6,
+            18.3
+          ],
+          "height": "4.1",
+          "length": "13.6",
+          "width": "4",
+          "id": 329,
+          "name": "RadioPins",
+          "operation": "new_body",
+          "param_names": [
+            "d715",
+            "d716",
+            "d717"
+          ],
+          "suppressed": false,
+          "type": "box",
+          "body_names": [
+            "RadioLead"
+          ],
+          "requested_body_names": [
+            "RadioLead"
+          ]
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "corner": [
+            16.5,
+            15.75,
+            22
+          ],
+          "height": "23.9",
+          "length": "2",
+          "width": "2",
+          "id": 330,
+          "name": "RadioDown",
+          "operation": "join",
+          "param_names": [
+            "d718",
+            "d719",
+            "d720"
+          ],
+          "suppressed": false,
+          "type": "box",
+          "participants": [
+            "RadioLead"
+          ]
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "corner": [
+            18,
+            15.75,
+            43.9
+          ],
+          "height": "2",
+          "length": "13.5",
+          "width": "2",
+          "id": 331,
+          "name": "RadioAcross",
+          "operation": "join",
+          "param_names": [
+            "d721",
+            "d722",
+            "d723"
+          ],
+          "suppressed": false,
+          "type": "box",
+          "participants": [
+            "RadioLead"
+          ]
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "corner": [
+            29.5,
+            1.75,
+            43.9
+          ],
+          "height": "2",
+          "length": "2",
+          "width": "14.5",
+          "id": 332,
+          "name": "RadioGather",
+          "operation": "join",
+          "param_names": [
+            "d724",
+            "d725",
+            "d726"
+          ],
+          "suppressed": false,
+          "type": "box",
+          "participants": [
+            "RadioLead"
+          ]
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "corner": [
+            29.5,
+            1.75,
+            45.8
+          ],
+          "height": "4.65",
+          "length": "2",
+          "width": "2",
+          "id": 333,
+          "name": "RadioSolderFront",
+          "operation": "join",
+          "param_names": [
+            "d727",
+            "d728",
+            "d729"
+          ],
+          "suppressed": false,
+          "type": "box",
+          "participants": [
+            "RadioLead"
+          ]
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "corner": [
+            29.5,
+            15.75,
+            45.8
+          ],
+          "height": "4.65",
+          "length": "2",
+          "width": "2",
+          "id": 334,
+          "name": "RadioSolderBack",
+          "operation": "join",
+          "param_names": [
+            "d730",
+            "d731",
+            "d732"
+          ],
+          "suppressed": false,
+          "type": "box",
+          "participants": [
+            "RadioLead"
+          ]
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
           "body_names": [
             "Adapter"
           ],
@@ -5009,7 +5326,10 @@
             "Flex",
             "Plug",
             "Fov",
-            "FovWide"
+            "FovWide",
+            "Radio",
+            "RadioTape",
+            "RadioLead"
           ],
           "id": 122,
           "name": "Tilt",
@@ -5066,7 +5386,10 @@
             "Flex",
             "Plug",
             "Fov",
-            "FovWide"
+            "FovWide",
+            "Radio",
+            "RadioTape",
+            "RadioLead"
           ],
           "id": 123,
           "name": "Lift",
@@ -10998,7 +11321,7 @@
             17.0,
             -7.0
           ],
-          "height": "9.5",
+          "height": "23.3",
           "id": 311,
           "name": "BundleHeadAcross",
           "operation": "join",
@@ -11020,7 +11343,7 @@
       "params": {
         "feature": {
           "center": [
-            10.0,
+            23.8,
             17.0,
             -7.0
           ],
@@ -11049,7 +11372,7 @@
             1.0
           ],
           "base": [
-            10.0,
+            23.8,
             17.0,
             -7.0
           ],
@@ -11075,7 +11398,7 @@
       "params": {
         "feature": {
           "center": [
-            10.0,
+            23.8,
             17.0,
             20.4
           ],
@@ -11104,11 +11427,11 @@
             0.0
           ],
           "base": [
-            10.0,
+            23.8,
             17.0,
             20.4
           ],
-          "height": "11",
+          "height": "4.1",
           "id": 315,
           "name": "BundleHeadToHeader",
           "operation": "join",
@@ -11291,7 +11614,10 @@
             "Flex",
             "Plug",
             "Fov",
-            "FovWide"
+            "FovWide",
+            "Radio",
+            "RadioTape",
+            "RadioLead"
           ],
           "id": 321,
           "name": "Hinge",

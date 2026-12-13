@@ -208,3 +208,15 @@ if have("open") and want("electronics"):
         if have(name):
             import_stl(name, mat)
     shot("electronics", (170, 330, 190), target=(0, 22, -8))
+
+# The lid as seen through the open front, with the optional radio and the cable crossing.
+if have("radio") and want("radio"):
+    for obj in scene.objects:
+        if obj.type == "MESH":
+            obj.hide_render = True
+    for name, colour in (("seat", (0.32, 0.33, 0.34)), ("ribbon", (0.83, 0.76, 0.59)),
+                         ("pins", (0.84, 0.24, 0.02)), ("radio", (0.055, 0.24, 0.68)),
+                         ("chip", (0.035, 0.07, 0.12)), ("socket", (0.62, 0.66, 0.74)),
+                         ("antenna", (0.85, 0.32, 0.10))):
+        import_stl(name, material(name, colour, 0.46))
+    shot("radio", (85, -270, 136), target=(3, -13, 9))

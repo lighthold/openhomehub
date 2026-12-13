@@ -240,6 +240,21 @@ Before connecting either load, verify 9 V at the trigger and 5 V at the buck out
 stays at 5 V, check the charger profile and jumpers. A buck fed from 5 V may leave the display below its
 supply range. Use the separate 5 V build for a plain USB supply.
 
+## Optional Thread radio
+
+The optional headerless ESP32-H2-Zero sits on the raised land on the outside of the speaker lid.
+The shallow wiring pockets are blind. Keep the seal and lid screws intact. Fit the lid first and attach the
+radio through the open front with a 10 × 12 × 1 mm removable foam pad. Put the components toward the screen,
+USB end up and antenna down. Remove the radio before servicing the lid.
+
+Use flat, insulated J8 contacts. The model leaves only 0.15 mm between the UART contacts and camera ribbon.
+Take 5 V and ground from the existing buck leads at J8. The board clears the PCB by 1.75 mm.
+Check the actual solder joints and ribbon before closing. Do not force the bezel down.
+
+![Thread radio on the speaker lid, with the camera ribbon and J8 leads](renders/radio.png)
+
+See [wiring and setup](../../docs/hub.md) before assembly. These are CAD clearances. The fit and antenna range still need a physical test.
+
 ## Assembly
 
 The box is finished outside the dome, the bezel on the bench, and the two are connected while both lie open; only
@@ -336,10 +351,11 @@ shaft and must not touch with its handle; the screw itself is swept over its len
 thread; where only an L hex key fits, the key (legs 20 and 60 mm) sits in the screw and its other leg is turned
 round the screw's axis in 15° steps, and it needs 60° of free swing in one piece; a finger is a D16 probe with a
 round end, 60 mm long, and a socket's latch is reached with a D5 probe. Smallest clearance of each, from the latest
-run (50 checks, none failed):
+run (51 checks, none failed):
 
 | Screw, nut or plug | Step | Tool | Smallest clearance |
 |---|---|---|---|
+| H2 UART contacts on J8 | 10 | finger | 1.4 mm to PCB |
 | 8 × M3 × 8 socket head, radiators to the flat sides, from inside the box | 2 | 2.5 mm L hex key, long leg in the screw, short leg swinging | 0.5 mm (screw to the box); the key swings 255° to all round |
 | 4 × M3 × 12, driver into the floor bosses | 3 | screwdriver from below the box's floor | 4.6 mm (shaft to the box) |
 | speaker pair onto the loose driver's tabs | 3 | finger, before mounting the driver | 0.5 mm to the basket |

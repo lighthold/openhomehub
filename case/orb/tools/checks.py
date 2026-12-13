@@ -20,7 +20,9 @@ def c(cmd, **p):
 
 
 CASE = ["Bezel", "Orb", "Box", "BoxLid", "Clamp"]
-STAND_INS = ["Glass", "PCB", "Plug", "Adapter", "Head", "FOV", "Driver", "Ribbon", "SpkPlug", "LugNutR", "LugNutL",
+RADIO = ["Radio", "RadioParts", "RadioUSB", "RadioAntenna", "RadioTape"]
+STAND_INS = RADIO + ["RadioPins", "RadioPower",
+             "Glass", "PCB", "Plug", "Adapter", "Head", "FOV", "Driver", "Ribbon", "SpkPlug", "LugNutR", "LugNutL",
              "LidGasket"]
 c("inspect.interference", bodies=CASE + STAND_INS)
 
@@ -32,6 +34,22 @@ for d in (10, 25, 45):
     c("inspect.interference", bodies=[f"BoxAt{d}", f"LidAt{d}", f"GasketAt{d}"], against=["Orb"])
 
 c("inspect.clearance", pairs=[["Driver", "Box"], ["Driver", "BoxLid"]], clearance=2)
+
+# The right lid screw sits under the USB end of the optional radio.
+c("solid.cylinder", name="LidHead", body_name="LidHead", base=[61, -4.3, 0], axis=[0, -1, 0],
+  radius=3, height=2.4, operation="new_body")
+c("solid.move", name="TiltHead", bodies=["LidHead"], axis=[1, 0, 0], angle="-24 deg")
+c("inspect.clearance", pairs=[[b, "LidHead"] for b in RADIO] + [
+    ["Radio", "Orb"], ["Radio", "PCB"], ["Radio", "BoxLid"], ["RadioParts", "Orb"],
+    ["RadioParts", "Bezel"], ["RadioParts", "Glass"], ["RadioUSB", "BoxLid"], ["RadioPins", "Ribbon"],
+    ["RadioPins", "BoxLid"], ["RadioPower", "BoxLid"], ["Ribbon", "BoxLid"]], clearance=6)
+
+# The radio passes the opening 3 mm inboard before moving out over its adhesive pad.
+for dx, dy in ((-3, -8), (-3, -2), (0, -2)):
+    c("solid.move", name=f"FitRadio{-dx}x{-dy}", bodies=RADIO, copy=True, body_names=["Fit" + b for b in RADIO],
+      translate=[dx, round(dy * math.cos(t), 5), round(-dy * math.sin(t), 5)])
+    c("inspect.clearance", bodies=["Fit" + b for b in RADIO], against=["Orb", "BoxLid", "LidHead"], clearance=3)
+    c("solid.remove", name=f"RemoveRadio{-dx}x{-dy}", bodies=["Fit" + b for b in RADIO])
 
 if len(sys.argv) > 2:
     # Waveshare's model, turned and placed as the Orb holds the board: device = (-x, -17.05 - z, -6 - y), then tilted
@@ -51,7 +69,7 @@ if len(sys.argv) > 2:
     c("solid.remove", name="DisplayOn", bodies=["3_4INCH-DSI-LCD-C_CASE"])
     c("inspect.clearance", pairs=[["Bezel", "DisplayOff"]], clearance=0.5)
     # every board body against the case and the stand-ins
-    c("inspect.interference", against=CASE + ["Plug", "Adapter", "Head", "Driver", "Ribbon", "SpkPlug", "LugNutR",
+    c("inspect.interference", against=CASE + RADIO + ["Plug", "Adapter", "Head", "Driver", "Ribbon", "SpkPlug", "LugNutR",
                                           "LugNutL"])
 
 json.dump({"commands": cmds}, open(sys.argv[1], "w"), indent=0)

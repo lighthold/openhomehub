@@ -7,6 +7,7 @@
 #   hw_<t>.stl          the hinge hardware (bolt, washers, disc springs, nut)
 #   wires_<t>.stl       the four-wire bundle through the hinge
 #   half_case_<t>.stl, half_shell_<t>.stl, half_hw_<t>.stl, half_driver_<t>.stl   the same cut at x = 0, the x >= 0 half
+#   radio_<t>.stl, radio_pad_<t>.stl, radio_lead_<t>.stl   H2 board envelope, foam tape and lead
 #   extra_<t>.stl       optional: bought parts seen from outside (the Cube Music's passive radiators)
 # <y> moves the whole-device shots' aim point back (default 45; the Cube Music's bigger base: 80).
 # <desk> is the desk's height (default 0; the Cube stands on its 5 mm plinth: -5).
@@ -175,12 +176,19 @@ def whole(tag):
     return f"case{tag}", f"front{tag}"
 
 
+def radio(tag):
+    return group(f"radio{tag}", lambda: [import_stl(f"radio_{tag}.stl", board_mat),
+                                         import_stl(f"radio_lead_{tag}.stl", wire_mat),
+                                         import_stl(f"radio_pad_{tag}.stl", steel_cut)])
+
+
 def cut(tag):
+    radio(tag)
     group(f"half{tag}", lambda: [import_stl(f"half_case_{tag}.stl", body_mat), import_stl(f"half_shell_{tag}.stl", bezel_mat),
                                  import_stl(f"half_hw_{tag}.stl", steel_cut),
                                  import_stl(f"half_driver_{tag}.stl", driver_mat), import_stl(f"wires_{tag}.stl", wire_mat)])
     group(f"cutin{tag}", lambda: cut_standins(tag))
-    return f"half{tag}", f"cutin{tag}"
+    return f"half{tag}", f"cutin{tag}", f"radio{tag}"
 
 
 bpy.ops.mesh.primitive_plane_add(size=2000, location=(0, 0, DESK))
@@ -212,6 +220,12 @@ def shot(name, keys, loc, target=(0, 45, 62), lens=None):
     bpy.ops.render.render(write_still=True)
 
 
+group("head", lambda: [import_stl("shell_15.stl", bezel_mat)] +
+      place([box((0, 7.25, 0), (86.5, 14.5, 86.5), frame_mat),
+             box((0, 4.3, LENS[2]), (10.0, 8.6, 10.0), camhead_mat),
+             box((-12, 17, 15.5), (32, 4, 24), board_mat)], "15"))
+radio("15")
+shot("thread", ("head", "radio15"), (38, 182, 38), target=(12, 23, 106), lens=110)
 shot("front", whole("15"), (0, -760, 240), target=(0, CY, 62))
 shot("three_quarter", whole("15"), (-520, -560, 330), target=(0, CY, 62))
 shot("back", whole("15"), (560, 680, 300), target=(0, CY, 62))

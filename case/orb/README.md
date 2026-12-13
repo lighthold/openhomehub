@@ -60,6 +60,21 @@ full timeline), with `orb.step` for other CAD tools.
 | Non-hardening putty (plumber's putty or Bostik Blu Tack) | Seals the speaker's lead in the lid's hole. It does not set, so the lid comes off again. |
 | 1 mm double-sided foam tape | Holds the camera adapter board to the front of the box's lid. |
 
+## Optional Thread radio
+
+The optional headerless ESP32-H2-Zero sits on the raised land on the outside of the speaker lid.
+The shallow wiring pockets are blind. Keep the seal and lid screws intact. Fit the lid first and attach the
+radio through the open front with a 10 × 12 × 1 mm removable foam pad. Put the components toward the screen,
+USB end down and antenna up. Remove the radio before undoing the screw under it.
+
+Use flat, insulated J8 contacts. The model leaves only 0.15 mm between the UART contacts and camera ribbon.
+The radio clears the dome by 0.65 mm and the display PCB by 0.68 mm.
+Check the actual solder joints and ribbon before closing. Do not force the bezel down.
+
+![Thread radio on the speaker lid, with the camera ribbon and J8 leads](renders/radio.png)
+
+See [wiring and setup](../../docs/hub.md) before assembly. These are CAD clearances. The fit and antenna range still need a physical test.
+
 ## Assembly
 
 1. **Check the fit** with `fit_test.stl`: the glass should drop into the ring from behind and sit flat on the lip,
@@ -161,10 +176,11 @@ only the parts fitted by then in place: a screwdriver (a D6 shaft 60 mm long fro
 long, swept over the screw's whole way in) must keep 0.5 mm from every part with its shaft and must not touch with its
 handle; the screw itself (head and shank) is swept over its length plus 10 mm before it meets its thread; a finger is
 a D16 probe with a round end, 60 mm long, and a socket's flip lock is reached with a D5 probe. Smallest clearance of
-each, from the latest run (55 checks, none failed):
+each, from the latest run (57 checks, none failed):
 
 | Screw, nut or plug | Step | Tool | Smallest clearance |
 |---|---|---|---|
+| H2 UART and power contacts on J8 | 6 | finger | 0.90 and 1.25 mm to PCB |
 | 2 lug nuts, into the clamp ring's pockets | 2 | finger, from above (ring in hand) | 0.49 mm to the ring |
 | 2 × M3 × 10, driver's lugs | 2 | screwdriver from below the box's floor | 2.40 mm (shaft), handle clear; screw 0.20 mm in its hole |
 | 6 × M3 × 10, lid to the box | 2 | screwdriver from the front, box on the bench | 2.00 mm (shaft to the lid's posts at the sides); handle clear; screw 0.20 mm in its hole |

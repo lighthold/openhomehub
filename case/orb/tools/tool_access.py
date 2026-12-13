@@ -109,14 +109,19 @@ for i, (x, y) in enumerate(((36.0, 10.0), (-36.0, 10.0), (0.0, -16.0))):
     screw(f"Post{i+1}", f"box screw {i+1}", 4, [x, y, -51.0], DOWN, 3, 16, 8.4, 5.6, 2.4, s4, "Box")
 # 5. The camera adapter on the lid's front, then the ribbon into its 15-pin socket (on its lower edge, assumed
 # centred on its front face): nothing stands in front of the lid yet
-s5 = s4 + ["Adapter"]
+RADIO = ["Radio", "RadioParts", "RadioUSB", "RadioAntenna", "RadioTape"]
+s5 = s4 + RADIO + ["Adapter"]
 probe("Rib15", "ribbon into the adapter's 15-pin socket", 5, w([0, -8.4, 36.0]), w([0, -1, 0]), 16, s5, ["Adapter"])
 probe("Rib15L", "the 15-pin socket's latch", 5, w([0, -8.4, 36.0]), w([0, -1, 0]), 5, s5, ["Adapter"])
+# Seat the contacts while the display assembly is separate from the dome.
+for name, x, y, z in (("UART", -9, -4.4, 17.23), ("Power", 32, -4.05, 19.77)):
+    probe(name, "H2 " + name + " on J8", 6, w([x, y, z]), w([0, 1, 0]), 16,
+          ["Bezel", "Glass", "PCB", "Head"], [])
 # 7. The bezel (camera and board in it) held swung up and over about its top edge, face up and back, while the camera flex goes into
 # the adapter's 24-pin socket (on its upper edge): the hinge line is the top of the dome's opening
 hinge = w([0, -14.2, 68.0])
 up = moved("Up", ["Bezel", "Glass", "PCB", "Head"], angle="-120 deg", axis=[1, 0, 0], origin=hinge)
-s7 = s4 + ["Adapter"] + up
+s7 = s5 + up
 probe("Flex24", "camera flex into the adapter's 24-pin socket", 7, w([0, -8.4, 56.0]), w([0, -1, 0]), 16, s7,
       ["Adapter"])
 probe("Flex24L", "the 24-pin socket's latch", 7, w([0, -8.4, 56.0]), w([0, -1, 0]), 5, s7, ["Adapter"])
@@ -125,7 +130,7 @@ probe("Flex24L", "the 24-pin socket's latch", 7, w([0, -8.4, 56.0]), w([0, -1, 0
 # (bottom edge, from below)
 g = 25.0
 fwd = moved("Fwd", ["Bezel", "Glass", "PCB", "Head", "SpkPlug", "Plug"], translate=w([0, -g, 0]))
-s8 = s4 + ["Adapter"] + fwd
+s8 = s5 + fwd
 # (a finger keeps behind the bezel's back, 14.2 mm behind the face: its axis 8.2 mm further back)
 probe("Csi", "ribbon into the board's camera port", 8, w([-4.0, -6.0 - g, -34.0]), w(DOWN), 16, s8, ["PCBFwd"])
 probe("CsiL", "the camera port's latch", 8, w([-4.0, -10.5 - g, -34.0]), w(DOWN), 5, s8, ["PCBFwd"])
@@ -133,7 +138,7 @@ probe("Spk", "speaker plug into the SPK header", 8, w([-49.5, -6.0 - g, 14.65]),
       ["SpkPlugFwd", "PCBFwd"])
 probe("Usb", "USB-C plug into the board", 8, w([12.4, -6.0 - g, -46.65]), w(DOWN), 16, s8, ["PlugFwd"])
 # 9. Close: the bezel on the dome, four M3 x 12 from the back through the dome into the bezel
-s9 = ["Orb", "Bezel", "Box", "BoxLid", "LidGasket", "Driver", "Clamp", "LugNutR", "LugNutL", "Glass", "PCB", "Plug", "Adapter",
+s9 = RADIO + ["RadioPins", "RadioPower", "Orb", "Bezel", "Box", "BoxLid", "LidGasket", "Driver", "Clamp", "LugNutR", "LugNutL", "Glass", "PCB", "Plug", "Adapter",
       "Head", "Ribbon", "SpkPlug"]
 for i, (x, z) in enumerate(((43.134, 37.134), (-43.134, 37.134), (-57.321, -26.863), (57.321, -26.863))):
     screw(f"Bezel{i+1}", f"bezel screw {i+1}", 9, w([x, -7.5, z]), w([0, 1, 0]), 3, 12, 6.7, 5.6, 2.4, s9, "Bezel")

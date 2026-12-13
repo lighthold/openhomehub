@@ -133,7 +133,8 @@ BOX3 = BOX2 + ["Driver"]                                       # 3: driver under
 BOX5 = BOX3 + ["BoxLid", "HeaderCup", "LidGasket", "CupGasket"]  # 5: cup on the lid, the lid on the box
 BOX6 = BOX5 + ["LidScrews", "Amp", "Buck", "Harness"]         # 6: lid screwed on, the kit on the back
 DOME7 = ["Orb", "Trigger"]                                     # 7: trigger in the dome, the box outside
-ALL12 = BOX6 + ["Orb", "Trigger", "J8Plug", "J8PlugB", "Adapter", "Bezel", "Glass", "PCB", "Head"]  # 11, 12: closed
+RADIO = ["Radio", "RadioParts", "RadioUSB", "RadioAntenna", "RadioTape"]
+ALL12 = BOX6 + RADIO + ["RadioPins", "RadioPower", "Ribbon", "Orb", "Trigger", "J8Plug", "J8PlugB", "Adapter", "Bezel", "Glass", "PCB", "Head"]  # 11, 12: closed
 
 # 2. radiators: from inside the box, four ISO 4762 M3 x 8 each into blind pilots in the side wall; the head (D5.5 x 3)
 # on the flange's rear at x = 49.7. A straight driver has the other radiator in its way; the 2.5 mm key's long leg
@@ -232,9 +233,11 @@ item("Speaker pair into the amplifier's terminal", 6, "connector", "finger",
 # bezel lying face down (the camera's 50 mm flex spans the two top edges): every connector faces up, with only its own
 # part round it. Pin strips into J8 and the ribbon into the board's camera port, on the bezel's side ...
 BEZELSIDE = ["Bezel", "Glass", "PCB", "Head"]
-LIDSIDE = ["Box", "BoxLid", "HeaderCup", "PrR", "PrL", "Driver", "Amp", "Buck", "Harness", "Adapter", "LidScrews",
+LIDSIDE = RADIO + ["Box", "BoxLid", "HeaderCup", "PrR", "PrL", "Driver", "Amp", "Buck", "Harness", "Adapter", "LidScrews",
            "LidGasket", "CupGasket"]
 BACK, FRONT = Wd((0, 1, 0)), Wd((0, -1, 0))
+item("H2 contacts on J8 (pins 3 and 7)", 10, "connector", "finger",
+     finger("TaRadio", W((-9, -4.4, 17.23)), BACK), BEZELSIDE + ["RadioPins"], own=["RadioPins"])
 item("Pin strip A on J8 (pins 19-24)", 10, "connector", "finger",
      finger("TaJ8A", W((11.515, -0.3, 18.5)), BACK), BEZELSIDE + ["J8Plug"], own=["J8Plug"])
 item("Pin strip B on J8 (pins 35-40)", 10, "connector", "finger",

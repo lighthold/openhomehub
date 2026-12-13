@@ -298,11 +298,12 @@ comb("Air", "DomeCav", ["Driver", "PrR", "PrL", "Dome"], "cut", keep=True)
 box("CheekReliefBody", [-18.6, YA - 6.5, -6.2], 37.2, FLOOR - YA + 6.5, 12.4, "new_body", new="CheekRelief")
 box("SwingReliefBody", [-14, YA - 17, -19], 28, 24, 38, "new_body", new="SwingRelief")
 cyl("BundleHeadBody", [0, 15.5, WZ], RB, YA - 15.5, [0, 1, 0], "new_body", new="BundleHead")
-cyl("BundleHeadAcross", [0.5, 17.0, WZ], RB, 9.5, "X", "join", "BundleHead")
-c("solid.sphere", name="BundleHeadBend1", center=[10.0, 17.0, WZ], radius=RBEND, operation="join", participants=["BundleHead"])
-cyl("BundleHeadUp", [10.0, 17.0, WZ], RB, 20.4 - WZ, "Z", "join", "BundleHead")
-c("solid.sphere", name="BundleHeadBend2", center=[10.0, 17.0, 20.4], radius=RBEND, operation="join", participants=["BundleHead"])
-cyl("BundleHeadToHeader", [10.0, 17.0, 20.4], RB, 11.0, "X", "join", "BundleHead")
+# Keep P2 clear for the radio by taking the amplifier loom up under P3.
+cyl("BundleHeadAcross", [0.5, 17.0, WZ], RB, 23.3, "X", "join", "BundleHead")
+c("solid.sphere", name="BundleHeadBend1", center=[23.8, 17.0, WZ], radius=RBEND, operation="join", participants=["BundleHead"])
+cyl("BundleHeadUp", [23.8, 17.0, WZ], RB, 20.4 - WZ, "Z", "join", "BundleHead")
+c("solid.sphere", name="BundleHeadBend2", center=[23.8, 17.0, 20.4], radius=RBEND, operation="join", participants=["BundleHead"])
+cyl("BundleHeadToHeader", [23.8, 17.0, 20.4], RB, 4.1, "X", "join", "BundleHead")
 box("HeaderPins", [20.9, 14.6, 18.3], 14.0, 4.0, 4.1, "join", "BundleHead")
 cyl("BundleDomeBody", [0, YA, WZ], RB, 52.0 - YA, [0, 1, 0], "new_body", new="BundleDome")
 moved = ["CheekRelief", "SwingRelief", "BundleHead", "BundleDome"]
@@ -323,7 +324,7 @@ json.dump({"commands": allc}, open(OUT + "all.json", "w"))
 
 # verify.json: the README's checks, run on the saved design
 real = ["Shell", "Cover", "Boss", "Yoke", "Bolt", "WasherHead", "DiscSprings", "WasherR", "WasherL", "Nut", "Module",
-        "Adapter", "CamHead", "Flex", "Plug", "Lower", "Baffle", "Dome", "Driver", "PrR", "PrL"]
+        "Adapter", "CamHead", "Flex", "Plug", "Radio", "RadioLead", "RadioTape", "Lower", "Baffle", "Dome", "Driver", "PrR", "PrL"]
 kit = real + ["Trigger", "TriggerPlug", "Amp", "Buck", "BundleHead", "BundleDome", "Harness"]
 plain = real + ["UsbBoard", "UsbPlug", "WireBoss", "WireDome"]
 ver = []
@@ -344,6 +345,8 @@ for h in (-15, -7.5, 0, 7.5, 15):
         ["BundleDome", "Dome"], ["WireBoss", "Yoke"], ["WireBoss", "Boss"], ["WireDome", "Boss"], ["WireDome", "Yoke"]])
     v("inspect.clearance", clearance=50, pairs=[["Shell", "Dome"], ["Cover", "Dome"], ["Fov", "Dome"], ["FovWide", "Dome"]])
 v("parameters.change", name="hinge", expression="0 deg")
+v("inspect.clearance", bodies=["Radio", "RadioLead", "RadioTape"],
+  against=["Shell", "Cover", "Module", "Flex", "Adapter", "CamHead", "BundleHead", "WireBoss"], clearance=10)
 # probes for single clearances: the right radiator's rod, its body, its cone envelope and the envelope's front face
 probe("RodProbe", [XF - TF - 20.99, YR, ZP], 1.95, 21.0, [-1, 0, 0])
 probe("BodyProbe", [XF - TF + 0.01, YR, ZP], 25, 21.01, [-1, 0, 0])
@@ -402,6 +405,9 @@ for tag, h in (("0", -15), ("15", 0), ("30", 15)):
           operation="cut", targets=["Lower", "Baffle", "Dome"])
         e("file.export", path="kit_case.stl", bodies=["Lower", "Baffle", "Dome"])
         e("timeline.delete", features=["KitCut"])
+    e("file.export", path=f"radio_{tag}.stl", bodies=["Radio"])
+    e("file.export", path=f"radio_lead_{tag}.stl", bodies=["RadioLead"])
+    e("file.export", path=f"radio_pad_{tag}.stl", bodies=["RadioTape"])
     # the x >= 0 half
     e("solid.box", name="HalfCut", corner=[-300, -300, -100], length=300, width=800, height=500, operation="cut",
       targets=printed + ["Bolt", "Driver", "Trigger", "Amp"])

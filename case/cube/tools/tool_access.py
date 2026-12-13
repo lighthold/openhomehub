@@ -124,7 +124,7 @@ def pliers(rid, what, step, tip, out, up, present):
 
 
 BASE = ["Lower", "Baffle", "Gasket", "Dome", "Driver", "UsbBoard"]
-HEAD = ["Shell", "Cover", "Boss", "WireBoss", "Module", "Adapter", "CamHead", "Flex"]
+HEAD = ["Shell", "Cover", "Boss", "WireBoss", "Module", "Adapter", "CamHead", "Flex", "Radio", "RadioTape", "RadioLead"]
 HW = ["Bolt", "WasherHead", "DiscSprings", "WasherR", "WasherL", "Nut", "WireDome"]
 
 # 2. Power socket: the board on the bottom part's two standoffs, two M2 x 5 from above into the standoffs
@@ -169,16 +169,19 @@ probe("Port", "ribbon into the module's camera port", 9, w([0.5, 14.5, 30.0]), w
 probe("PortL", "the camera port's latch", 9, w([0.5, 14.5, 30.0]), wd([0, 1, 0]), 5, ["Module"], ["Module"])
 c("solid.move", name="HoldAdapter", bodies=["Adapter"], copy=True, body_names=["AdapterOut"],
   translate=[round(30 * v, 4) for v in wd([0, 1, 0])])
-s9o = ["Shell", "Module", "CamHead", "AdapterOut"]
+s9o = ["Shell", "Module", "CamHead", "AdapterOut", "Radio", "RadioTape"]
 for rid, what, z in (("Flex24", "camera flex into the adapter's 24-pin socket", 25.5),
                      ("Rib15", "ribbon into the adapter's 15-pin socket", 5.5)):
     probe(rid, what, 9, w([-12.0, 49.0, z]), wd([0, 1, 0]), 16, s9o, ["AdapterOut"])
     probe(rid + "L", f"the {what.split()[-2]} socket's latch", 9, w([-12.0, 49.0, z]), wd([0, 1, 0]), 5, s9o,
           ["AdapterOut"])
-s9 = ["Shell", "Module", "CamHead", "Adapter", "Flex"]
+s9 = ["Shell", "Module", "CamHead", "Adapter", "Flex", "Radio", "RadioTape"]
 # 10. Wire up: the power pair onto the 5V and GND pins at the header's end nearest the USB ports
 probe("Pins", "power pair onto the header's 5V and GND pins", 10, w([33.5, 18.5, 20.4]), wd([0, 1, 0]), 16, s9,
       ["Module"])
+for pin in (2, 10, 12, 14):
+    probe("ThreadPin" + str(pin), f"H2 lead into P2 pin {pin}", 10, w([21.9 - pin, 18.6, 19.4]),
+          wd([0, 1, 0]), 2, s9, ["Module"])
 # 11. Close: the head hooked onto the cover and swung back, two M3 x 10 from behind at the top into the head's bosses;
 # the hinge's bolt again, to set its friction with the head on. At each of the hinge's three positions.
 s11 = BASE + ["Yoke"] + HEAD + HW

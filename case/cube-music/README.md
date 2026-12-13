@@ -233,6 +233,21 @@ Before connecting either load, verify 9 V at the trigger and 5 V at the buck out
 stays at 5 V, check the charger profile and jumpers. A buck fed from 5 V may leave the display below its
 supply range. Use the separate 5 V build for a plain USB supply.
 
+## Optional Thread radio
+
+Use the shared [Cube shell](../cube/stl/shell.stl). Fix a headerless ESP32-H2-Zero to the flat inside
+the top of the camera band with a 12 × 12 × 1 mm removable foam pad. Face the components down, USB toward the
+side with the buttons and antenna toward the camera. Route the four short leads under the USB end to P2.
+The wires stay in the moving head. No wire goes through the hinge.
+Seat the P3 amplifier loom first and keep it below P2. Its model clears the radio leads by just 0.2 mm.
+
+The radio envelope clears the shell by 0.5 mm and the cover by 0.75 mm. The lead envelope ends 0.1 mm from
+the module at P2. Dry-fit the actual plug and check the cover through the full tilt range.
+
+![Radio and internal lead path in the camera band, viewed from the back](renders/thread.png)
+
+See [wiring and setup](../../docs/hub.md) before assembly. These are CAD clearances. The fit and antenna range still need a physical test.
+
 ## Assembly
 
 The box is sealed with gaskets, screws and putty, not glue, so it can be opened again. As the
@@ -606,11 +621,12 @@ shaft goes down and must not touch anything with its handle; the screw itself is
 before it meets its thread; where only an L hex key fits, the key (legs 20 and 60 mm) sits in the screw and its other
 leg is turned round the screw's axis in 15° steps, and it needs 60° of free swing in one piece; flat pliers are a
 10.5 × 6 mm nose 35 mm long on a 25 × 15 mm grip; a finger is a D16 probe with a round end, 60 mm long, and a
-socket's flip lock is reached with a D5 probe. Smallest clearance of each, from the latest run (122 checks, none
+socket's flip lock is reached with a D5 probe. Smallest clearance of each, from the latest run (126 checks, none
 failed):
 
 | Screw, nut or plug | Step | Tool | Smallest clearance |
 |---|---|---|---|
+| H2 leads on P2 | 9 | D2 probe | 0.41 mm to P3 loom |
 | 2 × M2 × 5, trigger to its standoffs (and the Cube's socket board without the kit) | 2 | D4 screwdriver from above | 1.02 mm (shaft to the board); handle and screw clear |
 | 8 × M3 × 12 socket head, radiators to their seats from inside | 4 | 2.5 mm L hex key, long leg in the screw, short leg turning | 2.60 mm (key to the dome); the key swings 210° to all round; screw clear |
 | 4 × M4 × 10, driver to the baffle | 5 | D8 screwdriver from below the baffle | 3.10 mm (shaft); handle clear; screw 0.20 mm in its hole |

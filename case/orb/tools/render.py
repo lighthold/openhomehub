@@ -131,6 +131,13 @@ def shot(name, loc, target=(0, 0, -3)):
     bpy.ops.render.render(write_still=True)
 
 
+stl_dir = os.path.dirname(stl)
+
+
+def have(name):
+    return os.path.isfile(os.path.join(stl_dir, name + ".stl"))
+
+
 shot("front", (0, -430, 40))
 shot("three_quarter", (-300, -320, 120))
 shot("back", (260, 360, 120))
@@ -158,3 +165,15 @@ if len(argv) > 3:
             v.co.x = max(v.co.x, 0.0)
         part.rotation_euler = (-TILT, 0, 0)
     shot("cutaway", (-430, -60, 30))
+
+# The lid as seen through the open front, with the optional radio and the cable crossing.
+if have("radio"):
+    for obj in scene.objects:
+        if obj.type == "MESH":
+            obj.hide_render = True
+    for name, colour in (("seat", (0.32, 0.33, 0.34)), ("ribbon", (0.83, 0.76, 0.59)),
+                         ("pins", (0.84, 0.24, 0.02)), ("radio", (0.055, 0.24, 0.68)),
+                         ("chip", (0.035, 0.07, 0.12)), ("socket", (0.62, 0.66, 0.74)),
+                         ("antenna", (0.85, 0.32, 0.10))):
+        import_stl(os.path.join(stl_dir, name + ".stl"), material(name, colour, 0.46))
+    shot("radio", (95, -305, 155), target=(3, 0, 3))

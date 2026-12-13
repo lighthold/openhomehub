@@ -106,6 +106,8 @@ if part == "head":
     box("FlexSlot", [-4.6, 5.0, ZC + 4.9], 9.2, 12.2, 1.1, "cut", "Shell")
     box("RibLeft", [-5.3, 5.3, ZC - 0.5], 0.45, 2.7, 1, "join", "Shell")
     box("RibRight", [4.85, 5.3, ZC - 0.5], 0.45, 2.7, 1, "join", "Shell")
+    # Flat land for removable H2 tape, grown from the front wall so the shell still prints face down.
+    box("RadioLand", [15, 0, IZT - 0.6], 12, 18.75, 0.7, "join", "Shell")
     # two bosses in the band for the cover's top screws
     for s, n in ((1, "R"), (-1, "L")):
         cyl(f"Boss{n}", [s * 38, 0, ZC], 3.25, CIN, [0, 1, 0], "join", "Shell")
@@ -210,6 +212,18 @@ elif part == "checks":
     c("solid.fillet", name="ModuleCorners", body="Module", radius=1.0, edges=[[G, 7, G], [-G, 7, G], [G, 7, -G], [-G, 7, -G]])
     for nm, z in (("Boot", 23.0), ("Reset", 13.5)):   # buttons: 0.9 mm proud of the right side
         box(f"{nm}Button", [G - 0.01, 7.25 - 2.0, z - 2.5], 0.91, 4, 5, "join", "Module")
+    # Optional ESP32-H2-Zero above the module. Allow 5.5 mm total thickness and 1.5 mm USB overhang.
+    box("RadioTapeBody", [15, 3.75, IZT - 1.6], 12, 12, 1, "new_body", new="RadioTape")
+    box("RadioBoard", [9.25, 0.75, 50.45], 23.5, 18, 1.6, "new_body", new="Radio")
+    box("RadioDevices", [9.25, 0.75, 46.55], 16, 18, 4, "join", "Radio")
+    box("RadioUSB", [25, 4.75, 46.55], 9.25, 10, 4, "join", "Radio")
+    # Swept space for four leads gathered under the USB end, then down to the inner header P2.
+    box("RadioPins", [7.1, 14.6, 18.3], 13.6, 4, 4.1, "new_body", new="RadioLead")
+    box("RadioDown", [16.5, 15.75, 22], 2, 2, 23.9, "join", "RadioLead")
+    box("RadioAcross", [18, 15.75, 43.9], 13.5, 2, 2, "join", "RadioLead")
+    box("RadioGather", [29.5, 1.75, 43.9], 2, 14.5, 2, "join", "RadioLead")
+    for nm, y in (("Front", 1.75), ("Back", 15.75)):
+        box(f"RadioSolder{nm}", [29.5, y, 45.8], 2, 2, 4.65, "join", "RadioLead")
     # camera adapter below the module's camera slot (x -13.5..14.5, z 27.5..32.5), left of its pin header
     box("AdapterBody", [-28, 15.0, 3.5], 32, 4, 24, "new_body", new="Adapter")
     cyl("HeadRing", [0, 0, ZC], 4.25, 1.2, [0, 1, 0], "new_body", new="CamHead")
@@ -225,7 +239,7 @@ elif part == "checks":
 elif part == "place":
     names = ["Shell", "Cover", "Boss", "Yoke", "Bolt", "WasherHead", "DiscSprings", "WasherR", "WasherL", "Nut", "WireBoss",
              "WireDome", "SeatCut", "DomePilotR", "DomePilotL", "DomeLead", "Module", "Adapter", "CamHead", "Flex",
-             "Plug", "Fov", "FovWide"]
+             "Plug", "Fov", "FovWide", "Radio", "RadioTape", "RadioLead"]
     c("solid.move", name="Tilt", bodies=names, angle=f"{-TILT} deg", axis=[1, 0, 0], origin=[0, 0, 0])
     c("solid.move", name="Lift", bodies=names, translate=[0, 0, round(Z0, 4)])
 elif part == "base":
@@ -332,12 +346,14 @@ elif part == "verify":
     # run on the saved Cube: the base's parts against each other and the bought parts in it, at the hinge's three
     # positions every part against every other, the bottom's four screw paths through the plinth, the box's air
     base = ["Lower", "Baffle", "Gasket", "Dome", "Driver", "UsbBoard", "UsbPlug", "Yoke", "WireDome"]
-    for h in ("-15 deg", "0 deg", "15 deg"):
+    for h in ("-15 deg", "-7.5 deg", "0 deg", "7.5 deg", "15 deg"):
         c("parameters.change", name="hinge", expression=h)
         c("inspect.interference", bodies=["Shell", "Cover", "Boss", "Yoke", "Bolt", "WasherHead", "DiscSprings",
-          "WasherR", "WasherL", "Nut", "WireBoss", "WireDome", "Module", "Adapter", "CamHead", "Flex", "Plug", "Lower",
+          "WasherR", "WasherL", "Nut", "WireBoss", "WireDome", "Module", "Adapter", "CamHead", "Flex", "Plug", "Radio", "RadioTape", "RadioLead", "Lower",
           "Baffle", "Gasket", "Dome", "Driver", "UsbBoard", "UsbPlug"])
     c("parameters.change", name="hinge", expression="0 deg")
+    c("inspect.clearance", bodies=["Radio", "RadioLead", "RadioTape"],
+      against=["Shell", "Cover", "Module", "Flex", "Adapter", "CamHead", "WireBoss"], clearance=10)
     c("inspect.clearance", pairs=[[a, b] for i, a in enumerate(base) for b in base[i + 1:]], clearance=5)
     q = 32 / math.sqrt(2)
     bx, by = SIDE_POST
@@ -370,7 +386,7 @@ elif part == "hinge":
     c("parameters.add", name="hinge", expression="0 deg", comment="screen tilt from the 15 degree middle, -15 to 15")
     A = world(YA, 0)
     c("solid.move", name="Hinge", bodies=["Shell", "Cover", "Boss", "WireBoss", "Module", "Adapter", "CamHead", "Flex",
-      "Plug", "Fov", "FovWide"], angle="-hinge", axis=[1, 0, 0], origin=[0, round(A[0], 4), round(A[1], 4)])
+      "Plug", "Fov", "FovWide", "Radio", "RadioTape", "RadioLead"], angle="-hinge", axis=[1, 0, 0], origin=[0, round(A[0], 4), round(A[1], 4)])
 elif part == "export":
     # The shell prints face down, the cover back down. Cut the fit sample from the same shell in bed coordinates.
     printed = ["Shell", "Cover", "Boss", "Yoke", "Lower", "Baffle", "Dome"]
@@ -394,6 +410,9 @@ elif part.startswith("meshes_"):
     c("file.export", path=f"shell_{tag}.stl", bodies=["Shell"])
     c("file.export", path=f"hw_{tag}.stl", bodies=["Bolt", "WasherHead", "DiscSprings", "WasherR", "WasherL", "Nut"])
     c("file.export", path=f"wires_{tag}.stl", bodies=["WireBoss", "WireDome"])
+    c("file.export", path=f"radio_{tag}.stl", bodies=["Radio"])
+    c("file.export", path=f"radio_lead_{tag}.stl", bodies=["RadioLead"])
+    c("file.export", path=f"radio_pad_{tag}.stl", bodies=["RadioTape"])
     c("solid.box", name="HalfCut", corner=[-300, -300, -100], length=300, width=800, height=500, operation="cut",
       targets=printed + ["Bolt", "Driver"])
     c("file.export", path=f"half_case_{tag}.stl", bodies=printed[1:])
