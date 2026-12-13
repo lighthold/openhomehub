@@ -4,6 +4,7 @@
 // devices (list_devices) and messages to them (announce). Results are short English sentences for the agent to put into words; the camera returns the picture
 // itself. Nothing a tool sees or hears is logged; notes are the only thing written to disk (notes.ts).
 import type { Config } from "./config.ts";
+import type { Control, ControlResult } from "./controls.ts";
 import { cToF, sayDuration, wxText } from "./logic.ts";
 import type { Notes, NoteBy } from "./notes.ts";
 import { asPriority, type Notice, type Priority } from "./notices.ts";
@@ -28,7 +29,7 @@ export interface DeviceLink {
   send(msg: object): void;
   alarms(): Alarm[];
   timerEnds(): number;
-  setTimerEnds(t: number): void;
+  control(command: Control): Promise<ControlResult>;
   requestSnap(): Promise<Snap>;
   requestHome(text: string, lang: string): Promise<HomeAnswer>;
   notify(title: string, body: string, priority: Priority): Notice;
@@ -174,14 +175,14 @@ export async function runTool(name: string, a: Record<string, unknown>, dev: Dev
     const r = dev.announce(target, msg);
     if (r.unknown) return text("No other device matches that name or room. list_devices has them.");
     if (!r.sent.length && !r.offline.length) return text("That is the device you are talking through; nothing was sent.");
-    return text([r.sent.length ? `Said on ${r.sent.join(", ")}.` : "", r.offline.length ? `Not connected, shown later as a card: ${r.offline.join(", ")}.` : ""].filter(Boolean).join(" "));
+    return text([r.sent.length ? `Sent to ${r.sent.join(", ")}.` : "", r.offline.length ? `Not connected, shown later as a card: ${r.offline.join(", ")}.` : ""].filter(Boolean).join(" "));
   }
   if (!dev.online()) return text(offline);
-  const control = controlDevice(name, a, dev);
+  const control = await controlDevice(name, a, dev);
   if (control !== null) return text(control);
   if (name === "show_matter_code" && info.matter) {
     dev.send({ matter: { op: "pair" } });
-    return text("The pairing code will show on the screen when we are done talking. Scan it in the home app.");
+    return text("Asked the device to show the pairing code after this conversation. Scan it in the home app when it appears.");
   }
   if (name === "home_control" && info.home)
     return text(await home(dev, String(a.text ?? "").trim().slice(0, 240), a.language === "de" || a.language === "en" ? a.language : "", log));
@@ -189,48 +190,58 @@ export async function runTool(name: string, a: Record<string, unknown>, dev: Dev
   return text("Unknown tool.");
 }
 
-// Alarms, the countdown timer and the volume: each sends one message to the device and answers in a sentence.
-// null when `name` is not one of these tools.
-function controlDevice(name: string, a: Record<string, unknown>, dev: DeviceLink): string | null {
+async function controlDevice(name: string, a: Record<string, unknown>, dev: DeviceLink): Promise<string | null> {
+  async function apply(command: Control, confirmation: string) {
+    const reply = await dev.control(command);
+    switch (reply.result) {
+      case "ok": return reply.level === undefined ? confirmation : `Volume is now ${reply.level} of 10.`;
+      case "full": return "All eight alarm slots are full. Cancel an alarm first.";
+      case "failed": return "The device could not save the change. The previous alarms are unchanged.";
+      case "invalid": return "The device rejected the request.";
+      case "legacy": return "Request sent. This firmware cannot confirm the change. Do not retry automatically.";
+      case "unconfirmed": return "The device did not confirm the change. It may have taken effect. Do not retry automatically.";
+    }
+  }
+
   switch (name) {
-    case "set_alarm": {
+    case "set_alarm":
+    case "cancel_alarm": {
       const asked = String(a.time ?? "").trim();
+      if (name === "cancel_alarm" && asked === "all")
+        return apply({ kind: "alarm", op: "cancel", time: "all" }, "All alarms cancelled.");
       if (!/^([01]?\d|2[0-3]):[0-5]\d$/.test(asked)) return "Invalid time. Use 24-hour HH:MM.";
       const time = asked.padStart(5, "0");
-      const label = String(a.label ?? "").slice(0, 40);
-      dev.send({ alarm: { op: "set", time, label } });
-      return `Alarm set for ${time}${label ? ` (${label})` : ""}.`;
-    }
-    case "cancel_alarm": {
-      const time = String(a.time ?? "all").trim();
-      dev.send({ alarm: { op: "cancel", time } });
-      return time === "all" ? "All alarms cancelled." : `Alarm at ${time} cancelled.`;
+      if (name === "cancel_alarm") return apply({ kind: "alarm", op: "cancel", time }, `Alarm at ${time} cancelled.`);
+      const bytes = Buffer.alloc(40);
+      const n = bytes.write(String(a.label ?? "").replace(/[\0\r\n]/g, " "));
+      const label = bytes.toString("utf8", 0, n);
+      return apply({ kind: "alarm", op: "set", time, label }, `Alarm set for ${time}${label ? ` (${label})` : ""}.`);
     }
     case "list_alarms": {
       const set = dev.alarms().map(al => (al.label ? `${al.time} ${al.label}` : al.time));
       return set.length ? `Alarms: ${set.join(", ")}.` : "No alarms are set.";
     }
     case "set_timer": {
-      const total = Math.round(60 * (Number(a.minutes) || 0) + (Number(a.seconds) || 0));
-      if (total < 1 || total > 86400) return "Timers can run from one second to 24 hours.";
-      dev.send({ timer: { op: "set", secs: total } });
-      dev.setTimerEnds(Date.now() + 1000 * total);
-      return `Timer started for ${sayDuration(total)}.`;
+      const minutes = a.minutes ?? 0, seconds = a.seconds ?? 0;
+      if (typeof minutes !== "number" || typeof seconds !== "number" || minutes < 0 || seconds < 0)
+        return "Give a duration in minutes or seconds.";
+      const total = Math.round(60 * minutes + seconds);
+      if (!Number.isFinite(total) || total < 1 || total > 86400) return "Timers can run from one second to 24 hours.";
+      return apply({ kind: "timer", op: "set", secs: total }, `Timer started for ${sayDuration(total)}.`);
     }
     case "cancel_timer":
-      dev.send({ timer: { op: "cancel" } });
-      dev.setTimerEnds(0);
-      return "Timer cancelled.";
+      return apply({ kind: "timer", op: "cancel" }, "Timer cancelled.");
     case "check_timer": {
       const remaining = Math.round((dev.timerEnds() - Date.now()) / 1000);
       return remaining > 0 ? `${sayDuration(remaining)} left on the timer.` : "No timer is running.";
     }
     case "set_volume": {
-      const change = String(a.change);
-      const op = change === "up" || change === "set" ? change : "down";
-      const level = Math.max(1, Math.min(10, Number(a.level) || 6));
-      dev.send({ volume: { op, level } });
-      return op === "set" ? `Volume set to ${level} of 10.` : `Volume turned ${op} one step.`;
+      const op = a.change;
+      if (op !== "up" && op !== "down" && op !== "set") return "Choose up, down or set.";
+      const level = op === "set" ? a.level : 6;
+      if (typeof level !== "number" || !Number.isInteger(level) || level < 1 || level > 10)
+        return "Choose a volume level from 1 to 10.";
+      return apply({ kind: "volume", op, level }, "Volume changed.");
     }
     default:
       return null;

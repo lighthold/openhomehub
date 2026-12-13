@@ -8,6 +8,7 @@
 //                 "SNAP" + the request id (uint32 LE) + the JPEG
 //   up, text      {"t":"hello","proto","fw","board","cam","matter","home","touch","ww":{"slots","loaded"}}, {"t":"cancel","seq"},
 //                 {"t":"greet","reason":"alarm","label"}, {"t":"alarms","list"}, {"t":"timer","left"},
+//                 {"t":"control_result","id","result","level" (volume only)},
 //                 {"t":"snap_error","id","err"}, {"t":"home",...} (Home Assistant's answer, home.cpp),
 //                 {"t":"approve","id","allow"}, {"t":"notify_seen","id"}, {"t":"meeting_stop"},
 //                 {"t":"wake","bot","pre","det","rise"} (right before a wake word's mic stream),
@@ -36,6 +37,7 @@
 // Protocol 5: a device paired with the relay (no token built in, trust.h) checks the relay's identity before every
 // connection that would carry its token. The library then never reconnects by itself: relay_loop() asks trust.cpp,
 // and lets one connection attempt through when the relay proved itself (to the address it proved it on).
+// Protocol 6: an alarm, timer or volume command with an id gets a result after the change and any state update.
 #include "relay_client.h"
 #include <ArduinoJson.h>
 #include <WebSocketsClient.h>
@@ -100,7 +102,7 @@ uint32_t hex_colour(const char* s, uint32_t fallback) {
 void send_hello() {
   JsonDocument hello;
   hello["t"] = "hello";
-  hello["proto"] = 5;                     // pairs and checks the relay's identity (relay/src/device.ts)
+  hello["proto"] = 6;
   hello["fw"] = FW_VERSION;
   hello["board"] = BOARD_NAME;
 #if HAS_CAMERA
@@ -145,32 +147,66 @@ void cmd_chime(JsonVariantConst v, JsonObjectConst) {
   if (v.is<const char*>()) audio_chime(0);
 }
 
+// A missing id is a legacy command. A malformed id cannot be matched to a request, so skip the command.
+int control_id(JsonVariantConst v) {
+  if (!v.is<JsonObjectConst>()) return -1;
+  if (v["id"].isUnbound()) return 0;
+  int id = v["id"] | 0;
+  return id > 0 ? id : -1;
+}
+
+void control_result(int id, const char* result, int level = 0) {
+  if (!id) return;
+  JsonDocument doc;
+  doc["t"] = "control_result";
+  doc["id"] = id;
+  doc["result"] = result;
+  if (level) doc["level"] = level;
+  send_json(doc);
+}
+
 // {"op":"up"|"down"} steps one level; {"op":"set","level":1..10} jumps (the relay counts from 1).
 void cmd_volume(JsonVariantConst v, JsonObjectConst) {
-  if (!v.is<JsonObjectConst>()) return;
+  int id = control_id(v);
+  if (id < 0) return;
   String op = v["op"] | "";
-  int target = audio_volume_level() + (op == "up" ? 1 : op == "down" ? -1 : 0);
-  if (op == "set") target = (int)(v["level"] | 6) - 1;
+  int target = audio_volume_level();
+  if (op == "up") target++;
+  else if (op == "down") target--;
+  else if (op == "set") {
+    int level = v["level"] | 0;
+    if (level < 1 || level > audio_volume_levels()) return control_result(id, "invalid");
+    target = level - 1;
+  } else return control_result(id, "invalid");
   audio_set_volume_level(target, false);
+  control_result(id, "ok", audio_volume_level() + 1);
 }
 
 void cmd_alarm(JsonVariantConst v, JsonObjectConst) {
-  if (!v.is<JsonObjectConst>()) return;
-  alarms_apply(v["op"] | "", v["time"] | "", v["label"] | "");
+  int id = control_id(v);
+  if (id < 0) return;
+  const char* result = "invalid";
+  if (v["label"].isUnbound() || v["label"].is<const char*>())
+    result = alarms_apply(v["op"] | "", v["time"] | "", v["label"] | "");
   relay_send_alarms();
+  control_result(id, result);
 }
 
 // {"op":"set","secs":720} starts the countdown and shows its screen; {"op":"cancel"} stops it. Either way the relay
 // hears back how much is left.
 void cmd_timer(JsonVariantConst v, JsonObjectConst) {
-  if (!v.is<JsonObjectConst>()) return;
+  int id = control_id(v);
+  if (id < 0) return;
   String op = v["op"] | "";
+  int secs = v["secs"] | 0;
+  const char* result = "ok";
   if (op == "cancel") faces_timer_cancel();
-  if (op == "set") {
-    faces_timer_set(v["secs"] | 0);
+  else if (op == "set" && secs >= 1 && secs <= 86400) {
+    faces_timer_set(secs);
     ui_show_face(FACE_TIMER);
-  }
+  } else result = "invalid";
   relay_send_timer();
+  control_result(id, result);
 }
 
 #if !WAKE_ESPSR
@@ -532,7 +568,8 @@ void relay_send_alarms() {
 
 void relay_send_timer() {                 // seconds left on the countdown, 0 when none runs ("how long is left?")
   if (!sock.isConnected()) return;
-  long left = faces_timer_running() ? max<long>(0, faces_timer_left_ms() / 1000) : 0;
+  // Round up so a one-second timer still reports as running after drawing its screen.
+  long left = (max<long>(0, faces_timer_left_ms()) + 999) / 1000;
   send_text("{\"t\":\"timer\",\"left\":" + String(left) + "}");
 }
 

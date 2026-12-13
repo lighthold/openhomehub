@@ -10,12 +10,12 @@
 // the order, so everything the device receives before that answer was sent before the relay saw the cancel: the device
 // drops states, {"listen"} and speech until it arrives (relay_client.cpp), and a turn it opens right after the cancel
 // (the wake word said over a reply) is not ended by the cancelled turn's late "idle". Hello is answered with
-// {"proto":5} so the device knows to wait for the answer (2 and up) and may send its pre-roll (3). A cancel without seq
+// {"proto":6} so the device knows to wait for the answer (2 and up) and may send its pre-roll (3). A cancel without seq
 // (firmware before this change) gets the old answer: "idle" when something ran. 4: the relay takes button presses on
 // the extra screens it puts on a device whose hello says what it can show ("screens", screens.ts); a press starts a
 // turn with the button's fixed question (ask), answered by the agent like a spoken one.
 // 5: the relay pairs devices that have no token (pairing.ts: the /pair socket, GET /id); a device that knows it says
-// "proto":5 in its hello. Nothing on this socket changed for older firmware.
+// "proto":5 in its hello. From 6, devices acknowledge alarms, timer and volume changes (controls.ts).
 // A wake-word turn from firmware that knows protocol 3 starts with the 1.5 s the device heard before its detection
 // ({"t":"wake","bot","pre","det","rise"}, then `pre` bytes of it in the mic stream): the command starts where the name
 // ended, not at the detection (preroll.ts), Silero is warmed on the wake word, the wake word's clarity goes to the
@@ -37,6 +37,7 @@
 // meanwhile (its hello) is replayed. Devices with other tokens have sessions of their own and never block each other.
 // Logging: only events, sizes, codes and timings. Never what was said, the answer, notes, notifications, transcripts,
 // pictures or Home Assistant text.
+import { DeviceControls, type Control } from "./controls.ts";
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { WebSocket } from "ws";
@@ -195,7 +196,7 @@ const WAKE_BOT_MS = 3000;               // a wake event names the bot of the mic
 // 2: a cancel that carries "seq" is answered with {"cancelled":seq}; 3: a wake event may announce a pre-roll; 4: button
 // presses on extra screens; 5: the relay pairs devices and proves who it is (pairing.ts; see the top of this file).
 // Sent after every hello.
-export const PROTOCOL = 5;
+export const PROTOCOL = 6;
 // The sequence number of a device's cancel: a positive integer, or null for firmware that sends none.
 export function cancelSeq(v: unknown): number | null {
   return typeof v === "number" && Number.isSafeInteger(v) && v > 0 ? v : null;
@@ -301,7 +302,7 @@ export class DeviceSession implements DeviceLink {
   private adopt(ws: WebSocket, token: string, held: [Parameters<typeof this.onFrame>[0], boolean][]) {
     if (this.ws) { const old = this.ws; try { old.close(1000, "replaced"); } catch { /* gone */ } this.detached(old); }
     this.ws = ws; this.wsToken = token;
-    ws.on("message", (data, isBinary) => this.onFrame(data, isBinary));
+    ws.on("message", (data, isBinary) => { if (this.ws === ws) this.onFrame(data, isBinary); });
     ws.on("close", () => this.detached(ws));
     ws.on("error", () => this.detached(ws));
     this.log({ ev: "device_connected" });
@@ -314,6 +315,7 @@ export class DeviceSession implements DeviceLink {
   private detached(ws: WebSocket) {
     if (this.ws !== ws) return;
     this.ws = null; this.wsToken = "";
+    this.controls.disconnect();
     this.stopTurn("device_closed");
     this.log({ ev: "device_closed" });
   }
@@ -343,7 +345,8 @@ export class DeviceSession implements DeviceLink {
   inTurn(): boolean { return this.turn !== null; }
   alarms() { return this.d.store.data.alarms; }
   timerEnds() { return this.d.store.data.timerEnds; }
-  setTimerEnds(t: number) { this.d.store.update(s => { s.timerEnds = t; }); }
+  private controls = new DeviceControls();
+  control(cmd: Control) { return this.controls.request(cmd, msg => this.send(msg)); }
   tools() { return this.toolsOff ? [] : toolDefs(this.info()); }
   callTool(name: string, args: Record<string, unknown>): Promise<ToolResult> {
     if (this.toolsOff) { this.log({ ev: "tool_refused", why: "no_tools" }); return Promise.resolve({ text: "No tools are available in this turn. Answer from the text you were given." }); }
@@ -460,7 +463,10 @@ export class DeviceSession implements DeviceLink {
     if (typeof msg !== "string") return this.onBinary(msg);
     let m: Record<string, unknown>; try { m = JSON.parse(msg); } catch { return; }
     const str = (v: unknown, max: number) => (typeof v === "string" && v ? v.slice(0, max) : undefined);
+    if (!m || typeof m !== "object") return;
+    if (m.t === "control_result") return this.controls.receive(m);
     if (m.t === "hello") {
+      this.controls.hello(m.proto);
       this.send({ proto: PROTOCOL });
       this.d.store.update(s => {
         s.device = { fw: typeof m.fw === "string" ? m.fw.slice(0, 16) : s.device.fw, board: deviceBoard(m.board),   // no board: an orb (firmware 0.6)
@@ -486,7 +492,11 @@ export class DeviceSession implements DeviceLink {
       if (pre) this.dropMic = false;                                    // what follows is this wake's stream, not a finished turn's
     }
     else if (m.t === "ww") { const r = wakeReport(m); if (r) this.d.wake?.report(r); }
-    else if (m.t === "timer") this.setTimerEnds(Number(m.left) > 0 ? Date.now() + Number(m.left) * 1000 : 0);
+    else if (m.t === "timer") {
+      const left = m.left;
+      if (typeof left === "number" && Number.isInteger(left) && left >= 0 && left <= 86400)
+        this.d.store.update(s => { s.timerEnds = left ? Date.now() + left * 1000 : 0; });
+    }
     else if (m.t === "alarms" && Array.isArray(m.list)) {
       const { alarms, dropped } = validAlarms(m.list);
       if (dropped) this.log({ ev: "alarms_dropped", count: dropped });

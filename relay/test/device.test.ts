@@ -67,6 +67,93 @@ describe("protocol", () => {
     expect(h.ws.json().filter(m => m.ota)).toEqual([]);
   });
 
+  it("matches out-of-order results and reports the applied volume even at the limit", async () => {
+    const h = harness();
+    await h.text({ t: "hello", proto: 6 });
+    const timer = h.dev.callTool("set_timer", { seconds: 1 });
+    const volume = h.dev.callTool("set_volume", { change: "up" });
+    const id = h.ws.json().find(m => m.timer)!.timer.id;
+    const other = h.ws.json().find(m => m.volume)!.volume.id;
+    expect(id).toBeGreaterThan(0);
+    expect(other).not.toBe(id);
+    for (const level of [0, 11, 1.5, "6", undefined])
+      await h.text({ t: "control_result", id: other, result: "ok", level });
+    await h.text({ t: "control_result", id: other, result: "ok", level: 10 });
+    expect((await volume).text).toBe("Volume is now 10 of 10.");
+    expect(h.dev.timerEnds()).toBe(0);
+    await h.text({ t: "control_result", id: String(id), result: "invalid" });
+    await h.text({ t: "control_result", id, result: "full" });
+    await h.text({ t: "timer", left: 1 });
+    await h.text({ t: "control_result", id, result: "ok" });
+    expect((await timer).text).toBe("Timer started for 1 second.");
+    expect(h.dev.timerEnds()).toBeGreaterThan(Date.now());
+  });
+
+  it("distinguishes a full alarm list, a failed save and an invalid command", async () => {
+    const h = harness();
+    await h.text({ t: "hello", proto: 6 });
+    for (const [result, message] of [["full", "slots are full"], ["failed", "unchanged"], ["invalid", "rejected"], ["ok", "Alarm set"]]) {
+      const setting = h.dev.callTool("set_alarm", { time: "8:15", label: "a\nb" + "ü".repeat(20) });
+      const alarm = h.ws.json().at(-1)!.alarm;
+      expect(alarm.label).toBe("a b" + "ü".repeat(18));
+      await h.text({ t: "control_result", id: alarm.id, result });
+      expect((await setting).text).toContain(message);
+    }
+    const cancelling = h.dev.callTool("cancel_alarm", { time: "8:15" });
+    const alarm = h.ws.json().at(-1)!.alarm;
+    expect(alarm.time).toBe("08:15");
+    await h.text({ t: "control_result", id: alarm.id, result: "ok" });
+    expect((await cancelling).text).toBe("Alarm at 08:15 cancelled.");
+  });
+
+  it("never turns malformed arguments into a cancel-all or a change to the volume", async () => {
+    const h = harness();
+    await h.dev.callTool("cancel_alarm", {});
+    await h.dev.callTool("cancel_alarm", { time: "24:00" });
+    await h.dev.callTool("set_timer", { minutes: NaN, seconds: 3 });
+    await h.dev.callTool("set_volume", { change: "higher" });
+    await h.dev.callTool("set_volume", { change: "set", level: 4.5 });
+    expect(h.ws.json()).toEqual([]);
+  });
+
+  it("does not retry or apply a late reply to the next command", async () => {
+    const h = harness();
+    await h.text({ t: "hello", proto: 6 });
+    vi.useFakeTimers();
+    try {
+      const first = h.dev.callTool("cancel_timer", {});
+      const id = h.ws.json().at(-1)!.timer.id;
+      await vi.advanceTimersByTimeAsync(3000);
+      expect((await first).text).toContain("did not confirm");
+      const second = h.dev.callTool("cancel_timer", {});
+      await h.text({ t: "control_result", id, result: "ok" });
+      await h.text({ t: "control_result", id: h.ws.json().at(-1)!.timer.id, result: "invalid" });
+      expect((await second).text).toContain("rejected");
+      expect(h.ws.json().filter(m => m.timer)).toHaveLength(2);
+    } finally { vi.useRealTimers(); }
+  });
+
+  it("drops pending requests and ignores the replaced socket, including its hello", async () => {
+    const h = harness(), next = new FakeWs();
+    await h.text({ t: "hello", proto: 6 });
+    const pending = h.dev.callTool("cancel_timer", {});
+    h.ws.readyState = 2;
+    sockets.push(next);
+    h.dev.attach(next as unknown as WebSocket);
+    expect((await pending).text).toContain("did not confirm");
+    h.ws.emit("message", Buffer.from('{"t":"hello","proto":6}'), false);
+    await h.text({ t: "hello", proto: 5 });
+    expect((await h.dev.callTool("set_timer", { seconds: 30 })).text).toContain("cannot confirm");
+    expect(next.json().filter(m => m.timer)).toEqual([{ timer: { op: "set", secs: 30 } }]);
+    expect(h.dev.timerEnds()).toBe(0);
+    await h.text({ t: "hello", proto: 6 });
+    const change = h.dev.callTool("cancel_timer", {});
+    const id = next.json().at(-1)!.timer.id;
+    h.ws.emit("message", Buffer.from(JSON.stringify({ t: "control_result", id, result: "ok" })), false);
+    next.emit("close");
+    expect((await change).text).toContain("did not confirm");
+  });
+
   it("keeps the device's alarms and timer for the tools", async () => {
     const h = harness();
     await h.text({ t: "alarms", list: [{ time: "06:30", label: "work" }] });
@@ -343,7 +430,7 @@ describe("voice turns", () => {
     await h.text({ t: "cancel", seq: -1 });                           // not a sequence number: treated like none
     expect(h.ws.json()).toEqual([{ cancelled: 3 }]);
     await h.text({ t: "hello", fw: "0.9", board: "orb-mini" });
-    expect(h.ws.json()[1]).toEqual({ proto: 5 });                     // the first answer to hello
+    expect(h.ws.json()[1]).toEqual({ proto: 6 });                     // the first answer to hello
   });
 
   it("asks Home Assistant itself when config.json has it: nothing goes to the device, the token stays on the Mac", async () => {

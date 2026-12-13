@@ -194,6 +194,7 @@ describe("household: MCP tools bound to the device that asks", () => {
     expect(h.ws.kueche.json()).toContainEqual({ timer: { op: "set", secs: 720 } });
     expect(h.ws.kinderzimmer.json().filter(m => m.timer)).toEqual([]);
     expect(text(await kids.callTool({ name: "check_timer", arguments: {} }))).toBe("No timer is running.");
+    await h.session("kueche").onMessage(JSON.stringify({ t: "timer", left: 720 }));
     expect(text(await kitchen.callTool({ name: "check_timer", arguments: {} }))).toMatch(/^1[12] minutes/);
     expect((await kids.listTools()).tools.map(t => t.name)).toEqual(expect.arrayContaining(["list_devices", "announce"]));
     expect(text(await kids.callTool({ name: "list_devices", arguments: {} }))).toBe("Küche (kitchen): connected\nKinderzimmer (kids room): connected, this device");
@@ -201,14 +202,14 @@ describe("household: MCP tools bound to the device that asks", () => {
 
   it("announce speaks on the named room or device, never on the one that asked, and is a notification there", async () => {
     const h = house(), client = await tools(h), kitchen = await client("kueche");
-    expect(text(await kitchen.callTool({ name: "announce", arguments: { target: "dem Kinderzimmer", text: "Das Essen ist fertig." } }))).toBe("Said on Kinderzimmer.");
+    expect(text(await kitchen.callTool({ name: "announce", arguments: { target: "dem Kinderzimmer", text: "Das Essen ist fertig." } }))).toBe("Sent to Kinderzimmer.");
     await h.until(() => h.tts.kinderzimmer.calls.length === 1);
     expect(h.tts.kinderzimmer.calls[0].text).toBe("Küche. Das Essen ist fertig.");
     expect(h.ws.kinderzimmer.json()).toContainEqual(expect.objectContaining({ notify: expect.objectContaining({ title: "Küche", body: "Das Essen ist fertig.", prio: "high" }) }));
     expect(h.ws.kinderzimmer.json().some(m => m.approve)).toBe(false);
     expect(h.ws.kueche.json().some(m => m.notify)).toBe(false);
-    expect(text(await kitchen.callTool({ name: "announce", arguments: { target: "kids room", text: "Zähne putzen." } }))).toBe("Said on Kinderzimmer.");
-    expect(text(await kitchen.callTool({ name: "announce", arguments: { target: "all", text: "Gute Nacht." } }))).toBe("Said on Kinderzimmer.");
+    expect(text(await kitchen.callTool({ name: "announce", arguments: { target: "kids room", text: "Zähne putzen." } }))).toBe("Sent to Kinderzimmer.");
+    expect(text(await kitchen.callTool({ name: "announce", arguments: { target: "all", text: "Gute Nacht." } }))).toBe("Sent to Kinderzimmer.");
     await h.until(() => h.tts.kinderzimmer.calls.length === 3);        // read out one after another
     expect(text(await kitchen.callTool({ name: "announce", arguments: { target: "Küche", text: "Hallo." } }))).toMatch(/talking through/);
     expect(text(await kitchen.callTool({ name: "announce", arguments: { target: "Garage", text: "Hallo." } }))).toMatch(/No other device matches/);

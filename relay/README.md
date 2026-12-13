@@ -744,6 +744,14 @@ The MCP server (Streamable HTTP, `http://127.0.0.1:8788/mcp`) offers the agent t
 has its own bearer token (`mcpToken` in its `state.json`), and the token decides which device the tools act on: the
 kitchen's agent sets the kitchen's timer, without choosing a device.
 
+**Device confirmations.** Firmware speaking protocol 6 acknowledges changes to alarms, timers and volume.
+The relay waits up to three seconds for a matching reply. A full alarm list (eight different times) or a failed
+save leaves the previous alarms in place. Setting the same time updates its label. Volume replies give the actual
+level, even when the speaker is already at its limit. Timer queries use the last countdown the device reported.
+
+Older firmware still receives commands. With older firmware, a lost connection or a missing reply, the change
+is unconfirmed. The relay never resends it automatically. Check the timer or alarm list before trying again.
+
 | Tool | Does |
 | --- | --- |
 | `get_time` | Local date and time; the device shows its clock. |
