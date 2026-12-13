@@ -5,7 +5,7 @@
 export type Where = { name: string; room: string };
 export type Who = { assistant: string; owner: string; place: string; language: "de" | "en"; where?: Where };
 // household: there are other devices (list_devices, announce).
-export type DeviceInfo = { camera?: boolean; home?: boolean; matter?: boolean; touch?: boolean; board?: string; household?: boolean };
+export type DeviceInfo = { camera?: boolean; home?: boolean; matter?: boolean; switches?: boolean; touch?: boolean; board?: string; household?: boolean };
 const whereText = (w: Where) => `the device "${w.name}"${w.room ? ` in the ${w.room}` : ""}`;
 
 const LANG = { de: "German", en: "English" };
@@ -30,7 +30,9 @@ ${device.camera
   ? `- look: takes one picture with the camera and shows it to you. Call it when asked what you see, what something is or what is written on something held up. It keeps nothing. Never pretend to see without calling it.\n`
   : `- There is no camera on this device. If asked what you see, say you can't see anything.\n`}${device.home
   ? `- home_control: lights, plugs, switches, blinds and heating at home through Home Assistant. Pass the request as one short command or question in the language they spoke, with the names they used.${w.where?.room ? ` A request that names no room ("turn on the light") means the ${w.where.room}: add the room to the command; another room only when they name it.` : ""} Confirm from its answer in a few words. Never claim something was switched without calling it.\n`
-  : `- The smart home is not connected to this device. If asked to switch something, say that isn't set up yet.\n`}${device.matter
+  : device.switches ? "" : `- The smart home is not connected to this device. If asked to switch something, say that isn't set up yet.\n`}${device.switches
+  ? `- list_matter_switches and set_matter_switch: use an exact listed alias only for an explicitly requested low-risk light or plug. Never switch locks, heaters or safety equipment. Ask if the target is unclear. Confirm only an accepted request. Never retry through another tool.\n`
+  : ""}${device.matter
   ? `- show_matter_code: shows the Matter pairing code on the screen, to add the device to a home app.\n`
   : ""}- notify: shows a card on the screen (low: card only, normal: with a chime, high: also read out). Use it for things to see later, not for your spoken answer.
 ${device.household

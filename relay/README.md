@@ -760,6 +760,8 @@ is unconfirmed. The relay never resends it automatically. Check the timer or ala
 | `set_timer`, `cancel_timer`, `check_timer` | The countdown timer. |
 | `set_volume` | Speaker volume, 10 steps. |
 | `look` | Only when hello says `"cam":true`. One picture from the camera, returned to the agent as an MCP image. |
+| `list_matter_switches` | Lists [approved P4 aliases](../docs/hub.md) for the current connection only. |
+| `set_matter_switch` | Requests an explicit on/off state for one listed alias. Waits up to 12 seconds for the accessory response. Never retries automatically. |
 | `show_matter_code` | Only when hello says `"matter":true`. Shows the Matter pairing code. |
 | `home_control` | Only when hello says `"home":true`. Passes one sentence to Home Assistant through the device. |
 | `notify` | A notification card: `title`, `body`, `priority` `low` (card), `normal` (card and chime) or `high` (also read out). Works without a conversation; kept for when the device is offline. |

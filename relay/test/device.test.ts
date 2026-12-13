@@ -80,6 +80,64 @@ describe("protocol", () => {
     expect(h.ws.json().find(m => m.ota)?.ota.version).toBe("0.10");
   });
 
+  it("only switches advertised aliases and waits for the accessory response", async () => {
+    const h = harness();
+    await h.text({ t: "hello", proto: 6, switches: ["desk", "light-1"] });
+    expect((await h.dev.callTool("list_matter_switches", {})).text).toBe("desk, light-1");
+    for (const args of [{ name: "other", on: true }, { name: "desk", on: 1 }, { name: "desk", on: true, node: 1 }])
+      await h.dev.callTool("set_matter_switch", args);
+    expect(h.ws.json().some(m => m.matter_switch)).toBe(false);
+    for (const result of ["ok", "failed", "invalid"]) {
+      const pending = h.dev.callTool("set_matter_switch", { name: "desk", on: false });
+      const { id, ...body } = h.ws.json().at(-1)!.matter_switch;
+      expect(body).toEqual({ name: "desk", on: false });
+      await h.text({ t: "control_result", id, result });
+      expect((await pending).text).toContain(result === "ok" ? "accepted" : result === "failed" ? "did not confirm" : "rejected");
+    }
+    await h.text({ t: "switches", list: ["hall"] });
+    expect(h.dev.matterSwitches()).toEqual(["hall"]);
+    expect((await h.dev.control({ kind: "matter_switch", name: "desk", on: true })).result).toBe("invalid");
+  });
+
+  it("waits for CASE setup and never resends an unconfirmed Matter request", async () => {
+    const h = harness();
+    await h.text({ t: "hello", proto: 6, switches: ["desk"] });
+    expect(h.dev.tools().map(t => t.name)).toContain("set_matter_switch");
+    vi.useFakeTimers();
+    try {
+      const first = h.dev.callTool("set_matter_switch", { name: "desk", on: true });
+      const id = h.ws.json().at(-1)!.matter_switch.id;
+      await vi.advanceTimersByTimeAsync(8000);
+      await h.text({ t: "control_result", id, result: "ok" });
+      expect((await first).text).toContain("accepted");
+      const next = h.dev.callTool("set_matter_switch", { name: "desk", on: false });
+      await h.text({ t: "control_result", id, result: "ok" });
+      await vi.advanceTimersByTimeAsync(12000);
+      expect((await next).text).toContain("did not confirm");
+      expect(h.ws.json().filter(m => m.matter_switch)).toHaveLength(2);
+      await h.text({ t: "hello", proto: 6 });
+      expect(h.dev.tools().map(t => t.name)).not.toContain("set_matter_switch");
+    } finally { vi.useRealTimers(); }
+  });
+
+  it("revokes malformed and stale Matter lists and never falls back to legacy switching", async () => {
+    const h = harness();
+    for (const list of [[], ["bad alias"], ["a", "a"], [1], ["a".repeat(33)], Array.from("123456789"), null]) {
+      await h.text({ t: "hello", proto: 6, switches: ["lamp"] });
+      await h.text({ t: "switches", list });
+      expect(h.dev.info().switches).toBe(false);
+    }
+    await h.text({ t: "hello", proto: 5, switches: ["lamp"] });
+    await h.text({ t: "switches", list: ["lamp"] });
+    expect((await h.dev.control({ kind: "matter_switch", name: "lamp", on: true })).result).toBe("invalid");
+    expect(h.ws.json().some(m => m.matter_switch)).toBe(false);
+    await h.text({ t: "hello", proto: 6, switches: ["lamp"] });
+    const pending = h.dev.callTool("set_matter_switch", { name: "lamp", on: true });
+    h.ws.emit("close");
+    expect((await pending).text).toContain("did not confirm");
+    expect(h.dev.matterSwitches()).toEqual([]);
+  });
+
   it("matches out-of-order results and reports the applied volume even at the limit", async () => {
     const h = harness();
     await h.text({ t: "hello", proto: 6 });

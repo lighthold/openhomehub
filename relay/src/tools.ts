@@ -1,5 +1,5 @@
 // The device tools the agent can call (through the relay's MCP server, mcp.ts): time, weather, alarms, timer, volume,
-// the camera, the Matter pairing code, the smart home, notifications on the screen, quick notes, the personal
+// the camera, Matter pairing and switches, the smart home, notifications on the screen, quick notes, the personal
 // settings, extra swipe screens (show_screen, remove_screen: screens.ts), and in a household of several devices the other
 // devices (list_devices) and messages to them (announce). Results are short English sentences for the agent to put into words; the camera returns the picture
 // itself. Nothing a tool sees or hears is logged; notes are the only thing written to disk (notes.ts).
@@ -29,6 +29,7 @@ export interface DeviceLink {
   send(msg: object): void;
   alarms(): Alarm[];
   timerEnds(): number;
+  matterSwitches(): readonly string[];
   control(command: Control): Promise<ControlResult>;
   requestSnap(): Promise<Snap>;
   requestHome(text: string, lang: string): Promise<HomeAnswer>;
@@ -91,6 +92,11 @@ export function toolDefs(d: DeviceInfo): ToolDef[] {
   if (d.matter)
     t.push({ name: "show_matter_code", description: "Show the Matter pairing QR code and setup code on the desk device's screen, to add it to Apple Home, Google Home, Alexa or Home Assistant. It appears when this conversation ends and stays up for 15 minutes or until tapped.",
       inputSchema: obj() });
+  if (d.switches) {
+    t.push({ name: "list_matter_switches", description: "List the owner-approved Matter switch aliases of this device.", inputSchema: obj() });
+    t.push({ name: "set_matter_switch", description: "Request on or off for one owner-approved light or low-risk plug. Use its exact alias from list_matter_switches. Never use for locks, heaters or safety equipment.",
+      inputSchema: obj({ name: { type: "string", description: "Exact alias." }, on: { type: "boolean" } }, ["name", "on"]) });
+  }
   if (d.home)
     t.push({ name: "home_control", description: "Switch or ask about lights, plugs, switches, blinds, heating and other smart-home devices through the owner's Home Assistant: turn on/off, dim, open/close, set a temperature, or ask what is on, open or how warm it is. One call per request.",
       inputSchema: obj({
@@ -100,7 +106,7 @@ export function toolDefs(d: DeviceInfo): ToolDef[] {
 }
 
 // Every device tool's name, whatever the device can do (brain.ts auto-approves only these exact names).
-export const DEVICE_TOOL_NAMES: readonly string[] = toolDefs({ camera: true, home: true, matter: true, touch: true, household: true }).map(t => t.name);
+export const DEVICE_TOOL_NAMES: readonly string[] = toolDefs({ camera: true, home: true, matter: true, switches: true, touch: true, household: true }).map(t => t.name);
 
 // 24-hour clock, e.g. "Sunday 6 December at 16:30".
 export function localNow(tz: string, d = new Date()): string {
@@ -178,6 +184,15 @@ export async function runTool(name: string, a: Record<string, unknown>, dev: Dev
     return text([r.sent.length ? `Sent to ${r.sent.join(", ")}.` : "", r.offline.length ? `Not connected, shown later as a card: ${r.offline.join(", ")}.` : ""].filter(Boolean).join(" "));
   }
   if (!dev.online()) return text(offline);
+  if (info.switches && name === "list_matter_switches") return text(dev.matterSwitches().join(", "));
+  if (info.switches && name === "set_matter_switch") {
+    if (typeof a.name !== "string" || typeof a.on !== "boolean" || Object.keys(a).length !== 2)
+      return text("Give an exact Matter switch alias and a boolean on value.");
+    const reply = await dev.control({ kind: "matter_switch", name: a.name, on: a.on });
+    if (reply.result === "ok") return text(`The Matter accessory accepted the ${a.on ? "on" : "off"} command.`);
+    if (reply.result === "invalid") return text("The device rejected the request. Check list_matter_switches.");
+    return text("The Matter accessory did not confirm the command. Do not retry automatically or use another tool.");
+  }
   const control = await controlDevice(name, a, dev);
   if (control !== null) return text(control);
   if (name === "show_matter_code" && info.matter) {

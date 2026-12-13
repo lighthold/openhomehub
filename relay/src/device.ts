@@ -15,7 +15,7 @@
 // the extra screens it puts on a device whose hello says what it can show ("screens", screens.ts); a press starts a
 // turn with the button's fixed question (ask), answered by the agent like a spoken one.
 // 5: the relay pairs devices that have no token (pairing.ts: the /pair socket, GET /id); a device that knows it says
-// "proto":5 in its hello. From 6, devices acknowledge alarms, timer and volume changes (controls.ts).
+// "proto":5 in its hello. From 6, devices acknowledge alarms, timer, volume and advertised Matter switches (controls.ts).
 // A wake-word turn from firmware that knows protocol 3 starts with the 1.5 s the device heard before its detection
 // ({"t":"wake","bot","pre","det","rise"}, then `pre` bytes of it in the mic stream): the command starts where the name
 // ended, not at the detection (preroll.ts), Silero is warmed on the wake word, the wake word's clarity goes to the
@@ -327,7 +327,7 @@ export class DeviceSession implements DeviceLink {
   private state(s: "listening" | "thinking" | "speaking" | "idle") { this.send({ state: s }); }
 
   // ---------- DeviceLink (the tools' view) ----------
-  info(): DeviceInfo { const x = this.d.store.data.device; return { camera: x.cam === true, home: x.home === true || homeAssistantSet(this.d.cfg.homeAssistant), matter: x.matter === true, touch: x.touch === true, board: x.board ?? DEFAULT_BOARD, household: this.household() }; }
+  info(): DeviceInfo { const x = this.d.store.data.device; return { camera: x.cam === true, home: x.home === true || homeAssistantSet(this.d.cfg.homeAssistant), matter: x.matter === true, switches: this.matterSwitches().length > 0, touch: x.touch === true, board: x.board ?? DEFAULT_BOARD, household: this.household() }; }
   // Where this device is, for the agent: its name and room. Only in a household of several devices or with a room set.
   where(): Where | undefined {
     if (!this.d.name || (!this.d.room && !this.d.household)) return undefined;
@@ -346,6 +346,7 @@ export class DeviceSession implements DeviceLink {
   alarms() { return this.d.store.data.alarms; }
   timerEnds() { return this.d.store.data.timerEnds; }
   private controls = new DeviceControls();
+  matterSwitches() { return this.controls.matterSwitches(); }
   control(cmd: Control) { return this.controls.request(cmd, msg => this.send(msg)); }
   tools() { return this.toolsOff ? [] : toolDefs(this.info()); }
   callTool(name: string, args: Record<string, unknown>): Promise<ToolResult> {
@@ -465,8 +466,9 @@ export class DeviceSession implements DeviceLink {
     const str = (v: unknown, max: number) => (typeof v === "string" && v ? v.slice(0, max) : undefined);
     if (!m || typeof m !== "object") return;
     if (m.t === "control_result") return this.controls.receive(m);
+    if (m.t === "switches") return this.controls.updateSwitches(m.list);
     if (m.t === "hello") {
-      this.controls.hello(m.proto);
+      this.controls.hello(m.proto, m.switches);
       this.send({ proto: PROTOCOL });
       this.d.store.update(s => {
         s.device = { fw: installedVersion(m.fw), board: deviceBoard(m.board),   // no board: an orb (firmware 0.6)
