@@ -562,8 +562,9 @@ All in SolidCraft on `cube-music.solidcraft.json` (`tools/gen_music.py` writes t
 
 The checks:
 
-- **Collisions** at 0, 7.5, 15, 22.5 and 30°, between all 28 real parts and stand-ins of the build with the kit, and
-  between the 25 of the build without it: none. The overlaps that remain are as on the Cube: the camera lens ring in
+- **Collisions** at 0, 7.5, 15, 22.5 and 30°, with the optional radio, its foam pad and the P2 leads
+  included in both configurations. The amplifier build has 31 bodies and the standard build has 28.
+  The radio and leads clear the other parts. The overlaps that remain are as on the Cube: the camera lens ring in
   its pocket (0.81 mm³), and the two halves of a wire stand-in under the axis at 0° and 7.5°. The wires in the box
   are drawn as a continuation of the dome's half and overlap its end. The yoke touches the dome only in its seat.
 - **Closest gaps** at 0 / 7.5 / 15 / 22.5 / 30°:

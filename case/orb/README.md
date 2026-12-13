@@ -231,3 +231,7 @@ in and, given Waveshare's STEP from its Resources page, the real board against t
 Renders: `/Applications/Blender.app/Contents/MacOS/Blender -b -P case/orb/tools/render.py -- <assembly.stl> case/orb/renders [<half.stl> <driver_half.stl>]`
 (export Bezel and Dome together from SolidCraft as the assembly STL; Bezel, Dome, box and lid cut at x = 0, the
 x ≥ 0 half, as the half; the driver stand-in cut the same way).
+
+For the radio view, export these additional STLs in the same pose and directory. Use `seat` (BoxLid),
+`ribbon` (Ribbon and Adapter), `pins` (RadioPins and RadioPower), `radio` (Radio), `chip` (RadioParts),
+`socket` (RadioUSB) and `antenna` (RadioAntenna). The STEP file contains the case parts only.

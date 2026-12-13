@@ -530,3 +530,7 @@ for the cutaway `half` (their halves cut at x = 0, the x ≥ 0 half, LidGasket's
 `boards_half` (Amp, Buck and Trigger cut the same way), `plug_half` (PlugC), `wires` (Harness) and `j8` (J8Plug,
 J8PlugB); for the electronics view `open` (Bezel, and Orb less everything behind y = 4 above z = −44), `box` (Box,
 BoxLid, LidGasket), `driver`, `radiators` (PrR, PrL), `boards`, `plug` and `wires`.
+
+For the radio view, export these additional STLs in the same pose and directory. Use `seat` (BoxLid),
+`ribbon` (Ribbon and Adapter), `pins` (RadioPins and RadioPower), `radio` (Radio), `chip` (RadioParts),
+`socket` (RadioUSB) and `antenna` (RadioAntenna). The STEP file contains the case parts only.
