@@ -50,6 +50,14 @@ describe("weather, versions, durations", () => {
     expect(newer("0.9", "0.10")).toBe(false);
     expect(newer("1.0", "1")).toBe(false);
   });
+  it("replaces installer previews with their release and refuses invalid or older offers", () => {
+    expect(newer("0.9", "0.9-dev.96bb1ca")).toBe(true);
+    expect(newer("0.9", "0.8")).toBe(true);
+    expect(newer("0.9", "0.10-dev.0000000")).toBe(false);
+    expect(newer("0.9-dev.abcdef0", "0.8")).toBe(false);
+    for (const fw of ["", "0.9-dev.abcdef", "0.9-dev.123456g", "0.9-dev.abcdef01", "4294967296.0", "0..9"])
+      expect(newer("1", fw)).toBe(false);
+  });
   it("says durations in words", () => {
     expect(sayDuration(750)).toBe("12 minutes 30 seconds");
     expect(sayDuration(3601)).toBe("1 hour 1 second");

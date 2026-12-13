@@ -1028,6 +1028,10 @@ is about 1 %. `SMOKE_TWO=1 npm run smoke` runs two devices with the real Hex, vo
 
 ## Firmware over the air
 
+Installer previews include a Git revision, for example `0.9-dev.96bb1ca`. The relay offers only numeric releases.
+A device on that preview can move to `0.9` or later. A device on `0.9` needs a higher version. Update the relay
+along with the firmware so it recognises preview versions and can confirm device commands.
+
 | Route | Auth | Does |
 | --- | --- | --- |
 | `POST /fw?board=<board>` | `Authorization: Bearer <otaToken>`, headers `x-fw-version` and `x-fw-sig` | Stores a signed image for `orb`, `cube`, `orb-mini` or `cube-mini`. |
@@ -1082,9 +1086,9 @@ without asking; `"check": false` turns the checks off. Older releases and the sa
 refuses a release image that is not newer than its firmware, so a relay cannot roll a device back to an older release.
 
 Firmware 0.7 and older, from before the rename, checks the manifest under its old first line (`desk-orb-ota-v1`). Push
-the update that brings such a device to 0.8 with `LEGACY_SIG=1 firmware/openhomehub/ota_push.sh <board>`; 0.8 and newer
+its first update with `LEGACY_SIG=1 BOARD=<board> firmware/openhomehub/ota_push.sh`. Versions 0.8 and newer
 take both forms. The same old firmware also refuses wake-word models signed by this relay (their first line changed
-to `openhomehub-wake-v1`), so it keeps the models it has until it runs 0.8.
+to `openhomehub-wake-v1`), so it keeps the models it has until it runs 0.8 or later.
 
 ## Privacy and logs
 

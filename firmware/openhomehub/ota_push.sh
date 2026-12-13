@@ -4,7 +4,7 @@
 #   [BOARD=orb|cube|orb-mini|cube-mini] ./ota_push.sh [image.bin]
 #
 # BOARD defaults to orb and the image to ../build/$BOARD/openhomehub.ino.bin (where build.sh puts it).
-# The version sent is FW_VERSION from config.h; raise it before building, or devices will not take the image. For an
+# The version sent is FW_RELEASE from config.h; raise it before building, or devices will not take the image. For an
 # image you did not build (a release's openhomehub-<board>-<version>-app.bin), VERSION=<version> gives its version.
 # The relay address is RELAY_URL from the environment or secrets.h, else the relay on this Mac (ws://127.0.0.1:8787/ws):
 # ws://h:8787/ws uploads to http://h:8787/fw and wss://h/ws to https://h/fw. The upload is authorised with the relay's
@@ -26,9 +26,13 @@ esac
 image=${1:-$here/../build/$board/openhomehub.ino.bin}
 [ -f "$image" ] || fail "no image at $image; build it with BOARD=$board ../build.sh"
 
-version=${VERSION:-$(sed -n 's/^#define FW_VERSION "\([^"]*\)".*/\1/p' "$here/config.h")}
-[ -n "$version" ] || fail "FW_VERSION not found in config.h"
-case "$version" in *[!0-9A-Za-z.+-]*) fail "VERSION must look like 0.9" ;; esac
+version=${VERSION:-$(sed -n 's/^#define FW_RELEASE "\([^"]*\)".*/\1/p' "$here/config.h")}
+[ -n "$version" ] || fail "FW_RELEASE not found in config.h"
+node -e '
+  const [image, version] = process.argv.slice(1);
+  if (!/^\d{1,9}(\.\d{1,9}){0,3}$/.test(version)) throw Error("VERSION must look like 0.9");
+  if (!require("node:fs").readFileSync(image).includes(version + "\0")) throw Error("VERSION does not match the image. Check VERSION or rebuild.");
+' -- "$image" "$version"
 
 relay=${RELAY_URL:-$(sed -n 's/^#define RELAY_URL *"\([^"]*\)".*/\1/p' "$here/secrets.h" 2>/dev/null)}
 case "$relay" in "" | *relay.invalid*) relay="ws://127.0.0.1:8787/ws" ;; esac

@@ -67,6 +67,19 @@ describe("protocol", () => {
     expect(h.ws.json().filter(m => m.ota)).toEqual([]);
   });
 
+  it("offers a stable release over its preview but waits for a valid current version", async () => {
+    const h = harness();
+    h.firmware.put("cube", "0.10", fwImage("cube"), SIG);
+    for (const fw of [undefined, "0.9-dev.unknown", "0.9".padEnd(60, "0")]) {
+      await h.text({ t: "hello", fw, board: "cube" });
+      expect(h.ws.json().filter(m => m.ota)).toEqual([]);
+      expect(h.store.data.device.fw).toBeUndefined();
+    }
+    await h.text({ t: "hello", fw: "0.10.0-dev.a12bc34", board: "cube" });
+    expect(h.store.data.device.fw).toBe("0.10.0-dev.a12bc34");
+    expect(h.ws.json().find(m => m.ota)?.ota.version).toBe("0.10");
+  });
+
   it("matches out-of-order results and reports the applied volume even at the limit", async () => {
     const h = harness();
     await h.text({ t: "hello", proto: 6 });

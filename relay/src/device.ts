@@ -46,7 +46,7 @@ import type { ApprovalRequest, Brain } from "./brain.ts";
 import { parseCommand, parseYesNo, type Command } from "./commands.ts";
 import type { Config } from "./config.ts";
 import type { Firmware } from "./firmware.ts";
-import { activityText, approvalText, DEFAULT_BOARD, safeEqual, deviceBoard, detectLanguage, levelDb, newer, screenText, snapFrame, speakable, takeSentences, wav } from "./logic.ts";
+import { activityText, approvalText, DEFAULT_BOARD, safeEqual, deviceBoard, detectLanguage, installedVersion, levelDb, newer, screenText, snapFrame, speakable, takeSentences, wav } from "./logic.ts";
 import { MeetingRecorder, summaryPrompt } from "./meeting.ts";
 import { Notes } from "./notes.ts";
 import { Notices, type Notice, type Priority } from "./notices.ts";
@@ -469,7 +469,7 @@ export class DeviceSession implements DeviceLink {
       this.controls.hello(m.proto);
       this.send({ proto: PROTOCOL });
       this.d.store.update(s => {
-        s.device = { fw: typeof m.fw === "string" ? m.fw.slice(0, 16) : s.device.fw, board: deviceBoard(m.board),   // no board: an orb (firmware 0.6)
+        s.device = { fw: installedVersion(m.fw), board: deviceBoard(m.board),   // no board: an orb (firmware 0.6)
                      cam: m.cam === true, matter: m.matter === true, home: m.home === true, touch: m.touch === true };
       });
       this.offerFirmware();
@@ -979,7 +979,7 @@ export class DeviceSession implements DeviceLink {
   offerFirmware() {
     const dev = this.d.store.data.device, board = dev.board ?? DEFAULT_BOARD;
     const meta = this.d.firmware.meta(board);
-    if (meta && newer(meta.version, dev.fw ?? "0")) this.send({ ota: { version: meta.version, size: meta.size, md5: meta.md5, board } });
+    if (meta && dev.fw && newer(meta.version, dev.fw)) this.send({ ota: { version: meta.version, size: meta.size, md5: meta.md5, board } });
   }
 
   close() { if (this.meetingTimer) clearTimeout(this.meetingTimer); }

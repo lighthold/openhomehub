@@ -53,7 +53,15 @@
 #define ACCENT_RGB_DEFAULT 0xFFC56B   // labels, the badge, the Allow button
 
 // ---- Device config (stored in NVS, set via captive portal) ----
-#define FW_VERSION "0.8"          // reported in hello; the relay offers OTA images newer than this
+// Installer previews report the same revision as their manifest. A release supersedes its own previews.
+#define FW_RELEASE "0.9"
+#ifdef FW_DEV_REVISION
+#define OHH_STRINGIFY_INNER(x) #x
+#define OHH_STRINGIFY(x) OHH_STRINGIFY_INNER(x)
+#define FW_VERSION FW_RELEASE "-dev." OHH_STRINGIFY(FW_DEV_REVISION)
+#else
+#define FW_VERSION FW_RELEASE
+#endif
 // Name shown on the screen and in the setup hotspot/page (ASCII only: the built-in fonts have no umlauts). The
 // spoken name and persona live on the relay (assistantName in the relay's config.json): keep the two the same.
 #ifndef ASSISTANT_NAME

@@ -24,7 +24,7 @@ const PARTS = [["bootloader", "bootloader.bin"], [null, "partitions.bin", 0x8000
                ["app0", "app.bin"], ["model", "wakewords.bin"]];
 
 const [version, out, ewt, ...boards] = process.argv.slice(2);
-if (!version || !out || !ewt || !boards.length || !/^[\w.+-]{1,40}$/.test(version)) {
+if (!version || !out || !ewt || !boards.length || !/^[\w.+-]{1,51}$/.test(version)) {
   console.error("usage: node tools/install_site.mjs <version> <out dir> <esp-web-tools dist/web> <board web dir>...");
   process.exit(2);
 }

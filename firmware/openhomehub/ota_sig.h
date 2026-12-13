@@ -84,24 +84,26 @@ static inline int ota_sig_finish(ota_sig_ctx* c, const char* sigHex, const uint8
   return ota_sig_finish_keys(c, sigHex, keys, 1, board, version, &which);
 }
 
-// "0.9", "0.10.2": digits, single dots between them.
-static inline int ota_version_ok(const char* v) {
-  if (!v || !*v) return 0;
-  for (const char* p = v; *p; p++)
-    if (!(*p >= '0' && *p <= '9') && !(*p == '.' && p != v && p[-1] != '.' && p[1])) return 0;
-  return 1;
-}
-// Dotted version numbers part by part, as the relay compares them (logic.ts newer): 1 when a is newer than b. Anything
-// that is not a version is never newer.
-static inline int ota_version_newer(const char* a, const char* b) {
-  if (!ota_version_ok(a) || !ota_version_ok(b)) return 0;
-  while (*a || *b) {
-    unsigned long x = 0, y = 0;
-    while (*a >= '0' && *a <= '9') x = x * 10 + (unsigned long)(*a++ - '0');
-    while (*b >= '0' && *b <= '9') y = y * 10 + (unsigned long)(*b++ - '0');
-    if (x != y) return x > y;
-    if (*a == '.') a++;
-    if (*b == '.') b++;
+// Return the suffix after the dotted number, or NULL for a bad number. Nine digits fit even on a 32-bit chip.
+static inline const char* ota_version_parts(const char* v, uint32_t parts[4]) {
+  if (!v) return NULL;
+  for (int i = 0; i < 4; i++) {
+    size_t n = strspn(v, "0123456789");
+    if (!n || n > 9) return NULL;
+    for (size_t j = 0; j < n; j++) parts[i] = parts[i] * 10 + (uint32_t)(*v++ - '0');
+    if (*v != '.') return v;
+    v++;
   }
-  return 0;
+  return NULL;
+}
+// As in logic.ts newer(), only the running image may be a preview. A stable release replaces its own previews.
+static inline int ota_version_newer(const char* a, const char* b) {
+  uint32_t x[4] = {0}, y[4] = {0};
+  const char* offered = ota_version_parts(a, x);
+  const char* running = ota_version_parts(b, y);
+  if (!offered || *offered || !running) return 0;
+  if (*running && (strncmp(running, "-dev.", 5) || strlen(running + 5) != 7 ||
+                   strspn(running + 5, "0123456789abcdef") != 7)) return 0;
+  for (int i = 0; i < 4; i++) if (x[i] != y[i]) return x[i] > y[i];
+  return *running != '\0';
 }

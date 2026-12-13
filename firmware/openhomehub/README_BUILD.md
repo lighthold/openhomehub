@@ -3,9 +3,9 @@
 Target: **Waveshare ESP32-P4-WIFI6-Touch-LCD-3.4C** (ESP32-P4NRW32 with 32 MB PSRAM and 32 MB flash, ESP32-C6 for
 Wi-Fi, 800×800 round MIPI-DSI panel, GT9271 touch, ES8311 + ES7210 audio).
 
-**No need to build:** the [web installer](https://lighthold.github.io/openhomehub/) flashes the released image of each
-board from Chrome or Edge, and the [releases](https://github.com/lighthold/openhomehub/releases) carry the same images
-for esptool (`openhomehub-<board>-<version>.bin`, the whole flash in one file, written at the bootloader's offset:
+**No need to build:** the [web installer](https://lighthold.github.io/openhomehub/) flashes a preview or a tagged release
+from Chrome or Edge. Tagged [releases](https://github.com/lighthold/openhomehub/releases) include images for
+esptool (`openhomehub-<board>-<version>.bin`, the whole flash in one file, written at the bootloader's offset:
 `0x2000` on the P4 boards, `0x0` on the minis). That image is generic: no relay address, no token, no keys. The device
 finds the relay on the LAN and pairs with it ([`relay/README.md`](../../relay/README.md#pairing-a-device)). Build it
 yourself to change the firmware, or for a relay behind `wss://`.
@@ -31,6 +31,13 @@ project's public release key (`ota_project_pubkey.h`, trusted for release images
 `esptool merge-bin` (every part at its offset, the gaps filled with `0xFF`, so writing it also clears Wi-Fi and the
 pairing). `.github/workflows/release.yml` builds these on a `v*` tag; `tools/install_site.mjs` makes the installer
 site from them.
+
+Installer builds report a preview version such as `0.9-dev.96bb1ca`. The last seven characters come from the Git
+commit, or `0000000` outside a checkout. Set `FW_DEV_REVISION=96bb1ca` to reproduce that version from a source archive.
+For a tagged installer build, use `GENERIC=1 FW_RELEASE_TAG=v0.9 BOARD=orb ./build.sh`. The tag must match the
+numeric `FW_RELEASE` in `config.h`. The installer, device and signature use the same version. A device on a preview
+can update to the corresponding stable release or a newer one. A device already on that release needs a newer one.
+Owner builds without `GENERIC=1` keep the numeric version for `ota_push.sh`.
 
 To build a relay address and a token in instead (a relay behind `wss://`, or no pairing):
 
@@ -391,7 +398,7 @@ The minis' images include Matter (Apple Home, Google Home, Alexa, Home Assistant
 
 ## Over the air
 
-Bump `FW_VERSION` in `config.h`, then per board `BOARD=cube ./build.sh` and `BOARD=cube ./openhomehub/ota_push.sh`
+Bump `FW_RELEASE` in `config.h`, then per board `BOARD=cube ./build.sh` and `BOARD=cube ./openhomehub/ota_push.sh`
 (uploads `firmware/build/$BOARD/openhomehub.ino.bin` to `/fw?board=$BOARD`; `BOARD` defaults to orb).
 It needs the OTA token: `OTA_TOKEN` in the environment or Keychain service `openhomehub-relay-ota` here, and the same
 value as `otaToken` in the relay's `config.json`. The
@@ -409,7 +416,7 @@ before the tag existed, or before the project was renamed (tag `DESKORB-BOARD:`)
 it again.
 
 **Devices from before the rename.** Firmware 0.7 and older checks the image signature against the manifest's old first
-line (`desk-orb-ota-v1`). Bring such a device to 0.8 with `LEGACY_SIG=1 BOARD=<board> ./openhomehub/ota_push.sh`;
+line (`desk-orb-ota-v1`). For its first update use `LEGACY_SIG=1 BOARD=<board> ./openhomehub/ota_push.sh`.
 0.8 and newer accept both forms, so later updates need no flag. 0.8 also takes wake-word models signed by either an
 old or a new relay; 0.7 takes only the old form and keeps its models until it is updated.
 

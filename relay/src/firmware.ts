@@ -6,7 +6,7 @@
 import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { imageProblem } from "./logic.ts";
+import { imageProblem, RELEASE_VERSION } from "./logic.ts";
 import { SIG_HEX } from "./otasign.ts";
 
 export const FW_MAX = 0x600000;   // app slot size (6 MB each in firmware/openhomehub/partitions_p4.csv)
@@ -28,7 +28,7 @@ export class Firmware {
   remove(board: string) { rmSync(this.path(board, "json"), { force: true }); rmSync(this.path(board, "bin"), { force: true }); }
   // Stores an image, or returns why not. No half-written image is ever offered: the metadata goes last.
   put(board: string, version: string, img: Uint8Array, sig: string): { ok: true; meta: FwMeta } | { ok: false; error: string } {
-    if (!/^\d+(\.\d+){0,3}$/.test(version)) return { ok: false, error: "x-fw-version must look like 0.5" };
+    if (!RELEASE_VERSION.test(version)) return { ok: false, error: "x-fw-version must look like 0.5" };
     const problem = imageProblem(board, img, FW_MAX);
     if (problem) return { ok: false, error: problem };
     if (!SIG_HEX.test(sig)) return { ok: false, error: "x-fw-sig missing: the image must be signed (ota_push.sh signs it)" };

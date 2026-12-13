@@ -36,7 +36,7 @@ body:
     id: version
     attributes:
       label: Firmware version or commit
-      description: FW_VERSION from firmware/openhomehub/config.h, or the commit you built
+      description: Version shown by the installer or printed by firmware/build.sh, or the commit you built
   - type: input
     id: host
     attributes:

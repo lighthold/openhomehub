@@ -37,15 +37,23 @@ export function wxText(code: number): string {
 }
 export const cToF = (c: number) => Math.round(c * 9 / 5 + 32);
 
-// Compares dotted version numbers part by part, so "0.10" is newer than "0.9". Missing parts count as 0.
+// Match ota_sig.h: only a running image can be a preview. Nine digits per part fit on the device.
+export const RELEASE_VERSION = /^\d{1,9}(\.\d{1,9}){0,3}$/;
+const PREVIEW_SUFFIX = /-dev\.[0-9a-f]{7}$/;
+export function installedVersion(value: unknown): string | undefined {
+  return typeof value === "string" && RELEASE_VERSION.test(value.replace(PREVIEW_SUFFIX, "")) ? value : undefined;
+}
+
 export function newer(a: string, b: string): boolean {
-  const mine = a.split(".").map(Number), theirs = (b || "0").split(".").map(Number);
+  if (typeof a !== "string" || !RELEASE_VERSION.test(a) || !installedVersion(b)) return false;
+  const current = b.replace(PREVIEW_SUFFIX, "");
+  const mine = a.split(".").map(Number), theirs = current.split(".").map(Number);
   const parts = Math.max(mine.length, theirs.length);
   for (let i = 0; i < parts; i++) {
     const diff = (mine[i] || 0) - (theirs[i] || 0);
     if (diff) return diff > 0;
   }
-  return false;
+  return current !== b;
 }
 
 // Seconds as spoken English: 750 -> "12 minutes 30 seconds", 3600 -> "1 hour", 0 -> "0 seconds".

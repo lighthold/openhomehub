@@ -98,6 +98,19 @@ describe("release updates", () => {
     expect(t.urls).toHaveLength(1);
   });
 
+  it("offers a signed release to a device running a preview of the same version", async () => {
+    const t = setup({ devices: [{ board: "cube-mini", fw: "0.9.1-dev.96bb1ca" }] });
+    await t.u.check();
+    expect(t.notices).toEqual(["cube-mini 0.9.1"]);
+  });
+
+  it("never stores previews or oversized version numbers as releases", () => {
+    const t = setup();
+    for (const version of ["0.9.1-dev.96bb1ca", "4294967296.0"])
+      expect(t.firmware.put("cube-mini", version, fwImage("cube-mini", S3), "ab".repeat(64)).ok).toBe(false);
+    expect(t.firmware.meta("cube-mini")).toBeNull();
+  });
+
   it("refuses an image with a bad signature: another key, or a changed image", async () => {
     for (const feed of [release("0.9.1", ["cube-mini"], stranger), release("0.9.1", ["cube-mini"], project, true)]) {
       const t = setup({ feed });

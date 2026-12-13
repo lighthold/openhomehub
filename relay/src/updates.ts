@@ -12,10 +12,9 @@
 // 60 an hour per address, this makes 4 a day and at most one per MIN_CHECK_GAP_MS on request).
 import { verifyImage } from "./otasign.ts";
 import { Firmware, FW_MAX } from "./firmware.ts";
-import { newer } from "./logic.ts";
+import { newer, RELEASE_VERSION } from "./logic.ts";
 
 export const CHECK_EVERY_MS = 6 * 3600_000, FIRST_CHECK_MS = 60_000, MIN_CHECK_GAP_MS = 10 * 60_000;
-const VERSION = /^\d+(\.\d+){0,3}$/;
 
 export type Available = { board: string; version: string; size: number };
 export type UpdateDeps = {
@@ -77,7 +76,7 @@ export class Updates {
       rel = await r.json() as typeof rel;
     } catch (e) { log({ ev: "update_check", result: "error", error: (e as Error).message }); return this.waiting(); }
     const version = String(rel.tag_name ?? "").replace(/^v/, "");
-    if (!VERSION.test(version) || rel.draft === true || rel.prerelease === true) {
+    if (!RELEASE_VERSION.test(version) || rel.draft === true || rel.prerelease === true) {
       log({ ev: "update_check", result: "no_release" });
       return this.waiting();
     }

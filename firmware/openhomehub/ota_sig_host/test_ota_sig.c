@@ -77,6 +77,10 @@ int main(int argc, char** argv) {
   CHECK(!ota_version_newer("0.9", "0.9") && !ota_version_newer("0.9.0", "0.9") && !ota_version_newer("1", "1.0"), "the same version is not newer");
   CHECK(!ota_version_newer("0.8.9", "0.9") && !ota_version_newer("0.9", "0.10"), "an older version is not newer");
   CHECK(!ota_version_newer("1.0x", "0.9") && !ota_version_newer("", "0.9"), "not a version: never newer");
+  CHECK(ota_version_newer("0.9", "0.9-dev.96bb1ca") && ota_version_newer("0.9", "0.8"), "upgrade previews and old installers");
+  CHECK(!ota_version_newer("0.9", "0.10-dev.0000000") && !ota_version_newer("0.9-dev.abcdef0", "0.8"), "never downgrade or offer a preview");
+  CHECK(!ota_version_newer("1", "0.9-dev.abcdef") && !ota_version_newer("1", "0.9-dev.123456g") &&
+        !ota_version_newer("1", "0.9-dev.abcdef01") && !ota_version_newer("1", "4294967296.0"), "invalid running versions are refused");
   printf("%s (%d failed)\n", fails ? "FAILED" : "all passed", fails);
   return fails ? 1 : 0;
 }

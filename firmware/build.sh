@@ -17,6 +17,22 @@ set -euo pipefail
 source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/arduino_env.sh"
 
 GENERIC="${GENERIC:-0}"
+release=$(sed -n 's/^#define FW_RELEASE "\([^"]*\)".*/\1/p' "$SKETCH_DIR/config.h")
+[[ $release =~ ^[0-9]{1,9}(\.[0-9]{1,9}){0,3}$ ]] || { echo "invalid FW_RELEASE in config.h" >&2; exit 1; }
+version=$release
+if [ -n "${FW_RELEASE_TAG:-}" ]; then
+  [ "$FW_RELEASE_TAG" = "v$release" ] && [ -z "${FW_DEV_REVISION:-}" ] || {
+    echo "expected FW_RELEASE_TAG=v$release and no FW_DEV_REVISION" >&2; exit 1; }
+elif [ "$GENERIC" = 1 ]; then
+  revision=${FW_DEV_REVISION:-}
+  if [ -z "$revision" ]; then
+    revision=$(git -C "$FW_DIR" rev-parse --verify HEAD 2>/dev/null || echo 0000000)
+    revision=${revision:0:7}
+  fi
+  [[ $revision =~ ^[0-9a-f]{7}$ ]] || { echo "expected seven lowercase hex digits in FW_DEV_REVISION" >&2; exit 1; }
+  version="$release-dev.$revision"
+fi
+echo "firmware: $version"
 OUT_DIR="$FW_DIR/build/$BOARD"
 [ -n "${EXTRA_FLAGS:-}" ] && OUT_DIR="$FW_DIR/build/$BOARD-custom"
 [ "$GENERIC" = 1 ] && OUT_DIR="$FW_DIR/build/$BOARD-generic"
@@ -57,6 +73,7 @@ cp -f "$S/partitions_$CHIP.csv" "$S/partitions.csv"
 echo "board: $BOARD ($BOARD_DEFINE, $CHIP)"
 FLAGS="-D$BOARD_DEFINE -DLV_CONF_INCLUDE_SIMPLE -I$S -I$S/src/microfrontend -I$S/kissfft_inc"
 [ "$GENERIC" = 1 ] && FLAGS="$FLAGS -DOPENHOMEHUB_GENERIC=1"
+[ "$version" = "$release" ] || FLAGS="$FLAGS -DFW_DEV_REVISION=$revision"
 # esp_audio_codec 2.6 (AirPlay's AAC decoder, setup_toolchain.sh) supports P4 silicon v3 only: ap_config.h leaves AAC
 # out of pre-v3 images (AirPlay there plays ALAC, our own decoder).
 if [ "$CHIP" = p4 ] && [ "$CHIP_VARIANT" = prev3 ]; then FLAGS="$FLAGS -DCHIP_P4_PREV3=1"; fi

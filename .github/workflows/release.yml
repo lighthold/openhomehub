@@ -95,13 +95,14 @@ jobs:
       - name: Version
         id: version
         run: |
-          fw=$(sed -n 's/^#define FW_VERSION "\([^"]*\)".*/\1/p' firmware/openhomehub/config.h)
-          echo "fw=$fw" >> "$GITHUB_OUTPUT"
+          fw=$(sed -n 's/^#define FW_RELEASE "\([^"]*\)".*/\1/p' firmware/openhomehub/config.h)
           if [ "$GITHUB_REF_TYPE" = tag ]; then
             # The relay offers updates by this number and ota_push.sh signs it: the tag must say the same.
-            [ "$GITHUB_REF_NAME" = "v$fw" ] || { echo "::error::tag $GITHUB_REF_NAME, but config.h FW_VERSION is $fw"; exit 1; }
+            [ "$GITHUB_REF_NAME" = "v$fw" ] || { echo "::error::tag $GITHUB_REF_NAME, but config.h FW_RELEASE is $fw"; exit 1; }
+            echo "FW_RELEASE_TAG=$GITHUB_REF_NAME" >> "$GITHUB_ENV"
             echo "version=$fw" >> "$GITHUB_OUTPUT"
           else
+            echo "FW_DEV_REVISION=${GITHUB_SHA::7}" >> "$GITHUB_ENV"
             echo "version=$fw-dev.${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
           fi
       - name: Install arduino-cli
@@ -127,16 +128,20 @@ jobs:
           libs="$ARDUINO_DIRECTORIES_DATA/packages/esp32/tools/esp32p4-libs/$ESP32_CORE_VERSION"
           rm -rf "$libs" && cp -R p4-matter-libs "$libs"
       - name: Build
+        env:
+          FW: ${{ steps.version.outputs.version }}
         run: |
           set -o pipefail
           GENERIC=1 BOARD=${{ matrix.board }} firmware/build.sh 2>&1 | tee build.log
           # No image ships without Matter (build.sh says which it built).
           grep -q '^matter: in this image' build.log || { echo "::error::${{ matrix.board }}: Matter is not in this image"; exit 1; }
+          node -e 'if (!require("node:fs").readFileSync(process.argv[1]).includes(process.env.FW + "\0")) throw Error("installer version mismatch")' \
+            "firmware/build/${{ matrix.board }}-generic/web/app.bin"
       - name: Sign the app image with the project key
         env:
           OTA_PROJECT_KEY: ${{ secrets.OTA_PROJECT_KEY }}
           BOARD: ${{ matrix.board }}
-          FW: ${{ steps.version.outputs.fw }}
+          FW: ${{ steps.version.outputs.version }}
         run: |
           if [ -z "$OTA_PROJECT_KEY" ]; then
             echo "::error::the repository secret OTA_PROJECT_KEY is missing: make the key with tools/make_project_key.mjs and set it (gh secret set OTA_PROJECT_KEY < the key file)"

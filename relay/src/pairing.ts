@@ -37,6 +37,7 @@
 import { createHash, createPublicKey, randomBytes, sign, verify, type KeyObject } from "node:crypto";
 import type { WebSocket } from "ws";
 import { confirmTag, generator, isk, lvCat, macKey, sampleScalar, scalarMultVfy, share, tagOk } from "./cpace.ts";
+import { installedVersion } from "./logic.ts";
 
 export const PAIR_PROTOCOL = "openhomehub-pair-v2";
 export const CONTROL_TOKEN_FILE = "control.token";       // in the data folder: the pair script's key to POST /pair
@@ -169,7 +170,7 @@ export class Pairing {
       const dn = String(m.dn ?? ""), board = String(m.board ?? ""), hw = String(m.hw ?? "");
       if (m.v !== 2 || !HEX32.test(dn) || !/^[a-z0-9-]{1,16}$/.test(board) || !/^[0-9A-F]{4,16}$/.test(hw))
         return this.drop(p, PAIR_CLOSE_REFUSED, "bad_hello");
-      const fw = typeof m.fw === "string" ? m.fw.slice(0, 16) : "";
+      const fw = installedVersion(m.fw) ?? "";
       p.hello = { dn, rn: randomBytes(16).toString("hex"), board, fw, hw };
       this.d.log({ ev: "pair_waiting", board, fw });
       this.send(p, { pair: { rn: p.hello.rn, id: Buffer.from(this.d.identity.pub).toString("hex"), ttl: Math.round(PAIR_TTL_MS / 1000) } });
