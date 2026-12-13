@@ -2,6 +2,7 @@
 #include <cassert>
 #include <string>
 #include "alarm_list.h"
+#include "hub_config.h"
 
 namespace {
 
@@ -69,7 +70,31 @@ void validation() {
 
 }
 
+void hub_commands() {
+  hub::Target t{};
+  assert(hub::parse_target("lamp-1 254 FFFFFFEFFFFFFFFF 65534", t));
+  assert(t.node == 0xFFFFFFEFFFFFFFFFULL && t.endpoint == 65534 && t.fabricIndex == 254);
+  for (auto bad : {"-lamp 1 1 1", "Lamp 1 1 1", "lamp 0 1 1", "lamp 255 1 1", "lamp 1 0 1",
+                   "lamp 1 FFFFFFF000000000 1", "lamp 1 12345678901234567 1", "lamp 1 1 0",
+                   "lamp 1 1 65535", "lamp 1 1 1 extra", "lamp 1 -1 1", "lamp 1 1", "lamp  1 1 1"})
+    assert(!hub::parse_target(bad, t));
+  assert(hub::valid_name(std::string(32, 'a').c_str()) && !hub::valid_name(std::string(33, 'a').c_str()));
+  hub::Targets list{};
+  for (int i = 0; i < 8; ++i) {
+    auto name = "lamp-" + std::to_string(i);
+    assert(hub::parse_target((name + " 1 ab 1").c_str(), t));
+    assert(list.add(t) && !list.add(t) && list.find(name.c_str())->node == 0xab);
+  }
+  assert(hub::parse_target("other 1 cd 1", t) && !list.add(t));
+  uint8_t bytes[254];
+  assert(hub::decode("00fF", bytes, sizeof bytes) == 2 && bytes[0] == 0 && bytes[1] == 255);
+  assert(hub::decode(std::string(508, 'A').c_str(), bytes, sizeof bytes) == 254);
+  for (auto bad : {"", "a", "gg", "01 2", "000000"}) assert(!hub::decode(bad, bytes, 2));
+}
+
 int main() {
+  hub_commands();
+  puts("Hub commands passed: target validation, allowlist, dataset decoding");
   capacity();
   rollback();
   validation();

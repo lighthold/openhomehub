@@ -5,6 +5,8 @@ accessory over Wi-Fi. A controller can then mute the device, set its volume, and
 in automations. This page covers what each ecosystem shows, how to pair, the limits, how it was built, and (at the
 end) a recommendation for controlling the home by voice.
 
+See [the hub setup](hub.md) for the P4 controller and optional Thread border router.
+
 **Status: compiled, not run.** None of this has run on hardware. All four boards build with Matter. The minis need
 nothing extra. The P4 boards (Orb, Cube) need the core's ESP32-P4 libraries rebuilt with esp-matter once per machine
 (`firmware/build_p4_matter_libs.sh`, Docker, about an hour; see "The P4 boards" below). Without them the P4 image
@@ -141,26 +143,21 @@ Both use the ESP `mdns` component (espressif/mdns 1.15.1 in the core). connected
 
 ## Flash, RAM, and the minis
 
-Measured from the builds (`firmware/build.sh`, core 3.3.13):
+Generic images built with core 3.3.13, the default wake models and AirPlay off. Each board has two
+6,291,456-byte OTA slots. Sizes are the application binary reported by `firmware/build.sh`, excluding
+the bootloader, partition table and wake models.
 
-| Board | Image without Matter | Image with Matter | App slot |
-|---|---|---|---|
-| orb-mini | not measured on this board | 2,778,960 B | 6,291,456 B (two OTA slots) |
-| cube-mini | not measured on this board | 2,766,880 B | 6,291,456 B |
-| orb (P4) | 4,083,488 B | 4,866,592 B | 6,291,456 B (two OTA slots, unchanged) |
-| cube (P4) | 4,083,520 B | 4,866,624 B | 6,291,456 B |
+| Board | Application | Static RAM reported by Arduino | Roles compiled |
+|---|---:|---:|---|
+| orb-mini | 2,884,240 B | 170,292 B | Wi-Fi accessory |
+| cube-mini | 2,871,808 B | 170,292 B | Wi-Fi accessory |
+| orb | 4,264,960 B | 168,972 B | Wi-Fi accessory, On/Off controller, Thread border router |
+| cube | 4,264,928 B | 168,972 B | Wi-Fi accessory, On/Off controller, Thread border router |
 
-(P4 rows: 2026-12-06, after the merge with main; "without Matter" is main before the merge; with
-`AIRPLAY_ENABLED=1` as well the orb was 5,236,832 B. Mini rows: 2026-12-08, on the Waveshare ESP32-S3-CAM.)
-
-Matter added about 0.89 MB of flash on the S3 (measured on the minis' previous board) and 0.78 MB on the P4 (the P4
-build has no CHIPoBLE). On the P4,
-static internal RAM with Matter is 152 KB of the 320 KB arduino-cli reports (`.dram0.bss` 129 KB), out of 768 KB HP
-SRAM; that board has 32 MB PSRAM for the rest. Static internal RAM on the mini grows by 62 KB (`.dram0.bss` 68.7 →
-129.5 KB) and IRAM by 24 KB; `CONFIG_SPIRAM_MALLOC_ALWAYSINTERNAL=4096` sends larger runtime allocations to PSRAM.
-Runtime heap use (CHIP's sessions, the commissioning window, BLE if enabled) has not been measured: check `MATTER?`,
-`AUDIO?` and the free-heap log on the first boot of a mini, especially during a voice session while a controller
-subscribes.
+On P4 the OpenThread message pool is allocated when the stack starts, with PSRAM preferred.
+The Arduino static RAM figure excludes this pool and runtime allocations for sessions, audio and the camera.
+On a physical board check the free-heap log, `AUDIO?` and `MATTER?` during commissioning, voice playback
+and Thread traffic before drawing conclusions about available memory.
 
 ### The minis' partition table
 
@@ -188,6 +185,9 @@ managed component pinned from the stock `versions.txt`), plus esp-matter 1.5.1, 
 carry. It swaps them into the local toolchain (`--restore` puts the stock ones back). Patches it applies, all in
 `firmware/p4_matter_patch.py`:
 
+- The P4 controller, full Thread device and border router are compiled together. OpenThread uses a UART
+  radio, the Wi-Fi backbone and IPv6 forwarding. The message pool allocates on startup with a preference
+  for PSRAM. Matter itself stays on Wi-Fi. The H2 is optional and its UART stays idle until configured.
 - esp_matter enabled for the P4, as a local copy of the registry release (SHA-256 pinned).
 - In that copy, esp_matter's `esp_wifi_remote ^0.7.0` requirement is relaxed to `>=0.7.0`: every published esp_matter
   (up to 1.6.1) pins 0.7 for the P4, but the core uses esp_wifi_remote 1.6.5 with esp_hosted 2.13.1, which the C6
@@ -217,32 +217,16 @@ core version, and every board's build fails unless it says `matter: in this imag
 
 ## Controlling the home by voice
 
-The question: should the device itself switch lights and other things when asked ("turn off the living room light")?
-Three ways were considered. **Built: option B, Home Assistant**, with one change: the device itself calls Home
-Assistant on the local network instead of the relay, so Home Assistant needs no internet access
-([`home_assistant.md`](home_assistant.md)).
+Every spoken request goes through OpenCode. It has two built-in ways to control lights.
 
-**A. Make the device a Matter controller (multi-admin).** esp-matter has a controller component and example. But a
-controller only sees devices commissioned into its own fabric. Each lamp would have to be shared to the orb one by one
-from Apple/Google/Alexa (Matter multi-admin), the orb would need to keep a device list, names and rooms itself, and
-non-Matter devices (Hue behind a bridge, Zigbee, cloud devices) stay out of reach. Espressif documents the controller
-example as a commissioner that uses test certificates and a local root CA "intended for testing only", with a
-32-node registry and one pending request per object. Matter 1.4's Fabric Sync and 1.6's shared fabrics are meant to
-ease multi-admin, but they target bridges and hubs, not a small speaker. It would also cost the RAM of a second
-Matter role on the minis. Verdict: a lot of firmware for a worse result than any hub.
-
-**B. Home Assistant (built, through the device rather than the relay; see above).** The relay already gives the voice model tools (`set_volume`,
-`set_alarm`, ...). Add one tool, e.g. `home_control(text)`, that forwards the sentence to Home Assistant's
-conversation API (`POST /api/conversation/process` with a long-lived token, the reply's `speech.plain.speech` is
-spoken back) or uses HA's built-in MCP server (`/api/mcp`, since 2025.2). Home Assistant then handles every device it
-knows (Matter, Zigbee, Hue, cloud integrations), names, rooms and areas, and limits access to the entities exposed to
-Assist. The firmware does not change. When this was decided the relay ran in the cloud and would have needed a way into
-Home Assistant (Nabu Casa or a tunnel); calling it from the device avoided that. Without Home Assistant this option
-does not exist.
-
-**C. Let the agent do it.** The relay now hands questions to an agent of the owner's choice. An agent with its own
-smart-home access (an MCP server for Home Assistant, for example) can switch things itself, but that depends on the
-agent's setup, so `home_control` stays the built-in way.
+- **Direct Matter On/Off on P4.** The [hub guide](hub.md) covers the eight owner-approved aliases, access
+  control and the optional H2 Thread radio. The P4 uses the Matter server's fabric table and CASE sessions.
+  In the pinned esp-matter version the standalone commissioner requires the server to be disabled. Keeping
+  the speaker endpoints means an existing administrator must onboard the light and grant Operate access.
+  Joining a consumer home app as a speaker does not automatically grant control over other devices.
+- **[Home Assistant](home_assistant.md) on all boards.** Use this for names, rooms, status queries, mixed
+  protocols and ecosystems without direct ACL management. The device calls Home Assistant over the LAN.
+  Restrict the entities exposed to Assist.
 
 ## Third-party code
 

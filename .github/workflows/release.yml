@@ -137,6 +137,9 @@ jobs:
           set -o pipefail
           GENERIC=1 BOARD=${{ matrix.board }} firmware/build.sh 2>&1 | tee build.log
           # No image ships without Matter (build.sh says which it built).
+          case "${{ matrix.board }}" in
+            orb|cube) grep -q '^hub: Matter' build.log || { echo "::error::Missing P4 hub support"; exit 1; } ;;
+          esac
           grep -q '^matter: in this image' build.log || { echo "::error::${{ matrix.board }}: Matter is not in this image"; exit 1; }
           node -e 'if (!require("node:fs").readFileSync(process.argv[1]).includes(process.env.FW + "\0")) throw Error("installer version mismatch")' \
             "firmware/build/${{ matrix.board }}-generic/web/app.bin"

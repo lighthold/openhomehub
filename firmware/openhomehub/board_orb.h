@@ -38,6 +38,9 @@
 // (Waveshare's own pin count, not a Raspberry Pi's: go by the GPIO names on the silk): GPIO2 = J8 pin 19, GPIO3 = pin 21,
 // GPIO4 = pin 24; SDA GPIO7 = pin 37, SCL GPIO8 = pin 35, 3V3 = pin 23, GND = pin 22 (ESP32-P4-WIFI6-Touch-LCD-XC
 // schematic). Without the module these three pins are left alone.
+// Optional H2, J8 pins 3 and 7. GPIO4 in the ESP-IDF example carries amplifier audio here.
+#define PIN_THREAD_TX 47
+#define PIN_THREAD_RX 48
 #define PIN_AMP_BCK   2     // -> module BCLK
 #define PIN_AMP_LRCK  3     // -> module FSYNC
 #define PIN_AMP_DOUT  4     // -> module DIN

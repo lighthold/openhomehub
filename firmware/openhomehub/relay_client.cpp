@@ -50,6 +50,7 @@
 #include "config.h"
 #include "faces.h"
 #include "home.h"
+#include "hub.h"
 #include "matter_accessory.h"
 #include "net.h"
 #include "ota.h"
@@ -99,6 +100,12 @@ uint32_t hex_colour(const char* s, uint32_t fallback) {
   return s && s[0] == '#' && strlen(s) == 7 ? (uint32_t)strtoul(s + 1, nullptr, 16) : fallback;
 }
 
+#if HUB_ENABLED
+void put_switches(JsonArray out) {
+  for (const auto& target : hub_targets().slots) if (*target.name) out.add(target.name);
+}
+#endif
+
 void send_hello() {
   JsonDocument hello;
   hello["t"] = "hello";
@@ -109,6 +116,9 @@ void send_hello() {
   hello["cam"] = camera_ready();
 #else
   hello["cam"] = false;
+#endif
+#if HUB_ENABLED
+  put_switches(hello["switches"].to<JsonArray>());
 #endif
   hello["matter"] = matter_available();
   hello["home"] = home_available();
@@ -164,6 +174,16 @@ void control_result(int id, const char* result, int level = 0) {
   if (level) doc["level"] = level;
   send_json(doc);
 }
+
+#if HUB_ENABLED
+void cmd_matter_switch(JsonVariantConst v, JsonObjectConst) {
+  int id = control_id(v);
+  if (id <= 0 || !v["id"].is<int>()) return;
+  auto name = v["name"].as<JsonString>();
+  if (!name || name.size() != strlen(name.c_str()) || !v["on"].is<bool>() ||
+      !hub_switch(name.c_str(), v["on"].as<bool>(), id)) control_result(id, "invalid");
+}
+#endif
 
 // {"op":"up"|"down"} steps one level; {"op":"set","level":1..10} jumps (the relay counts from 1).
 void cmd_volume(JsonVariantConst v, JsonObjectConst) {
@@ -304,6 +324,9 @@ const Command kCommands[] = {
   {"proto", cmd_proto},     {"cancelled", cmd_cancelled},   // before "state": they decide what still counts
   {"state", cmd_state},     {"chime", cmd_chime},         {"volume", cmd_volume},       {"alarm", cmd_alarm},
   {"timer", cmd_timer},
+#if HUB_ENABLED
+  {"matter_switch", cmd_matter_switch},
+#endif
 #if !WAKE_ESPSR
   {"ww", cmd_wake_models},
 #endif
@@ -344,6 +367,9 @@ void on_text(const uint8_t* text, size_t len) {
 }
 
 void on_lost() {
+#if HUB_ENABLED
+  hub_disconnected();
+#endif
   set_retry();
   if (g_ws_connected) {
     Serial.println("[relay] disconnected");
@@ -618,6 +644,17 @@ bool relay_take_listen() {
 void relay_loop() {
   if (checked) checked_connect();
   sock.loop();
+#if HUB_ENABLED
+  int request;
+  bool accepted;
+  if (hub_result(request, accepted)) control_result(request, accepted ? "ok" : "failed");
+  if (hub_targets_changed() && g_ws_connected) {
+    JsonDocument message;
+    message["t"] = "switches";
+    put_switches(message["list"].to<JsonArray>());
+    send_json(message);
+  }
+#endif
   if (uint32_t id = pictureId) {
     pictureId = 0;
     send_picture(id);

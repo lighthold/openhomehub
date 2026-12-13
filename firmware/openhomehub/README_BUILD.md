@@ -396,6 +396,10 @@ The minis' images include Matter (Apple Home, Google Home, Alexa, Home Assistant
 `./firmware/build_p4_matter_libs.sh` has rebuilt the core's ESP32-P4 libraries with esp-matter. `build.sh` prints
 `matter: in this image` or `not in this image`. Pairing, what each ecosystem shows and the limits: `docs/matter.md`.
 
+For the full-size [hub build](../../docs/hub.md), rebuild the P4 libraries even if you previously enabled Matter.
+Look for `hub: Matter On/Off controller and Thread border router included` in the build output.
+[Flash the optional H2](../h2/README.md) separately before wiring it. The C6 stays on ESP-Hosted.
+
 ## Over the air
 
 Bump `FW_RELEASE` in `config.h`, then per board `BOARD=cube ./build.sh` and `BOARD=cube ./openhomehub/ota_push.sh`
@@ -469,6 +473,8 @@ Commands over the **USB** serial port, one per line:
 - screens: `TIMER secs`, `FACE n` (0 face, 1 analog clock, 2 timer, 3 talk minutes, 4 digital clock, 5 alarm),
   `TALKLEFT min`, `SHOT` (the canvas as `SHOT <w> <h>` and raw RGB565; `tools/screen_grab.py PORT OUTDIR` saves
   every screen as a PNG);
+- Full-size hub builds accept `HUB STATUS` and `THREAD STATUS`. See [USB setup](../../docs/hub.md) for the
+  remaining commands and credential handling.
 - Matter: `MATTER?`, `MATTER-PAIR`, `MATTER-RESET`, `MATTER-OFF`, `MATTER-ON` (`docs/matter.md`);
 - Home Assistant: `HA?`, `HA <url> <token>`, `HA off`, `HA default` (`docs/home_assistant.md`);
 - pairing: `PAIR?` (paired or not, the relay's address, the pinned identity's fingerprint, whether a token is set; never

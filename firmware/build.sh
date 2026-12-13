@@ -100,6 +100,9 @@ LIBS_DIR=esp32p4-libs; [ "$CHIP_VARIANT" = prev3 ] && LIBS_DIR=esp32p4_es-libs; 
 if grep -q '^CONFIG_ESP_MATTER_ENABLE_DATA_MODEL=y' "$ARDUINO_DIRECTORIES_DATA/packages/esp32/tools/$LIBS_DIR/$ESP32_CORE_VERSION/sdkconfig" 2>/dev/null
 then echo "matter: in this image (docs/matter.md)"
 else echo "matter: not in this image (this core's $CHIP libraries have no esp-matter; P4: ./build_p4_matter_libs.sh)"; fi
+if [ "$CHIP" = p4 ] && LC_ALL=C grep -aqF '[thread] started,' "$BIN" && LC_ALL=C grep -aqF '[hub] accepted' "$BIN"; then
+  echo "hub: Matter On/Off controller and Thread border router included (docs/hub.md)"
+fi
 # The "model" partition: wakewords.bin (the wake-word store with "Okay Nabu", relay/src/wakeword.ts storeImage), or for
 # the WAKE_ESPSR=1 fallback the esp-sr models ("Hi ESP" WakeNet) (offset from the partition table). arduino-cli only copies them when the sketch
 # uses the ESP_SR library, which this sketch drives directly, so take them from the core's libraries for this chip.

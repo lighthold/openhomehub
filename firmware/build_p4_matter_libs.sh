@@ -56,6 +56,9 @@ rm -rf "$LB_DIR/components/espressif__esp_matter" && unzip -q "$ZIP" -d "$LB_DIR
 cp "$VERSIONS" "$LB_DIR/pinned_versions.txt"
 python3 -I "$FW_DIR/p4_matter_patch.py" "$LB_DIR" "$ESP_MATTER_VERSION"
 
+# On incremental builds copy-libs skips duplicate-name archives if its previous renamed copies still exist.
+rm -f "$LB_DIR/build/esp-idf/esp_driver_sdm/libesp_driver_sdm_2.a" \
+      "$LB_DIR/build/esp-idf/mbedtls/mbedtls/library/libmbedtls_2.a"
 docker build -q -t "$IMAGE" "$LB_DIR/tools/docker" >/dev/null
 mkdir -p "$LB_DIR/.home"   # the container's HOME: git config --global cannot lock a .gitconfig in a missing folder
 # As Espressif's CI: build.sh -t <target>, with the IDF commit pinned; install-arduino.sh (patched) checks out
@@ -66,8 +69,13 @@ docker run --rm -v "$LB_DIR:/lb" -w /lb -e AR_COMMIT="$AR_COMMIT" -e HOME=/lb/.h
   --user "$(id -u):$(id -g)" "$IMAGE" ./build.sh -t esp32p4 -i "$IDF_COMMIT" -A release/v3.3.x
 
 OUT="$LB_DIR/out/tools/esp32-arduino-libs/esp32p4"
-[ -f "$OUT/sdkconfig" ] && grep -q '^CONFIG_ESP_MATTER_ENABLE_DATA_MODEL=y' "$OUT/sdkconfig" ||
-  { echo "ERROR: $OUT has no esp-matter build" >&2; exit 1; }
+for option in ESP_MATTER_ENABLE_DATA_MODEL ESP_MATTER_CONTROLLER_ENABLE OPENTHREAD_BORDER_ROUTER \
+              OPENTHREAD_PLATFORM_MSGPOOL_MANAGEMENT LWIP_IPV6_FORWARD; do
+  grep -Fxq "CONFIG_$option=y" "$OUT/sdkconfig" || { echo "ERROR: missing CONFIG_$option in P4 build" >&2; exit 1; }
+done
+for archive in libesp_driver_sdm_2.a libmbedtls_2.a libopenthread_br.a; do
+  [ -s "$OUT/lib/$archive" ] || { echo "ERROR: missing $archive in P4 build" >&2; exit 1; }
+done
 [ -d "$STOCK" ] || mv "$LIBS" "$STOCK"
 rm -rf "$LIBS"; cp -R "$OUT" "$LIBS"
 cp "$OUT/../versions.txt" "$LIBS/versions.txt"   # lib-builder writes one for all targets; the core keeps one per chip

@@ -66,6 +66,32 @@ with open(lb / "configs" / "defconfig.esp32p4", "a") as f:
             # own manifest leaves esp_insights out on the P4, so its headers are not on arduino's include path.
             "# CONFIG_ESP_INSIGHTS_ENABLED is not set\n")
 
+    # Keep Matter on the Wi-Fi interface and start the independent Thread router only after USB setup.
+    f.write("""CONFIG_ESP_MATTER_CONTROLLER_ENABLE=y
+CONFIG_ESP_MATTER_ENABLE_OPENTHREAD=n
+CONFIG_ENABLE_MATTER_OVER_THREAD=n
+CONFIG_OPENTHREAD_ENABLED=y
+CONFIG_OPENTHREAD_FTD=y
+CONFIG_OPENTHREAD_BORDER_ROUTER=y
+CONFIG_OPENTHREAD_RADIO_SPINEL_UART=y
+CONFIG_OPENTHREAD_TASK_SIZE=8192
+CONFIG_OPENTHREAD_CONSOLE_ENABLE=n
+CONFIG_OPENTHREAD_CLI=n
+CONFIG_OPENTHREAD_PLATFORM_MSGPOOL_MANAGEMENT=y
+CONFIG_LWIP_IPV6_FORWARD=y
+CONFIG_LWIP_IPV6_NUM_ADDRESSES=12
+CONFIG_LWIP_MULTICAST_PING=y
+CONFIG_LWIP_NETIF_STATUS_CALLBACK=y
+CONFIG_LWIP_HOOK_IP6_INPUT_CUSTOM=y
+CONFIG_LWIP_HOOK_IP6_SELECT_SRC_ADDR_CUSTOM=y
+CONFIG_LWIP_PPP_SERVER_SUPPORT=y
+CONFIG_ESP_SYSTEM_EVENT_TASK_STACK_SIZE=4096
+CONFIG_ESP_MATTER_BINDING_TABLE_SIZE=12
+CONFIG_MBEDTLS_KEY_EXCHANGE_ECJPAKE=y
+""")
+common = lb / "configs" / "defconfig.common"
+common.write_text(common.read_text().replace("CONFIG_LWIP_HOOK_IP6_SELECT_SRC_ADDR_DEFAULT=y\n", ""))
+
 # 4. tools/install-arduino.sh: use arduino-esp32 at $AR_COMMIT (build_p4_matter_libs.sh fetched it) instead of a
 #    branch head; the branch the core was built from (idf-release/v5.5) no longer exists.
 ia = lb / "tools" / "install-arduino.sh"

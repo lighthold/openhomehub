@@ -48,6 +48,11 @@ repository:
   Apache-2.0).
 - LVGL's QR code widget with Nayuki's QR Code generator library (MIT), part of the pinned lvgl library, for the
   pairing card.
+The optional Thread router and radio use OpenThread (https://github.com/openthread/openthread, BSD-3-Clause),
+the ESP-IDF OpenThread port and border router library (Apache-2.0) and its ot_rcp example
+(https://github.com/espressif/esp-idf/tree/v5.5/examples/openthread/ot_rcp, CC0-1.0).
+They are built from the pinned SDK outside this repository.
+
 firmware/build_p4_matter_libs.sh builds the ESP32-P4 libraries with esp32-arduino-lib-builder
 (https://github.com/espressif/esp32-arduino-lib-builder, Apache-2.0) and ESP-IDF (Apache-2.0).
 

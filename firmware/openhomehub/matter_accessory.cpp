@@ -3,6 +3,7 @@
 // Matter SDK, Apache-2.0); both come precompiled with the esp32 core. It compiles to stubs on a core whose libraries
 // for this chip have no esp-matter (CONFIG_ESP_MATTER_ENABLE_DATA_MODEL unset: the stock ESP32-P4 libraries).
 #include "matter_accessory.h"
+#include "hub.h"
 #include "config.h"
 #include "audio.h"
 #include "ui.h"
@@ -220,6 +221,9 @@ void matter_open_window() {
 }
 
 void matter_factory_reset() {
+#if HUB_ENABLED
+  if (!hub_revoke()) Serial.println("[hub] could not remove targets");
+#endif
   Serial.println("[matter] factory reset: forgetting every ecosystem, restarting");
   ui_banner("MATTER RESET");
   delay(300);

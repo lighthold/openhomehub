@@ -24,6 +24,7 @@
 #include "camera.h"
 #include "i18n.h"
 #include "matter_accessory.h"
+#include "hub.h"
 #include "home.h"
 #include "wake_store.h"
 #include "src/airplay/airplay.h"
@@ -172,6 +173,12 @@ static void on_tap() {
 // One command per line. Every module sees every line and acts on its own commands (net, audio, AirPlay, Matter,
 // Home Assistant); the ones below drive the session.
 static void run_command(const String& cmd) {
+#if HUB_ENABLED
+  if (cmd.startsWith("THREAD ") || cmd.startsWith("HUB ")) {
+    hub_serial(cmd.c_str());
+    return;
+  }
+#endif
   net_serial_command(cmd);
   audio_debug_command(cmd);
   airplay_serial_command(cmd);
@@ -200,15 +207,19 @@ static void run_command(const String& cmd) {
 
 static void read_console() {
   static String line;
+  static bool overflow = false;
+  constexpr size_t limit = sizeof("THREAD JOIN ") - 1 + 254 * 2 + 1;   // full dataset and optional CR
   while (Serial.available()) {
     char ch = Serial.read();
     if (ch != '\n') {
-      if (line.length() < 300) line += ch;
+      if (line.length() >= limit || !ch || !line.concat(ch)) overflow = true;
       continue;
     }
     line.trim();
-    if (line.length()) run_command(line);
+    if (!overflow && line.length()) run_command(line);
+    if (line.startsWith("THREAD ")) memset(line.begin(), 0, line.length());
     line = "";
+    overflow = false;
   }
 }
 
@@ -391,6 +402,9 @@ static void open_setup() {
 
 // ==== Arduino entry points ============================================================================================
 void setup() {
+#if HUB_ENABLED
+  Serial.setRxBufferSize(640);   // a full hex dataset can arrive in one USB write
+#endif
   Serial.begin(115200);
   resetCause = esp_reset_reason();
   // Internal RAM is scarce (Wi-Fi buffers, TLS, the wake engine): ordinary allocations above 256 bytes go to PSRAM.
@@ -440,6 +454,9 @@ void setup() {
   // anything else using mDNS starts after it (docs/matter.md). AirPlay shares Matter's mDNS and comes last.
   log_memory("matter");
   matter_begin();
+#if HUB_ENABLED
+  hub_begin();
+#endif
   airplay_begin();
 }
 

@@ -24,6 +24,13 @@ The views show the shapes at different scales. Select one to open its assembly g
 | [Orb Mini](../case/orb-mini/README.md) | S3-CAM, 1.85″ round, 360 × 360 | BF 32, 22.6 mL | 45.68 mm active diameter. The rear USB cable has very little room to bend. |
 | [Cube Mini](../case/cube-mini/README.md) | S3-CAM, 1.54″ square, 240 × 240 | BF 32, 23.9 mL | 27.72 mm active width. Short labels and the face fit best. |
 
+## Optional Thread radio
+
+The four P4 models have space for a headerless ESP32-H2-Zero. The P4 sends Matter commands over Wi-Fi
+without it. Add one radio only where you need a border router. It uses four internal wires and shares the
+regulated 5 V supply. The onboard C6 keeps running Wi-Fi. Read the [wiring and network prerequisites](hub.md)
+before buying. The Minis have no radio seat. The new mounts, power margin and antenna range need bench tests.
+
 ## Displays and voice pickup
 
 - For the round P4 builds choose [Waveshare 31523](https://docs.waveshare.com/ESP32-P4-WIFI6-Touch-LCD-XC)

@@ -19,6 +19,7 @@
 // one of them runs it, and it is used as it is; when this file started it (pairing mode, or a build without either),
 // it is freed after the query, so Matter still finds it unstarted.
 #include "trust.h"
+#include "hub.h"
 #include <ArduinoJson.h>
 #include <HTTPClient.h>
 #include <Preferences.h>
@@ -116,6 +117,10 @@ bool trust_paired() {
 }
 
 bool trust_store(const String& relayUrl, const String& token, const uint8_t id[32], const uint8_t ota[32]) {
+#if HUB_ENABLED
+  // A new pairing must never inherit the previous relay's permissions.
+  if (!hub_revoke()) return false;
+#endif
   Preferences p;
   if (!p.begin(kNvs, false)) return false;
   bool ok = p.putString("relay", relayUrl) && p.putString("token", token) && p.putBytes("relayid", id, 32) == 32 &&
@@ -126,6 +131,9 @@ bool trust_store(const String& relayUrl, const String& token, const uint8_t id[3
 }
 
 void trust_forget() {
+#if HUB_ENABLED
+  if (!hub_revoke()) Serial.println("[hub] could not remove targets");
+#endif
   Preferences p;
   if (p.begin(kNvs, false)) {
     for (const char* key : {"relay", "token", "relayid", "otakey"}) p.remove(key);

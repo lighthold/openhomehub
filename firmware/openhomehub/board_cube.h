@@ -40,6 +40,9 @@
 // (2.0 mm pitch, on the module's back): GPIO2 = P3 pin 7, GPIO3 = pin 9, GPIO4 = pin 11; SDA GPIO7 = pin 3,
 // SCL GPIO8 = pin 5, 3V3 = pin 1, GND = pin 4 (ESP32-P4-WIFI6-Touch-LCD-4B schematic). Without the module these three
 // pins are left alone.
+// Optional H2, P2 pins 10 and 12. GPIO4 in the ESP-IDF example carries amplifier audio here.
+#define PIN_THREAD_TX 47
+#define PIN_THREAD_RX 48
 #define PIN_AMP_BCK   2     // -> module BCLK
 #define PIN_AMP_LRCK  3     // -> module FSYNC
 #define PIN_AMP_DOUT  4     // -> module DIN

@@ -121,6 +121,18 @@ What it does not stop:
 The installer's image holds no secret: GitHub Actions builds it from the tag's source
 (`.github/workflows/release.yml`). It does hold the public half of the project's release key.
 
+## Optional P4 hub
+
+The [hub](docs/hub.md) trusts physical access to the USB console. The Thread dataset contains network
+credentials stored in device flash. Never include it in issue reports, terminal recordings or relay settings.
+Use `THREAD FORGET` with the radio connected before disposal and erase the flash before transferring a device.
+Matter reset and relay removal leave the independent Thread router configured.
+
+Switch aliases are shared with the paired relay and can reach the model provider. Use non-sensitive names.
+Restrict the P4 node on each accessory to the On/Off cluster and a low-risk endpoint. Anyone able to issue
+commands through the paired relay could switch an allowed target. Removing an alias does not revoke the
+accessory's ACL. Revoke that separately when changing owners.
+
 ## Release images and the project key
 
 `release.yml` signs each board's app image with the project key (an ed25519 key; the private half is only the

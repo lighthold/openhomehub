@@ -94,9 +94,10 @@ not on the minis.
 - **Matter (untested on hardware):** add the device to Apple Home, Google Home, Alexa or Home Assistant with the QR
   code on its screen (hold the screen 5 s, or say "show the Matter code"). Controllers can mute it and set the volume,
   and holding the screen 1 to 5 s works as a button in automations. OpenHomeHub joins as a
-  [Matter accessory over Wi-Fi](docs/matter.md). To control other Matter devices you need a controller such as
-  Home Assistant. Matter devices that use Thread also need a [Thread border router](https://www.home-assistant.io/integrations/thread/).
-  None of the six OpenHomeHub models provides that router.
+  [Matter accessory over Wi-Fi](docs/matter.md).
+- **Optional [Matter control and Thread routing](docs/hub.md) on the four full-size models** (prototype).
+  The P4 can switch approved lights on an existing Matter fabric. One internal ESP32-H2-Zero adds a Thread
+  border router for an existing network. An administrator must still commission accessories and grant access.
 - **Updates over the air** through the relay. Every board keeps two firmware slots and rolls back to the previous
   image if a new one doesn't come up. Each board gets only its own image.
 
@@ -107,6 +108,10 @@ The printed cases use specific camera heads and flex cables. **Do not connect th
 either mini.** Use the [matching Waveshare kit](firmware/openhomehub/MINIS.md) for bench tests.
 Neither mini has a verified camera extension yet. The two Music versions need a **9 V / 3 A**
 USB-C PD profile for the optional amplifier build. The standard and mini builds use 5 V.
+
+For a Thread border router, add [one headerless H2, four leads and a foam pad](docs/hub.md#hardware)
+to the full-size parts lists below. Skip these parts if you already have a router on the same Thread network.
+The estimates below exclude the radio.
 
 The renders show a matte-black bezel (the shell on Cube and Cube Music) with a graphite body.
 Print these as separate parts. Set `OHH_FINISH=stone` or `OHH_FINISH=sand` on a Blender render command
