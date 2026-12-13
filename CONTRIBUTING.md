@@ -51,9 +51,8 @@ The hook runs `gitleaks` on what you stage and blocks the commit if it finds a s
 
 ### Build and test
 
-Run what covers the code you changed before opening a pull request. CI runs the relay checks, the OTA signature
-check, the contribution-check tests and the secret scan on every pull request, and the AirPlay host tests when that
-code changes.
+Run what covers the code you changed before opening a pull request. CI runs relay checks, firmware host tests,
+contribution checks and a secret scan on every pull request. The AirPlay host tests run when that code changes.
 
 **Relay** (Node 24 service for a Mac):
 
@@ -71,9 +70,13 @@ firmware/setup_toolchain.sh          # once
 BOARD=orb firmware/build.sh          # or cube, orb-mini, cube-mini
 ```
 
-Build every board your change touches. Without `secrets.h` the image pairs with the relay on the LAN, like the web
-installer's (`GENERIC=1` builds that one exactly). Flashing and over-the-air updates:
-[firmware/openhomehub/README_BUILD.md](firmware/openhomehub/README_BUILD.md).
+Build every board your change touches. Without `secrets.h` the device pairs with the relay on the LAN.
+For flashing and over-the-air updates, see [README_BUILD.md](firmware/openhomehub/README_BUILD.md).
+
+Pull requests that change firmware build inputs or the firmware or release workflows compile all four boards.
+To reproduce a CI build, run `GENERIC=1 BOARD=orb firmware/build.sh` with the stock toolchain. The release
+workflow runs CI on the selected commit, builds the P4 Matter libraries and checks each image for Matter and
+the expected firmware version before signing.
 
 **Host tests of firmware code** (macOS or Linux):
 
@@ -81,6 +84,8 @@ installer's (`GENERIC=1` builds that one exactly). Flashing and over-the-air upd
 firmware/openhomehub/airplay_host/build.sh test   # AirPlay receiver core; brew install libsodium ffmpeg
 firmware/openhomehub/ota_sig_host/build.sh        # OTA signature check; needs libsodium
 firmware/openhomehub/dsp_host/build.sh            # speaker processing
+firmware/openhomehub/echo_host/build.sh           # playback reference and amplifier recovery
+firmware/openhomehub/controls_host/build.sh       # device controls
 firmware/openhomehub/cancel_gate_host/build.sh    # which relay messages count after a cancel
 firmware/openhomehub/preroll_host/build.sh        # the wake word's pre-roll ring and score rise
 firmware/openhomehub/screens_host/build.sh        # what the device keeps of the relay's extra screens

@@ -1,0 +1,63 @@
+# Check all boards with the stock toolchain. Release builds the P4 Matter libraries and signs the images.
+name: Firmware builds
+
+on:
+  pull_request:
+    paths:
+      - "firmware/**"
+      - "!firmware/**/*.md"
+      - "!firmware/openhomehub/*_host/**"
+      - "relay/scripts/ota-sign.ts"
+      - "relay/models/okay_nabu.*"
+      - "relay/src/bots.ts"
+      - "relay/src/names.ts"
+      - "relay/src/otasign.ts"
+      - "relay/src/projectkey.ts"
+      - "relay/src/wakeword.ts"
+      - "relay/package.json"
+      - ".github/workflows/firmware.yml"
+      - ".github/workflows/release.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: firmware-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  firmware:
+    name: Generic image (${{ matrix.board }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        board: [orb, cube, orb-mini, cube-mini]
+    env:
+      ARDUINO_CLI_VERSION: 1.6.0
+      ARDUINO_CLI_SHA256: 321ee249f44c78053234fec0f36101092bc6021bf24939e15e0cc2449c5ed250
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Install arduino-cli
+        run: |
+          mkdir "$RUNNER_TEMP/arduino-bin"
+          cd "$RUNNER_TEMP/arduino-bin"
+          curl -fsSL -o cli.tar.gz \
+            "https://github.com/arduino/arduino-cli/releases/download/v${ARDUINO_CLI_VERSION}/arduino-cli_${ARDUINO_CLI_VERSION}_Linux_64bit.tar.gz"
+          echo "${ARDUINO_CLI_SHA256}  cli.tar.gz" | sha256sum -c -
+          tar xzf cli.tar.gz arduino-cli
+          echo "$RUNNER_TEMP/arduino-bin" >> "$GITHUB_PATH"
+      - name: Toolchain
+        run: firmware/setup_toolchain.sh
+      - name: Compile generic image
+        env:
+          BOARD: ${{ matrix.board }}
+        run: GENERIC=1 firmware/build.sh

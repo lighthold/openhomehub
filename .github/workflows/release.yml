@@ -30,6 +30,9 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  verify:
+    uses: ./.github/workflows/ci.yml
+
   p4-matter-libs:
     name: ESP32-P4 libraries with Matter
     runs-on: ubuntu-latest
@@ -75,7 +78,7 @@ jobs:
 
   firmware:
     name: Generic image (${{ matrix.board }})
-    needs: p4-matter-libs
+    needs: [verify, p4-matter-libs]
     runs-on: ubuntu-latest
     timeout-minutes: 90
     strategy:
@@ -199,7 +202,7 @@ jobs:
           gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 ||
             gh release create "$TAG" -R "$GITHUB_REPOSITORY" --draft --verify-tag --title "$TAG" \
               --notes "Generic images for the web installer and esptool. They pair with your relay; see the README's Setup."
-          (cd out/release && sha256sum * > SHA256SUMS.txt)
+          (cd out/release && sha256sum -- * > SHA256SUMS.txt)
           gh release upload "$TAG" -R "$GITHUB_REPOSITORY" --clobber out/release/*
 
   site:
