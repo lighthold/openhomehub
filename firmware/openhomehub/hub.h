@@ -6,6 +6,7 @@
 #define HUB_ENABLED 1
 #include "hub_config.h"
 void hub_begin();
+bool hub_thread_running();
 bool hub_revoke();
 void hub_serial(const char* command);
 const hub::Targets& hub_targets();
@@ -15,4 +16,5 @@ void hub_disconnected();
 bool hub_result(int& id, bool& ok);
 #else
 #define HUB_ENABLED 0
+inline bool hub_thread_running() { return false; }
 #endif

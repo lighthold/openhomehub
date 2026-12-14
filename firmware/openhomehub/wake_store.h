@@ -7,8 +7,9 @@ bool wake_store_begin(void (*onWake)());     // loads every stored model into th
 const char* wake_store_last_bot();           // the bot whose wake word fired last ("" for none)
 void wake_store_want(JsonArrayConst models); // the relay's list: kept until wake_store_sync() runs
 bool wake_store_pending();
-// Drops what is not wanted, downloads, checks (SHA-256, the relay's ed25519 signature, the model itself) and stores
-// what is missing. flashLock(true/false) brackets each flash write (the P4's display must not flush meanwhile).
+uint32_t wake_store_fingerprint();
+// A replacement takes over only after verification, engine load and a durable directory write.
+// flashLock(true/false) brackets each flash write (the P4's display must not flush meanwhile).
 void wake_store_sync(const String& relayWsUrl, const String& token, void (*flashLock)(bool));
 void wake_store_hello(JsonObject ww);        // {"slots":n,"loaded":[ids]} in hello
 void wake_store_result(JsonDocument& d);     // {"t":"ww","loaded":[...],"failed":[{"id","err"}]} after a sync

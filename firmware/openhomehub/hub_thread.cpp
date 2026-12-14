@@ -85,6 +85,8 @@ void hub_thread_begin() {
   if (!join(nullptr)) Serial.println("[thread] startup failed");
 }
 
+bool hub_thread_running() { return routing; }
+
 void hub_thread_command(const char* cmd) {
   if (!strcmp(cmd, "STATUS")) {
     if (!routing) { Serial.println("[thread] off"); return; }

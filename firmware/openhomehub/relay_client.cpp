@@ -48,6 +48,7 @@
 #include "camera.h"
 #include "cancel_gate.h"
 #include "config.h"
+#include "device_bench.h"
 #include "faces.h"
 #include "home.h"
 #include "hub.h"
@@ -142,6 +143,7 @@ struct Command { const char* key; CommandFn run; };
 void cmd_state(JsonVariantConst v, JsonObjectConst) {      // listening | thinking | speaking | idle
   const char* state = v.as<const char*>();
   if (!state || !gate.turn_message(!strcmp(state, "idle"), millis())) return;
+  bench::record([&](BenchCounters& c) { c.state(state, millis()); });
   onRelayState(state);
 }
 
@@ -376,6 +378,7 @@ void on_lost() {
     onRelayState("idle");                  // a turn cannot go on without the relay
   }
   g_ws_connected = false;
+  bench::record([](BenchCounters& c) { c.state("idle", 0); });
   gate.reset();                            // nothing of the old connection is still on its way
   ui_screens_clear();                      // the relay sends them again after hello
   micUp = false;
@@ -397,7 +400,10 @@ void on_socket(WStype_t type, uint8_t* payload, size_t len) {
       break;
     case WStype_BIN:
       g_ws_rx_bin += len;
-      if (gate.speech(millis())) audio_play((const int16_t*)payload, len / 2);
+      if (len >= 2 && gate.speech(millis())) {
+        bench::record([](BenchCounters& c) { c.audio(millis()); });
+        audio_play((const int16_t*)payload, len / 2);
+      }
       break;
     case WStype_FRAGMENT_BIN_START:
     case WStype_FRAGMENT:
@@ -577,6 +583,7 @@ void relay_end_turn() {
 }
 
 void relay_cancel() {
+  bench::record([](BenchCounters& c) { c.state("idle", 0); });
   relay_end_turn();
   if (!sock.isConnected()) {
     Serial.println("[relay] cancel: not connected");

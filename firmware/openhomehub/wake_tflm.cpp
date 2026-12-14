@@ -21,11 +21,14 @@
 // alarm rings) and fires its own callback instead of a wake word's.
 // Not built with WAKE_ESPSR=1 (esp-sr's WakeNet in audio.cpp instead).
 #include "config.h"
+#include "device_bench.h"
 #if !WAKE_ESPSR
 #include "wake_engine.h"
+#include <esp_rom_crc.h>
 #include <Arduino.h>
 #include <ESP_TF.h>
 #include <atomic>
+#include <new>
 #include <math.h>
 #include "esp_heap_caps.h"
 #include "esp_timer.h"
@@ -67,7 +70,9 @@ class Detector {
  public:
   int slot;
   uint8_t threshold;                              // fires when the mean of `history` (0..255) reaches it
-  float recent = 0, highest = 0;                  // last mean and highest since the last WAKE? (0..1), for tuning
+  float recent = 0;
+  uint32_t peakSum = 0, runs = 0;
+  unsigned scale() const { return 255 * historyLen_; }
   uint32_t invokeUs = 0;
 
   Detector(int slot_, uint8_t* flatbuffer, uint8_t threshold_, int history)
@@ -86,8 +91,11 @@ class Detector {
     stateArena_ = psram(kStateArena);
     if (!arena_ || !stateArena_) return "no_memory";
     auto* stateAlloc = tflite::MicroAllocator::Create(stateArena_, kStateArena);
+    if (!stateAlloc) return "no_memory";
     auto* state = tflite::MicroResourceVariables::Create(stateAlloc, kStateVariables);
-    interpreter_ = new tflite::MicroInterpreter(tflite::GetModel(model_), ops, arena_, arenaBytes, state);
+    if (!state) return "no_memory";
+    interpreter_ = new (std::nothrow) tflite::MicroInterpreter(tflite::GetModel(model_), ops, arena_, arenaBytes, state);
+    if (!interpreter_) return "no_memory";
     if (interpreter_->AllocateTensors() != kTfLiteOk) return "no_arena";
     const TfLiteTensor* in = interpreter_->input(0);
     const TfLiteTensor* out = interpreter_->output(0);
@@ -130,7 +138,8 @@ class Detector {
     for (int i = 0; i < historyLen_; i++) total += history_[i];
     meanRaw_ = (float)total / historyLen_;
     recent = meanRaw_ / 255.f;
-    highest = max(highest, recent);
+    peakSum = max(peakSum, total);
+    ++runs;
     return true;
   }
   // gapPct: how far the cutoff moves towards 255 (the echo guard); 0 normally.
@@ -261,7 +270,15 @@ void wake_task(void*) {
         size_t took = 0;
         FrontendOutput mel = FrontendProcessSamples(&eng.frontend, block + used, n - used, &took);
         used += took;
-        if (mel.size) fired = run_models(mel.values);
+        if (mel.size) {
+          const bool measure = bench::active;
+          uint32_t start = measure ? micros() : 0;
+          fired = run_models(mel.values);
+          if (measure) {
+            uint32_t elapsed = micros() - start;
+            bench::record([&](BenchCounters& c) { ++c.wakeFrames; c.peak(c.wakeMax, elapsed); });
+          }
+        }
       }
       if (fired >= 0) {
         // The detection's place in the audio: the newest sample fed, less what is still waiting behind it.
@@ -302,7 +319,9 @@ const char* wake_engine_add(int slot, uint8_t* data, size_t len, uint8_t cutoff,
   flatbuffers::Verifier check(data, len);
   if (!tflite::VerifyModelBuffer(check)) { heap_caps_free(data); return "bad_model"; }
   if (tflite::GetModel(data)->version() != TFLITE_SCHEMA_VERSION) { heap_caps_free(data); return "bad_schema"; }
-  auto* d = new Detector(slot, data, cutoff, window);   // owns `data` from here on
+  if (arenaBytes > SIZE_MAX - kArenaSlack) { heap_caps_free(data); return "no_arena"; }
+  auto* d = new (std::nothrow) Detector(slot, data, cutoff, window);
+  if (!d) { heap_caps_free(data); return "no_memory"; }
   if (const char* why = d->start(op_resolver(), arenaBytes ? arenaBytes + kArenaSlack : kArenaUnknown)) {
     delete d;
     return why;
@@ -338,7 +357,9 @@ int wake_engine_count() {
 
 void wake_engine_feed(const int16_t* mono, size_t n) {
   if (!eng.pcm || !eng.listening.load()) return;
-  xStreamBufferSend(eng.pcm, mono, n * sizeof(int16_t), 0);
+  size_t sent = xStreamBufferSend(eng.pcm, mono, n * sizeof(int16_t), 0);
+  if (sent < n * sizeof(int16_t))
+    bench::record([&](BenchCounters& c) { c.wakeDrops += n - sent / sizeof(int16_t); });
   eng.lastFeedUs = esp_timer_get_time();
 }
 
@@ -388,19 +409,32 @@ void wake_engine_set_cutoff(int slot, uint8_t cutoff) {
   if (eng.slots[slot]) eng.slots[slot]->threshold = cutoff;
 }
 
+uint32_t wake_engine_fingerprint(uint32_t crc) {
+  if (!eng.lock) return crc;
+  Locked guard;
+  uint32_t settings[] = {eng.echoHoldMs.load(), (uint32_t)eng.echoGapPct.load(), (uint32_t)eng.tuning.load()};
+  crc = esp_rom_crc32_le(crc, (const uint8_t*)settings, sizeof settings);
+  for (Detector* d : eng.slots) if (d) {
+    uint32_t model[] = {(uint32_t)d->slot, d->threshold, d->scale()};
+    crc = esp_rom_crc32_le(crc, (const uint8_t*)model, sizeof model);
+  }
+  return crc;
+}
+
 // WAKE?: per model the last and the highest mean since the last call, the cutoff and the last run's time.
 void wake_engine_print_stats() {
-  {
+  if (eng.lock) {
     Locked guard;
     for (Detector* d : eng.slots) {
       if (!d) continue;
-      Serial.printf("[wake] slot %d last %.2f peak %.2f cutoff %.2f invoke %lu us\n", d->slot, d->recent, d->highest,
-                    d->threshold / 255.f, (unsigned long)d->invokeUs);
-      d->highest = 0;
+      Serial.printf("[wake] slot %d last %.2f peak %.2f cutoff %.2f invoke %lu us raw %u/%u cutoff %u runs %lu\n",
+                    d->slot, d->recent, d->peakSum / (float)d->scale(), d->threshold / 255.f, (unsigned long)d->invokeUs,
+                    (unsigned)d->peakSum, d->scale(), d->threshold, (unsigned long)d->runs);
+      d->peakSum = d->runs = 0;
     }
   }
-  Serial.printf("[wake] %d models, PSRAM free %u, echo guard %lu ms then %d %% of the way to 1.0 (ECHOGUARD)\n",
+  Serial.printf("[wake] %d models, PSRAM free %u, echo guard %lu ms then %d %% of the way to 1.0 (ECHOGUARD) board %s\n",
                 wake_engine_count(), (unsigned)heap_caps_get_free_size(MALLOC_CAP_SPIRAM),
-                (unsigned long)eng.echoHoldMs.load(), eng.echoGapPct.load());
+                (unsigned long)eng.echoHoldMs.load(), eng.echoGapPct.load(), BOARD_NAME);
 }
 #endif

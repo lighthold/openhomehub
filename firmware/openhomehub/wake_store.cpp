@@ -18,6 +18,8 @@
 #include "config.h"
 #if !WAKE_ESPSR
 #include "wake_store.h"
+#include "wake_sync.h"
+#include <memory>
 #include "wake_engine.h"
 #include <HTTPClient.h>
 #include <WiFi.h>
@@ -34,22 +36,10 @@ namespace {
 constexpr uint32_t kMagic = 0x57574F44;          // "DOWW"
 constexpr uint32_t kSlotSize = 0x18000;          // 96 KB; relay/src/wakeword.ts WAKE_MAX
 constexpr uint32_t kSlotsAt = 0x2000;
-constexpr int kEntries = 16;
-constexpr size_t kSector = 0x1000;
-
-struct __attribute__((packed)) Entry {
-  uint8_t used, cutoff, window, reserved;
-  uint32_t size, arena;
-  char id[17]; char bot[49]; char unused[42];
-  uint8_t sha[32];
-  uint8_t pad[8];
-};
-static_assert(sizeof(Entry) == 160, "entry layout is shared with relay/src/wakeword.ts");
-struct __attribute__((packed)) Dir {
-  uint32_t magic, version, seq, slotSize, count, crc;
-  Entry e[kEntries];
-};
-static_assert(sizeof(Dir) <= kSector, "the directory fits one sector");
+using wake::Dir;
+using wake::Entry;
+using wake::kEntries;
+using wake::kSector;
 
 struct Want { String id, bot, sha, sig; uint32_t size, arena; uint8_t cutoff, window; };
 
@@ -69,14 +59,25 @@ bool dir_valid(const Dir& d) { return d.magic == kMagic && d.version == 1 && d.s
 
 void hex(const uint8_t* b, size_t n, char* out) { for (size_t i = 0; i < n; i++) snprintf(out + 2 * i, 3, "%02x", b[i]); }
 
-bool dir_write(void (*lock)(bool)) {
-  dir.seq++; dir.magic = kMagic; dir.version = 1; dir.slotSize = kSlotSize; dir.count = kEntries; dir.crc = dir_crc(dir);
-  int to = dirCopy ^ 1;                          // the other copy: the current one stays valid until this one is
+bool write_verified(size_t offset, size_t erase, const void* data, size_t bytes, void (*lock)(bool)) {
   if (lock) lock(true);
-  bool ok = esp_partition_erase_range(part, to * kSector, kSector) == ESP_OK && esp_partition_write(part, to * kSector, &dir, sizeof dir) == ESP_OK;
+  bool ok = esp_partition_erase_range(part, offset, erase) == ESP_OK && esp_partition_write(part, offset, data, bytes) == ESP_OK;
   if (lock) lock(false);
-  if (ok) dirCopy = to;
+  uint8_t check[256];
+  for (size_t i = 0; ok && i < bytes; i += sizeof check) {
+    size_t n = min(bytes - i, sizeof check);
+    ok = esp_partition_read(part, offset + i, check, n) == ESP_OK && !memcmp(check, (const uint8_t*)data + i, n);
+  }
   return ok;
+}
+
+bool dir_write(Dir& next, void (*lock)(bool)) {
+  next.seq = dir.seq + 1; next.magic = kMagic; next.version = 1;
+  next.slotSize = kSlotSize; next.count = kEntries; next.crc = dir_crc(next);
+  int to = dirCopy ^ 1;
+  if (!write_verified(to * kSector, kSector, &next, sizeof next, lock)) return false;
+  dirCopy = to;
+  return true;
 }
 
 // Reads a slot into PSRAM and checks it against the entry's SHA-256. The caller owns the buffer.
@@ -156,7 +157,12 @@ bool wake_store_begin(void (*onWake)()) {
   part = esp_partition_find_first(ESP_PARTITION_TYPE_DATA, ESP_PARTITION_SUBTYPE_ANY, "model");
   if (!part) { Serial.println("[wake] no model partition"); return false; }
   slots = min((int)((part->size - kSlotsAt) / kSlotSize), kEntries);
-  if (!wake_engine_begin(engine_fired)) { Serial.println("[wake] engine start failed"); return false; }
+  if (!wake_engine_begin(engine_fired)) {
+    part = nullptr;
+    slots = 0;
+    Serial.println("[wake] engine start failed");
+    return false;
+  }
   Dir a, b;
   bool va = esp_partition_read(part, 0, &a, sizeof a) == ESP_OK && dir_valid(a);
   bool vb = esp_partition_read(part, kSector, &b, sizeof b) == ESP_OK && dir_valid(b);
@@ -177,12 +183,18 @@ bool wake_store_begin(void (*onWake)()) {
 const char* wake_store_last_bot() { int s = lastSlot; return s >= 0 && s < kEntries && dir.e[s].used ? dir.e[s].bot : ""; }
 
 void wake_store_want(JsonArrayConst models) {
-  wants.clear();
+  if (models.isNull() || models.size() > kEntries) return;
+  std::vector<Want> requested;
   for (JsonObjectConst m : models) {
+    if (!m["cutoff"].is<uint8_t>() || !m["window"].is<uint8_t>() || !m["arena"].is<uint32_t>()) return;
     Want w{ String(m["id"] | ""), String(m["bot"] | ""), String(m["sha256"] | ""), String(m["sig"] | ""), m["size"] | 0u, m["arena"] | 0u,
             (uint8_t)(m["cutoff"] | 247), (uint8_t)(m["window"] | 5) };
-    if (w.id.length() == 16 && w.bot.length() && w.bot.length() < sizeof(Entry::bot)) wants.push_back(w);
+    uint8_t bytes[64];
+    if (!unhex(w.id, bytes, 8) || !w.bot.length() || w.bot.length() >= sizeof(Entry::bot) ||
+        !w.size || w.size > kSlotSize || !w.window || !w.sha.startsWith(w.id) || !unhex(w.sha, bytes, 32) || !unhex(w.sig, bytes, 64)) return;
+    wake::target(requested, w);
   }
+  wants.swap(requested);
   pending = part != nullptr;
 }
 bool wake_store_pending() { return pending; }
@@ -190,44 +202,34 @@ bool wake_store_pending() { return pending; }
 void wake_store_sync(const String& relayWsUrl, const String& token, void (*flashLock)(bool)) {
   pending = false; failed.clear();
   if (!part) return;
-  auto wanted = [](const char* id) { for (auto& w : wants) if (w.id == id) return true; return false; };
-  // 1. Drop what the relay no longer lists (a deleted bot, a renamed one's old model): at once, before downloading.
-  bool changed = false;
-  for (int s = 0; s < slots; s++) {
-    if (!dir.e[s].used || wanted(dir.e[s].id)) continue;
-    wake_engine_remove(s); loaded[s] = false;
-    Serial.printf("[wake] slot %d (%s) dropped\n", s, dir.e[s].bot);
-    memset(&dir.e[s], 0, sizeof(Entry)); changed = true;
+  std::unique_ptr<Dir> next(new (std::nothrow) Dir);
+  if (!next) {
+    for (const auto& w : wants) failed.push_back({w.id, "no_memory"});
+    return;
   }
-  if (changed && !dir_write(flashLock)) Serial.println("[wake] ERR directory write");
-  // 2. Fetch what is missing.
   String base = relay_http_base(relayWsUrl);
-  for (auto& w : wants) {
-    bool have = false;
-    for (int s = 0; s < slots; s++) if (dir.e[s].used && w.id == dir.e[s].id) have = true;
-    if (have) continue;
-    int s = -1;
-    for (int i = 0; i < slots && s < 0; i++) if (!dir.e[i].used) s = i;
-    if (s < 0) { failed.push_back({ w.id, "no_slot" }); continue; }
+  auto stage = [&](const Want& w, int s, Entry& en) -> const char* {
     const char* err = nullptr;
     uint8_t* buf = fetch(w, base, token, err);
-    if (!buf) { Serial.printf("[wake] %s (%s): %s\n", w.id.c_str(), w.bot.c_str(), err); failed.push_back({ w.id, err }); continue; }
-    // Written to flash first: the engine takes the buffer.
-    flashLock(true);
-    bool ok = esp_partition_erase_range(part, kSlotsAt + s * kSlotSize, kSlotSize) == ESP_OK && esp_partition_write(part, kSlotsAt + s * kSlotSize, buf, w.size) == ESP_OK;
-    flashLock(false);
-    if (!ok) { heap_caps_free(buf); failed.push_back({ w.id, "flash" }); continue; }
-    Entry& en = dir.e[s];
-    memset(&en, 0, sizeof en);
+    if (!buf) return err;
+    if (!write_verified(kSlotsAt + s * kSlotSize, kSlotSize, buf, w.size, flashLock)) {
+      heap_caps_free(buf);
+      return "flash";
+    }
+    en = {};
     en.used = 1; en.cutoff = w.cutoff; en.window = w.window; en.size = w.size; en.arena = w.arena;
     strlcpy(en.id, w.id.c_str(), sizeof en.id); strlcpy(en.bot, w.bot.c_str(), sizeof en.bot);
     unhex(w.sha, en.sha, 32);
-    err = wake_engine_add(s, buf, w.size, w.cutoff, w.window, w.arena);
-    if (err) { memset(&en, 0, sizeof en); failed.push_back({ w.id, err }); Serial.printf("[wake] %s (%s): %s\n", w.id.c_str(), w.bot.c_str(), err); continue; }
-    loaded[s] = true;
-    if (!dir_write(flashLock)) { wake_engine_remove(s); loaded[s] = false; memset(&en, 0, sizeof en); failed.push_back({ w.id, "flash" }); continue; }
-    Serial.printf("[wake] slot %d: %s (%s) stored and loaded\n", s, w.id.c_str(), w.bot.c_str());
-  }
+    return wake_engine_add(s, buf, w.size, w.cutoff, w.window, w.arena);
+  };
+  wake::sync(dir, *next, loaded, slots, wants, stage, [&](Dir& d) { return dir_write(d, flashLock); },
+             wake_engine_remove, [](const char* id, const char* err) { failed.push_back({id, err}); });
+}
+
+uint32_t wake_store_fingerprint() {
+  uint32_t crc = 0;
+  for (int s = 0; s < slots; ++s) if (loaded[s]) crc = esp_rom_crc32_le(crc, dir.e[s].sha, sizeof dir.e[s].sha);
+  return wake_engine_fingerprint(crc);
 }
 
 static void loaded_ids(JsonArray a) { for (int s = 0; s < slots; s++) if (dir.e[s].used && loaded[s]) a.add(dir.e[s].id); }

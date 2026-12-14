@@ -11,6 +11,7 @@
 #include <esp_heap_caps.h>
 #include <time.h>
 #include "config.h"
+#include "device_bench.h"
 #include "board.h"
 #include "ui.h"
 #include "net.h"
@@ -173,6 +174,7 @@ static void on_tap() {
 // One command per line. Every module sees every line and acts on its own commands (net, audio, AirPlay, Matter,
 // Home Assistant); the ones below drive the session.
 static void run_command(const String& cmd) {
+  if (bench::command(cmd)) return;
 #if HUB_ENABLED
   if (cmd.startsWith("THREAD ") || cmd.startsWith("HUB ")) {
     hub_serial(cmd.c_str());
@@ -471,6 +473,8 @@ void loop() {
     return;
   }
   read_console();
+  const bool measure = bench::active;
+  const uint32_t start = measure ? micros() : 0;
   status_line();
   net_loop();
   for (int pass = 0; pass < 4; pass++) relay_loop();  // several pumps per loop so incoming speech never backs up
@@ -492,10 +496,19 @@ void loop() {
   install_update();
   duck_music();
   audio_loop();
+  const uint32_t display = measure ? micros() : 0;
   ui_loop();
+  const uint32_t displayUs = measure ? micros() - display : 0;
   touch_input();
   matter_loop();
   if (int steps = ui_swipe()) audio_set_volume_level(audio_volume_level() + steps, true);   // swipe up or down
   ring_service();
+  if (measure) {
+    uint32_t elapsed = micros() - start;
+    bench::record([&](BenchCounters& c) {
+      c.peak(c.loopMax, elapsed);
+      c.peak(c.displayMax, displayUs);
+    });
+  }
   delay(2);
 }

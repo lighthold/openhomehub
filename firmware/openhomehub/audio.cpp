@@ -18,6 +18,7 @@
 // which a wake-word turn sends first. play_task drains the speech ring (SPK_RATE mono from the relay, chimes),
 // doubles its rate, mixes in AirPlay music where built in, and writes to I2S.
 #include "config.h"
+#include "device_bench.h"
 #if AUDIO_ES8311_ES7210
 #include "audio.h"
 #include <ESP_I2S.h>
@@ -179,10 +180,16 @@ static void (*wakeCb)() = nullptr;
 static void wake_feed(const int16_t* stereo, size_t frames);
 
 // The relay's channel, 20 ms or one canceller chunk at a time: to the relay during a turn, else into the pre-roll.
+static void enqueue_mic(const int16_t* mono, size_t n) {
+  if (xRingbufferSend(micRing, mono, n * sizeof(int16_t), 0) != pdTRUE)
+    bench::record([](BenchCounters& c) { ++c.micDrops; });
+}
+
 static void mic_out(const int16_t* mono, size_t n) {
+  bench::record([](BenchCounters& c) { ++c.micFrames; });
   xSemaphoreTake(micLock, portMAX_DELAY);
   if (micStreaming) {
-    xRingbufferSend(micRing, mono, n * sizeof(int16_t), 0);   // dropped if the relay is more than ~3 s behind
+    enqueue_mic(mono, n);
   } else {
     preRoll.write(mono, n);
     preRollEndUs = esp_timer_get_time();
@@ -1262,7 +1269,7 @@ size_t audio_mic_stream(bool on, bool withPreRoll, int64_t* endUs) {
   if (on) drain(micRing);                            // a new turn starts with fresh audio
   if (on && !micStreaming) {
     if (withPreRoll) {
-      sent = preRoll.read([](const int16_t* p, size_t n) { xRingbufferSend(micRing, p, n * sizeof(int16_t), 0); });
+      sent = preRoll.read(enqueue_mic);
       if (endUs) *endUs = preRollEndUs;
     }
   }
@@ -1274,7 +1281,10 @@ size_t audio_mic_stream(bool on, bool withPreRoll, int64_t* endUs) {
 
 void audio_play(const int16_t* samples, size_t count) {
   if (xRingbufferSend(speechRing, samples, count * 2, pdMS_TO_TICKS(20)) == pdTRUE) queuedBytes += (int32_t)(count * 2);
-  else Serial.println("[audio] speech ring full, samples dropped");
+  else {
+    bench::record([](BenchCounters& c) { ++c.speakerDrops; });
+    Serial.println("[audio] speech ring full, samples dropped");
+  }
 }
 
 void audio_stream_begin() {
