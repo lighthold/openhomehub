@@ -73,7 +73,7 @@ export type WakeModel = {
 };
 export type BotRecord = {
   agent: string; wake: string; lang: Lang;
-  models: WakeModel[];                      // newest last; at most two (the active one and the one replacing it)
+  models: WakeModel[];                      // newest last, plus predecessors still confirmed on devices
   training?: { wake: string; lang: Lang; started: string };
   failed?: { wake: string; lang: Lang; error: string; at: string };
   ready: Record<string, string>;            // device id -> the model id that device last confirmed
@@ -166,7 +166,7 @@ export class BotRegistry {
     this.list = this.list.filter(x => x !== b);
     this.queue = this.queue.filter(j => j.agent !== b.agent);
     if (this.running?.job.agent === b.agent) this.running.abort.abort(new Error("removed"));
-    for (const m of b.models) rmSync(m.file, { force: true });
+    for (const m of b.models) this.removeUnused(m.file);
     this.d.emit({ ev: "bot_removed", agent: b.agent, wake: b.wake });
   }
 
@@ -198,19 +198,19 @@ export class BotRegistry {
     try {
       const m = await this.d.train(job, abort.signal, () => {});
       const cur = this.get(job.agent);
-      if (abort.signal.aborted || !cur || cur.wake !== job.wake) { rmSync(m.file, { force: true }); return; }
+      if (abort.signal.aborted || !cur || cur.wake !== job.wake) { this.removeUnused(m.file); return; }
       delete cur.training; delete cur.failed;
       // A retraining replaces the model only if it is not worse on the same test sets (recall within 2 points and no
       // more false accepts than the target allows, or fewer than before).
       const old = cur.models.at(-1)?.quality, q = m.quality;
       if (job.retrain && old && (!q || q.recall < old.recall - 0.02 || q.faPerHour > Math.max(old.faPerHour, 0.5))) {
-        rmSync(m.file, { force: true });
+        this.removeUnused(m.file);
         this.d.emit({ ev: "bot_retrain_kept_old", agent: cur.agent, wake: job.wake });
         return;
       }
       const model: WakeModel = { ...m, wake: job.wake, lang: job.lang, at: this.now() };
       cur.models = [...cur.models.filter(x => x.id !== model.id), model];
-      while (cur.models.length > 2) rmSync(cur.models.shift()!.file, { force: true });
+      this.prune(cur);
       this.save();
       this.d.emit({ ev: "bot_trained", agent: cur.agent, wake: job.wake });
       this.d.emit({ ev: "bots_changed" });
@@ -229,6 +229,17 @@ export class BotRegistry {
     }
   }
 
+  private removeUnused(file: string) {
+    if (!this.list.some(b => b.models.some(m => m.file === file))) rmSync(file, { force: true });
+  }
+
+  private prune(b: BotRecord) {
+    const confirmed = new Set(Object.values(b.ready));
+    const previous = b.models;
+    b.models = previous.filter((m, i) => i >= previous.length - 2 || confirmed.has(m.id));
+    for (const m of previous) if (!b.models.includes(m)) this.removeUnused(m.file);
+  }
+
   // The models a device should hold, in priority order (the default bot first, then bots in the order they were
   // added), cut to the device's limit. allowed: devices[].bots (null: every bot). loaded: what the device reported.
   // A bot whose wake word is being replaced keeps its old model there until the device has loaded the new one.
@@ -240,7 +251,8 @@ export class BotRegistry {
       if (!b.models.length || (!b.builtin && allowed && !allowed.includes(b.agent))) continue;
       if (bots >= limit) { skipped.push(b.wake); continue; }
       bots++;
-      const newest = b.models.at(-1)!, prev = b.models.at(-2);
+      const newest = b.models.at(-1)!;
+      const prev = b.models.findLast(m => loaded.has(m.id)) ?? b.models.at(-2);
       const keep = prev && !loaded.has(newest.id) ? [prev, newest] : [newest];
       for (const m of keep) models.push({ id: m.id, bot: b.agent, wake: m.wake, size: m.size, sha256: m.sha256, sig: m.sig, cutoff: m.cutoff, window: m.window, arena: m.arena });
     }
@@ -250,14 +262,17 @@ export class BotRegistry {
   // The device loaded these models. Returns the bots that became ready there with a new wake word (to announce).
   confirm(dev: string, loaded: ReadonlySet<string>): BotRecord[] {
     const fresh: BotRecord[] = [];
+    let changed = false;
     for (const b of this.list) {
-      const newest = b.models.at(-1);
-      if (!newest || !loaded.has(newest.id) || b.ready[dev] === newest.id) continue;
+      const current = b.models.findLast(m => loaded.has(m.id));
+      if (!current || b.ready[dev] === current.id) continue;
       const before = b.models.find(m => m.id === b.ready[dev]);
-      b.ready[dev] = newest.id;
-      if (!before || before.wake !== newest.wake) fresh.push(b);
+      b.ready[dev] = current.id;
+      changed = true;
+      if (current === b.models.at(-1) && before?.wake !== current.wake) fresh.push(b);
+      this.prune(b);
     }
-    if (fresh.length) this.save();
+    if (changed) this.save();
     return fresh;
   }
   // The model a wake event names belongs to this bot (and the bot still exists).

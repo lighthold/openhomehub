@@ -226,6 +226,7 @@ type Approval = {
 
 export class DeviceSession implements DeviceLink {
   private ws: WebSocket | null = null;
+  private lastWakeManifest = "";
   private wsToken = "";                  // the device token the open connection presented
   private turn: Turn | null = null;
   private dropMic = false;               // ignore the rest of a finished turn's mic stream until a gap
@@ -302,6 +303,7 @@ export class DeviceSession implements DeviceLink {
   private adopt(ws: WebSocket, token: string, held: [Parameters<typeof this.onFrame>[0], boolean][]) {
     if (this.ws) { const old = this.ws; try { old.close(1000, "replaced"); } catch { /* gone */ } this.detached(old); }
     this.ws = ws; this.wsToken = token;
+    this.lastWakeManifest = "";
     ws.on("message", (data, isBinary) => { if (this.ws === ws) this.onFrame(data, isBinary); });
     ws.on("close", () => this.detached(ws));
     ws.on("error", () => this.detached(ws));
@@ -475,6 +477,7 @@ export class DeviceSession implements DeviceLink {
                      cam: m.cam === true, matter: m.matter === true, home: m.home === true, touch: m.touch === true };
       });
       this.offerFirmware();
+      this.lastWakeManifest = "";
       const ww = wakeReport(m.ww);
       this.d.wake?.report(ww ?? { loaded: [], failed: [] });
       this.look();
@@ -966,7 +969,13 @@ export class DeviceSession implements DeviceLink {
   // The wake-word models this device should hold (bots.ts wantFor); the device downloads what it lacks from /ww/bin,
   // drops what is not listed, and answers {"t":"ww",...}.
   // clips: the device may send recordings of wakes and near misses of these models (POST /ww/clip, wakeclips.ts).
-  sendWakeModels(models: object[], max: number, clips = false) { this.send({ ww: { models, max, ...(clips ? { clips: true } : {}) } }); }
+  sendWakeModels(models: object[], max: number, clips = false) {
+    const ww = { models, max, ...(clips ? { clips: true } : {}) };
+    const manifest = JSON.stringify(ww);
+    if (manifest === this.lastWakeManifest) return;
+    this.lastWakeManifest = manifest;
+    this.send({ ww });
+  }
   botReady(wake: string) {
     const P = PHRASES[this.d.cfg.defaultLanguage];
     this.notify(wake, P.botReady(wake), "low");

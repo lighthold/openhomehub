@@ -144,7 +144,7 @@ describe("bots: discovery", () => {
 });
 
 // A registry with a fake trainer: each job waits until the test lets it finish (or fail).
-type Pending = { job: TrainJob; signal: AbortSignal; done(quality?: WakeModel["quality"]): void; fail(e: string): void };
+type Pending = { job: TrainJob; signal: AbortSignal; done(quality?: WakeModel["quality"], reuse?: WakeModel): void; fail(e: string): void };
 function registry(dir = tmp()) {
   const pending: Pending[] = [], events: BotEvent[] = [];
   const modelsDir = join(dir, "models");
@@ -154,7 +154,7 @@ function registry(dir = tmp()) {
     mkdirSync(modelsDir, { recursive: true }); writeFileSync(file, `model ${job.wake}`);
     const id = (job.agent + n).padEnd(16, "0").slice(0, 16).replace(/[^0-9a-f]/g, "a");
     signal.addEventListener("abort", () => rej(new Error("aborted")));
-    pending.push({ job, signal, done: quality => res({ id, file, size: 10, sha256: "0".repeat(64), sig: "ab".repeat(64), cutoff: 247, window: 5, arena: 0, ...(quality ? { quality } : {}) }), fail: e => rej(new Error(e)) });
+    pending.push({ job, signal, done: (quality, reuse) => res({ id: reuse?.id ?? id, file: reuse?.file ?? file, size: 10, sha256: "0".repeat(64), sig: "ab".repeat(64), cutoff: 247, window: 5, arena: 0, ...(quality ? { quality } : {}) }), fail: e => rej(new Error(e)) });
   });
   let onEvent = (_e: BotEvent) => {};
   const reg = new BotRegistry({ dir, defaultModel: defaultModel(modelsDir, KEY, DEFAULT_BOT), defaultLanguage: "de", train, emit: e => { events.push(e); onEvent(e); } });
@@ -163,6 +163,65 @@ function registry(dir = tmp()) {
 }
 
 describe("bots: the registry", () => {
+  it("keeps an offline device's confirmed version through multiple renames until it upgrades", async () => {
+    const { reg, pending, dir } = registry();
+    const train = async (wake: string) => {
+      const index = pending.length;
+      reg.sync([{ agent: "kira", wake }]);
+      await until(() => pending.length > index);
+      pending[index].done();
+      await until(() => reg.get("kira")?.models.at(-1)?.wake === wake);
+      return reg.get("kira")!.models.at(-1)!;
+    };
+    const first = await train("Kira");
+    reg.confirm("left", new Set([first.id]));
+    reg.confirm("right", new Set([first.id]));
+    await train("Kiara");
+    const newest = await train("Nova");
+    reg.confirm("left", new Set([newest.id]));
+    reg.close();
+    const after = registry(dir).reg;
+    const wants = after.wantFor("right", null, 6, new Set([first.id]));
+    expect(wants.models.filter(m => m.bot === "kira").map(m => m.id)).toEqual([first.id, newest.id]);
+    expect(after.botOfModel(first.id)).toBe("kira");
+    expect(existsSync(first.file)).toBe(true);
+    after.confirm("right", new Set([newest.id]));
+    expect(after.botOfModel(first.id)).toBeNull();
+    expect(existsSync(first.file)).toBe(false);
+  });
+
+  it("keeps a model file when a rejected retraining produced the same bytes", async () => {
+    const { reg, pending, events } = registry();
+    reg.sync([{ agent: "kira", wake: "Kira" }]);
+    await until(() => pending.length === 1);
+    pending[0].done({ recall: 0.9, faPerHour: 0, nearMiss: 0 });
+    await until(() => reg.usable("kira"));
+    const first = reg.get("kira")!.models[0];
+    expect(reg.retrain("kira")).toBe(true);
+    await until(() => pending.length === 2);
+    pending[1].done(undefined, first);
+    await until(() => events.some(e => e.ev === "bot_retrain_kept_old"));
+    expect(existsSync(first.file)).toBe(true);
+  });
+
+  it("persists a confirmed retraining without announcing the same word again", async () => {
+    const { reg, pending, dir } = registry();
+    reg.sync([{ agent: "kira", wake: "Kira" }]);
+    await until(() => pending.length === 1);
+    pending[0].done();
+    await until(() => reg.usable("kira"));
+    const bot = reg.get("kira")!;
+    reg.confirm("left", new Set([bot.models[0].id]));
+    expect(reg.retrain("kira")).toBe(true);
+    await until(() => pending.length === 2);
+    pending[1].done();
+    await until(() => bot.models.length === 2);
+    const id = bot.models[1].id;
+    expect(reg.confirm("left", new Set([id]))).toEqual([]);
+    reg.close();
+    expect(registry(dir).reg.get("kira")!.ready.left).toBe(id);
+  });
+
   it("trains one name at a time, keeps the old model while a new wake word trains, and removes a gone bot with its model", async () => {
     const { reg, pending, events } = registry();
     reg.sync([{ agent: "kira", wake: "Kira" }, { agent: "chef", wake: "Koch", lang: "en" }]);
@@ -297,6 +356,20 @@ function house(over: (c: ReturnType<typeof defaults>) => void = () => {}, sample
 }
 
 describe("bots: on the devices", () => {
+  it("stops the acknowledgement loop and retries a failed manifest on the next hello", async () => {
+    const h = house();
+    const hello = { t: "hello", board: "cube", ww: { slots: 8, loaded: [] } };
+    const count = () => h.ws.kueche.json().filter(m => m.ww).length;
+    await h.send("kueche", hello);
+    const id = h.lastWant("kueche")!.models[0].id;
+    await h.send("kueche", { t: "ww", loaded: [], failed: [{ id, err: "http" }] });
+    expect(count()).toBe(1);
+    await h.send("kueche", hello);
+    expect(count()).toBe(2);
+    await h.send("kueche", { t: "ww", loaded: [id], failed: [] });
+    expect(count()).toBe(2);
+  });
+
   it("a bot becomes active only once a device loaded its model; its wake word reaches its own conversation", async () => {
     const h = house();
     await h.send("kueche", { t: "hello", fw: "1.0", board: "cube", ww: { slots: 8, loaded: [] } });

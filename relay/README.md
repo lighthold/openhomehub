@@ -611,8 +611,11 @@ signs it and sends it to the devices. Each device fetches it, checks it, loads i
 "Kira ist bereit". Until then "Kira" does nothing: there is no stand-in that listens for the name some other way.
 Saying "Kira" starts a turn with the Kira agent, in a conversation of its own on that device (each device and each
 bot has its own; `conversationIdleSeconds` and `agent.idleStopMinutes` apply per bot). Changing the wake word in the
-tag trains the new one; the old one keeps working until a device has loaded the new one. Deleting the agent (or the
-tag) removes the wake word from every device at once and ends that bot's conversations.
+tag trains the new one. The relay keeps the two latest versions and the last version confirmed by each device,
+so a device can miss several renames while offline. The device pauses detection during the transfer, checks the
+new model in a spare flash slot and switches over after it has loaded the model and saved the directory. If the
+update fails, the old model stays active. The relay retries when the list changes or the device reconnects.
+Deleting the agent or tag ends that bot's conversations and removes its wake word on the next sync.
 
 **How the relay finds them.** OpenCode lists its agents over ACP in the session option `mode`, with their
 descriptions, and sends `config_option_update` when an agent file or `opencode.json` changes. The relay reads that list
