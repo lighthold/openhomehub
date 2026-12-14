@@ -480,7 +480,10 @@ Commands over the **USB** serial port, one per line:
 - pairing: `PAIR?` (paired or not, the relay's address, the pinned identity's fingerprint, whether a token is set; never
   the token), `PAIR-FORGET` (drops the token, the address and the pinned keys and restarts into pairing; the setup
   page's "forget the pairing" box does the same).
-Wake-word test through the Mac's speaker: `tools/wake_speaker_test.py "hey orb" --port /dev/cu.usbmodemXXXX`.
+
+See [device benchmarks](../../docs/benchmark.md) for the USB counters (`BENCH RESET`, `BENCH?`, `BENCH STOP`)
+and the Mac speaker test. `WAKE?` reports each detector's exact peak, cutoff and number of runs since the
+previous query. Choose the matching loaded model with `--slot` when testing multiple wake words.
 
 ## Playback reference on Orb and Cube
 

@@ -88,6 +88,8 @@ firmware/openhomehub/echo_host/build.sh           # playback reference and ampli
 firmware/openhomehub/controls_host/build.sh       # device controls
 firmware/openhomehub/cancel_gate_host/build.sh    # which relay messages count after a cancel
 firmware/openhomehub/preroll_host/build.sh        # the wake word's pre-roll ring and score rise
+firmware/openhomehub/wake_host/build.sh           # model replacement and benchmark timing
+python3 -B -m unittest discover -s tools -p 'test_*.py'  # simulated USB and speaker tests
 firmware/openhomehub/screens_host/build.sh        # what the device keeps of the relay's extra screens
 firmware/openhomehub/pair_host/build.sh           # pairing (CPace) and the relay identity check; Node 24 and libsodium
 ```
