@@ -20,6 +20,10 @@ export const TRAIN_SCRIPT = resolve(import.meta.dirname, "..", "..", "tools", "w
 export const MODELS_DIR = resolve(import.meta.dirname, "..", "models");    // okay_nabu (Apache-2.0, see models/NOTICE)
 export const WAKE_MAX = 96 * 1024;                                          // a flash slot (firmware wake_store.cpp kSlotSize)
 
+export function fitsWakeStore(agent: string): boolean {
+  return !!agent && !agent.includes("\0") && Buffer.byteLength(agent) <= 48;
+}
+
 export type ModelFields = { id: string; bot: string; size: number; sha256: string; cutoff: number; window: number; arena: number };
 export function wakeManifest(m: ModelFields): string {
   return `openhomehub-wake-v1\nid=${m.id}\nbot=${m.bot}\nsize=${m.size}\nsha256=${m.sha256}\ncutoff=${m.cutoff}\nwindow=${m.window}\narena=${m.arena}\n`;
@@ -113,7 +117,7 @@ export function storeImage(models: (ModelFields & { bytes: Uint8Array })[], part
   const img = Buffer.alloc(STORE.slotsAt + models.length * STORE.slotSize, 0xff);
   const dir = Buffer.alloc(24 + STORE.entries * STORE.entry);
   models.forEach((m, i) => {
-    if (m.bytes.length > STORE.slotSize || !/^[0-9a-f]{16}$/.test(m.id) || Buffer.byteLength(m.bot) > 48) throw new Error(`model ${m.id} does not fit the store`);
+    if (m.bytes.length > STORE.slotSize || !/^[0-9a-f]{16}$/.test(m.id) || !fitsWakeStore(m.bot)) throw new Error(`model ${m.id} does not fit the store`);
     const e = 24 + i * STORE.entry;
     dir.writeUInt8(1, e); dir.writeUInt8(m.cutoff, e + 1); dir.writeUInt8(m.window, e + 2);
     dir.writeUInt32LE(m.size, e + 4); dir.writeUInt32LE(m.arena, e + 8);

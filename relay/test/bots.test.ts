@@ -163,6 +163,18 @@ function registry(dir = tmp()) {
 }
 
 describe("bots: the registry", () => {
+  it("keeps a bot that cannot fit in flash out of the other bots' update", async () => {
+    const { reg, pending } = registry();
+    const fits = "ä".repeat(24), tooLong = fits + "a";
+    reg.sync([{ agent: tooLong, wake: "Nova" }, { agent: fits, wake: "Kira" }]);
+    await until(() => pending.length === 1);
+    expect(pending[0].job.agent).toBe(fits);
+    expect(reg.get(tooLong)?.failed?.error).toMatch(/48/);
+    pending[0].done();
+    await until(() => reg.usable(fits));
+    expect(reg.wantFor("left", null, 3, new Set()).models.map(m => m.bot)).toEqual([DEFAULT_BOT, fits]);
+  });
+
   it("keeps an offline device's confirmed version through multiple renames until it upgrades", async () => {
     const { reg, pending, dir } = registry();
     const train = async (wake: string) => {

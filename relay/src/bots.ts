@@ -14,9 +14,11 @@ import { mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node
 import { join } from "node:path";
 import type * as acp from "@agentclientprotocol/sdk";
 import type { Brain, TurnHooks, TurnInput } from "./brain.ts";
+import { fitsWakeStore } from "./wakeword.ts";
 
 export type Lang = "de" | "en";
 export const DEFAULT_BOT = "orb";
+const STORE_ERROR = "The wake model needs an agent ID of 1 to 48 UTF-8 bytes without a null character.";
 // OpenCode's own agents: never bots, even with the tag.
 const BUILT_IN = new Set(["build", "plan", "general", "explore", "compaction", "summary", "title", DEFAULT_BOT]);
 
@@ -110,7 +112,11 @@ export class BotRegistry {
     this.d = d;
     this.file = join(d.dir, "bots.json");
     try { this.list = (JSON.parse(readFileSync(this.file, "utf8")) as { bots: BotRecord[] }).bots.filter(b => !b.builtin); } catch { /* first start */ }
-    for (const b of this.list) { b.ready ??= {}; delete b.training; }
+    for (const b of this.list) {
+      b.ready ??= {};
+      delete b.training;
+      if (!fitsWakeStore(b.agent)) b.failed = { wake: b.wake, lang: b.lang, error: STORE_ERROR, at: this.now() };
+    }
     const m = d.defaultModel;
     this.list.unshift({ agent: DEFAULT_BOT, wake: m?.wake ?? "Okay Nabu", lang: m?.lang ?? "en", models: m ? [m] : [], ready: this.readyOf(DEFAULT_BOT), builtin: true, added: "" });
     // Bots whose training a restart cut off: again.
@@ -140,7 +146,8 @@ export class BotRegistry {
     for (const f of found) {
       if (seen.has(f.agent) || f.agent === DEFAULT_BOT) continue;
       seen.add(f.agent);
-      const lang = f.lang ?? this.d.defaultLanguage, problem = wakeProblem(f.wake);
+      const lang = f.lang ?? this.d.defaultLanguage;
+      const problem = fitsWakeStore(f.agent) ? wakeProblem(f.wake) : STORE_ERROR;
       let b = this.get(f.agent);
       if (!b) {
         b = { agent: f.agent, wake: f.wake, lang, models: [], ready: {}, added: this.now() };
@@ -248,7 +255,7 @@ export class BotRegistry {
     let bots = 0;
     for (const b of this.list) {
       // The default bot is on every device; devices[].bots limits the others.
-      if (!b.models.length || (!b.builtin && allowed && !allowed.includes(b.agent))) continue;
+      if (!b.models.length || !fitsWakeStore(b.agent) || (!b.builtin && allowed && !allowed.includes(b.agent))) continue;
       if (bots >= limit) { skipped.push(b.wake); continue; }
       bots++;
       const newest = b.models.at(-1)!;

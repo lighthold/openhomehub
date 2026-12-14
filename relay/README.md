@@ -606,6 +606,9 @@ name; `#openhomehub:Hey_Kira` sets another one (`_` is a space) and `#openhomehu
 (default: `defaultLanguage`). An agent in `opencode.json` works the same way. OpenCode's own agents (build, plan, ...)
 never become bots.
 
+The device stores up to 48 UTF-8 bytes for the OpenCode agent ID. A longer ID cannot have a wake word
+and does not prevent other agents from updating.
+
 **What happens then.** The relay sees the new agent within a few seconds, trains a wake word for "Kira" on this Mac,
 signs it and sends it to the devices. Each device fetches it, checks it, loads it and says so; then it shows
 "Kira ist bereit". Until then "Kira" does nothing: there is no stand-in that listens for the name some other way.
