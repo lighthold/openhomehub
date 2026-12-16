@@ -192,8 +192,6 @@ The maintainers switch these on in the repository's settings when it goes public
   off by default and must be enabled for the repository
   ([secret scanning](https://docs.github.com/en/code-security/secret-scanning/introduction/about-secret-scanning),
   [push protection](https://docs.github.com/en/code-security/secret-scanning/introduction/about-push-protection)).
-- **Dependabot alerts** and **Dependabot security updates**; version updates are configured in
-  `.github/dependabot.yml` (relay npm packages and GitHub Actions).
 - **Code scanning** with CodeQL's default setup (JavaScript/TypeScript and C/C++).
 - A **branch ruleset** on `main`: pull requests only, the `CI` workflow's checks required, no force pushes.
 - **Actions**: workflow permissions read-only by default, and approval required before workflows run for
